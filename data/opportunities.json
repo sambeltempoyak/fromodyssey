@@ -1,6 +1,6 @@
 {
- "updated": "2026-11-29T22:56:51+00:00",
- "count": 9,
+ "updated": "2026-11-30T23:22:00+00:00",
+ "count": 11,
  "sources": 4,
  "report": [
   {
@@ -35,12 +35,12 @@
   },
   {
    "name": "Scholars4Dev — beasiswa untuk negara berkembang",
-   "count": 3,
+   "count": 5,
    "ok": true,
    "error": "",
    "read": 10,
    "dropped_admin": 0,
-   "dropped_irrelevant": 7
+   "dropped_irrelevant": 5
   },
   {
    "name": "HASTAC — jobs & opportunities",
@@ -92,6 +92,38 @@
   }
  ],
  "items": [
+  {
+   "id": "reeca63b88379",
+   "title": "Top 15+ UK Scholarships for International Students",
+   "link": "https://www.scholars4dev.com/scholarships-in-uk-for-international-students/",
+   "org": "",
+   "source": "Scholars4Dev — beasiswa untuk negara berkembang",
+   "type": "grant",
+   "summary": "©iStock.com/cofkocof The UK is home to some of the world’s oldest universities, and its one-year Master’s degrees are popular with international students, but fees for international students are high. The British Government and UK universities offer a good number of fully funded scholarships and tuition fee scholarships to help with these costs. To help you, scholars4dev.com lists the top 15+ UK scholarships for international students. UK Government Scholarships » British Chevening Scholarships (UK) Chevening Scholarships are the UK government’s global scholarship programme for future leaders, usually for a one-year Master’s degree at any UK university. A full award covers tuition fees (with a cap for MBAs), a monthly living allowance, economy return travel, arrival and departure allowances and the cost of the visa application. The scholarships cover one-year Master’s courses in any subj",
+   "published": "2026-11-30",
+   "deadline": "2027-01-13",
+   "intl": true,
+   "location": "Indonesia",
+   "first_seen": "2026-11-30",
+   "amount": "£1,712",
+   "applicant": "individu"
+  },
+  {
+   "id": "r4bc0012c6b2d",
+   "title": "ASBS Global Impact Scholarship",
+   "link": "https://www.scholars4dev.com/asbs-global-impact-scholarship/",
+   "org": "Glasgow University",
+   "source": "Scholars4Dev — beasiswa untuk negara berkembang",
+   "type": "grant",
+   "summary": "Glasgow University Masters Degree Deadline: 31 Mar 2027 (annual) Study in: UK Course starts Sept 2027 Brief description: The Adam Smith Business School (ASBS) Global Impact Scholarship seeks to attract exceptional students from diverse backgrounds who aspire to make a meaningful difference in the world. This award supports individuals who have demonstrated resilience, curiosity and a commitment to driving positive change through their academic and/or personal endeavours. Host Institution(s): Adam Smith Business School in Glasgow University in UK Field(s) of study: One-year, full-time Master’s programmes only (PgDips, PgCerts and MRes courses are not eligible): Behavioural Science Business Analytics Corporate Finance & Banking Data Analytics for Economics & Finance Economic Development Economics Economics, International Banking & Finance Environment & Sustainable Development Finance & Man",
+   "published": "2026-11-30",
+   "deadline": "2027-03-31",
+   "intl": true,
+   "location": "Australia",
+   "first_seen": "2026-11-30",
+   "amount": "",
+   "applicant": "individu"
+  },
   {
    "id": "ra1be95e57f52",
    "title": "Hoffmann Leaders for Planetary Futures 2027",
