@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-03T00:03:35+00:00",
+ "updated": "2026-12-03T23:56:25+00:00",
  "count": 11,
  "sources": 3,
  "report": [
@@ -30,8 +30,8 @@
    "ok": true,
    "error": "",
    "read": 10,
-   "dropped_admin": 0,
-   "dropped_irrelevant": 10
+   "dropped_admin": 1,
+   "dropped_irrelevant": 9
   },
   {
    "name": "Scholars4Dev — beasiswa untuk negara berkembang",
