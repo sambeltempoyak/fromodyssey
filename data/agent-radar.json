@@ -23,7 +23,8 @@
         "Cek laman resmi: syarat akademik dan jurusan Exeter yang menerima proyek antropologi",
         "Cari calon pembimbing dan kirim ringkasan ide riset",
         "Siapkan proposal, CV dan referensi",
-        "Daftar PhD di Exeter lewat tautan resmi award sebelum 25 Januari 2027 pukul 12.00 GMT"
+        "Daftar PhD di Exeter lewat tautan resmi award sebelum 25 Januari 2027 pukul 12.00 GMT",
+        "Bahasa Inggris: gelar yang diselesaikan di Australia mungkin membebaskan tes; konfirmasi ke Exeter (skor tergantung profil program)."
       ]
     },
     {
@@ -46,8 +47,9 @@
       "steps": [
         "Hubungi calon pembimbing dan tanyakan beasiswa yang terbuka untuk pelamar internasional (cek, ada yang perlu nominasi)",
         "Tulis proposal 1.500 kata dengan komponen film atau audio",
-        "Pastikan nilai master memenuhi syarat (rata-rata minimal 65%) dan siapkan IELTS",
-        "Kirim sebelum 11 Januari 2027 dan sebut kompetisi dana yang diminta"
+        "Pastikan nilai master memenuhi syarat (rata-rata minimal 65%)",
+        "Kirim sebelum 11 Januari 2027 dan sebut kompetisi dana yang diminta",
+        "Bahasa Inggris: IELTS 7.0 (writing 7.0); halaman entry requirements antropologi sosial Manchester menyebut gelar dari negara berbahasa Inggris dalam 5 tahun bisa membebaskan, jadi gelar ANU kemungkinan cukup (konfirmasi)."
       ]
     },
     {
@@ -70,7 +72,8 @@
         "Putuskan hari ini apakah proposal dan referee bisa siap sebelum 8 Desember",
         "Kirim lewat portal Cambridge dan isi bagian pendanaan serta Gates",
         "Pastikan referee mengirim tepat waktu",
-        "Kalau tidak sempat, simpan untuk putaran tahun depan"
+        "Kalau tidak sempat, simpan untuk putaran tahun depan",
+        "Bahasa Inggris: IELTS 7.5 (tiap bagian 7.0). Bisa dibebaskan bila lulus dari negara berbahasa Inggris maksimal 2 tahun sebelum mulai; syarat durasi gelar untuk master perlu dicek di Applicant Portal."
       ],
       "checked": "2026-12-03"
     },
@@ -96,7 +99,7 @@
         "Siapkan proposal riset 1.300 kata dan dua referensi",
         "Hubungi calon pembimbing antropologi di Exeter sebelum mendaftar",
         "Kirim lewat tautan resmi jalur SWDTP sebelum 12 Januari 2027 pukul 12.00 GMT",
-        "Cek laman resmi: biaya visa dan surcharge kesehatan ditanggung sendiri"
+        "Bahasa Inggris: gelar yang diselesaikan di Australia mungkin membebaskan tes; konfirmasi ke Exeter."
       ]
     },
     {
@@ -168,7 +171,8 @@
         "Hubungi calon pembimbing",
         "Cek bagian pendanaan di laman resmi",
         "Siapkan proposal, referee, dan dokumen bahasa",
-        "Kirim sebelum 7 Januari 2027"
+        "Kirim sebelum 7 Januari 2027",
+        "Bahasa Inggris: level higher, IELTS 7.5 (tiap bagian 7.0); waiver bisa diminta untuk gelar di Australia yang selesai maksimal dua tahun akademik sebelum mulai."
       ],
       "checked": "2026-12-03"
     },
@@ -193,7 +197,7 @@
         "Tanyakan ke infofulbright_ind@aminef.or.id kalau ragu",
         "Siapkan tulisan akademik, pernyataan tujuan studi, dan tiga referee (dosen atau atasan)",
         "Ambil tes bahasa Inggris yang masih berlaku (kurang dari 2 tahun)",
-        "Kirim lewat stu.aminef.or.id/grantee sebelum 15 Februari 2027"
+        "Bahasa Inggris: wajib skor berumur kurang dari 2 tahun saat mendaftar (IELTS 7.0 / iBT 90 / Duolingo 135, tergantung bidang); tidak ada pembebasan yang tertulis, jadi cek tanggal tes lama dan ulang bila perlu."
       ],
       "checked": "2026-12-03"
     },
@@ -216,7 +220,8 @@
       "steps": [
         "Cari calon pembimbing di ANU dan kirim ringkasan riset",
         "Daftar admisi HDR dan pilih 'Australia: ANU - Other Scholarship'",
-        "Pastikan semua dokumen dan laporan referee masuk sebelum 15 April 2027 (cek tenggat di sekolah tujuan)"
+        "Pastikan semua dokumen dan laporan referee masuk sebelum 15 April 2027 (cek tenggat di sekolah tujuan)",
+        "Bahasa Inggris: HDR umumnya IELTS 6.5 (tiap bagian 6.0); gelar ANU kemungkinan bisa dipakai, konfirmasi ke Graduate Research Office."
       ],
       "checked": "2026-12-03"
     },
@@ -270,7 +275,7 @@
     {
       "id": "scout-lpdp-putaran-berikut",
       "title": "LPDP: putaran pendaftaran berikutnya (S3 luar negeri / doctor by research)",
-      "link": "https://lpdp.kemenkeu.go.id/",
+      "link": "https://lpdp-belakang.kemenkeu.go.id/storage/programs/files/ytmhHBysrFB3ZatIElBjrUH6UrY4H7611K9dJCvV.pdf",
       "org": "LPDP (Kemenkeu RI)",
       "source": "ditemukan scout mingguan",
       "type": "phd",
@@ -286,9 +291,10 @@
       "steps": [
         "Pantau lpdp.kemenkeu.go.id untuk jadwal 2027",
         "Cari LoA dari kampus tujuan",
-        "Cek syarat skema SHARE dan doctor by research di buku panduan resmi"
+        "Cek syarat skema SHARE dan doctor by research di buku panduan resmi",
+        "Bahasa Inggris (panduan 2026): IELTS 7.0 untuk doktor luar negeri umum, sertifikat maksimal 2 tahun; gelar luar negeri tidak membebaskan, tetapi LoA unconditional membebaskan."
       ],
-      "checked": "2026-11-15"
+      "checked": "2026-12-03"
     },
     {
       "id": "scout-dana-nusantara-langsung",
