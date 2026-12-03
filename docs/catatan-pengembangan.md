@@ -46,3 +46,12 @@ Sama dengan Cornelieur: jangan unggah zip-nya; jangan tambah workflow kedua; jan
 - Sayap: 15 bulu terbang + 9 bulu penutup, tiap helai diputar sendiri. Bernapas pelan, tiap ±11 detik sayap terangkat dan bergetar (pamer), dan saat disentuh mengembang lebar lalu mengepak.
 - Ekor: dua bulu panjang berpalang putih. Teksturnya dilukis lurus sekali lalu tiap bingkai dipotong 40 ruas dan ditekuk mengikuti gelombang, jadi bulu mengalir seperti pita. Saat disentuh ekor mencambuk.
 - Titik sentuh baru di kanvas: `cenderahitam` (hanya reaksi gerak, tidak membuka fitur).
+
+## 2026-12-03 · v1.3 · Kanvas: lemari artifak Claude
+- Halaman baru `#/kanvas` (`js/kanvas.js`, `js/kanvas-data.js`, `css/kanvas.css`), menu "Kanvas" 🗺 di sidebar dan tab bar.
+- Semua artifak Claude milik Berta di atas kanvas bertitik: zona (Sokola / Riset & tulisan / Meja coret-coret) → folder bertab berwarna → kartu artifak (ketuk = buka di claude.ai). Ada pencarian, saring jenis (Dokumen/Desain/Slides), tampilan Kanvas atau Daftar.
+- Tata ulang: seret kartu ke folder lain (komputer) atau ketuk ⋯ (HP); ＋ Folder per zona; ✎ untuk ubah/hapus folder (hanya kalau kosong). Perubahan ditulis balik ke Drive.
+- **Data TIDAK di repo**: `99 Sistem/artifak.json` di Drive (judul artifak memuat nama orang). Dimuat setelah login, dicadangkan di `localStorage` `fromodyssey.artifak` (kunci baru). Skema: `{version, updated, zones[{id,name,hint}], folders[{id,zone,name,emoji,color,blurb}], items[{id,title,type,url,updated,folder,note}]}`; `color` salah satu token palet (toska, lumut, oker, rafflesia, tanah, zaitun, kolam, batu).
+- Memperbarui daftar: Claude menjalankan `list_artifacts`, menambahkan artifak baru ke folder yang cocok (memakai DAFTAR ISI Catetan), dan menimpa `artifak.json` di Drive. Jangan mengubah folder yang sudah Berta pindahkan.
+- Kolom kanvas dibagi oleh JS (`balance()`), bukan CSS multi-kolom: di Chrome, multi-kolom + transform memotong folder.
+- Diuji: `tests/kanvas.test.mjs` (17 kasus); browser tanpa kepala 390/1280 px, terang + malam, dengan server Drive tiruan: tanpa gulir menyamping, pindah lewat ⋯ dan seret tersimpan ke Drive tiruan, folder baru, pencarian, keadaan belum login. BELUM diuji: Drive asli (Apps Script) membaca berkas yang dibuat lewat konektor Drive.

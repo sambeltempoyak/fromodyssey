@@ -4,6 +4,7 @@ import { renderLearn, renderLesson, nextLesson, reviewCount } from './learn.js';
 import { renderRead, paperOfDay } from './read.js';
 import { jokeOfDay, randomJoke } from './jokes.js';
 import { renderFiles } from './files.js';
+import { renderKanvas } from './kanvas.js';
 import * as drive from './drive.js';
 import { VERDICT } from './analyze.js';
 import { mountScene } from './scene.js';
@@ -42,7 +43,7 @@ function route() {
   const hash = location.hash.replace(/^#\/?/, '') || 'home';
   const [page, ...rest] = hash.split('/');
   $$('[data-nav]').forEach(a => {
-    const on = a.dataset.nav === page || (page === 'lesson' && a.dataset.nav === 'learn') || (page === 'connect' && a.dataset.nav === 'settings') || (!['radar', 'learn', 'lesson', 'read', 'files', 'settings', 'connect'].includes(page) && a.dataset.nav === 'home');
+    const on = a.dataset.nav === page || (page === 'lesson' && a.dataset.nav === 'learn') || (page === 'connect' && a.dataset.nav === 'settings') || (!['radar', 'learn', 'lesson', 'read', 'files', 'kanvas', 'settings', 'connect'].includes(page) && a.dataset.nav === 'home');
     a.classList.toggle('on', on);
     if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
   });
@@ -61,6 +62,7 @@ function route() {
       case 'setup': location.hash = '#/learn'; return;
       case 'read': renderRead(app, sub); break;
       case 'files': renderFiles(app, sub); break;
+      case 'kanvas': renderKanvas(app); break;
       case 'connect': connectLink(rest.join('/')); break;
       case 'settings': renderSettings(app); break;
       default: renderHome(app);
