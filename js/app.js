@@ -34,6 +34,7 @@ if (window.matchMedia) matchMedia('(prefers-color-scheme: dark)').addEventListen
 const app = document.getElementById('app');
 let scene = null;            // current home scene instance
 let homeToken = 0;           // guards async home renders after navigation
+let asisten = null;          // corner assistant module (lazy, see the end of this file)
 
 function killScene() {
   if (scene) { try { scene.destroy(); } catch (e) { console.warn(e); } scene = null; }
@@ -72,6 +73,7 @@ function route() {
     app.innerHTML = `<div class="card"><h2>Waduh, ada yang tersandung</h2><p class="muted">${esc(e.message)}</p><a class="btn" href="#/home">Kembali ke Rimba</a></div>`;
   }
   sideStats();
+  if (asisten) asisten.asistenRoute(page);
   app.focus({ preventScroll: true });
 }
 window.addEventListener('hashchange', route);
@@ -341,4 +343,9 @@ function renderSettings(el) {
 }
 
 route();
+// Asisten pojok (Ngunguk & Cegu): dimuat belakangan supaya Rimba tampil dulu; kalau gagal, aplikasi tetap jalan.
+(window.requestIdleCallback || (f => setTimeout(f, 1200)))(() => {
+  import('./asisten.js').then(m => { asisten = m; m.mountAsisten(); m.asistenRoute((location.hash.replace(/^#\/?/, '') || 'home').split('/')[0]); })
+    .catch(e => console.warn('asisten', e));
+}, { timeout: 2500 });
 try { drive.initSync && drive.initSync(); } catch (e) { console.warn(e); }

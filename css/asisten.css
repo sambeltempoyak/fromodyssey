@@ -1,0 +1,49 @@
+/* Asisten pojok: Dedek Ngunguk & Kakak Cegu (js/asisten.js). Kecil saat diam, besar saat bicara. */
+.asisten{position:fixed;right:max(14px,env(safe-area-inset-right));bottom:calc(14px + env(safe-area-inset-bottom));z-index:28;
+  display:flex;align-items:flex-end;gap:6px;pointer-events:none;--w:104px;--h:120px}
+.asisten.big{--w:176px;--h:204px}
+.asisten.away,.asisten[hidden],body.reading .asisten,body.reading .as-peek{display:none}
+.as-body{position:relative;pointer-events:auto}
+.as-stage{position:relative;width:var(--w);height:var(--h);cursor:pointer;transition:width .38s cubic-bezier(.3,1.4,.5,1),height .38s cubic-bezier(.3,1.4,.5,1);
+  -webkit-tap-highlight-color:transparent}
+.as-stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.as-shadow{position:absolute;left:50%;bottom:4%;width:56%;height:11%;border-radius:50%;transform:translateX(-50%);
+  background:radial-gradient(closest-side,rgba(20,40,30,.28),rgba(20,40,30,0));pointer-events:none}
+.as-emoji{position:absolute;inset:0;display:grid;place-items:center;font-size:calc(var(--h) * .5)}
+.asisten.leaving .as-stage{transform:scale(.2) translateY(30%);opacity:0;transition:transform .25s ease-in,opacity .25s}
+.as-tools{position:absolute;top:2px;right:-4px;display:flex;flex-direction:column;gap:4px;opacity:0;transition:opacity .2s}
+.asisten:hover .as-tools,.asisten.big .as-tools,.as-tools:focus-within{opacity:1}
+.as-tools button{width:30px;height:30px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);
+  font-size:15px;line-height:1;display:grid;place-items:center;cursor:pointer;box-shadow:var(--shadow);padding:0}
+.as-tools button:hover{transform:translateY(-1px)}
+.as-bubble{pointer-events:auto;position:relative;max-width:min(330px,calc(100vw - var(--w) - 40px));margin-bottom:calc(var(--h) * .42);
+  background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:18px 18px 6px 18px;padding:12px 14px 12px;
+  box-shadow:0 1px 2px rgba(30,42,34,.06),0 10px 28px rgba(34,117,110,.16);animation:as-pop .28s cubic-bezier(.3,1.5,.5,1)}
+.as-bubble[hidden]{display:none}
+.as-bubble::after{content:'';position:absolute;right:-7px;bottom:14px;width:14px;height:14px;background:var(--card);border-right:1px solid var(--line);
+  border-bottom:1px solid var(--line);transform:rotate(-45deg);border-radius:0 0 4px 0}
+.as-name{font:600 12px/1.2 var(--sans);color:var(--muted);margin:0 22px 4px 0;letter-spacing:.02em}
+.as-text{margin:0;font:500 15px/1.5 var(--sans);white-space:pre-line;color:var(--ink)}
+.asisten[data-who=ngunguk] .as-text{font-weight:600}
+.as-aside{margin:6px 0 0;font:italic 14px/1.4 var(--serif);color:var(--muted)}
+.as-aside[hidden]{display:none}
+.as-acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.as-acts:empty{display:none}
+.as-act{border:0;border-radius:999px;padding:8px 12px;min-height:36px;font:600 13px var(--sans);cursor:pointer;background:var(--g-main);color:var(--on-primary)}
+.as-act.soft{background:transparent;color:var(--link);box-shadow:inset 0 0 0 1px var(--line)}
+.as-act:hover{filter:brightness(1.06);transform:translateY(-1px)}
+.as-x{position:absolute;top:4px;right:6px;width:28px;height:28px;border:0;border-radius:999px;background:transparent;color:var(--muted);font-size:20px;line-height:1;cursor:pointer}
+.as-peek{position:fixed;right:0;bottom:calc(120px + env(safe-area-inset-bottom));z-index:28;border:1px solid var(--line);border-right:0;border-radius:999px 0 0 999px;
+  background:var(--card);box-shadow:var(--shadow);font-size:22px;width:46px;height:44px;padding:0 0 0 4px;cursor:pointer}
+.as-peek[hidden]{display:none}
+body.has-asisten main{padding-bottom:160px}
+@keyframes as-pop{from{transform:translateY(8px) scale(.94);opacity:0}to{transform:none;opacity:1}}
+@media (max-width:820px){
+  .asisten{right:6px;bottom:calc(66px + env(safe-area-inset-bottom));--w:72px;--h:84px}
+  .asisten.big{--w:118px;--h:138px}
+  .as-bubble{max-width:calc(100vw - var(--w) - 26px);padding:10px 12px}
+  .as-text{font-size:14px}
+  .as-peek{bottom:calc(150px + env(safe-area-inset-bottom))}
+  body.has-asisten main{padding-bottom:calc(190px + env(safe-area-inset-bottom))}
+}
+@media (prefers-reduced-motion:reduce){.as-bubble{animation:none}.as-stage{transition:none}}

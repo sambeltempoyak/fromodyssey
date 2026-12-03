@@ -1,0 +1,204 @@
+// Asisten pojok: Dedek Ngunguk & Kakak Cegu. Model dan gerakannya dari pustaka lib/ngunguk-cegu (dibangun dari
+// persamaan di peramban, tanpa berkas 3D). Bergantian tiap kali aplikasi dibuka; Berta bisa memanggil yang satunya.
+// Kecil saat diam, membesar saat bicara/bergerak. Hemat: 30 fps saat tenang, berhenti saat tab tersembunyi.
+import { buildGraph } from '../lib/ngunguk-cegu/geo.js';
+import { CHARACTERS } from '../lib/ngunguk-cegu/characters.js';
+import { PlushView } from '../lib/ngunguk-cegu/gl.js';
+import { Rig } from '../lib/ngunguk-cegu/rig.js';
+import { say, WHO } from '../lib/ngunguk-cegu/lines.js';
+import { S, today, daysLeft, esc } from './util.js';
+import { topOpportunities, newCount } from './radar.js';
+import { nextLesson } from './learn.js';
+import { JOKES } from './jokes.js';
+
+const KEY = 'fromodyssey.asisten';
+const pref = () => { try { return JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (_) { return {}; } };
+const setPref = p => { try { localStorage.setItem(KEY, JSON.stringify({ ...pref(), ...p })); } catch (_) {} };
+const reduced = () => !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+const phone = () => !!(window.matchMedia && matchMedia('(max-width: 820px)').matches);
+const PAGE_LINES = ['radar', 'files', 'read', 'learn', 'kanvas', 'settings'];
+const HIDE_ON = ['lesson'];
+
+let A = null;     // the single widget instance
+
+export function mountAsisten() {
+  if (A || !document.body) return A;
+  const p = pref(), again = p.lastSeen && Date.now() - p.lastSeen < 3 * 3600e3;
+  // bergantian: setiap kali aplikasi dibuka (bukan sekadar pindah halaman) yang datang bergantian
+  const who = again && p.who ? p.who : (p.who === 'ngunguk' ? 'cegu' : 'ngunguk');
+  setPref({ who, lastSeen: Date.now() });
+  A = new Asisten(who, { again, tucked: !!p.tucked });
+  return A;
+}
+export function asistenRoute(page) { if (A) A.route(page); }
+
+class Asisten {
+  constructor(who, { again, tucked }) {
+    this.who = who; this.showId = 0; this.saidPage = new Set(); this.queue = Promise.resolve(); this.lastInput = performance.now(); this.open = false;
+    const el = this.el = document.createElement('div');
+    el.className = 'asisten small'; el.setAttribute('role', 'complementary'); el.setAttribute('aria-label', 'Asisten');
+    el.innerHTML = `
+      <div class="as-bubble" role="status" aria-live="polite" hidden>
+        <button type="button" class="as-x" aria-label="Tutup gelembung">×</button>
+        <div class="as-name"></div><p class="as-text"></p><p class="as-aside" hidden></p><div class="as-acts"></div>
+      </div>
+      <div class="as-body">
+        <div class="as-stage"><span class="as-shadow" aria-hidden="true"></span><canvas aria-hidden="true"></canvas><span class="as-emoji" aria-hidden="true" hidden></span></div>
+        <div class="as-tools">
+          <button type="button" class="as-swap"></button>
+          <button type="button" class="as-tuck" aria-label="Sembunyikan asisten" title="Sembunyikan">‹</button>
+        </div>
+      </div>`;
+    this.peek = document.createElement('button');
+    this.peek.type = 'button'; this.peek.className = 'as-peek'; this.peek.hidden = true;
+    document.body.append(el, this.peek); document.body.classList.add('has-asisten');
+    this.$ = s => el.querySelector(s);
+    this.canvas = this.$('canvas'); this.shadow = this.$('.as-shadow');
+    try { this.view = new PlushView(this.canvas, { maxDpr: 2 }); } catch (e) { console.warn('asisten: WebGL', e); this.view = null; }
+
+    this.$('.as-stage').addEventListener('click', () => this.tap());
+    this.$('.as-x').addEventListener('click', () => this.close());
+    this.$('.as-swap').addEventListener('click', () => this.swap());
+    this.$('.as-tuck').addEventListener('click', () => this.tuck(true));
+    this.peek.addEventListener('click', () => this.tuck(false));
+    this.$('.as-acts').addEventListener('click', e => {
+      const b = e.target.closest('[data-act],[data-href]'); if (!b) return;
+      if (b.dataset.href) { this.close(); location.hash = b.dataset.href; } else this.speak(b.dataset.act);
+    });
+    const wake = () => { this.lastInput = performance.now(); if (this.rig && this.rig.state === 'sleep') this.rig.setState('idle'); };
+    window.addEventListener('pointerdown', wake, { passive: true }); window.addEventListener('keydown', wake);
+    window.addEventListener('pointermove', e => { wake(); this.lookAt(e); }, { passive: true });
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) this.kick(); });
+    new ResizeObserver(() => this.kick()).observe(this.canvas);
+
+    this.load(who);
+    if (tucked) this.tuck(true, true);
+    else setTimeout(() => this.speak('greet', { again }), 900);
+    this.loop = this.loop.bind(this); this.last = performance.now(); this.kick();
+  }
+
+  load(who) {
+    this.who = who; const w = WHO[who], other = who === 'ngunguk' ? 'cegu' : 'ngunguk';
+    this.el.dataset.who = who;
+    this.$('.as-name').textContent = `${w.emoji} ${w.name}`;
+    const sw = this.$('.as-swap'); sw.textContent = WHO[other].emoji; sw.title = `Panggil ${WHO[other].name}`; sw.setAttribute('aria-label', `Panggil ${WHO[other].name}`);
+    this.peek.textContent = w.emoji; this.peek.setAttribute('aria-label', `Panggil ${w.name} lagi`);
+    this.rig = new Rig(who, { reducedMotion: reduced() });
+    if (this.view) {
+      const t0 = performance.now();
+      this.model = buildGraph(CHARACTERS[who], { quality: phone() ? 0.5 : 0.7 });
+      this.view.load(this.model); this.view.view.pitch = who === 'cegu' ? 0.14 : 0.08;
+      this.buildMs = Math.round(performance.now() - t0);
+    } else { const e = this.$('.as-emoji'); e.hidden = false; e.textContent = w.emoji; }
+    this.rig.enter();
+  }
+
+  /* ---------- talking ---------- */
+  async ctx() {
+    const s = S(), c = { name: s.profile?.name || 'Berta', hour: new Date().getHours(), energy: s.energy, jokes: JOKES };
+    try { const [o] = await topOpportunities(1); if (o) c.opp = { title: o.title, href: `#/radar/item/${encodeURIComponent(o.id)}`, days: o.an?.daysLeft }; } catch (_) {}
+    try { c.newCount = newCount(); } catch (_) {}
+    const dl = (s.tracker || []).filter(t => t.stage !== 'Outcome' && t.deadline).map(t => ({ title: t.title, days: daysLeft(t.deadline), href: '#/radar/tracker' }))
+      .filter(t => t.days != null && t.days >= 0).sort((a, b) => a.days - b.days)[0];
+    if (dl) c.deadline = dl;
+    try { const nl = nextLesson(); if (nl) c.lesson = { title: nl.lesson.title, href: `#/lesson/${encodeURIComponent(nl.lesson.id)}` }; } catch (_) {}
+    if (s.pod?.date === today() && s.pod.paper) c.paper = { title: s.pod.paper.title, year: s.pod.paper.year, href: '#/read/hari-ini' };
+    return c;
+  }
+
+  speak(kind, extra = {}) {
+    this.queue = this.queue.then(async () => {
+      if (this.tucked) return;
+      const ctx = { ...(await this.ctx()), ...extra };
+      const line = say(this.who, kind, ctx);
+      if (line) await this.show(line);
+    }).catch(e => console.warn('asisten', e));
+    return this.queue;
+  }
+
+  async show(line) {
+    const id = ++this.showId, b = this.$('.as-bubble'), tx = this.$('.as-text'), as = this.$('.as-aside'), acts = this.$('.as-acts');
+    this.open = true; b.hidden = false; this.el.classList.remove('small'); this.el.classList.add('big'); this.kick();
+    acts.innerHTML = ''; as.hidden = true; as.textContent = '';
+    const r = this.rig;
+    if (line.fidget) r.fidget(line.fidget);
+    r.say(line.text, { speaker: 'big' });
+    await this.type(tx, line.text);
+    if (id !== this.showId) return;
+    if (line.mood && line.mood !== 'talk') { r.setState(line.mood); clearTimeout(this.moodT); this.moodT = setTimeout(() => { if (r === this.rig && r.state === line.mood) r.setState('idle'); }, 2600); }
+    if (line.aside && this.who === 'cegu') {
+      await new Promise(res => setTimeout(res, 350)); if (id !== this.showId) return;
+      as.hidden = false; r.fidget('whisper'); r.say(line.aside, { speaker: 'top' }); await this.type(as, line.aside); if (id !== this.showId) return;
+    }
+    const list = [...(line.actions || []), { label: 'Apa lagi?', act: 'tap' }];
+    acts.innerHTML = list.map(a => a.href ? `<button type="button" class="as-act" data-href="${esc(a.href)}">${esc(a.label)}</button>` : `<button type="button" class="as-act soft" data-act="${esc(a.act)}">${esc(a.label)}</button>`).join('');
+    this.armAutoClose();
+  }
+  type(el, text) {
+    el.textContent = '';
+    if (reduced()) { el.textContent = text; return Promise.resolve(); }
+    return new Promise(res => {
+      this.typeDone = () => { clearTimeout(this.typeT); this.typeDone = null; res(); };
+      let i = 0; const step = () => { i += 2; el.textContent = text.slice(0, i); if (i < text.length) this.typeT = setTimeout(step, 28); else this.typeDone && this.typeDone(); };
+      step();
+    });
+  }
+  armAutoClose() { clearTimeout(this.closeT); this.closeT = setTimeout(() => { if (this.el.matches(':hover') || this.el.contains(document.activeElement)) return this.armAutoClose(); this.close(); }, 22000); }
+  close() {
+    clearTimeout(this.closeT); this.showId++; if (this.typeDone) this.typeDone(); this.open = false;
+    this.$('.as-bubble').hidden = true;
+    setTimeout(() => { if (!this.open) { this.el.classList.remove('big'); this.el.classList.add('small'); } }, 500);
+  }
+
+  /* ---------- interaction ---------- */
+  tap() {
+    this.lastInput = performance.now();
+    this.rig.poke(); if (this.rig.state === 'sleep') this.rig.setState('idle');
+    this.speak('poke').then(() => new Promise(r => setTimeout(r, 700))).then(() => this.speak('tap'));
+  }
+  swap() {
+    const next = this.who === 'ngunguk' ? 'cegu' : 'ngunguk';
+    setPref({ who: next }); this.close();
+    this.el.classList.add('leaving');
+    setTimeout(() => { this.el.classList.remove('leaving'); this.load(next); this.speak('greet', { swap: true }); }, 260);
+  }
+  tuck(on, silent) {
+    this.tucked = on; setPref({ tucked: on });
+    this.el.hidden = on; this.peek.hidden = !on; document.body.classList.toggle('has-asisten', !on);
+    if (!on) { this.rig.enter(); this.kick(); if (!silent) this.speak('greet', { again: true }); }
+  }
+  route(page) {
+    const hide = HIDE_ON.includes(page);
+    this.el.classList.toggle('away', hide);
+    if (hide || this.tucked) return;
+    this.kick();
+    if (this.open) this.close();
+    if (PAGE_LINES.includes(page) && !this.saidPage.has(page)) {
+      this.saidPage.add(page);
+      clearTimeout(this.pageT); this.pageT = setTimeout(() => { if (location.hash.includes(page) && !this.open) this.speak('page', { page }); }, 1600);
+    }
+  }
+  lookAt(e) {
+    if (!this.rig || this.tucked) return;
+    const r = this.canvas.getBoundingClientRect(); if (!r.width) return;
+    const x = (e.clientX - (r.left + r.width / 2)) / (window.innerWidth / 2), y = -(e.clientY - (r.top + r.height * 0.35)) / (window.innerHeight / 2);
+    this.rig.look(x * 1.4, y * 1.2);
+  }
+
+  /* ---------- frame loop with an fps governor ---------- */
+  kick() { if (!this.raf && !document.hidden && !this.tucked) { this.last = performance.now(); this.raf = requestAnimationFrame(this.loop); } }
+  loop(now) {
+    this.raf = 0;
+    if (document.hidden || this.tucked || this.el.classList.contains('away')) return;
+    const dt = (now - this.last) / 1000;
+    const active = this.open || this.rig.busy, fps = active ? 60 : phone() ? 24 : 30;
+    if (dt >= 1 / fps - 0.002) {
+      this.last = now;
+      if (!this.open && now - this.lastInput > 180e3 && this.rig.state !== 'sleep') this.rig.setState('sleep');
+      this.rig.update(dt);
+      if (this.view) this.view.draw(this.rig.pose);
+      const h = this.rig.hopY || 0; this.shadow.style.transform = `translateX(-50%) scale(${(1 - h * 1.6).toFixed(3)})`; this.shadow.style.opacity = (0.9 - h * 2).toFixed(2);
+    }
+    this.raf = requestAnimationFrame(this.loop);
+  }
+}
