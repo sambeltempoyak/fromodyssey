@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-01T23:53:28+00:00",
+ "updated": "2026-12-03T00:03:35+00:00",
  "count": 11,
  "sources": 3,
  "report": [
@@ -35,12 +35,12 @@
   },
   {
    "name": "Scholars4Dev — beasiswa untuk negara berkembang",
-   "count": 5,
+   "count": 4,
    "ok": true,
    "error": "",
    "read": 10,
    "dropped_admin": 0,
-   "dropped_irrelevant": 5
+   "dropped_irrelevant": 6
   },
   {
    "name": "HASTAC — jobs & opportunities",
