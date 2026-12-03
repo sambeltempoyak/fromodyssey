@@ -1,5 +1,5 @@
 {
- "updated": "2026-11-19",
+ "updated": "2026-12-03",
  "funders": [
   {
    "id": "lpdp-doktor-luar-negeri",
@@ -17,7 +17,7 @@
    "amount": "Cek laman resmi untuk nilai tunjangan per skema.",
    "eligibility": "WNI, S2 lulus; wajib kembali ke Indonesia setelah studi. Dengan LoA unconditional, sertifikat bahasa Inggris dibebaskan; tanpa LoA, untuk luar negeri non-afirmasi boleh Duolingo. Seleksi: berkas, tes potensi akademik, wawancara.",
    "why": "Jalur ke S3 luar negeri tanpa kampus mitra; Leiden CADS bahkan punya bench fee tetap untuk penerima LPDP.",
-   "notes": "Sumber tanggal: berita Katadata (laman LPDP memblokir akses otomatis), jadi cek langsung. 2026: kuota STEM minimal 80 persen, SHARE (sosial-humaniora-seni) maksimal 20 persen, jadi antropologi bersaing di kuota kecil. Skema afirmasi (mis. Papua) punya syarat khusus; reguler/non-afirmasi paling mungkin untuk Berta. Jalur 'doctor by research' (Talenta Riset dan Inovasi Nasional) ada, syarat detail belum dibaca. Tambahan 19 Nov 2026 (dari berita, laman resmi belum bisa dibuka): Co-Funding doktoral UQ (48 bulan) tenggat 1 Des 2026, syarat umum IPK 3,25, usia maks 47; bidang UQ tidak dirinci, cek laman resmi.",
+   "notes": "Sumber tanggal: berita Katadata (laman LPDP memblokir akses otomatis), jadi cek langsung. 2026: kuota STEM minimal 80 persen, SHARE (sosial-humaniora-seni) maksimal 20 persen, jadi antropologi bersaing di kuota kecil. Skema afirmasi (mis. Papua) punya syarat khusus; reguler/non-afirmasi paling mungkin untuk Berta. Jalur 'doctor by research' (Talenta Riset dan Inovasi Nasional) ada, syarat detail belum dibaca. Tambahan 19 Nov 2026 (dari berita, laman resmi belum bisa dibuka): Co-Funding doktoral UQ (48 bulan) tenggat 1 Des 2026, syarat umum IPK 3,25, usia maks 47; bidang UQ tidak dirinci, cek laman resmi. [2026-12-03] Co-funding 2026 sudah tutup (1 Des); jadwal 2027 belum terlihat, cek laman resmi.",
    "verified": "2026-11-19"
   },
   {
@@ -55,7 +55,7 @@
    "eligibility": "Terdaftar atau melamar program HDR ANU; minimal Honours H1 atau setara; seleksi berdasarkan prestasi akademik, potensi riset, laporan referee, bahasa Inggris. Laporan referee harus masuk sebelum tenggat.",
    "why": "Dia sudah kenal ANU dan Planetary Futures; jalur beasiswa ANU sendiri sudah jelas.",
    "notes": "Laman College of Systems & Society (bukan College of Asia & the Pacific) menyebut Ronde 2 ditutup 15 April untuk mulai sebelum 31 Agustus; laman beasiswa pusat tidak memuat tanggal Ronde 2, jadi cek tanggal di college/sekolah yang dituju. Laman School of Culture, History & Language dan School of Archaeology and Anthropology belum dibuka. Tidak ditemukan dukungan khusus Indonesia Project di sesi ini.",
-   "verified": "2026-11-19"
+   "verified": "2026-12-03"
   },
   {
    "id": "anu-agrtp",
@@ -64,17 +64,17 @@
    "type": "phd",
    "applicant": "individu",
    "region": "Australia",
-   "url": "https://study.anu.edu.au/scholarships/find-scholarship/australian-government-research-training-program-agrtp-stipend",
+   "url": "https://study.anu.edu.au/scholarships/find-scholarship/australian-government-research-training-program-rtp-stipend",
    "opens": "Dinilai bersamaan dengan aplikasi HDR (lihat ronde ANU).",
    "closeMonths": [
     8,
     4
    ],
-   "amount": "Cek laman resmi.",
+   "amount": "AUD 40.475 per tahun (tarif 2027), 3,5 tahun",
    "eligibility": "Cek laman resmi untuk status internasional/domestik.",
    "why": "Pelengkap skema ANU URS untuk HDR.",
-   "notes": "Hanya judul laman yang muncul di pencarian; isi belum dibuka. Jangan andalkan sebelum dicek.",
-   "verified": null
+   "notes": "Hanya judul laman yang muncul di pencarian; isi belum dibuka. Jangan andalkan sebelum dicek. [2026-12-03] Internasional: ronde 1 tutup 31 Agu, ronde 2 15 Apr.",
+   "verified": "2026-12-03"
   },
   {
    "id": "gates-cambridge",
@@ -92,8 +92,8 @@
    "amount": "Cek laman resmi untuk nilai dan cakupan.",
    "eligibility": "Putaran internasional (bukan warga AS yang tinggal di AS). Tenggat 8 Desember 2026 atau 6 Januari 2027, tergantung program (lihat Course Funding Deadline di Course Directory). Penekanan: potensi kepemimpinan sosial dan komitmen memperbaiki hidup orang lain.",
    "why": "Cocok untuk kerja kolaboratif dengan komunitas adat dan peran di Sokola.",
-   "notes": "Hasil diumumkan paling lambat 8 Maret 2027. Angka tunjangan belum dibaca dari laman resmi.",
-   "verified": "2026-11-15"
+   "notes": "Hasil diumumkan paling lambat 8 Maret 2027. Angka tunjangan belum dibaca dari laman resmi. [2026-12-03] PhD Antropologi Sosial 2027: tenggat dana 8 Des 2026.",
+   "verified": "2026-12-03"
   },
   {
    "id": "oxford-clarendon",
@@ -148,7 +148,7 @@
    "eligibility": "WNI, S2 dengan IPK minimal 3,0; kepemimpinan dan pengabdian masyarakat; rencana kembali mengajar/meneliti di Indonesia; bahasa Inggris (IELTS 7.0 / TOEFL iBT 90 / Duolingo 135 tergantung bidang). Tidak memenuhi syarat: yang sedang tinggal/studi/bekerja di luar Indonesia, atau sedang menempuh gelar lain.",
    "why": "Jalur ke PhD antropologi di AS yang biasanya didanai penuh juga.",
    "notes": "Kendala: tinggal di luar Indonesia saat melamar bisa mendiskualifikasi; tanyakan ke AMINEF (infofulbright_ind@aminef.or.id).",
-   "verified": "2026-11-15"
+   "verified": "2026-12-03"
   },
   {
    "id": "daad-research-grants",
@@ -157,16 +157,16 @@
    "type": "phd",
    "applicant": "individu",
    "region": "Jerman",
-   "url": "https://www2.daad.de/deutschland/stipendium/datenbank/en/21148-scholarship-database",
+   "url": "https://www2.daad.de/deutschland/stipendium/datenbank/en/21148-scholarship-database/?detail=57135739",
    "opens": "Cek laman resmi.",
    "closeMonths": [
     10
    ],
-   "amount": "Cek laman resmi.",
-   "eligibility": "Cek laman resmi.",
+   "amount": "EUR 1.300 per bulan + tunjangan",
+   "eligibility": "Lulusan S2, umumnya tidak lebih dari 6 tahun; belum tinggal di Jerman lebih dari 15 bulan.",
    "why": "Opsi untuk universitas Jerman dengan antropologi sosial kuat.",
-   "notes": "Halaman DAAD belum sempat dibuka (hanya pengalihan ke database beasiswa). Jangan pakai tanggal apa pun dari sini.",
-   "verified": null
+   "notes": "Halaman DAAD belum sempat dibuka (hanya pengalihan ke database beasiswa). Jangan pakai tanggal apa pun dari sini. [2026-12-03] Tenggat diperbarui tiap kuartal kedua; tanggal untuk Indonesia: cek laman resmi.",
+   "verified": "2026-12-03"
   },
   {
    "id": "nus-ari",
@@ -244,14 +244,14 @@
    "type": "phd",
    "applicant": "individu",
    "region": "Belanda",
-   "url": "https://www.nwo.nl/en/researchprogrammes",
+   "url": "https://www.universiteitleiden.nl/en/humanities/graduate-school/admission-to-the-graduate-school/nwo-call-phds-in-the-humanities",
    "opens": "Cek laman resmi.",
    "closeMonths": [],
    "amount": "Cek laman resmi.",
    "eligibility": "Cek laman resmi. NWO biasanya mendanai proyek yang kemudian membuka lowongan PhD (mis. lowongan Leiden yang dibaca di sini), bukan beasiswa individu.",
    "why": "Cara membaca lowongan: banyak PhD Belanda adalah bagian dari hibah NWO.",
-   "notes": "Laman program tidak merinci skema PhD; belum diverifikasi.",
-   "verified": null
+   "notes": "Laman program tidak merinci skema PhD; belum diverifikasi. [2026-12-03] Dicek di laman Leiden (bukan NWO): seleksi internal Okt-Des (institut), Jan-Feb (fakultas). Tanggal NWO 2027: cek laman resmi.",
+   "verified": "2026-12-03"
   },
   {
    "id": "wenner-gren-wadsworth",
@@ -268,8 +268,8 @@
    "amount": "USD 20.000 per tahun, bisa diperpanjang hingga dua tahun lagi; ada kemungkinan tambahan satu tahun untuk penulisan.",
    "eligibility": "Dari negara dengan kesempatan pelatihan antropologi lanjutan yang terbatas; negara berpenghasilan tinggi tidak diterima; tidak boleh untuk kuliah antropologi di universitas di negara sendiri (kampus tuan rumah bisa di mana saja). Perlu sponsor tuan rumah dan sponsor dari negara asal.",
    "why": "Dirancang untuk calon antropolog dari negara seperti Indonesia yang mau PhD di luar negeri.",
-   "notes": "Laman panduan 19 Nov 2026: tidak menyebut tanggal tutup; sponsor diminta memastikan surat masuk sekitar 1 Maret. Pelamar harus sedang menempuh doktor antropologi dan punya sponsor kampus tuan rumah dan negara asal; tanpa batas kebangsaan tertulis, tapi diharapkan kembali ke negara asal. Cek apakah Indonesia termasuk dan tanggal pastinya di laman resmi.",
-   "verified": "2026-11-19"
+   "notes": "Laman panduan 19 Nov 2026: tidak menyebut tanggal tutup; sponsor diminta memastikan surat masuk sekitar 1 Maret. Pelamar harus sedang menempuh doktor antropologi dan punya sponsor kampus tuan rumah dan negara asal; tanpa batas kebangsaan tertulis, tapi diharapkan kembali ke negara asal. Cek apakah Indonesia termasuk dan tanggal pastinya di laman resmi. [2026-12-03] Admisi doktor cukup sedang diproses saat melamar; tenggat 1 Maret.",
+   "verified": "2026-12-03"
   },
   {
    "id": "wenner-gren-dfg",
@@ -284,11 +284,11 @@
     5,
     11
    ],
-   "amount": "Hingga USD 25.000, tidak bisa diperpanjang.",
+   "amount": "hingga USD 25.000",
    "eligibility": "Terdaftar di program doktoral antropologi (atau berafiliasi lewat supervisor); semua kewarganegaraan; semua syarat doktoral selain disertasi harus selesai sebelum tanggal mulai.",
    "why": "Dana lapangan setelah dia diterima PhD.",
    "notes": "Tenggat 1 Mei (proyek mulai 1 Jan–30 Jun tahun berikutnya) dan 1 November (proyek mulai 1 Jul–31 Des tahun berikutnya). Review sekitar 6 bulan. Hanya untuk mahasiswa doktoral, jadi belum bisa sekarang.",
-   "verified": "2026-11-15"
+   "verified": "2026-12-03"
   },
   {
    "id": "wenner-gren-engaged",
@@ -302,11 +302,11 @@
    "closeMonths": [
     8
    ],
-   "amount": "Hingga USD 25.000, tidak bisa diperpanjang.",
+   "amount": "hingga USD 25.000",
    "eligibility": "Pelamar utama harus bergelar doktor atau sedang S3 antropologi; tim harus berisi orang dengan pengalaman hidup di lokasi riset dan perwakilan komunitas sebagai anggota inti; semua kewarganegaraan.",
    "why": "Cocok untuk riset kolaboratif dengan komunitas dan Sokola, setelah dia terdaftar S3.",
    "notes": "Tenggat 1 Agustus untuk proyek mulai paling cepat 1 April tahun berikutnya. Belum bisa dilamar sebelum ada status doktoral.",
-   "verified": "2026-11-15"
+   "verified": "2026-12-03"
   },
   {
    "id": "us-phd-funded",
@@ -315,7 +315,7 @@
    "type": "phd",
    "applicant": "individu",
    "region": "Amerika Serikat",
-   "url": "https://einaudi.cornell.edu/programs/southeast-asia-program",
+   "url": "https://einaudi.cornell.edu/programs/southeast-asia-program/funding/external-funding",
    "opens": "Tenggat umumnya Desember–Januari untuk masuk musim gugur berikutnya; cek tiap departemen.",
    "closeMonths": [
     12,
@@ -324,8 +324,8 @@
    "amount": "Biasanya paket 5 tahun: biaya kuliah, stipend, asuransi (lewat fellowship dan teaching assistantship); nilai beda tiap kampus.",
    "eligibility": "GRE tidak selalu wajib; cek tiap departemen.",
    "why": "Model pendanaan AS berbeda: kamu melamar ke departemen dan dana ikut paketnya.",
-   "notes": "Program kuat untuk Asia Tenggara/adat/bunyi: Cornell (Southeast Asia Program), University of Wisconsin-Madison (Center for Southeast Asian Studies), University of Michigan. Ini contoh dari pengetahuan umum, belum diverifikasi di sesi ini; cek departemen dan fakultas yang meneliti masyarakat adat, studi bunyi, etnografi multimodal.",
-   "verified": null
+   "notes": "Program kuat untuk Asia Tenggara/adat/bunyi: Cornell (Southeast Asia Program), University of Wisconsin-Madison (Center for Southeast Asian Studies), University of Michigan. Ini contoh dari pengetahuan umum, belum diverifikasi di sesi ini; cek departemen dan fakultas yang meneliti masyarakat adat, studi bunyi, etnografi multimodal. [2026-12-03] Laman Cornell SEAP dibuka; tidak memuat dana admisi PhD. Tenggat program: cek laman resmi tiap universitas.",
+   "verified": "2026-12-03"
   },
   {
    "id": "dana-indonesiana",
@@ -436,14 +436,17 @@
    "type": "grant",
    "applicant": "individu",
    "region": "Global",
-   "url": "https://www.firebird.org/",
-   "opens": "Cek laman resmi.",
-   "closeMonths": [],
-   "amount": "Cek laman resmi.",
-   "eligibility": "Cek laman resmi.",
+   "url": "https://www.firebirdresearchgrants.org/firebird-foundation-supplemental-grant",
+   "opens": "1 Jan dan 1 Jun, tutup tanggal 15",
+   "closeMonths": [
+    1,
+    6
+   ],
+   "amount": "Supplemental: hingga USD 10.000",
+   "eligibility": "Antropolog, linguis, peneliti lain, dan anggota komunitas; aplikasi berbahasa Inggris.",
    "why": "Dikenal mendanai antropologi kecil termasuk dokumenter dan arsip.",
-   "notes": "Laman memblokir akses otomatis; tidak ada detail terverifikasi.",
-   "verified": null
+   "notes": "Laman memblokir akses otomatis; tidak ada detail terverifikasi. [2026-12-03] Jendela 1-15 Jan dan 1-15 Jun.",
+   "verified": "2026-12-03"
   },
   {
    "id": "cultural-survival-koe",
@@ -465,36 +468,20 @@
    "verified": "2026-11-19"
   },
   {
-   "id": "seasrep",
-   "name": "SEASREP Foundation",
-   "org": "SEASREP",
-   "type": "grant",
-   "applicant": "individu",
-   "region": "Asia Tenggara",
-   "url": "https://www.seasrep.org/",
-   "opens": "Cek laman resmi.",
-   "closeMonths": [],
-   "amount": "Cek laman resmi.",
-   "eligibility": "Cek laman resmi.",
-   "why": "Fokus pembelajaran lintas Asia Tenggara.",
-   "notes": "Laman memblokir akses otomatis; belum diverifikasi.",
-   "verified": null
-  },
-  {
    "id": "pawanka",
    "name": "Pawanka Fund",
    "org": "Pawanka Fund",
    "type": "grant",
    "applicant": "lembaga",
    "region": "Global",
-   "url": "https://pawanka.org/",
-   "opens": "Cek laman resmi.",
+   "url": "https://pawankafund.org/about-us/",
+   "opens": "Tanpa open call",
    "closeMonths": [],
-   "amount": "Cek laman resmi.",
+   "amount": "USD 10.000-50.000, multi-tahun",
    "eligibility": "Cek laman resmi.",
    "why": "Mendukung perempuan dan anak muda adat.",
-   "notes": "Laman memblokir akses otomatis; belum diverifikasi.",
-   "verified": null
+   "notes": "Laman memblokir akses otomatis; belum diverifikasi. [2026-12-03] Tidak membuka open call; hibah lewat komite pemandu.",
+   "verified": "2026-12-03"
   },
   {
    "id": "greengrants",
@@ -509,8 +496,8 @@
    "amount": "Cek laman resmi.",
    "eligibility": "Cek laman resmi.",
    "why": "Hibah kecil untuk gerakan akar rumput lingkungan.",
-   "notes": "Halaman tidak bisa dibuka; belum diverifikasi.",
-   "verified": null
+   "notes": "Halaman tidak bisa dibuka; belum diverifikasi. [2026-12-03] Laman utama tidak menjelaskan cara melamar; cek laman resmi.",
+   "verified": "2026-12-03"
   },
   {
    "id": "prince-claus-fund",
@@ -519,14 +506,14 @@
    "type": "grant",
    "applicant": "keduanya",
    "region": "Global",
-   "url": "https://princeclausfonds.org/",
+   "url": "https://princeclausfund.nl/awards-and-programmes/seed-award",
    "opens": "Cek laman resmi.",
    "closeMonths": [],
-   "amount": "Cek laman resmi.",
+   "amount": "EUR 5.000 (Seed Award)",
    "eligibility": "Cek laman resmi.",
    "why": "Untuk praktik budaya dan seni yang mengubah masyarakat.",
-   "notes": "Laman memblokir akses otomatis; belum diverifikasi.",
-   "verified": null
+   "notes": "Laman memblokir akses otomatis; belum diverifikasi. [2026-12-03] Seed Award EUR 5.000 untuk praktisi budaya 1-5 tahun karier; praktik akademik atau pembangunan tidak didukung. Panggilan terakhir yang tertulis tutup 8 Jan 2026; jadwal berikut: cek laman resmi.",
+   "verified": "2026-12-03"
   },
   {
    "id": "natgeo-society",
@@ -535,14 +522,14 @@
    "type": "grant",
    "applicant": "individu",
    "region": "Global",
-   "url": "https://www.nationalgeographic.org/society/grants-and-opportunities/",
+   "url": "https://www.nationalgeographic.org/society/grants-and-investments/",
    "opens": "Cek laman resmi.",
    "closeMonths": [],
    "amount": "Cek laman resmi.",
    "eligibility": "Cek laman resmi.",
    "why": "Cerita lapangan dan dokumentasi multimodal.",
-   "notes": "Laman gagal dibuka saat dicek; belum diverifikasi.",
-   "verified": null
+   "notes": "Laman gagal dibuka saat dicek; belum diverifikasi. [2026-12-03] Per tanggal ini tidak ada panggilan terbuka; lamaran hanya lewat RFP di portal.",
+   "verified": "2026-12-03"
   },
   {
    "id": "ssrc",
@@ -583,14 +570,14 @@
    "type": "grant",
    "applicant": "lembaga",
    "region": "Indonesia",
-   "url": "https://www.fordfoundation.org/",
-   "opens": "Bukan panggilan terbuka (menurut arahan tugas, belum diverifikasi sendiri).",
+   "url": "https://www.fordfoundation.org/work/our-grants/grant-opportunities/",
+   "opens": "Tidak ada panggilan publik",
    "closeMonths": [],
    "amount": "-",
    "eligibility": "Bukan panggilan terbuka.",
    "why": "Bisa jadi sumber tidak langsung lewat mitra seperti Dana Nusantara.",
-   "notes": "Ford tercatat sebagai pendonor Dana Nusantara 2024–2026 di laman Dana Nusantara.",
-   "verified": null
+   "notes": "Ford tercatat sebagai pendonor Dana Nusantara 2024–2026 di laman Dana Nusantara. [2026-12-03] Tidak menerima proposal tanpa undangan; tidak ada panggilan publik.",
+   "verified": "2026-12-03"
   },
   {
    "id": "rai-grants",
@@ -599,14 +586,14 @@
    "type": "grant",
    "applicant": "individu",
    "region": "Global",
-   "url": "https://www.therai.org.uk/awards-and-funds",
+   "url": "https://www.therai.org.uk/awards/research-grants",
    "opens": "Cek laman resmi.",
    "closeMonths": [],
    "amount": "Cek laman resmi.",
    "eligibility": "Aturan kewarganegaraan belum diperiksa.",
    "why": "Dana kecil untuk S3 antropologi.",
-   "notes": "Laman gagal dibuka; belum diverifikasi.",
-   "verified": null
+   "notes": "Laman gagal dibuka; belum diverifikasi. [2026-12-03] Laman daftar hibah dibuka; rincian tenggat dan kelayakan tiap dana: cek laman resmi (diiklankan di Anthropology Today).",
+   "verified": "2026-12-03"
   },
   {
    "id": "tifa",
