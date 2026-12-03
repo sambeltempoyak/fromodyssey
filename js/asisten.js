@@ -71,10 +71,16 @@ class Asisten {
     document.addEventListener('visibilitychange', () => { if (!document.hidden) this.kick(); });
     new ResizeObserver(() => this.kick()).observe(this.canvas);
 
+    this.loop = this.loop.bind(this); this.last = performance.now();
     this.load(who);
+    this.again = again; this.greeted = false;
+    window.addEventListener('fromodyssey:panggung', e => this.stageFor(e.detail && e.detail.el));
+    window.addEventListener('fromodyssey:panggung-ganti', e => this.emerge(e.detail && e.detail.refresh));
+    this.io = new IntersectionObserver(es => es.forEach(en => { this.stageVisible = en.intersectionRatio > 0.35; this.place(); }), { threshold: [0, 0.35, 0.7] });
     if (tucked) this.tuck(true, true);
-    else setTimeout(() => this.speak('greet', { again }), 900);
-    this.loop = this.loop.bind(this); this.last = performance.now(); this.kick();
+    const st = document.querySelector('.rimba-panggung');
+    if (st) this.stageFor(st); else this.greetSoon();
+    this.kick();
   }
 
   load(who) {
@@ -150,6 +156,30 @@ class Asisten {
     setTimeout(() => { if (!this.open) { this.el.classList.remove('big'); this.el.classList.add('small'); } }, 500);
   }
 
+  /* ---------- the painting stage: on the home page they come out of the painting, silently ---------- */
+  greetSoon() { if (this.greeted || this.tucked) return; this.greeted = true; setTimeout(() => this.speak('greet', { again: this.again }), 900); }
+  stageFor(el) {
+    if (this.stage) this.io.unobserve(this.stage);
+    this.stage = el || null; this.stageVisible = !!el;
+    if (el) this.io.observe(el);
+    this.place();
+  }
+  place() {
+    const want = this.stage && this.stageVisible && !this.tucked && document.body.contains(this.stage);
+    if (want && this.el.parentNode !== this.stage) {
+      this.close(); this.stage.append(this.el); this.el.classList.add('docked'); this.el.classList.remove('away'); this.emerge(); this.kick();
+    } else if (!want && this.el.parentNode !== document.body) {
+      this.close(); document.body.append(this.el); this.el.classList.remove('docked'); this.kick();
+      if (!this.stage) this.greetSoon();
+    }
+  }
+  emerge(refresh) {
+    if (!this.el.classList.contains('docked')) return;
+    if (refresh) { this.rig.poke(); this.rig.fidget(); return; }
+    const st = this.stage; st.classList.add('keluar'); this.el.classList.remove('muncul'); void this.el.offsetWidth; this.el.classList.add('muncul');
+    this.rig.enter(); this.rig.poke(0.8); clearTimeout(this.emT); this.emT = setTimeout(() => { st.classList.remove('keluar'); this.el.classList.remove('muncul'); }, 1500);
+  }
+
   /* ---------- interaction ---------- */
   tap() {
     this.lastInput = performance.now();
@@ -160,20 +190,21 @@ class Asisten {
     const next = this.who === 'ngunguk' ? 'cegu' : 'ngunguk';
     setPref({ who: next }); this.close();
     this.el.classList.add('leaving');
-    setTimeout(() => { this.el.classList.remove('leaving'); this.load(next); this.speak('greet', { swap: true }); }, 260);
+    setTimeout(() => { this.el.classList.remove('leaving'); this.load(next); if (this.el.classList.contains('docked')) this.emerge(); else this.speak('greet', { swap: true }); }, 260);
   }
   tuck(on, silent) {
     this.tucked = on; setPref({ tucked: on });
     this.el.hidden = on; this.peek.hidden = !on; document.body.classList.toggle('has-asisten', !on);
-    if (!on) { this.rig.enter(); this.kick(); if (!silent) this.speak('greet', { again: true }); }
+    if (!on) { this.place(); this.rig.enter(); this.kick(); if (!silent && !this.el.classList.contains('docked')) this.speak('greet', { again: true }); }
   }
   route(page) {
     const hide = HIDE_ON.includes(page);
     this.el.classList.toggle('away', hide);
     if (hide || this.tucked) return;
     this.kick();
+    if (page !== 'home') this.greetSoon();
     if (this.open) this.close();
-    if (PAGE_LINES.includes(page) && !this.saidPage.has(page)) {
+    if (PAGE_LINES.includes(page) && !this.saidPage.has(page) && this.greeted) {
       this.saidPage.add(page);
       clearTimeout(this.pageT); this.pageT = setTimeout(() => { if (location.hash.includes(page) && !this.open) this.speak('page', { page }); }, 1600);
     }

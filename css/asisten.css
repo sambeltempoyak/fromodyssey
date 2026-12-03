@@ -47,3 +47,15 @@ body.has-asisten main{padding-bottom:160px}
   body.has-asisten main{padding-bottom:calc(190px + env(safe-area-inset-bottom))}
 }
 @media (prefers-reduced-motion:reduce){.as-bubble{animation:none}.as-stage{transition:none}}
+/* keluar dari lukisan: di beranda asisten menempati .rimba-panggung (js/scene.js) */
+.asisten.docked{position:absolute;inset:0;right:auto;bottom:auto;width:100%;height:100%;display:block;z-index:4;--w:100%;--h:100%}
+.asisten.docked .as-body{width:100%;height:100%}
+.asisten.docked .as-stage{width:100%;height:100%;transition:none}
+.asisten.docked .as-shadow{bottom:2%}
+.asisten.docked .as-tuck{display:none}
+.asisten.docked .as-bubble{position:absolute;right:30%;bottom:78%;width:min(300px,72vw);max-width:none;margin:0;z-index:6}
+.asisten.docked .as-bubble::after{right:18px;bottom:-7px;transform:rotate(45deg)}
+.asisten.docked.muncul .as-stage{animation:as-keluar 1.1s cubic-bezier(.25,1.3,.45,1) both}
+@keyframes as-keluar{from{transform:translateY(105%)}to{transform:none}}
+.asisten.docked .as-tools{right:4px;top:4px}
+@media (prefers-reduced-motion:reduce){.asisten.docked.muncul .as-stage{animation:none}}

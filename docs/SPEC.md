@@ -125,21 +125,19 @@ drops deleted, adopts unknown files by classifying them from name/mime), and nev
 display-only.
 
 ### Home scene (js/scene.js + css/scene.css — owner: lead; shell builder only calls it)
+Since v1.5 (3 Dec 2026) the home is an **entry page**: the painting almost full screen, no hotspots, bubbles or speech.
 ```js
 import { mountScene } from './scene.js';
-const scene = mountScene(containerEl, {
-  name, energy,                       // 'low'|'normal'
-  opps: [{title, href, pr, verdict, deadlineText}],   // top few, may be []
-  newCount,                           // number of unseen opportunities
-  joke: () => string,                 // returns a fresh joke
-  lesson: {title, href} | null, reviewCount, streak,
-  deadlines: [{title, href, days}],   // tracker items due soon
-  paper: {title, href} | null,
-  onEnergy: (v) => {}, onSound: (on) => {}, sound: boolean,
-});   // returns { destroy() }
+const scene = mountScene(containerEl);   // returns { destroy() }; ctx argument is ignored now
 ```
-The scene is the hero of `#/home`; below it the shell renders ordinary cards (same information, accessible, for when
-the painting is skipped): "Langkah berikutnya", peluang teratas, pelajaran berikutnya, bacaan hari ini.
+- Two modes: `cat` (Ejak's watercolour, `assets/rimba.webp`, default on every visit) and `geo` (`js/rimba-geo.js`, animals react to taps; ↻ pokes them all).
+- It provides `.rimba-panggung` and announces it with `window` event `fromodyssey:panggung` `{detail:{el}}` (null on destroy); mode changes fire
+  `fromodyssey:panggung-ganti` `{detail:{mode, refresh}}`. `js/asisten.js` docks Ngunguk / Cegu there (they rise out of the painting) and stays silent on the home page.
+- Below it (`#home-isi`) the shell renders the ordinary cards: greeting, "Langkah berikutnya", peluang teratas, pelajaran berikutnya, bacaan hari ini.
+
+### Characters (lib/ngunguk-cegu — a COPY)
+Canonical source: private repo `sambeltempoyak/pawon`, `public/characters/ngunguk-cegu/` (pipeline `design/models/ngunguk-cegu/PROCESS.md`).
+Never edit the copy here; refresh it with `node tools/characters/release.mjs --sync <fromodyssey>/lib/ngunguk-cegu` from Pawon.
 
 ## Jokes (js/jokes.js — owner: shell builder). ~45 one-liners, Indonesian, anthropology humour first.
 Tone: teman antropolog yang jahil; never mean to communities; political jabs aim at power, policy and absurd

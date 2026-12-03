@@ -2,7 +2,9 @@
 
 Dua boneka, Dedek Ngunguk dan Kakak Cegu, sebagai pustaka web mandiri: desain karakter, "geometry nodes" (model dibangun dari persamaan), animasi berkepribadian, dan kalimat-kalimatnya. Dipakai fromodyssey sebagai asisten pojok (`js/asisten.js`), tapi tidak bergantung pada aplikasi itu, jadi bisa diambil untuk gim atau aplikasi lain.
 
-Tidak ada berkas 3D yang diunduh. Model dihitung di peramban dari ±60 resep kecil (elipsoid, tambalan kain, sulaman, tabung) dalam 10–50 ms. Total kode ±45 KB sebelum gzip; tanpa three.js, tanpa pustaka luar.
+**Satu sumber:** folder ini di repo privat `sambeltempoyak/pawon` (`public/characters/ngunguk-cegu/`). Salinan di aplikasi lain dibuat oleh `tools/characters/release.mjs` dan diberi `SOURCE.md`; jangan diedit di sana. Alur lengkap: `design/models/ngunguk-cegu/PROCESS.md` di Pawon. Versi, bobot dan biaya terukur ada di `manifest.json`.
+
+Dua versi di atas satu kerangka node yang sama: **matematika** (model dihitung di peramban dari ±60 resep kecil dalam 10–50 ms, tanpa unduhan model) dan **kualitas tinggi** (`hq/*.glb`, dibuat dari foto, 215–320 KB). Seluruh kode ±82 KB (±31 KB gzip); tanpa three.js, tanpa pustaka luar.
 
 | Berkas | Isi |
 |---|---|
@@ -10,6 +12,8 @@ Tidak ada berkas 3D yang diunduh. Model dihitung di peramban dari ±60 resep kec
 | `geo.js` | **Geometry nodes**: primitif `ellip`, `patch`, `stroke`, `tube`, `arc`, `stud`; deform (`pear`, `bum`, `crown`, `cheeks`, `boxy`, `pillow`, `cone`, `floor`); operasi seluruh karakter (`chibi`, `squashBelow`). |
 | `gl.js` | Perender WebGL ±150 baris: satu shader (warna per titik, cahaya langit/tanah, rim beludru untuk kesan kain, kilap untuk mata dan hidung). |
 | `rig.js` | Animasi prosedural + kepribadian: keadaan, berkedip, menoleh, melompat, gerak iseng (fidget), masuk panggung. |
+| `glb.js` | Memuat model kualitas tinggi (`hq/*.glb`) ke bentuk yang sama, jadi perender dan rig yang sama bisa dipakai. |
+| `manifest.json` | Versi + bobot terukur (unduhan, segitiga, draw call, memori GPU, waktu bangun). Ditulis oleh alat rilis. |
 | `lines.js` | Kalimat dan suara kedua karakter, fakta antropologi yang sudah dicek, templat konteks (peluang, tenggat, berkas, pelajaran, bacaan). |
 | `viewer.html` | Halaman uji: kedua karakter, semua keadaan dan gerak, penggeser kualitas. Buka `/lib/ngunguk-cegu/viewer.html`. |
 

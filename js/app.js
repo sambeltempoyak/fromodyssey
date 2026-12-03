@@ -107,7 +107,7 @@ function renderHome(el) {
 
   el.innerHTML = `
   <div id="scene"></div>
-  <div class="hello">
+  <div class="hello" id="home-isi">
     <div>
       <div class="eyebrow">${new Date().toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long' })}</div>
       <h1>${greeting()}${s.profile.name ? ', ' + esc(s.profile.name) : ''}.</h1>
@@ -151,15 +151,9 @@ function renderHome(el) {
       <div class="eyebrow">Bacaan hari ini</div>
       <div id="homePaper"><p class="muted">Mencari satu bacaan akses terbuka sesuai minatmu…</p></div>
     </section>
-    <section class="card joke">
-      <div class="joke-ico" aria-hidden="true">🦧</div>
-      <div style="flex:1"><div class="eyebrow">Senyum kecil hari ini</div><p id="joke" style="margin:0">${esc(jokeOfDay())}</p></div>
-      <button class="btn sm soft" id="jokeBtn" type="button">Satu lagi</button>
-    </section>
   </div>`;
 
   $('[data-theme-btn]', el).onclick = cycleTheme;
-  $('#jokeBtn', el).onclick = () => { $('#joke', el).textContent = randomJoke(); };
   const setEnergy = v => { if (S().energy === v) return; S().energy = v; save(); route(); };
   $$('[data-energy]', el).forEach(b => b.onclick = () => setEnergy(b.dataset.energy));
 

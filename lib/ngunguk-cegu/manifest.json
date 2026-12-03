@@ -1,0 +1,169 @@
+{
+  "name": "Ngunguk & Cegu",
+  "version": "1.0.0",
+  "updated": "2026-12-03",
+  "canonical": "sambeltempoyak/pawon · public/characters/ngunguk-cegu (edit here only; other apps get copies through tools/characters/release.mjs --sync)",
+  "files": {
+    "geo.js": {
+      "bytes": 21898,
+      "gzip": 8083,
+      "sha": "955a8695076f"
+    },
+    "characters.js": {
+      "bytes": 16871,
+      "gzip": 5026,
+      "sha": "a1a09461da19"
+    },
+    "gl.js": {
+      "bytes": 8425,
+      "gzip": 3526,
+      "sha": "1ae73aab4730"
+    },
+    "rig.js": {
+      "bytes": 14069,
+      "gzip": 5087,
+      "sha": "b7acfe04be63"
+    },
+    "lines.js": {
+      "bytes": 19501,
+      "gzip": 8331,
+      "sha": "aa091b12d543"
+    },
+    "glb.js": {
+      "bytes": 3637,
+      "gzip": 1784,
+      "sha": "93bb5cb225c8"
+    },
+    "viewer.html": {
+      "bytes": 4141,
+      "gzip": 2070,
+      "sha": "052697c69010"
+    },
+    "README.md": {
+      "bytes": 5282,
+      "gzip": 2730,
+      "sha": "3ab88d4b7f6a"
+    }
+  },
+  "code": {
+    "kb": 82.4,
+    "gzipKB": 31.1
+  },
+  "characters": {
+    "ngunguk": {
+      "nodes": [
+        "ngunguk",
+        "body",
+        "head",
+        "ear_L",
+        "ear_R",
+        "eye_L",
+        "eye_R_wink",
+        "eye_R_open",
+        "tongue",
+        "bow",
+        "tuft",
+        "arm_L",
+        "arm_R",
+        "leg_L",
+        "leg_R",
+        "tail"
+      ],
+      "parts": 40,
+      "procedural": {
+        "q0.5": {
+          "tris": 3417,
+          "verts": 2057,
+          "drawCalls": 15,
+          "buildMs": 13,
+          "gpuKB": 100.4
+        },
+        "q0.7": {
+          "tris": 5454,
+          "verts": 3191,
+          "drawCalls": 15,
+          "buildMs": 8,
+          "gpuKB": 156.6
+        },
+        "q1": {
+          "tris": 9662,
+          "verts": 5494,
+          "drawCalls": 15,
+          "buildMs": 7,
+          "gpuKB": 271.2
+        }
+      },
+      "hq": {
+        "file": "hq/ngunguk.glb",
+        "bytes": 325496,
+        "downloadKB": 317.9,
+        "gzipKB": 188.4,
+        "tris": 14830,
+        "verts": 7925,
+        "drawCalls": 15,
+        "gpuKB": 396.5,
+        "sha": "7b6987634fb2"
+      }
+    },
+    "cegu": {
+      "nodes": [
+        "cegu",
+        "body",
+        "face_top",
+        "eye_top_L",
+        "eye_top_R",
+        "eye_L",
+        "eye_R",
+        "mouth",
+        "tag",
+        "ear_L",
+        "ear_R",
+        "arm_L",
+        "arm_R",
+        "foot_L",
+        "foot_R",
+        "tail"
+      ],
+      "parts": 31,
+      "procedural": {
+        "q0.5": {
+          "tris": 2255,
+          "verts": 1308,
+          "drawCalls": 15,
+          "buildMs": 6,
+          "gpuKB": 64.3
+        },
+        "q0.7": {
+          "tris": 3829,
+          "verts": 2159,
+          "drawCalls": 15,
+          "buildMs": 5,
+          "gpuKB": 106.8
+        },
+        "q1": {
+          "tris": 6854,
+          "verts": 3765,
+          "drawCalls": 15,
+          "buildMs": 11,
+          "gpuKB": 187.2
+        }
+      },
+      "hq": {
+        "file": "hq/cegu.glb",
+        "bytes": 219732,
+        "downloadKB": 214.6,
+        "gzipKB": 127.7,
+        "tris": 9848,
+        "verts": 5163,
+        "drawCalls": 15,
+        "gpuKB": 259.4,
+        "sha": "8f8f7244b01f"
+      }
+    }
+  },
+  "cost": {
+    "note": "Measured by tools/characters/release.mjs. gpuKB = vertex + index memory on the GPU. Procedural = zero model download (only the code); HQ = one GLB per character.",
+    "phone": "procedural q0.5: one character ~2–3.5k triangles, ~16 draw calls, rendered in a ~120 px canvas at 24–60 fps; negligible next to a web page",
+    "desktop": "procedural q0.7–1.0 (3.5–10k triangles) or HQ GLB (10–14k triangles, 220–330 KB download, ~0.6 MB GPU memory): any integrated GPU from the last ~8 years draws either at 60 fps"
+  }
+}
