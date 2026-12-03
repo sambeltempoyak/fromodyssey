@@ -19,6 +19,11 @@ Situs statis (HTML/CSS/ES modules, tanpa build) di GitHub Pages. Pemelihara: Eja
 
 Data Berta ada di browser-nya (localStorage `fromodyssey.v1`) dan dicerminkan ke Drive (`99 Sistem/progress.json`).
 
+### Di mana folder Drive-nya (penting untuk pengembangan)
+- `ROOT_ID` di Apps Script mengarah ke sebuah folder di **shared drive Sokola** yang bisa dibuka Berta dan Ejak. Id folder itu sengaja tidak ditulis di repo publik; lihat konstanta `ROOT_ID` di proyek Apps Script.
+- Skrip membaca dan menulis berdasarkan **path di dalam folder itu** (mis. `99 Sistem/artifak.json`), bukan berdasarkan siapa pembuat berkasnya. Jadi berkas yang ditaruh atau diedit langsung di folder itu (oleh Berta, Ejak, atau Claude lewat konektor Google Drive) tetap terbaca oleh app.
+- Artinya, sesi Claude berikutnya boleh memperbarui data app (mis. `99 Sistem/artifak.json`) langsung lewat konektor Google Drive di folder `99 Sistem`, tanpa lewat app. Satu berkas per nama: kalau ada dua berkas bernama sama, `put` di skrip membuang yang lama ke sampah.
+
 ## Bagian 1 — GitHub Pages (sekali saja)
 1. Repo → **Settings → Pages → Build and deployment → Source: GitHub Actions**.
 2. Tab **Actions** → alur "Perbarui radar dan terbitkan" → **Run workflow**. Tunggu centang hijau.
@@ -62,7 +67,7 @@ Memindah, mengganti nama, atau menghapus berkas dan folder langsung di Google Dr
 
 ## Privasi
 - Repo publik: hanya fakta profesional di `config/profil.md`. Tidak ada email, foto, id folder, atau passcode.
-- Berkas Berta tersimpan di folder Drive milik Ejak, dan Ejak bisa membukanya. Aplikasi mengatakan ini kepada Berta sebelum unggahan pertama. Untuk catatan lapangan dan rekaman yang memuat data partisipan, pastikan ini sesuai dengan persetujuan dan etika risetnya; alternatifnya, pindahkan kepemilikan folder ke akun Berta dan deploy skrip dari akunnya.
+- Berkas Berta tersimpan di folder di shared drive Sokola; Ejak (dan siapa pun yang punya akses ke shared drive atau folder itu) bisa membukanya. Aplikasi mengatakan ini kepada Berta sebelum unggahan pertama. Untuk catatan lapangan dan rekaman yang memuat data partisipan, pastikan ini sesuai dengan persetujuan dan etika risetnya; alternatifnya, batasi akses folder itu, atau pindahkan ke drive Berta sendiri dan deploy skrip dari akunnya.
 - Semua penilaian otomatis menampilkan kalimat buktinya dan meminta untuk mengecek laman asli.
 
 ## Uji
