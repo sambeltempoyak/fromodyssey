@@ -34,7 +34,7 @@ export function asistenRoute(page) { if (A) A.route(page); }
 
 class Asisten {
   constructor(who, { again, tucked }) {
-    this.who = who; this.showId = 0; this.saidPage = new Set(); this.queue = Promise.resolve(); this.lastInput = performance.now(); this.open = false;
+    this.who = who; this.showId = 0; this.tapN = 0; this.saidPage = new Set(); this.queue = Promise.resolve(); this.lastInput = performance.now(); this.open = false;
     const el = this.el = document.createElement('div');
     el.className = 'asisten small'; el.setAttribute('role', 'complementary'); el.setAttribute('aria-label', 'Asisten');
     el.innerHTML = `
@@ -79,7 +79,8 @@ class Asisten {
     this.io = new IntersectionObserver(es => es.forEach(en => { this.stageVisible = en.intersectionRatio > 0.35; this.place(); }), { threshold: [0, 0.35, 0.7] });
     if (tucked) this.tuck(true, true);
     const st = document.querySelector('.rimba-panggung');
-    if (st) this.stageFor(st); else this.greetSoon();
+    if (st) this.stageFor(st);
+    this.greetSoon();   // greet from the very start, also when they first appear in the home painting
     this.kick();
   }
 
@@ -149,7 +150,7 @@ class Asisten {
       step();
     });
   }
-  armAutoClose() { clearTimeout(this.closeT); this.closeT = setTimeout(() => { if (this.el.matches(':hover') || this.el.contains(document.activeElement)) return this.armAutoClose(); this.close(); }, 22000); }
+  armAutoClose() { clearTimeout(this.closeT); this.closeT = setTimeout(() => { if (this.el.matches(':hover') || this.el.contains(document.activeElement)) return this.armAutoClose(); this.close(); }, 60000); }
   close() {
     clearTimeout(this.closeT); this.showId++; if (this.typeDone) this.typeDone(); this.open = false;
     this.$('.as-bubble').hidden = true;
@@ -157,7 +158,7 @@ class Asisten {
   }
 
   /* ---------- the painting stage: on the home page they come out of the painting, silently ---------- */
-  greetSoon() { if (this.greeted || this.tucked) return; this.greeted = true; setTimeout(() => this.speak('greet', { again: this.again }), 900); }
+  greetSoon() { if (this.greeted || this.tucked) return; this.greeted = true; setTimeout(() => this.speak('greet', { again: this.again }), this.stage ? 1400 : 900); }
   stageFor(el) {
     if (this.stage) this.io.unobserve(this.stage);
     this.stage = el || null; this.stageVisible = !!el;
@@ -184,7 +185,16 @@ class Asisten {
   tap() {
     this.lastInput = performance.now();
     this.rig.poke(); if (this.rig.state === 'sleep') this.rig.setState('idle');
-    this.speak('poke').then(() => new Promise(r => setTimeout(r, 700))).then(() => this.speak('tap'));
+    // one click = one bubble: a short reaction and one new line together, which then stays until the next click
+    // (no automatic second message). Rapid clicks only show the newest one.
+    const n = ++this.tapN;
+    this.showId++; if (this.typeDone) this.typeDone();
+    this.queue = this.queue.then(async () => {
+      if (n !== this.tapN || this.tucked) return;
+      const ctx = await this.ctx(), p = say(this.who, 'poke', ctx), l = say(this.who, 'tap', ctx);
+      if (n !== this.tapN) return;
+      await this.show({ ...l, text: `${p.text}\n${l.text}`, fidget: l.fidget || null });
+    }).catch(e => console.warn('asisten', e));
   }
   swap() {
     const next = this.who === 'ngunguk' ? 'cegu' : 'ngunguk';

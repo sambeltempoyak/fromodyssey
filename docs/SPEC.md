@@ -132,7 +132,7 @@ const scene = mountScene(containerEl);   // returns { destroy() }; ctx argument 
 ```
 - Two modes: `cat` (Ejak's watercolour, `assets/rimba.webp`, default on every visit) and `geo` (`js/rimba-geo.js`, animals react to taps; ↻ pokes them all).
 - It provides `.rimba-panggung` and announces it with `window` event `fromodyssey:panggung` `{detail:{el}}` (null on destroy); mode changes fire
-  `fromodyssey:panggung-ganti` `{detail:{mode, refresh}}`. `js/asisten.js` docks Ngunguk / Cegu there (they rise out of the painting) and stays silent on the home page.
+  `fromodyssey:panggung-ganti` `{detail:{mode, refresh}}`. `js/asisten.js` docks Ngunguk / Cegu there (they rise out of the painting) and they greet Berta from there right away.
 - Below it (`#home-isi`) the shell renders the ordinary cards: greeting, "Langkah berikutnya", peluang teratas, pelajaran berikutnya, bacaan hari ini.
 
 ### Characters (lib/ngunguk-cegu — a COPY)

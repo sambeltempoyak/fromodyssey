@@ -69,3 +69,8 @@ Sama dengan Cornelieur: jangan unggah zip-nya; jangan tambah workflow kedua; jan
 - **Asisten keluar dari lukisan:** adegan menyediakan `.rimba-panggung` (kanan bawah lukisan) dan mengumumkannya lewat event `fromodyssey:panggung`; `js/asisten.js` pindah ke sana dan muncul naik dari tepi lukisan, juga setiap ganti mode atau tukar karakter. Di beranda mereka diam (tidak menyapa); sapaan muncul saat Berta masuk ke halaman lain, atau kalau ia menyentuh mereka. Kalau lukisan digulir keluar layar, asisten kembali ke pojok.
 - **`lib/ngunguk-cegu/` sekarang salinan**: sumber tunggalnya di repo Pawon (`public/characters/ngunguk-cegu/`, alur di `design/models/ngunguk-cegu/PROCESS.md`). Jangan edit di sini; salin ulang dengan `node tools/characters/release.mjs --sync …` dari Pawon. Versi pustaka di `lib/ngunguk-cegu/manifest.json` (1.0.0). Baru: `glb.js` (memuat model kualitas tinggi tanpa three.js), `{call}` di kalimat.
 - Diuji di peramban tanpa kepala 390 dan 1280 px: tanpa galat, tanpa gulir menyamping; ganti mode, ↻, sentuh asisten di lukisan, gulir keluar, pindah ke Peluang (sapaan muncul).
+
+## 2026-12-03 · v1.5.1 · Asisten menyapa sejak awal; satu klik = satu gelembung
+- Ngunguk/Cegu menyapa Berta langsung saat aplikasi dibuka, juga di beranda (gelembung di atas mereka di dalam lukisan).
+- Klik pada karakter: satu gelembung berisi reaksi singkat ("Hihi, geli!") + satu kalimat baru, lalu **diam di situ** sampai klik berikutnya (tidak ada pesan kedua otomatis). Klik beruntun hanya menampilkan yang terakhir. Gelembung menutup sendiri setelah 60 detik tanpa disentuh (dulu 22).
+- Perubahan ini milik aplikasi (`js/asisten.js`), bukan pustaka karakter: tidak perlu lewat Pawon.
