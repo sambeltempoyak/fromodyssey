@@ -15,6 +15,7 @@ Dua versi di atas satu kerangka node yang sama: **matematika** (model dihitung d
 | `glb.js` | Memuat model kualitas tinggi (`hq/*.glb`) ke bentuk yang sama, jadi perender dan rig yang sama bisa dipakai. |
 | `manifest.json` | Versi + bobot terukur (unduhan, segitiga, draw call, memori GPU, waktu bangun). Ditulis oleh alat rilis. |
 | `lines.js` | Kalimat dan suara kedua karakter, fakta antropologi yang sudah dicek, templat konteks (peluang, tenggat, berkas, pelajaran, bacaan). |
+| `coach.js` | **Protokol mengajar** (1.2): tiap momen pelajaran (`l_start`, `l_right`, `l_streak`, `l_wrong`, `l_reflect`, `l_done`, `l_perfect`) → kalimat, gerak, dan ukuran panggung (`small`, `pop`, `stage` = layar penuh sebentar). Sama untuk semua aplikasi dan karakter baru. |
 | `viewer.html` | Halaman uji: kedua karakter, semua keadaan dan gerak, penggeser kualitas. Buka `/lib/ngunguk-cegu/viewer.html`. |
 
 ## Desain karakter
@@ -56,3 +57,12 @@ rig.say(line.text);                                    // mulut bergerak selama 
 - Proporsi mengikuti model foto v7 (25 Nov 2026), disederhanakan menjadi persamaan murni. Ekor Ngunguk dan posisi lengan Cegu masih tebakan (tidak terlihat di foto).
 - Pegas animasi diredam dekat kritis (ζ≈0,7); gemetar saat berganti keadaan pada rig v1 sudah hilang.
 - Wajah tudung Cegu ada di bagian atas bantal, jadi dari depan matanya hanya terlihat bila kamera agak dari atas (asisten memakai `pitch` 0,14).
+
+## Jadi teman belajar (coach) di aplikasi lain
+
+1. Aplikasi mengirim satu event per momen pelajaran: `{ kind, title, n, score }` (lihat `coach.js`).
+2. `coachBeat(who, kind, ctx)` mengembalikan `{ line, quiet, size, ms, celebrateMs }`. `line.fidget` dijalankan di rig, `line.text` di gelembung.
+3. Aplikasi hanya mengatur tempat: `small` di pojok, `pop` membesar sebentar di tempat, `stage` mengambil seluruh layar selama `celebrateMs`
+   lalu kembali ke pojok. Contoh lengkap: fromodyssey `js/asisten.js` (`coachSay`) dan `css/asisten.css` (`.asisten.stage`, `.asisten.pop`).
+4. Karakter baru: tambahkan presetnya di `rig.js` (PERSONA, termasuk gerak `cheer`, `shake`, `clap`, `dance`) dan blok `teach` di `lines.js`.
+   `coach.js` tidak perlu diubah.

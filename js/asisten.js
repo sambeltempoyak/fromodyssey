@@ -6,6 +6,7 @@ import { CHARACTERS } from '../lib/ngunguk-cegu/characters.js';
 import { PlushView } from '../lib/ngunguk-cegu/gl.js';
 import { Rig } from '../lib/ngunguk-cegu/rig.js';
 import { say, WHO } from '../lib/ngunguk-cegu/lines.js';
+import { coachBeat } from '../lib/ngunguk-cegu/coach.js';
 import { S, today, daysLeft, esc } from './util.js';
 import { topOpportunities, newCount } from './radar.js';
 import { nextLesson } from './learn.js';
@@ -130,14 +131,29 @@ class Asisten {
     if (this.tucked || !this.el.classList.contains('coach') || !d.kind) return;
     this.lastInput = performance.now(); if (this.rig.state === 'sleep') this.rig.setState('idle');
     if (d.kind === 'l_start') { if (this.startedFor === location.hash) return; this.startedFor = location.hash; }
-    const line = say(this.who, d.kind, { title: d.title, n: d.n, score: d.score });
-    if (!line) return;
-    // tidak setiap jawaban benar perlu kata-kata: kadang cukup gerak (seperti Duo)
-    const quiet = d.kind === 'l_right' && Math.random() < 0.55;
-    if (quiet) { if (line.fidget) this.rig.fidget(line.fidget); this.rig.setState('happy'); clearTimeout(this.moodT); this.moodT = setTimeout(() => this.rig.state === 'happy' && this.rig.setState('idle'), 1800); this.kick(); return; }
+    // aturannya dari pustaka (lib/ngunguk-cegu/coach.js): kalimat, gerak, ukuran panggung (small | pop | stage) dan lamanya
+    const beat = coachBeat(this.who, d.kind, { title: d.title, n: d.n, score: d.score }, { reducedMotion: reduced() });
+    if (!beat) return;
+    this.grow(beat.size, beat.celebrateMs);
+    if (beat.quiet) { const l = beat.line; if (l.fidget) this.rig.fidget(l.fidget); this.rig.setState('happy'); clearTimeout(this.moodT); this.moodT = setTimeout(() => this.rig.state === 'happy' && this.rig.setState('idle'), 1800); this.kick(); return; }
     this.showId++; if (this.typeDone) this.typeDone();
-    const long = d.kind === 'l_start' || d.kind === 'l_done' || d.kind === 'l_perfect';
-    this.show({ ...line, actions: [], coach: true, ms: long ? 7000 : 3600 });
+    this.show({ ...beat.line, actions: [], coach: true, ms: beat.ms });
+  }
+  /* pop: membesar sebentar di tempat; stage: mengambil seluruh layar untuk merayakan, lalu kembali ke pojok */
+  grow(size, ms) {
+    clearTimeout(this.growT); this.el.classList.remove('pop', 'stage'); this.confetti?.remove(); this.confetti = null;
+    if (size !== 'pop' && size !== 'stage') return;
+    this.el.classList.add(size);
+    if (size === 'stage') {
+      const c = this.confetti = document.createElement('div'); c.className = 'as-confetti'; c.setAttribute('aria-hidden', 'true');
+      const cols = ['#2f8f83', '#d9a441', '#c2577a', '#6a9a4b', '#4f7cac', '#e7c68a'];
+      for (let i = 0; i < 26; i++) { const p = document.createElement('i'); p.style.left = (Math.random() * 100).toFixed(1) + '%'; p.style.background = cols[i % cols.length];
+        p.style.animationDelay = (Math.random() * 0.6).toFixed(2) + 's'; p.style.animationDuration = (1.6 + Math.random() * 1.2).toFixed(2) + 's'; p.style.setProperty('--r', (Math.random() * 720 - 360).toFixed(0) + 'deg'); c.append(p); }
+      this.el.prepend(c);
+      const end = () => this.grow('small'); this.el.addEventListener('click', end, { once: true });
+    }
+    this.kick();
+    this.growT = setTimeout(() => this.grow('small'), ms || 1200);
   }
 
   async show(line) {
@@ -229,6 +245,7 @@ class Asisten {
     const hide = HIDE_ON.includes(page), coach = COACH_ON.includes(page);
     this.el.classList.toggle('away', hide);
     this.el.classList.toggle('coach', coach); document.body.classList.toggle('lesson-coach', coach && !this.tucked);
+    if (!coach && this.growT) this.grow('small');
     if (hide || this.tucked) return;
     this.kick();
     if (coach) {

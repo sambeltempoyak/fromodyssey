@@ -1,6 +1,6 @@
 {
   "name": "Ngunguk & Cegu",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "updated": "2026-12-04",
   "canonical": "sambeltempoyak/pawon · public/characters/ngunguk-cegu (edit here only; other apps get copies through tools/characters/release.mjs --sync)",
   "files": {
@@ -34,20 +34,25 @@
       "gzip": 1784,
       "sha": "93bb5cb225c8"
     },
+    "coach.js": {
+      "bytes": 2152,
+      "gzip": 1052,
+      "sha": "bd3d62c20268"
+    },
     "viewer.html": {
       "bytes": 4213,
       "gzip": 2083,
       "sha": "689cdcb15348"
     },
     "README.md": {
-      "bytes": 5282,
-      "gzip": 2730,
-      "sha": "3ab88d4b7f6a"
+      "bytes": 6320,
+      "gzip": 3199,
+      "sha": "5f9986ead96d"
     }
   },
   "code": {
-    "kb": 86.7,
-    "gzipKB": 32.5
+    "kb": 88.8,
+    "gzipKB": 33.5
   },
   "characters": {
     "ngunguk": {
@@ -75,14 +80,14 @@
           "tris": 3417,
           "verts": 2057,
           "drawCalls": 15,
-          "buildMs": 13,
+          "buildMs": 16,
           "gpuKB": 100.4
         },
         "q0.7": {
           "tris": 5454,
           "verts": 3191,
           "drawCalls": 15,
-          "buildMs": 9,
+          "buildMs": 13,
           "gpuKB": 156.6
         },
         "q1": {
@@ -130,21 +135,21 @@
           "tris": 2255,
           "verts": 1308,
           "drawCalls": 15,
-          "buildMs": 8,
+          "buildMs": 4,
           "gpuKB": 64.3
         },
         "q0.7": {
           "tris": 3829,
           "verts": 2159,
           "drawCalls": 15,
-          "buildMs": 7,
+          "buildMs": 6,
           "gpuKB": 106.8
         },
         "q1": {
           "tris": 6854,
           "verts": 3765,
           "drawCalls": 15,
-          "buildMs": 13,
+          "buildMs": 16,
           "gpuKB": 187.2
         }
       },
