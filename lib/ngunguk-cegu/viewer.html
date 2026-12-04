@@ -30,14 +30,14 @@
 import { buildGraph } from './geo.js';
 import { CHARACTERS } from './characters.js';
 import { PlushView } from './gl.js';
-import { Rig, RIG_STATES, PERSONA } from './rig.js';
+import { Rig, RIG_STATES, PERSONA, MOVES } from './rig.js';
 
 const views = [];
 function mount(kind, q) {
   const fig = document.createElement('figure');
   fig.innerHTML = `<canvas></canvas><b>${kind === 'cegu' ? 'Kakak Cegu' : 'Dedek Ngunguk'}</b> <small class="tri"></small>
     <div class="row">${RIG_STATES.map(s => `<button class="soft" data-s="${s}">${s}</button>`).join('')}</div>
-    <div class="row">${PERSONA[kind].fidgets.map(f => `<button data-f="${f}">${f}</button>`).join('')}<button data-say>bicara</button></div>`;
+    <div class="row">${PERSONA[kind].fidgets.map(f => `<button data-f="${f}">${f}</button>`).join('')}${MOVES.map(f => `<button data-f="${f}">${f}</button>`).join('')}<button data-say>bicara</button></div>`;
   document.getElementById('stage').append(fig);
   const canvas = fig.querySelector('canvas'), view = new PlushView(canvas), rig = new Rig(kind, { autoFidget: !location.search.includes('still') });
   const t0 = performance.now(), model = buildGraph(CHARACTERS[kind], { quality: q });

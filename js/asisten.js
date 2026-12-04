@@ -17,7 +17,8 @@ const setPref = p => { try { localStorage.setItem(KEY, JSON.stringify({ ...pref(
 const reduced = () => !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
 const phone = () => !!(window.matchMedia && matchMedia('(max-width: 820px)').matches);
 const PAGE_LINES = ['radar', 'files', 'read', 'learn', 'kanvas', 'settings'];
-const HIDE_ON = ['lesson'];
+const HIDE_ON = [];
+const COACH_ON = ['lesson'];   // v1.6: di pemutar pelajaran mereka jadi teman belajar (seperti burung hantu Duolingo)
 
 let A = null;     // the single widget instance
 
@@ -76,6 +77,7 @@ class Asisten {
     this.again = again; this.greeted = false;
     window.addEventListener('fromodyssey:panggung', e => this.stageFor(e.detail && e.detail.el));
     window.addEventListener('fromodyssey:panggung-ganti', e => this.emerge(e.detail && e.detail.refresh));
+    window.addEventListener('fromodyssey:pelajaran', e => this.coachSay(e.detail || {}));
     this.io = new IntersectionObserver(es => es.forEach(en => { this.stageVisible = en.intersectionRatio > 0.35; this.place(); }), { threshold: [0, 0.35, 0.7] });
     if (tucked) this.tuck(true, true);
     const st = document.querySelector('.rimba-panggung');
@@ -123,6 +125,21 @@ class Asisten {
     return this.queue;
   }
 
+  /* ---------- teman belajar: reaksi singkat di pemutar pelajaran ---------- */
+  coachSay(d) {
+    if (this.tucked || !this.el.classList.contains('coach') || !d.kind) return;
+    this.lastInput = performance.now(); if (this.rig.state === 'sleep') this.rig.setState('idle');
+    if (d.kind === 'l_start') { if (this.startedFor === location.hash) return; this.startedFor = location.hash; }
+    const line = say(this.who, d.kind, { title: d.title, n: d.n, score: d.score });
+    if (!line) return;
+    // tidak setiap jawaban benar perlu kata-kata: kadang cukup gerak (seperti Duo)
+    const quiet = d.kind === 'l_right' && Math.random() < 0.55;
+    if (quiet) { if (line.fidget) this.rig.fidget(line.fidget); this.rig.setState('happy'); clearTimeout(this.moodT); this.moodT = setTimeout(() => this.rig.state === 'happy' && this.rig.setState('idle'), 1800); this.kick(); return; }
+    this.showId++; if (this.typeDone) this.typeDone();
+    const long = d.kind === 'l_start' || d.kind === 'l_done' || d.kind === 'l_perfect';
+    this.show({ ...line, actions: [], coach: true, ms: long ? 7000 : 3600 });
+  }
+
   async show(line) {
     const id = ++this.showId, b = this.$('.as-bubble'), tx = this.$('.as-text'), as = this.$('.as-aside'), acts = this.$('.as-acts');
     this.open = true; b.hidden = false; this.el.classList.remove('small'); this.el.classList.add('big'); this.kick();
@@ -137,6 +154,7 @@ class Asisten {
       await new Promise(res => setTimeout(res, 350)); if (id !== this.showId) return;
       as.hidden = false; r.fidget('whisper'); r.say(line.aside, { speaker: 'top' }); await this.type(as, line.aside); if (id !== this.showId) return;
     }
+    if (line.coach) { clearTimeout(this.closeT); this.closeT = setTimeout(() => { if (id === this.showId) this.close(); }, line.ms || 3600); return; }
     const list = [...(line.actions || []), { label: 'Apa lagi?', act: 'tap' }];
     acts.innerHTML = list.map(a => a.href ? `<button type="button" class="as-act" data-href="${esc(a.href)}">${esc(a.label)}</button>` : `<button type="button" class="as-act soft" data-act="${esc(a.act)}">${esc(a.label)}</button>`).join('');
     this.armAutoClose();
@@ -208,10 +226,17 @@ class Asisten {
     if (!on) { this.place(); this.rig.enter(); this.kick(); if (!silent && !this.el.classList.contains('docked')) this.speak('greet', { again: true }); }
   }
   route(page) {
-    const hide = HIDE_ON.includes(page);
+    const hide = HIDE_ON.includes(page), coach = COACH_ON.includes(page);
     this.el.classList.toggle('away', hide);
+    this.el.classList.toggle('coach', coach); document.body.classList.toggle('lesson-coach', coach && !this.tucked);
     if (hide || this.tucked) return;
     this.kick();
+    if (coach) {
+      if (this.open) this.close();
+      // dibuka langsung ke pelajaran: asisten dimuat belakangan, jadi sapaan mulai dibuat di sini
+      clearTimeout(this.startT); this.startT = setTimeout(() => { const t = document.querySelector('.lesson-title'); if (t && location.hash.startsWith('#/lesson')) this.coachSay({ kind: 'l_start', title: t.textContent.trim() }); }, 900);
+      return;
+    }   // di pelajaran: tidak menyapa, tidak ada kiat halaman; hanya reaksi
     if (page !== 'home') this.greetSoon();
     if (this.open) this.close();
     if (PAGE_LINES.includes(page) && !this.saidPage.has(page) && this.greeted) {

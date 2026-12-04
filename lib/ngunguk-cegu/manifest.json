@@ -1,7 +1,7 @@
 {
   "name": "Ngunguk & Cegu",
-  "version": "1.0.0",
-  "updated": "2026-12-03",
+  "version": "1.1.0",
+  "updated": "2026-12-04",
   "canonical": "sambeltempoyak/pawon · public/characters/ngunguk-cegu (edit here only; other apps get copies through tools/characters/release.mjs --sync)",
   "files": {
     "geo.js": {
@@ -20,14 +20,14 @@
       "sha": "1ae73aab4730"
     },
     "rig.js": {
-      "bytes": 14069,
-      "gzip": 5087,
-      "sha": "b7acfe04be63"
+      "bytes": 15391,
+      "gzip": 5441,
+      "sha": "05d0a4fe6b5b"
     },
     "lines.js": {
-      "bytes": 19501,
-      "gzip": 8331,
-      "sha": "aa091b12d543"
+      "bytes": 22560,
+      "gzip": 9429,
+      "sha": "069105193918"
     },
     "glb.js": {
       "bytes": 3637,
@@ -35,9 +35,9 @@
       "sha": "93bb5cb225c8"
     },
     "viewer.html": {
-      "bytes": 4141,
-      "gzip": 2070,
-      "sha": "052697c69010"
+      "bytes": 4213,
+      "gzip": 2083,
+      "sha": "689cdcb15348"
     },
     "README.md": {
       "bytes": 5282,
@@ -46,8 +46,8 @@
     }
   },
   "code": {
-    "kb": 82.4,
-    "gzipKB": 31.1
+    "kb": 86.7,
+    "gzipKB": 32.5
   },
   "characters": {
     "ngunguk": {
@@ -82,14 +82,14 @@
           "tris": 5454,
           "verts": 3191,
           "drawCalls": 15,
-          "buildMs": 8,
+          "buildMs": 9,
           "gpuKB": 156.6
         },
         "q1": {
           "tris": 9662,
           "verts": 5494,
           "drawCalls": 15,
-          "buildMs": 7,
+          "buildMs": 11,
           "gpuKB": 271.2
         }
       },
@@ -130,21 +130,21 @@
           "tris": 2255,
           "verts": 1308,
           "drawCalls": 15,
-          "buildMs": 6,
+          "buildMs": 8,
           "gpuKB": 64.3
         },
         "q0.7": {
           "tris": 3829,
           "verts": 2159,
           "drawCalls": 15,
-          "buildMs": 5,
+          "buildMs": 7,
           "gpuKB": 106.8
         },
         "q1": {
           "tris": 6854,
           "verts": 3765,
           "drawCalls": 15,
-          "buildMs": 11,
+          "buildMs": 13,
           "gpuKB": 187.2
         }
       },

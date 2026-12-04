@@ -74,3 +74,9 @@ Sama dengan Cornelieur: jangan unggah zip-nya; jangan tambah workflow kedua; jan
 - Ngunguk/Cegu menyapa Berta langsung saat aplikasi dibuka, juga di beranda (gelembung di atas mereka di dalam lukisan).
 - Klik pada karakter: satu gelembung berisi reaksi singkat ("Hihi, geli!") + satu kalimat baru, lalu **diam di situ** sampai klik berikutnya (tidak ada pesan kedua otomatis). Klik beruntun hanya menampilkan yang terakhir. Gelembung menutup sendiri setelah 60 detik tanpa disentuh (dulu 22).
 - Perubahan ini milik aplikasi (`js/asisten.js`), bukan pustaka karakter: tidak perlu lewat Pawon.
+
+## 2026-12-04 · v1.6 · Ngunguk & Cegu jadi teman belajar
+- Di pemutar pelajaran (`#/lesson/…`) asisten tidak lagi disembunyikan: ia menjadi **teman belajar**, seperti burung hantu Duolingo atau tokoh garis di Belajar Bahasa Laboya. Menyapa saat pelajaran dimulai, bereaksi tiap jawaban (benar: sorak, kadang cukup gerak tanpa kata; meleset: geleng kepala dan kalimat yang menenangkan), merayakan tiap tiga jawaban benar beruntun, diam menemani saat refleksi, dan menari saat pelajaran selesai (100%: gerak khusus).
+- `js/learn.js` mengirim event `fromodyssey:pelajaran` `{kind: l_start|l_right|l_streak|l_wrong|l_reflect|l_done|l_perfect, title, n, score}`; `js/asisten.js` (`coachSay`) menampilkannya sebagai gelembung pendek tanpa tombol yang menutup sendiri (3,6 detik; 7 detik untuk mulai/selesai). Di pelajaran tidak ada sapaan biasa atau kiat halaman. CSS: `.asisten.coach`.
+- Pustaka karakter naik ke **1.1.0** (dari Pawon): gerak baru `cheer`, `shake`, `clap`, `dance` (`MOVES` di `rig.js`, tidak dipilih acak) dan kalimat mengajar `teach` di `lines.js` untuk kedua suara. Salinan disinkronkan dengan alat rilis; jangan diedit di sini.
+- Diuji di peramban tanpa kepala 390 dan 1280 px dengan WebGL perangkat lunak: satu pelajaran dimainkan sampai selesai, tanpa galat, tanpa gulir menyamping. Belum diuji di HP sungguhan (fps saat reaksi beruntun).

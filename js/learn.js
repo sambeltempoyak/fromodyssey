@@ -4,6 +4,8 @@ import { UNITS, ALL_LESSONS } from './lessons.js';
 import { randomJoke } from './jokes.js';
 
 const GRADED = new Set(['mcq', 'fill', 'order']);
+// Ngunguk/Cegu menemani pelajaran (js/asisten.js mendengarkan): mulai, benar, beruntun, meleset, refleksi, selesai.
+const coach = (kind, extra = {}) => { try { window.dispatchEvent(new CustomEvent('fromodyssey:pelajaran', { detail: { kind, ...extra } })); } catch (_) {} };
 const noteKey = (lessonId, i) => `${lessonId}:${i}`;
 
 /* ---------------- progress helpers ---------------- */
@@ -146,7 +148,7 @@ export async function renderLesson(el, id) {
 
   const queue = lesson.steps.map((_, i) => i);
   const firstTry = {}; const retried = new Set();
-  let pos = 0;
+  let pos = 0, streak = 0, reflected = false;
   const questions = lesson.steps.filter(s => GRADED.has(s.t)).length;
 
   el.innerHTML = `<div class="lesson">
@@ -156,6 +158,7 @@ export async function renderLesson(el, id) {
     <div class="lesson-foot"><button class="btn ghost" id="skipBtn" type="button">Lewati</button><button class="btn big" id="mainBtn" type="button">Lanjut</button></div>
   </div>`;
   const box = $('#stepBox', el), main = $('#mainBtn', el), skip = $('#skipBtn', el);
+  coach('l_start', { title: lesson.title });
 
   const finish = () => {
     const correct = Object.values(firstTry).filter(Boolean).length;
@@ -172,6 +175,7 @@ export async function renderLesson(el, id) {
     }
     save();
     window.dispatchEvent(new Event('fromodyssey:stats'));
+    coach(questions && pct === 100 ? 'l_perfect' : 'l_done', { title: lesson.title, score: pct });
     const nl = nextLesson();
     el.innerHTML = `<div class="lesson"><div class="card celebrate leaf">
       <div class="big" aria-hidden="true">${pct >= 80 ? '🌺' : pct >= 50 ? '🌱' : '🐢'}</div>
@@ -193,6 +197,10 @@ export async function renderLesson(el, id) {
     box.innerHTML = '';
     const step = document.createElement('div'); step.className = 'step'; box.appendChild(step);
     const done = (ok) => {
+      if (GRADED.has(st.t)) {
+        if (ok) { streak++; coach(streak >= 3 && streak % 3 === 0 ? 'l_streak' : 'l_right', { n: streak }); }
+        else { streak = 0; coach('l_wrong'); }
+      }
       if (GRADED.has(st.t) && !(i in firstTry)) firstTry[i] = ok;
       if (isReview && ok && st._ref) { S().review = S().review.filter(r => !(r.lesson === st._ref.lesson && r.idx === st._ref.idx)); save(); }
       if (!ok && GRADED.has(st.t) && !retried.has(i)) { retried.add(i); queue.push(i); }
@@ -202,6 +210,7 @@ export async function renderLesson(el, id) {
     skip.onclick = () => { if (GRADED.has(st.t) && !(i in firstTry)) firstTry[i] = false; pos++; show(); };
     const fn = STEP[st.t];
     if (!fn) { step.innerHTML = `<div class="notice">Jenis langkah “${esc(st.t)}” belum dikenal. Lewati saja.</div>`; main.textContent = 'Lanjut'; main.disabled = false; main.onclick = () => { pos++; show(); }; return; }
+    if (st.t === 'reflect' && !reflected) { reflected = true; coach('l_reflect'); }
     const ref = st._ref ? st._ref : { lesson: lesson.id, idx: i };
     fn(step, st, main, done, ref, { pos, next: () => { pos++; show(); } });
   };

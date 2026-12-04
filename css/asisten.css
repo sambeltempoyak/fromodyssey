@@ -59,3 +59,10 @@ body.has-asisten main{padding-bottom:160px}
 @keyframes as-keluar{from{transform:translateY(105%)}to{transform:none}}
 .asisten.docked .as-tools{right:4px;top:4px}
 @media (prefers-reduced-motion:reduce){.asisten.docked.muncul .as-stage{animation:none}}
+
+/* v1.6 teman belajar: di pemutar pelajaran, gelembung pendek tanpa tombol, tidak menutupi jawaban */
+.asisten.coach .as-bubble{max-width:min(260px,calc(100vw - var(--w) - 40px));padding:10px 12px}
+.asisten.coach .as-x,.asisten.coach .as-acts{display:none}
+.asisten.coach .as-name{margin-right:0}
+.asisten.coach.big{--w:132px;--h:152px}
+@media (max-width:820px){.asisten.coach.big{--w:96px;--h:112px}.asisten.coach .as-text{font-size:13.5px}}
