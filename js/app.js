@@ -243,6 +243,10 @@ function renderSettings(el) {
       <p class="muted" style="margin-top:0">Mode malam lebih ramah mata saat membaca di malam hari.</p>
       <div class="seg" id="themeSeg" role="group" aria-label="Tema">${[['auto', '🌗 Ikut HP'], ['light', '☀️ Terang'], ['dark', '🌙 Malam']].map(([v, l]) => `<button type="button" data-v="${v}" class="${themePref() === v ? 'on' : ''}" aria-pressed="${themePref() === v}">${l}</button>`).join('')}</div>
     </section>
+    <section class="card" id="appCard">
+      <h2>Pasang sebagai aplikasi</h2>
+      <div id="appBody"></div>
+    </section>
     <section class="card">
       <h2>Cadangan &amp; pindah perangkat</h2>
       <p class="muted">Unduh cadangan sesekali, lalu muat di laptop atau HP lain.</p>
@@ -264,6 +268,8 @@ function renderSettings(el) {
     $$('#themeSeg button').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); });
     toast(THEME_MSG[b.dataset.v]);
   });
+
+  appCard();
 
   /* profile */
   $('#saveProfile').onclick = () => {
@@ -334,6 +340,32 @@ function renderSettings(el) {
     } catch (_) { toast('Berkas itu bukan cadangan fromodyssey'); }
   };
   $('#reset').onclick = () => { if (confirm('Hapus semua data fromodyssey di browser ini?')) { resetState(); toast('Sudah bersih, mulai lagi pelan-pelan'); route(); } };
+}
+
+/* ---- Aplikasi terpasang (PWA): service worker + kartu "Pasang sebagai aplikasi" di Aku ---- */
+let installEvt = null;
+const isInstalled = () => navigator.standalone === true ||
+  (!!window.matchMedia && ['standalone', 'window-controls-overlay', 'minimal-ui', 'fullscreen'].some(m => matchMedia('(display-mode: ' + m + ')').matches));
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; appCard(); });
+window.addEventListener('appinstalled', () => { installEvt = null; toast('fromodyssey sudah ada di layar utama 🌿'); appCard(); });
+if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(() => {}));
+}
+function appCard() {
+  const box = document.getElementById('appBody'); if (!box) return;
+  const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  if (isInstalled()) {
+    box.innerHTML = `<p class="muted" style="margin-top:0">Kamu sedang di versi aplikasi ✓ Halaman yang pernah dibuka tetap bisa dibaca tanpa internet; peluang baru dan Drive tetap butuh sambungan.</p>`;
+  } else if (installEvt) {
+    box.innerHTML = `<p class="muted" style="margin-top:0">Taruh fromodyssey di layar utama: terbuka layar penuh seperti aplikasi, dan halaman yang pernah dibuka tetap bisa dibaca tanpa internet.</p>
+      <button class="btn" id="appInstall" type="button">Pasang fromodyssey</button>`;
+    box.querySelector('#appInstall').onclick = async () => { const e = installEvt; installEvt = null; e.prompt(); try { await e.userChoice; } catch (_) {} appCard(); };
+  } else if (ios) {
+    box.innerHTML = `<p class="muted" style="margin-top:0">Di iPhone: buka di Safari, ketuk <b>Bagikan</b> (kotak dengan panah), lalu <b>Tambah ke Layar Utama</b>. Buka fromodyssey dari ikon barunya.</p>
+      <p class="muted" style="font-size:13.5px">Aplikasinya punya penyimpanan sendiri, terpisah dari Safari, jadi masuk sekali lagi di dalamnya. Kemajuanmu kembali dari Drive.</p>`;
+  } else {
+    box.innerHTML = `<p class="muted" style="margin-top:0">Di Chrome atau Edge, pakai ikon pasang di ujung kanan bilah alamat (atau menu → <b>Pasang fromodyssey</b>). Di iPhone: Safari → Bagikan → Tambah ke Layar Utama.</p>`;
+  }
 }
 
 route();
