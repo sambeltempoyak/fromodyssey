@@ -13,7 +13,7 @@ export function renderNgobrol(app) {
   const el = document.createElement('div');
   app.append(el);
   let ui = null, gone = false;
-  mountNgobrol(el, { api, call: (S().profile && S().profile.name) || 'Berta', storeKey: 'fromodyssey.ngobrol' })
+  mountNgobrol(el, { api, call: (S().profile && S().profile.name) || 'Berta', storeKey: 'fromodyssey.ngobrol', signInHref: '#/settings', signInLabel: 'di halaman Aku, Masuk dengan Google' })
     .then(u => { if (gone) u.destroy(); else ui = u; })
     .catch(e => { console.error(e); el.innerHTML = `<div class="card"><h2>Ngobrol belum bisa dibuka</h2><p class="muted">${String(e.message || e)}</p></div>`; });
   return { destroy() { gone = true; if (ui) ui.destroy(); } };
