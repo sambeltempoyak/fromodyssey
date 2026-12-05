@@ -60,5 +60,12 @@
 .ngb-bond{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.ngb-bond .ngb-bar{width:120px}
 .ngb-intro{margin:0;padding:10px 12px;border-radius:12px;background:var(--buih,#DDF0EA);font-size:.9rem}
 .ngb-game{padding:10px;border-radius:14px;background:var(--ngb-card);border:1px solid var(--ngb-line)}
+.ngb-typing{display:flex;align-items:center;gap:8px;flex-wrap:wrap;color:var(--ngb-muted)}
+.ngb-typing b{display:inline;margin-right:2px}.ngb-typing-t{font-size:.85rem}
+.ngb-dots{display:inline-flex;gap:4px;align-items:center;vertical-align:middle}
+.ngb-dots i{width:7px;height:7px;border-radius:50%;background:var(--ngb-pri);opacity:.35;animation:ngb-dot 1.2s infinite ease-in-out}
+.ngb-dots i:nth-child(2){animation-delay:.18s}.ngb-dots i:nth-child(3){animation-delay:.36s}
+.ngb-say .ngb-dots{padding:2px 0}
+@keyframes ngb-dot{0%,80%,100%{opacity:.25;transform:translateY(0)}40%{opacity:1;transform:translateY(-3px)}}
 @media (max-width:620px){.ngb-canvas{height:min(34vh,250px)}.ngb-say{font-size:.82rem;padding:6px 10px;left:4%;right:4%}.ngb-bar{width:30px}.ngb-head h1{font-size:1.15rem}}
-@media (prefers-reduced-motion:reduce){.ngb-say,.ngb-bar span{transition:none}.ngb-fx.on span{animation-duration:1.2s}}
+@media (prefers-reduced-motion:reduce){.ngb-dots i{animation:none;opacity:.6}.ngb-say,.ngb-bar span{transition:none}.ngb-fx.on span{animation-duration:1.2s}}
