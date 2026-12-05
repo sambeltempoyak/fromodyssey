@@ -4,6 +4,14 @@ Situs: https://alberta.sokola.org · Repo: github.com/sambeltempoyak/fromodyssey
 Aplikasi untuk Berta: radar PhD berdana & hibah riset, jalur belajar antropologi, ruang baca, lemari berkas di Drive.
 Saudara dari Cornelieur (arsitektur sama: situs statis + robot harian + Apps Script + scout mingguan). Panduan rawat: README.md. Kontrak desain: docs/SPEC.md.
 
+
+## 1.8 · 5 Des 2026 — Ngobrol bareng Dedek Ngunguk & Kakak Cegu
+- Halaman baru `#/ngobrol` (menu 💬 Ngobrol): ngobrol dengan Ngunguk, Cegu, atau berdua; Makan · Goda · Mandi · Tidur · Main; Buku Kenangan (baca, sematkan, lupakan, izin untuk Ejak).
+- Semua isi dari pustaka `lib/ngunguk-cegu/` 1.3.0 (salinan dari Pawon: soul/, ngobrol/, games/, server/Ngobrol.gs). Jangan diedit di sini.
+- `js/ngobrol.js` hanya adaptor ke server Drive. Asisten pojok sembunyi di halaman ini.
+- Server: `apps-script/Code.gs` v4 (dua kait) + file kedua `Ngobrol` = `lib/ngunguk-cegu/server/Ngobrol.gs`. Script Properties `GEMINI_API_KEY`, `NGOBROL_AKTIF=ya`. Ingatan di Drive `99 Sistem/ngunguk-cegu/`.
+- Model: tingkat gratis, Gemini 4 Hydrogen dulu lalu turun (3.8/3.6 Flash, Flash Lite, Gemma 4) dan naik lagi saat batas pulih; Gemini 4 Live (suara → transkrip) sebagai lantai.
+
 ## v1.0 (15 Nov 2026)
 - **Beranda "Rimba"** (`js/scene.js`, `css/scene.css`, `assets/rimba.webp`): lukisan Multispesies jadi dasbor. Teknik "tambalan bernapas": 16 potongan lukisan yang sama, tepinya dibaurkan, digerakkan 1–4% dengan CSS; satu kanvas untuk air terjun, riak, semprotan gajah, serbuk cahaya/kunang-kunang; burung SVG kecil terbang; suara rimba disintesis (WebAudio, tanpa berkas). 10 titik sentuh: gajah = peluang baru, orangutan = sapa + lelucon, cenderawasih = belajar, harimau = tenggat, tarsius = bacaan, kakatua = petuah, komodo = berkas, kura-kura = mode tenaga, katak = suara, air terjun = runtutan hari. Koordinat titik ada di awal `scene.js` (persen terhadap lukisan). Lukisan di-grade ke arah toska foto Mata Jitu (skrip sekali pakai, tidak di repo).
 - **Peluang** (`js/analyze.js`, `js/radar.js`): pembaca aturan tanpa AI; 11 keluarga tema; prioritas 1–99 (tema maks 36, kelayakan +12, pendanaan +10, jenjang +6, jalur Sokola +5, waktu +8, tempat +3, scout +8; penghalang berat −40, sedang −10); vonis Mulai dari sini / Layak dilirik / Coba-coba berhadiah / Nanti saja / Kayaknya bukan buatmu; chip "Sebagai Sokola / Pribadi / Dua-duanya bisa". Tab: Arus, Ringkas 5 menit, Kalender musim (`data/funders.json`), Rute, Cari cepat, Pelacak.

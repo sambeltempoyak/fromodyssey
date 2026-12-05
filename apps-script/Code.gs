@@ -19,13 +19,16 @@
  *
  * Deploy > New deployment > Web app > Execute as: Me > Who has access: Anyone. Salin URL /exec.
  * Setelah mengubah file ini: Deploy > Manage deployments > pensil > Version: New version > Deploy.
+ *
+ * NGOBROL (v4): tambahkan file skrip kedua bernama "Ngobrol" berisi lib/ngunguk-cegu/server/Ngobrol.gs (jangan diedit,
+ * dibuat oleh Pawon). Script Properties: GEMINI_API_KEY, NGOBROL_AKTIF = ya. Tanpa file itu, aplikasi tetap jalan.
  */
 var ROOT_ID = 'PASTE-ROOT-FOLDER-ID-HERE';
 var CLIENT_ID = 'PASTE-GOOGLE-OAUTH-CLIENT-ID.apps.googleusercontent.com';
 var ALLOWED_EMAILS = ['paste-email@example.com'];
 var PASSCODE = '';
 
-var VERSION = 3;
+var VERSION = 4;   // 4 (5 Des 2026): dua kait untuk Ngobrol (file kedua Ngobrol.gs, dari pustaka Ngunguk & Cegu)
 var SYS_NAME = '99 Sistem';
 var MAX_FETCH_CHARS = 700000;
 var MAX_B64_BYTES = 25 * 1024 * 1024;
@@ -51,6 +54,8 @@ function handle_(req) {
     if (ROOT_ID === 'PASTE-ROOT-FOLDER-ID-HERE' || !ROOT_ID) return out_(fail_('ROOT_ID di Code.gs belum diisi'));
     var action = String(req.action || '');
     if (action === 'login') return out_(login_(req));
+    // Ngobrol: jendela baca-saja untuk Pawon (kunci jembatan, tanpa sesi). Fungsinya ada di Ngobrol.gs.
+    if (action.indexOf('jembatan.') === 0 && typeof ngobrolJembatan_ === 'function') return out_(ngobrolJembatan_(req));
     var who = auth_(req);
     if (!who) return out_(fail_('Sesi tidak valid atau sudah habis. Silakan masuk lagi.', { auth: true }));
     switch (action) {
@@ -66,7 +71,10 @@ function handle_(req) {
       case 'upStart': return out_(upStart_(req));
       case 'upChunk': return out_(upChunk_(req));
       case 'asset': return out_(asset_(req));
-      default: return out_(fail_('Aksi tidak dikenal: ' + action));
+      default:
+        // Ngobrol bareng Dedek Ngunguk & Kakak Cegu (file Ngobrol.gs): ngobrol*, memori.*, rumah.*
+        if (typeof ngobrolRoute_ === 'function') { var r = ngobrolRoute_(action, req, who); if (r) return out_(r); }
+        return out_(fail_('Aksi tidak dikenal: ' + action));
     }
   } catch (err) {
     return out_(fail_(String(err && err.message ? err.message : err)));

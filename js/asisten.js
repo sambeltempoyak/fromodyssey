@@ -18,7 +18,7 @@ const setPref = p => { try { localStorage.setItem(KEY, JSON.stringify({ ...pref(
 const reduced = () => !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
 const phone = () => !!(window.matchMedia && matchMedia('(max-width: 820px)').matches);
 const PAGE_LINES = ['radar', 'files', 'read', 'learn', 'kanvas', 'settings'];
-const HIDE_ON = [];
+const HIDE_ON = ['ngobrol'];   // v1.8: di halaman Ngobrol keduanya sudah tampil besar
 const COACH_ON = ['lesson'];   // v1.6: di pemutar pelajaran mereka jadi teman belajar (seperti burung hantu Duolingo)
 
 let A = null;     // the single widget instance

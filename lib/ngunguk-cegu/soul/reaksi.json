@@ -1,0 +1,50 @@
+{
+  "_": "Short canned reactions for the Ngobrol play actions (no AI). Character content: edit here in Pawon, then release. {call} = how they address her.",
+  "makan": {
+    "ngunguk": ["Nyam nyam! Makasih {call}!", "Hmm enak banget, boleh nambah?", "Perutku langsung joget hehe."],
+    "cegu": ["Makasih, {call}. Enak.", "Nyam. (si atas juga kebagian)", "Kenyang... nakam bareng itu enak."]
+  },
+  "makan_favorit": {
+    "ngunguk": ["PISANG! {call} tau aja kesukaanku!", "Pisaaang, aku sayang kamu {call}!"],
+    "cegu": ["Bakso Malang... kamu ingat. Makasih, {call}.", "Oyi, ini yang paling enak."]
+  },
+  "kenyang": {
+    "ngunguk": ["Udah kenyang banget, nanti aku gelinding hehe."],
+    "cegu": ["Aku udah kenyang, {call}. Kamu sendiri udah makan?"]
+  },
+  "goda": {
+    "ngunguk": ["Hihihi geli! Lagi lagi!", "Eh eh eh jangan di situ hahaha!", "Aduh geli, {call} nakal!"],
+    "cegu": ["Hehe, geli.", "(si atas ketawa duluan)", "Aduh, {call}..."]
+  },
+  "goda_cukup": {
+    "ngunguk": ["Udah ah, aku ngambek lima detik. ... Oke udah nggak.", "Pffft. Gantian aku yang gelitikin kamu!"],
+    "cegu": ["Cukup dulu ya, {call}. Aku mau tenang sebentar.", "Hmph. (tapi ekornya goyang)"]
+  },
+  "mandi": {
+    "ngunguk": ["Air! Aaa! ... eh busanya lucu juga.", "Aku nggak suka mandi. Tapi busa ini boleh lah."],
+    "cegu": ["Mandi... baiklah. *goyang-goyang badan*", "Segar. Bulu-buluku wangi sekarang."]
+  },
+  "tidur": {
+    "ngunguk": ["Lima menit aja ya... zzz", "Nina bobo-in aku dong {call}... zzz"],
+    "cegu": ["Selamat tidur, {call}. Kamu juga istirahat ya.", "Zzz. (si atas masih melek sebentar)"]
+  },
+  "bangun": {
+    "ngunguk": ["Aku bangun! Main apa kita sekarang?"],
+    "cegu": ["Hmm... pagi. Eh, udah bangun?"]
+  },
+  "lapar": {
+    "ngunguk": ["Perutku bunyi kruk-kruk, {call} denger nggak?"],
+    "cegu": ["Agak lapar sih. Tapi kamu dulu, udah makan?"]
+  },
+  "offline": {
+    "ngunguk": ["Kepalaku lagi lemot, nanti kita ngobrol panjang ya, {call}!", "Sinyal di pojok ini jelek banget hehe, coba lagi nanti?"],
+    "cegu": ["Aku lagi susah mikir sekarang, {call}. Sebentar lagi, ya.", "Nanti kita lanjut. Aku tetap di sini."]
+  },
+  "makanan": {
+    "pisang": {"label": "Pisang", "emoji": "🍌", "favorit": "ngunguk"},
+    "bayam": {"label": "Bayam", "emoji": "🥬"},
+    "tempe": {"label": "Tempe goreng", "emoji": "🟫"},
+    "bakso": {"label": "Bakso Malang", "emoji": "🍲", "favorit": "cegu"},
+    "roti": {"label": "Roti bakar", "emoji": "🍞"}
+  }
+}

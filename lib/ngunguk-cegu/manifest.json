@@ -1,7 +1,7 @@
 {
   "name": "Ngunguk & Cegu",
-  "version": "1.2.0",
-  "updated": "2026-12-04",
+  "version": "1.3.0",
+  "updated": "2026-12-05",
   "canonical": "sambeltempoyak/pawon · public/characters/ngunguk-cegu (edit here only; other apps get copies through tools/characters/release.mjs --sync)",
   "files": {
     "geo.js": {
@@ -80,21 +80,21 @@
           "tris": 3417,
           "verts": 2057,
           "drawCalls": 15,
-          "buildMs": 16,
+          "buildMs": 11,
           "gpuKB": 100.4
         },
         "q0.7": {
           "tris": 5454,
           "verts": 3191,
           "drawCalls": 15,
-          "buildMs": 13,
+          "buildMs": 8,
           "gpuKB": 156.6
         },
         "q1": {
           "tris": 9662,
           "verts": 5494,
           "drawCalls": 15,
-          "buildMs": 11,
+          "buildMs": 8,
           "gpuKB": 271.2
         }
       },
@@ -142,14 +142,14 @@
           "tris": 3829,
           "verts": 2159,
           "drawCalls": 15,
-          "buildMs": 6,
+          "buildMs": 4,
           "gpuKB": 106.8
         },
         "q1": {
           "tris": 6854,
           "verts": 3765,
           "drawCalls": 15,
-          "buildMs": 16,
+          "buildMs": 8,
           "gpuKB": 187.2
         }
       },
@@ -170,5 +170,9 @@
     "note": "Measured by tools/characters/release.mjs. gpuKB = vertex + index memory on the GPU. Procedural = zero model download (only the code); HQ = one GLB per character.",
     "phone": "procedural q0.5: one character ~2–3.5k triangles, ~16 draw calls, rendered in a ~120 px canvas at 24–60 fps; negligible next to a web page",
     "desktop": "procedural q0.7–1.0 (3.5–10k triangles) or HQ GLB (10–14k triangles, 220–330 KB download, ~0.6 MB GPU memory): any integrated GPU from the last ~8 years draws either at 60 fps"
+  },
+  "kit": {
+    "soulKB": 8.8,
+    "gsKB": 42.1
   }
 }
