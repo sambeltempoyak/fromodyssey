@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-06T22:56:03+00:00",
+ "updated": "2026-12-08T07:40:53+00:00",
  "count": 11,
  "sources": 3,
  "report": [
@@ -30,8 +30,8 @@
    "ok": true,
    "error": "",
    "read": 10,
-   "dropped_admin": 2,
-   "dropped_irrelevant": 8
+   "dropped_admin": 1,
+   "dropped_irrelevant": 9
   },
   {
    "name": "Scholars4Dev — beasiswa untuk negara berkembang",
@@ -92,6 +92,22 @@
   }
  ],
  "items": [
+  {
+   "id": "r0f4527f958f2",
+   "title": "Top 10+ Scholarships in Australia for International Students",
+   "link": "https://www.scholars4dev.com/australia-scholarships/",
+   "org": "",
+   "source": "Scholars4Dev — beasiswa untuk negara berkembang",
+   "type": "grant",
+   "summary": "©iStock.com/scibak The Australian Government and Australian universities offer many scholarships for international students who want to study in Australia, from government awards for developing countries to research scholarships with a living stipend and university scholarships that cut tuition fees by half or more. scholars4dev.com lists the top Australia scholarships for international students below. Australian Government Scholarships » Australia Awards Scholarships (Australia) Australia Awards Scholarships, funded by the Department of Foreign Affairs and Trade, give people from developing countries, mainly in the Indo-Pacific and Africa, the chance to study full-time at a participating Australian university or TAFE institute, at undergraduate or postgraduate level depending on the country. They cover full tuition fees, return air travel, an establishment allowance, a fortnightly contr",
+   "published": "2026-12-07",
+   "deadline": "2027-04-30",
+   "intl": true,
+   "location": "Australia",
+   "first_seen": "2026-12-08",
+   "amount": "AUD 35,550",
+   "applicant": "individu"
+  },
   {
    "id": "reeca63b88379",
    "title": "Top 15+ UK Scholarships for International Students",
@@ -166,22 +182,6 @@
    "summary": "©iStock.com/cofkocof Until 2011, Sweden was one of the few countries in Europe where you could study for free . Students from outside the EU/EEA and Switzerland now pay application and tuition fees, which average around SEK 160,000 a year. To help with these costs, the Swedish Institute and almost every Swedish university offer scholarships in Sweden , and many of them cover tuition in full. Swedish Government Scholarships for International Students » Swedish Institute Scholarships for Global Professionals (Sweden) The Swedish Institute’s Scholarship for Global Professionals supports professionals with work and leadership experience from eligible countries who want to study a full-time Master’s degree in Sweden. It covers the full tuition fee, a monthly living allowance of SEK 12,000 and a SEK 15,000 travel grant, and 189 scholarships were awarded for 2026/27. The scholarships cover the ",
    "published": "2026-11-23",
    "deadline": "2027-01-15",
-   "intl": true,
-   "location": "Indonesia",
-   "first_seen": "2026-11-23",
-   "amount": "",
-   "applicant": "individu"
-  },
-  {
-   "id": "rd2d6174f76f4",
-   "title": "Geneva Academy Scholarships for LLM Programmes in International Humanitarian Law and Human Rights",
-   "link": "https://www.scholars4dev.com/geneva-academy-of-international-humanitarian-law-and-human-rights-scholarships/",
-   "org": "University of Geneva",
-   "source": "Scholars4Dev — beasiswa untuk negara berkembang",
-   "type": "grant",
-   "summary": "Geneva Academy Masters (LLM-MAS) Deadline: 17 Jan 2027 (annual) Study in: Geneva, Switzerland Course starts September 2027 Brief description: The Geneva Academy of International Humanitarian Law and Human Rights, set up in 2007 as a joint centre of the University of Geneva’s Faculty of Law and the Geneva Graduate Institute, offers a limited number of full scholarships each year for its one-year, full-time LLM–Master of Advanced Studies (MAS) programmes. The scholarships go to outstanding candidates who cannot otherwise pay the tuition fee and the cost of living in Geneva. Host Institution(s): Geneva Academy of International Humanitarian Law and Human Rights, Geneva, Switzerland Level/Field(s) of study: • LLM–MAS in International Humanitarian Law and Human Rights; • LLM–MAS in International Crimes, Justice and Human Rights (launched in 2026-27). Number of Awards: Limited; the number depen",
-   "published": "2026-11-23",
-   "deadline": "2027-01-17",
    "intl": true,
    "location": "Indonesia",
    "first_seen": "2026-11-23",
