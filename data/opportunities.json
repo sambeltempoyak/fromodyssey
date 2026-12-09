@@ -1,6 +1,6 @@
 {
- "updated": "2026-12-08T07:40:53+00:00",
- "count": 11,
+ "updated": "2026-12-09T06:44:35+00:00",
+ "count": 10,
  "sources": 3,
  "report": [
   {
@@ -30,8 +30,8 @@
    "ok": true,
    "error": "",
    "read": 10,
-   "dropped_admin": 1,
-   "dropped_irrelevant": 9
+   "dropped_admin": 0,
+   "dropped_irrelevant": 10
   },
   {
    "name": "Scholars4Dev — beasiswa untuk negara berkembang",
@@ -171,22 +171,6 @@
    "first_seen": "2026-11-28",
    "amount": "",
    "applicant": null
-  },
-  {
-   "id": "r96430b6699ec",
-   "title": "Top 20+ Scholarships in Sweden for International Students",
-   "link": "https://www.scholars4dev.com/scholarships-in-sweden-for-international-students/",
-   "org": "Swedish Institute",
-   "source": "Scholars4Dev — beasiswa untuk negara berkembang",
-   "type": "grant",
-   "summary": "©iStock.com/cofkocof Until 2011, Sweden was one of the few countries in Europe where you could study for free . Students from outside the EU/EEA and Switzerland now pay application and tuition fees, which average around SEK 160,000 a year. To help with these costs, the Swedish Institute and almost every Swedish university offer scholarships in Sweden , and many of them cover tuition in full. Swedish Government Scholarships for International Students » Swedish Institute Scholarships for Global Professionals (Sweden) The Swedish Institute’s Scholarship for Global Professionals supports professionals with work and leadership experience from eligible countries who want to study a full-time Master’s degree in Sweden. It covers the full tuition fee, a monthly living allowance of SEK 12,000 and a SEK 15,000 travel grant, and 189 scholarships were awarded for 2026/27. The scholarships cover the ",
-   "published": "2026-11-23",
-   "deadline": "2027-01-15",
-   "intl": true,
-   "location": "Indonesia",
-   "first_seen": "2026-11-23",
-   "amount": "",
-   "applicant": "individu"
   },
   {
    "id": "r8c71610bf7a8",
