@@ -1,6 +1,6 @@
 {
-  "updated": "2026-12-03",
-  "count": 15,
+  "updated": "2026-12-10",
+  "count": 14,
   "items": [
     {
       "org": "University of Exeter (ESRC South West Doctoral Training Partnership)",
@@ -11,7 +11,7 @@
       "location": "Exeter, Inggris",
       "first_seen": "2026-11-26",
       "applicant": "individu",
-      "checked": "2026-12-03",
+      "checked": "2026-12-10",
       "id": "scout-exeter-hass-intl-2027",
       "title": "Exeter HASS International Student PhD Studentship (masuk September 2027)",
       "link": "https://www.exeter.ac.uk/study/funding/award/?id=6031",
@@ -31,7 +31,7 @@
       "source": "scout mingguan",
       "published": null,
       "first_seen": "2026-12-03",
-      "checked": "2026-12-03",
+      "checked": "2026-12-10",
       "intl": true,
       "applicant": "individu",
       "id": "scout-manchester-amp-2027",
@@ -53,31 +53,6 @@
       ]
     },
     {
-      "id": "scout-gates-cambridge-2027",
-      "title": "Cambridge PhD Social Anthropology + Gates Cambridge: tenggat dana 8 Desember",
-      "link": "https://www.postgraduate.study.cam.ac.uk/courses/directory/aasapdsap/apply",
-      "org": "Gates Cambridge Trust, Universitas Cambridge",
-      "source": "ditemukan scout mingguan",
-      "type": "phd",
-      "summary": "Untuk PhD antropologi sosial Cambridge masuk Oktober 2027, tenggat pendanaan 8 Desember 2026, sedangkan tenggat admisi 25 Februari 2027. Beasiswa Gates Cambridge terbuka untuk pelamar internasional dan diajukan dalam aplikasi yang sama.",
-      "published": null,
-      "deadline": "2026-12-08",
-      "intl": true,
-      "location": "Cambridge, Inggris",
-      "first_seen": "2026-11-15",
-      "amount": "cek laman resmi",
-      "applicant": "individu",
-      "why": "Hanya layak dikejar kalau proposal dan referee sudah hampir siap, karena tinggal 5 hari.",
-      "steps": [
-        "Putuskan hari ini apakah proposal dan referee bisa siap sebelum 8 Desember",
-        "Kirim lewat portal Cambridge dan isi bagian pendanaan serta Gates",
-        "Pastikan referee mengirim tepat waktu",
-        "Kalau tidak sempat, simpan untuk putaran tahun depan",
-        "Bahasa Inggris: IELTS 7.5 (tiap bagian 7.0). Bisa dibebaskan bila lulus dari negara berbahasa Inggris maksimal 2 tahun sebelum mulai; syarat durasi gelar untuk master perlu dicek di Applicant Portal."
-      ],
-      "checked": "2026-12-03"
-    },
-    {
       "org": "University of Exeter (ESRC South West Doctoral Training Partnership)",
       "source": "scout mingguan",
       "type": "phd",
@@ -86,7 +61,7 @@
       "location": "Exeter, Inggris",
       "first_seen": "2026-11-26",
       "applicant": "individu",
-      "checked": "2026-12-03",
+      "checked": "2026-12-10",
       "id": "scout-exeter-swdtp-socanth-2027",
       "title": "ESRC SWDTP Studentship, jalur Social Anthropology (Exeter), masuk September 2027",
       "link": "https://www.exeter.ac.uk/study/funding/award/?id=6001",
@@ -101,6 +76,80 @@
         "Kirim lewat tautan resmi jalur SWDTP sebelum 12 Januari 2027 pukul 12.00 GMT",
         "Bahasa Inggris: gelar yang diselesaikan di Australia mungkin membebaskan tes; konfirmasi ke Exeter."
       ]
+    },
+    {
+      "id": "scout-oxford-clarendon-2027",
+      "title": "DPhil Anthropology Oxford (dengan pertimbangan Clarendon)",
+      "link": "https://www.ox.ac.uk/admissions/graduate/courses/dphil-anthropology",
+      "org": "Universitas Oxford",
+      "source": "ditemukan scout mingguan",
+      "type": "phd",
+      "summary": "Pendaftaran DPhil antropologi untuk 2027-28 ditutup 7 Januari 2027 pukul 12.00 waktu Inggris. Menurut pengecekan sebelumnya, pelamar yang tepat waktu otomatis dipertimbangkan untuk beasiswa Clarendon; dana tidak dijamin.",
+      "published": null,
+      "deadline": "2027-01-07",
+      "intl": true,
+      "location": "Oxford, Inggris",
+      "first_seen": "2026-11-15",
+      "amount": "Biaya kuliah + dana hidup (rincian: cek laman resmi)",
+      "applicant": "individu",
+      "why": "Antropologi sosial Oxford kuat, dan satu aplikasi sekaligus melamar beasiswa.",
+      "steps": [
+        "Hubungi calon pembimbing",
+        "Cek bagian pendanaan di laman resmi",
+        "Siapkan proposal, referee, dan dokumen bahasa",
+        "Kirim sebelum 7 Januari 2027",
+        "Bahasa Inggris: level higher, IELTS 7.5 (tiap bagian 7.0); waiver bisa diminta untuk gelar di Australia yang selesai maksimal dua tahun akademik sebelum mulai."
+      ],
+      "checked": "2026-12-10"
+    },
+    {
+      "id": "scout-kawakami-acc21-2027",
+      "title": "Kawakami Memorial Trust: hibah pendidikan, pemuda dan pelestarian budaya adat (lewat ACC21)",
+      "org": "J. Kawakami Memorial Trust for Education and Culture / ACC21",
+      "link": "https://www.acc21.org/en/call-for-proposals-promoting-education-youth-development-and-preservation-of-indigenous-and-traditional-culture-deadline-jan-5th-2027-japan-time-jst-gmt0900/",
+      "source": "scout mingguan",
+      "type": "grant",
+      "summary": "Hibah dari yayasan Jepang untuk proyek pendidikan, pengembangan pemuda, dan pelestarian budaya adat/tradisional di Filipina, Indonesia dan Kamboja. Yang boleh mengajukan adalah LSM lokal berbadan hukum atau terdaftar, juga lembaga pendidikan dan riset. Dananya JPY 700.000 sampai 1.000.000 per proyek per tahun, bisa sampai tiga tahun; hanya satu-dua proyek dipilih tiap tahun.",
+      "published": null,
+      "deadline": "2027-01-05",
+      "intl": true,
+      "location": "Indonesia (proyek lokal)",
+      "first_seen": "2026-12-10",
+      "amount": "JPY 700.000-1.000.000 per proyek per tahun (maks. 3 tahun)",
+      "applicant": "lembaga",
+      "why": "Temanya persis kerja Sokola: pendidikan untuk komunitas adat sekaligus pelestarian budaya, dan Indonesia salah satu dari tiga negara fokus.",
+      "steps": [
+        "Unduh panduan, formulir aplikasi (Word) dan formulir anggaran (Excel) di laman ACC21",
+        "Pilih satu program Sokola yang paling kuat (mis. sekolah Orang Rimba) dan susun proposal sesuai panduan",
+        "Siapkan bukti status hukum Sokola dan laporan keuangan",
+        "Kirim proposal lewat email sebelum 5 Januari 2027 pukul 23.59 waktu Jepang (21.59 WIB)"
+      ],
+      "checked": "2026-12-10"
+    },
+    {
+      "id": "scout-minaret-uzh-dc7",
+      "title": "PhD antropologi hukum: Religious, Customary and State Law (MINARET, Zurich)",
+      "link": "https://jobs.uzh.ch/job-vacancies/phd-position-within-the-horizons-project-minaret-a-sociology-of-post-imperial-islamic-legal-cultures-insights-from-central-asia-the-middle-east-north-africa-and-southeast-asia/49c0edfe-ce8e-4467-bc35-1458b8c5f9da",
+      "org": "Universitas Zurich (jejaring MSCA MINARET)",
+      "source": "ditemukan scout mingguan",
+      "type": "phd",
+      "summary": "PhD tiga tahun (36 bulan, mulai 1 Agustus 2027) di Institut Antropologi Sosial dan Studi Budaya Universitas Zurich, dalam proyek MINARET tentang budaya hukum Islam pasca-imperial, termasuk Asia Tenggara. Syarat: MA antropologi atau bidang dekat, pengalaman etnografi, bahasa Inggris tinggi. Posisi bergaji penuh; lamaran dikirim lewat email ke koordinator proyek.",
+      "published": null,
+      "deadline": "2027-01-31",
+      "intl": true,
+      "location": "Zurich, Swiss",
+      "first_seen": "2026-11-15",
+      "amount": "Gaji kompetitif (angka tidak disebut) + dana lapangan, publikasi, konferensi",
+      "applicant": "individu",
+      "why": "Hukum adat dan negara di Asia Tenggara nyambung dengan kerjanya soal masyarakat adat, dan posisinya bergaji.",
+      "steps": [
+        "Buka laman lowongan ISEK UZH dan baca syarat lengkap",
+        "Tulis rencana riset maksimal 2.000 kata yang menghubungkan Sumba/Orang Rimba dengan hukum adat dan negara",
+        "Siapkan surat lamaran, CV, contoh tulisan, salinan ijazah, dan dua referee",
+        "Siapkan pernyataan soal domisili di Swiss (diminta di daftar dokumen)",
+        "Kirim paket ke kontak yang tertera di laman sebelum 31 Januari 2027"
+      ],
+      "checked": "2026-12-10"
     },
     {
       "source": "scout mingguan",
@@ -127,56 +176,6 @@
       ]
     },
     {
-      "id": "scout-minaret-uzh-dc7",
-      "title": "PhD antropologi hukum: Religious, Customary and State Law (MINARET, Zurich)",
-      "link": "https://jobs.uzh.ch/job-vacancies/phd-position-within-the-horizons-project-minaret-a-sociology-of-post-imperial-islamic-legal-cultures-insights-from-central-asia-the-middle-east-north-africa-and-southeast-asia/49c0edfe-ce8e-4467-bc35-1458b8c5f9da",
-      "org": "Universitas Zurich (jejaring MSCA MINARET)",
-      "source": "ditemukan scout mingguan",
-      "type": "phd",
-      "summary": "PhD tiga tahun (36 bulan, mulai 1 Agustus 2027) di Institut Antropologi Sosial dan Studi Budaya Universitas Zurich, dalam proyek MINARET tentang budaya hukum Islam pasca-imperial, termasuk Asia Tenggara. Syarat: MA antropologi atau bidang dekat, pengalaman etnografi, bahasa Inggris tinggi. Posisi bergaji penuh; lamaran dikirim lewat email ke koordinator proyek.",
-      "published": null,
-      "deadline": "2027-01-31",
-      "intl": true,
-      "location": "Zurich, Swiss",
-      "first_seen": "2026-11-15",
-      "amount": "Gaji kompetitif (angka tidak disebut) + dana lapangan, publikasi, konferensi",
-      "applicant": "individu",
-      "why": "Hukum adat dan negara di Asia Tenggara nyambung dengan kerjanya soal masyarakat adat, dan posisinya bergaji.",
-      "steps": [
-        "Buka laman lowongan ISEK UZH dan baca syarat lengkap",
-        "Tulis rencana riset maksimal 2.000 kata yang menghubungkan Sumba/Orang Rimba dengan hukum adat dan negara",
-        "Siapkan surat lamaran, CV, contoh tulisan, salinan ijazah, dan dua referee",
-        "Siapkan pernyataan soal domisili di Swiss (diminta di daftar dokumen)",
-        "Kirim paket ke kontak yang tertera di laman sebelum 31 Januari 2027"
-      ],
-      "checked": "2026-12-03"
-    },
-    {
-      "id": "scout-oxford-clarendon-2027",
-      "title": "DPhil Anthropology Oxford (dengan pertimbangan Clarendon)",
-      "link": "https://www.ox.ac.uk/admissions/graduate/courses/dphil-anthropology",
-      "org": "Universitas Oxford",
-      "source": "ditemukan scout mingguan",
-      "type": "phd",
-      "summary": "Pendaftaran DPhil antropologi untuk 2027-28 ditutup 7 Januari 2027 pukul 12.00 waktu Inggris. Menurut pengecekan sebelumnya, pelamar yang tepat waktu otomatis dipertimbangkan untuk beasiswa Clarendon; dana tidak dijamin.",
-      "published": null,
-      "deadline": "2027-01-07",
-      "intl": true,
-      "location": "Oxford, Inggris",
-      "first_seen": "2026-11-15",
-      "amount": "Biaya kuliah + dana hidup (rincian: cek laman resmi)",
-      "applicant": "individu",
-      "why": "Antropologi sosial Oxford kuat, dan satu aplikasi sekaligus melamar beasiswa.",
-      "steps": [
-        "Hubungi calon pembimbing",
-        "Cek bagian pendanaan di laman resmi",
-        "Siapkan proposal, referee, dan dokumen bahasa",
-        "Kirim sebelum 7 Januari 2027",
-        "Bahasa Inggris: level higher, IELTS 7.5 (tiap bagian 7.0); waiver bisa diminta untuk gelar di Australia yang selesai maksimal dua tahun akademik sebelum mulai."
-      ],
-      "checked": "2026-12-03"
-    },
-    {
       "id": "scout-fulbright-phd-2027",
       "title": "Fulbright Doctoral Degree (PhD) Scholarship, putaran 2027",
       "link": "https://www.aminef.or.id/grants-for-indonesians/fulbright-programs/scholarship/fulbright-doctoral-degree-phd-scholarship/",
@@ -199,31 +198,7 @@
         "Ambil tes bahasa Inggris yang masih berlaku (kurang dari 2 tahun)",
         "Bahasa Inggris: wajib skor berumur kurang dari 2 tahun saat mendaftar (IELTS 7.0 / iBT 90 / Duolingo 135, tergantung bidang); tidak ada pembebasan yang tertulis, jadi cek tanggal tes lama dan ulang bila perlu."
       ],
-      "checked": "2026-12-03"
-    },
-    {
-      "id": "scout-anu-hdr-ronde-2",
-      "title": "ANU: beasiswa HDR (RTP / University Research Scholarship) ronde 2, mulai 2027",
-      "link": "https://study.anu.edu.au/scholarships/find-scholarship/anu-university-research-scholarships",
-      "org": "Australian National University",
-      "source": "ditemukan scout mingguan",
-      "type": "phd",
-      "summary": "Stipend AUD 40.475 per tahun (tarif 2027) selama 3,5 tahun untuk PhD, terbuka untuk internasional. Laman beasiswa RTP ANU menyebut ronde 2 ditutup 15 April, untuk mulai paling lambat akhir Agustus 2027; tidak ada formulir terpisah.",
-      "published": null,
-      "deadline": "2027-04-15",
-      "intl": true,
-      "location": "Canberra, Australia",
-      "first_seen": "2026-11-15",
-      "amount": "AUD 40.475 per tahun (tarif dasar 2027)",
-      "applicant": "individu",
-      "why": "Dia sudah punya jejak di ANU lewat Planetary Futures dan bisa menyambung ke antropologi di sana.",
-      "steps": [
-        "Cari calon pembimbing di ANU dan kirim ringkasan riset",
-        "Daftar admisi HDR dan pilih 'Australia: ANU - Other Scholarship'",
-        "Pastikan semua dokumen dan laporan referee masuk sebelum 15 April 2027 (cek tenggat di sekolah tujuan)",
-        "Bahasa Inggris: HDR umumnya IELTS 6.5 (tiap bagian 6.0); gelar ANU kemungkinan bisa dipakai, konfirmasi ke Graduate Research Office."
-      ],
-      "checked": "2026-12-03"
+      "checked": "2026-12-10"
     },
     {
       "id": "scout-wadsworth-2027",
@@ -247,30 +222,32 @@
         "Minta sponsor kampus tuan rumah dan sponsor di Indonesia",
         "Kirim lewat portal (dibuka sekitar dua bulan sebelumnya)"
       ],
-      "checked": "2026-12-03"
+      "checked": "2026-12-10"
     },
     {
-      "source": "scout mingguan",
-      "published": null,
-      "first_seen": "2026-12-03",
-      "checked": "2026-12-03",
-      "intl": true,
-      "applicant": "individu",
-      "id": "scout-daad-doctoral",
-      "title": "DAAD Research Grants: program doktor di Jerman",
-      "org": "DAAD",
-      "link": "https://www2.daad.de/deutschland/stipendium/datenbank/en/21148-scholarship-database/?detail=57135739",
+      "id": "scout-anu-hdr-ronde-2",
+      "title": "ANU: beasiswa HDR (RTP / University Research Scholarship) ronde 2, mulai 2027",
+      "link": "https://study.anu.edu.au/scholarships/find-scholarship/anu-university-research-scholarships",
+      "org": "Australian National University",
+      "source": "ditemukan scout mingguan",
       "type": "phd",
-      "location": "Jerman",
+      "summary": "Stipend AUD 40.475 per tahun (tarif 2027) selama 3,5 tahun untuk PhD, terbuka untuk internasional. Laman beasiswa RTP ANU menyebut ronde 2 ditutup 15 April, untuk mulai paling lambat akhir Agustus 2027; tidak ada formulir terpisah.",
+      "published": null,
       "deadline": null,
-      "amount": "EUR 1.300 per bulan + tunjangan",
-      "summary": "Beasiswa doktor di Jerman untuk lulusan S2, umumnya lulus tidak lebih dari enam tahun sebelumnya. Perlu pembimbing atau program doktor di Jerman. Tenggat untuk Indonesia tidak tertulis di teks yang terbaca (cek).",
-      "why": "Beasiswa yang bisa dibawa sendiri dan membuka jalur antropologi di Jerman.",
+      "intl": true,
+      "location": "Canberra, Australia",
+      "first_seen": "2026-11-15",
+      "amount": "AUD 40.475 per tahun (tarif dasar 2027)",
+      "applicant": "individu",
+      "why": "Dia sudah punya jejak di ANU lewat Planetary Futures dan bisa menyambung ke antropologi di sana.",
       "steps": [
-        "Cek tenggat untuk Indonesia di laman resmi",
-        "Cari pembimbing antropologi di Jerman",
-        "Siapkan proposal dan rencana kerja"
-      ]
+        "Cari calon pembimbing di ANU dan kirim ringkasan riset",
+        "Daftar admisi HDR dan pilih 'Australia: ANU - Other Scholarship'",
+        "Pastikan semua dokumen dan laporan referee masuk sebelum 15 April 2027 (cek tenggat di sekolah tujuan)",
+        "Bahasa Inggris: HDR umumnya IELTS 6.5 (tiap bagian 6.0); gelar ANU kemungkinan bisa dipakai, konfirmasi ke Graduate Research Office.",
+        "Cek laman resmi: per 10 Des 2026 laman tidak mencantumkan tanggal tutup Ronde 2 (stipend 2027: AUD 40.475/tahun)."
+      ],
+      "checked": "2026-12-10"
     },
     {
       "id": "scout-lpdp-putaran-berikut",
@@ -295,6 +272,30 @@
         "Bahasa Inggris (panduan 2026): IELTS 7.0 untuk doktor luar negeri umum, sertifikat maksimal 2 tahun; gelar luar negeri tidak membebaskan, tetapi LoA unconditional membebaskan."
       ],
       "checked": "2026-12-03"
+    },
+    {
+      "source": "scout mingguan",
+      "published": null,
+      "first_seen": "2026-12-03",
+      "checked": "2026-12-10",
+      "intl": true,
+      "applicant": "individu",
+      "id": "scout-daad-doctoral",
+      "title": "DAAD Research Grants: program doktor di Jerman",
+      "org": "DAAD",
+      "link": "https://www2.daad.de/deutschland/stipendium/datenbank/en/21148-scholarship-database/?detail=57135739",
+      "type": "phd",
+      "location": "Jerman",
+      "deadline": null,
+      "amount": "EUR 1.300 per bulan + tunjangan",
+      "summary": "Beasiswa doktor di Jerman untuk lulusan S2, umumnya lulus tidak lebih dari enam tahun sebelumnya. Perlu pembimbing atau program doktor di Jerman. Tenggat untuk Indonesia tidak tertulis di teks yang terbaca (cek).",
+      "why": "Beasiswa yang bisa dibawa sendiri dan membuka jalur antropologi di Jerman.",
+      "steps": [
+        "Cek tenggat untuk Indonesia di laman resmi",
+        "Cari pembimbing antropologi di Jerman",
+        "Siapkan proposal dan rencana kerja",
+        "Portal DAAD sedang tutup; dibuka lagi 1 Juni, tenggat diperbarui kuartal kedua tiap tahun. Cek laman resmi."
+      ]
     },
     {
       "id": "scout-dana-nusantara-langsung",
@@ -341,29 +342,6 @@
         "Siapkan dokumen: KTP, NPWP, surat domisili (individu) atau akta (lembaga)"
       ],
       "checked": "2026-11-15"
-    },
-    {
-      "id": "scout-swiss-excellence",
-      "title": "Swiss Government Excellence Scholarships (research scholarship)",
-      "link": "https://www.sbfi.admin.ch/sbfi/en/home/education/scholarships-and-grants/swiss-government-excellence-scholarships.html",
-      "org": "SERI / Pemerintah Swiss",
-      "source": "ditemukan scout mingguan",
-      "type": "phd",
-      "summary": "Beasiswa riset pemerintah Swiss untuk peneliti bergelar S2, di bawah 35 tahun, dengan pembimbing di Swiss; CHF 2.450 per bulan. Tenggat per negara tidak tercantum di laman utama, dan kelayakan untuk PhD penuh perlu dicek.",
-      "published": null,
-      "deadline": null,
-      "intl": true,
-      "location": "Swiss",
-      "first_seen": "2026-11-15",
-      "amount": "CHF 2.450 per bulan",
-      "applicant": "individu",
-      "why": "Opsi cadangan ke antropologi sosial di Swiss, mis. Zurich.",
-      "steps": [
-        "Cek apakah Indonesia ada di daftar negara dan apakah PhD termasuk",
-        "Cari supervisor di universitas Swiss",
-        "Tanyakan tenggat ke Kedutaan Swiss di Jakarta"
-      ],
-      "checked": "2026-12-03"
     }
   ],
   "sources": 0,

@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-03",
+ "updated": "2026-12-10",
  "funders": [
   {
    "id": "lpdp-doktor-luar-negeri",
@@ -129,7 +129,7 @@
    "amount": "CHF 2.450 per bulan (research scholarship).",
    "eligibility": "Peneliti pascasarjana semua bidang, di bawah 35 tahun, harus punya supervisor di universitas Swiss; mendaftar lewat perwakilan diplomatik Swiss. Halaman menyebut 183 negara, Indonesia perlu dicek di daftar negara.",
    "why": "Opsi cadangan ke Eropa, mis. Zurich (antropologi sosial).",
-   "notes": "Halaman tidak menyebut PhD secara eksplisit; pastikan lewat sekretariat. Keputusan paling lambat akhir Mei.",
+   "notes": "Halaman tidak menyebut PhD secara eksplisit; pastikan lewat sekretariat. Keputusan paling lambat akhir Mei. [2026-12-10] Menurut berita (GNFI), pendaftaran 2027-28 di portal GO ESKAS 20 Agu-30 Nov 2026, jadi siklus ini kemungkinan sudah tutup; cek laman resmi.",
    "verified": "2026-11-15"
   },
   {
@@ -353,13 +353,15 @@
    "applicant": "lembaga",
    "region": "Indonesia",
    "url": "https://www.brin.go.id/",
-   "opens": "Cek laman resmi.",
-   "closeMonths": [],
-   "amount": "Cek laman resmi.",
-   "eligibility": "Banyak skema mensyaratkan NIDN atau afiliasi PT/lembaga riset; cek laman resmi sebelum menyimpulkan.",
-   "why": "Hanya relevan jika bermitra dengan dosen atau lembaga riset berNIDN.",
-   "notes": "Tidak diverifikasi sesi ini; jangan dianggap terbuka untuk non-dosen.",
-   "verified": null
+   "opens": "RIIM Kompetisi BRIN 2026 Batch 2: proposal 1-31 Juli 2026, SK Desember. Jadwal 2027 belum terlihat; cek laman resmi.",
+   "closeMonths": [
+    7
+   ],
+   "amount": "Sesuai kebutuhan, hingga 3 tahun (12 bulan per periode); plafon tidak disebut di pedoman. Cek laman resmi.",
+   "eligibility": "RIIM Kompetisi: ketua boleh WNI non-ASN dari lembaga riset, PT, badan usaha atau organisasi kemasyarakatan; minimal S2 DAN sedang menempuh S3. NIDN tidak disebut di pedoman. Skema Kemdiktisaintek umumnya butuh NIDN/NIDK.",
+   "why": "Setelah Berta mulai S3, RIIM bisa diajukan lewat Sokola sebagai organisasi kemasyarakatan; sebelum itu hanya lewat mitra peneliti.",
+   "notes": "Sumber: salinan sosialisasi pedoman RIIM 2026 di laman DPPM UII (bukan laman BRIN langsung). Cek laman resmi sebelum mengajukan.",
+   "verified": "2026-12-10"
   },
   {
    "id": "dana-nusantara",
@@ -603,13 +605,13 @@
    "applicant": "lembaga",
    "region": "Indonesia",
    "url": "https://www.tifafoundation.org/",
-   "opens": "Cek laman resmi.",
+   "opens": "Tidak ditemukan panggilan terbuka; cek laman resmi.",
    "closeMonths": [],
    "amount": "Cek laman resmi.",
    "eligibility": "Cek laman resmi.",
    "why": "Lembaga masyarakat sipil Indonesia.",
-   "notes": "Tidak dibuka di sesi ini; belum diverifikasi.",
-   "verified": null
+   "notes": "Dicek 10 Des 2026: tidak ada info panggilan terbuka atau besaran hibah di sumber yang bisa dibuka; kemungkinan berbasis kemitraan. Cek laman resmi.",
+   "verified": "2026-12-10"
   },
   {
    "id": "rainforest-norway",
@@ -618,14 +620,14 @@
    "type": "grant",
    "applicant": "lembaga",
    "region": "Global",
-   "url": "https://www.regnskog.no/en",
-   "opens": "Berbasis mitra, bukan panggilan terbuka (menurut arahan tugas, belum diverifikasi sendiri).",
+   "url": "https://regnskog.no/en/how-we-fund-our-work",
+   "opens": "Tidak ada panggilan terbuka; bekerja lewat lebih dari 60 mitra dengan perjanjian multi-tahun.",
    "closeMonths": [],
    "amount": "-",
-   "eligibility": "Berbasis mitra.",
+   "eligibility": "Berbasis mitra terpilih; tidak ada proses pendaftaran terbuka di laman resmi.",
    "why": "Via mitra seperti AMAN.",
-   "notes": "Belum diverifikasi.",
-   "verified": null
+   "notes": "Laman pendanaan resmi dibuka 10 Des 2026: dana dari Norad/NICFI/Kemlu Norwegia, disalurkan ke mitra. Kontak umum ada di laman. Dana Norad/NICFI untuk masyarakat sipil punya panggilan sendiri; cek laman resmi.",
+   "verified": "2026-12-10"
   },
   {
    "id": "iwgia",
@@ -635,13 +637,31 @@
    "applicant": "lembaga",
    "region": "Global",
    "url": "https://www.iwgia.org/",
-   "opens": "Cek laman resmi.",
+   "opens": "Tidak ada panggilan hibah terbuka yang terlihat; program pemuda adat terakhir (2017) tidak mencakup Indonesia.",
    "closeMonths": [],
    "amount": "Cek laman resmi.",
-   "eligibility": "Cek laman resmi.",
+   "eligibility": "Program hibah pemuda adat terakhir khusus organisasi pemuda adat di negara tertentu (India, Bangladesh, Nepal, Peru, Bolivia, Kenya, Tanzania) atau regional.",
    "why": "Advokasi hak masyarakat adat.",
-   "notes": "Belum dibuka; belum diverifikasi.",
-   "verified": null
+   "notes": "Lebih berguna sebagai mitra advokasi dan publikasi (Indigenous World) daripada sumber dana. Cek laman resmi.",
+   "verified": "2026-12-10"
+  },
+  {
+   "id": "kawakami-trust",
+   "name": "Kawakami Memorial Trust: hibah pendidikan dan budaya adat",
+   "org": "J. Kawakami Memorial Trust for Education and Culture (dikelola ACC21)",
+   "type": "grant",
+   "applicant": "lembaga",
+   "region": "Indonesia",
+   "url": "https://www.acc21.org/en/call-for-proposals-promoting-education-youth-development-and-preservation-of-indigenous-and-traditional-culture-deadline-jan-5th-2027-japan-time-jst-gmt0900/",
+   "opens": "Panggilan 2027 tutup 5 Januari 2027 (waktu Jepang). Pola tahun berikutnya belum pasti; cek laman resmi.",
+   "closeMonths": [
+    1
+   ],
+   "amount": "JPY 700.000-1.000.000 per proyek per tahun, hingga 3 tahun; 1-2 proyek per tahun.",
+   "eligibility": "LSM lokal berbadan hukum/terdaftar, lembaga pendidikan, akademik atau riset budaya di Filipina, Indonesia, Kamboja.",
+   "why": "Mendanai pendidikan dan pelestarian budaya adat, cocok untuk program Sokola.",
+   "notes": "Kuota sangat kecil (1-2 proyek). Penerima lama yang ditolak untuk proyek serupa tidak boleh mengajukan lagi.",
+   "verified": "2026-12-10"
   }
  ]
 }
