@@ -1,7 +1,7 @@
 {
- "updated": "2026-12-09T06:44:35+00:00",
- "count": 10,
- "sources": 3,
+ "updated": "2026-12-10T10:23:17+00:00",
+ "count": 12,
+ "sources": 4,
  "report": [
   {
    "name": "FundsforNGOs — tag Indonesia",
@@ -26,12 +26,12 @@
   },
   {
    "name": "Opportunity Desk — fellowships",
-   "count": 0,
+   "count": 1,
    "ok": true,
    "error": "",
    "read": 10,
    "dropped_admin": 0,
-   "dropped_irrelevant": 10
+   "dropped_irrelevant": 9
   },
   {
    "name": "Scholars4Dev — beasiswa untuk negara berkembang",
@@ -59,12 +59,12 @@
   },
   {
    "name": "EASA — jobs & calls",
-   "count": 3,
+   "count": 4,
    "ok": true,
    "error": "",
    "read": 9,
    "dropped_admin": 0,
-   "dropped_irrelevant": 6
+   "dropped_irrelevant": 5
   },
   {
    "name": "H-Net Job Guide",
@@ -92,6 +92,38 @@
   }
  ],
  "items": [
+  {
+   "id": "r1aeef63593b9",
+   "title": "CJF Indigenous Health Journalism Fellowship 2027 ($100,000 stipend)",
+   "link": "https://opportunitydesk.org/2026/12/10/cjf-indigenous-health-journalism-fellowship-2027/",
+   "org": "",
+   "source": "Opportunity Desk — fellowships",
+   "type": "fellowship",
+   "summary": "Deadline: January 22, 2027 Applications are open for the CJF Indigenous Health Journalism Fellowship 2027. The CJF Indigenous Health Journalism Fellowship, in partnership with CMA, is aimed at fostering expert reporting on critical health issues affecting Indigenous communities in Canada. Fellows and their national media partners will collaborate to produce impactful stories in one or [...]",
+   "published": "2026-12-10",
+   "deadline": "2027-01-22",
+   "intl": null,
+   "location": "",
+   "first_seen": "2026-12-10",
+   "amount": "",
+   "applicant": "individu"
+  },
+  {
+   "id": "rd62041e3055a",
+   "title": "From Texas to the Holy Mountain: Ascetic Withdrawal on Mount Athos, Greece",
+   "link": "https://easaonline.org/networks/contemporary-spiritual-practices/from-texas-to-the-holy-mountain-ascetic-withdrawal-on-mount-athos-greece/",
+   "org": "",
+   "source": "EASA — jobs & calls",
+   "type": "grant",
+   "summary": "December, 2026 Father David was the first person I met in the Orthodox Christian monastic community of Mount Athos, Greece, when I arrived in the summer of 2021. On August 2, I traveled to one of Mount Athos’ twenty monasteries, where I planned to stay a month conducting preliminary fieldwork for a dissertation project I was developing. I was received in the guesthouse by a middle-aged monk, who asked me who I was, where I was from, and how long I wished to stay. He spoke in fluent Greek. I replied—in Greek—that I was a student in anthropology from the United States and that I was looking to stay until the 28 th or 29 th of that month. He nodded and showed me to my room. When we had our first conversation a few days later, he revealed, to my surprise, that he too was an American “from Texas!” August 2021 was the first of sixteen months I would spend on Mount Athos over the following year",
+   "published": "2026-12-09",
+   "deadline": null,
+   "intl": null,
+   "location": "",
+   "first_seen": "2026-12-10",
+   "amount": "",
+   "applicant": "individu"
+  },
   {
    "id": "r0f4527f958f2",
    "title": "Top 10+ Scholarships in Australia for International Students",
