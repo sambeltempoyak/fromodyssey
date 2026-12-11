@@ -1,6 +1,6 @@
 {
   "name": "Ngunguk & Cegu",
-  "version": "1.4.1",
+  "version": "1.5.0",
   "updated": "2026-12-11",
   "canonical": "sambeltempoyak/pawon · public/characters/ngunguk-cegu (edit here only; other apps get copies through tools/characters/release.mjs --sync)",
   "files": {
@@ -10,9 +10,9 @@
       "sha": "955a8695076f"
     },
     "characters.js": {
-      "bytes": 17076,
-      "gzip": 5137,
-      "sha": "97d5f3c9ac22"
+      "bytes": 17095,
+      "gzip": 5155,
+      "sha": "eae76234b6cf"
     },
     "gl.js": {
       "bytes": 8425,
@@ -20,9 +20,9 @@
       "sha": "1ae73aab4730"
     },
     "rig.js": {
-      "bytes": 17184,
-      "gzip": 6121,
-      "sha": "151cdff9db55"
+      "bytes": 17716,
+      "gzip": 6286,
+      "sha": "13d6aaf27a77"
     },
     "lines.js": {
       "bytes": 22560,
@@ -45,14 +45,14 @@
       "sha": "689cdcb15348"
     },
     "README.md": {
-      "bytes": 6646,
-      "gzip": 3355,
-      "sha": "13fe2b9cbba7"
+      "bytes": 6752,
+      "gzip": 3398,
+      "sha": "33a04cf97de0"
     }
   },
   "code": {
-    "kb": 90.8,
-    "gzipKB": 34.3
+    "kb": 91.3,
+    "gzipKB": 34.5
   },
   "characters": {
     "ngunguk": {
@@ -80,7 +80,7 @@
           "tris": 3417,
           "verts": 2057,
           "drawCalls": 15,
-          "buildMs": 18,
+          "buildMs": 15,
           "gpuKB": 100.4
         },
         "q0.7": {
@@ -94,7 +94,7 @@
           "tris": 9662,
           "verts": 5494,
           "drawCalls": 15,
-          "buildMs": 12,
+          "buildMs": 8,
           "gpuKB": 271.2
         }
       },
@@ -132,25 +132,25 @@
       "parts": 31,
       "procedural": {
         "q0.5": {
-          "tris": 2337,
-          "verts": 1354,
+          "tris": 2347,
+          "verts": 1360,
           "drawCalls": 15,
-          "buildMs": 7,
-          "gpuKB": 66.6
+          "buildMs": 5,
+          "gpuKB": 66.9
         },
         "q0.7": {
-          "tris": 3849,
-          "verts": 2171,
+          "tris": 3859,
+          "verts": 2177,
           "drawCalls": 15,
-          "buildMs": 7,
-          "gpuKB": 107.4
+          "buildMs": 6,
+          "gpuKB": 107.7
         },
         "q1": {
-          "tris": 7010,
-          "verts": 3849,
+          "tris": 7030,
+          "verts": 3861,
           "drawCalls": 15,
-          "buildMs": 10,
-          "gpuKB": 191.4
+          "buildMs": 6,
+          "gpuKB": 192
         }
       },
       "hq": {
@@ -162,7 +162,7 @@
         "verts": 5175,
         "drawCalls": 15,
         "gpuKB": 260,
-        "sha": "3046771268b8"
+        "sha": "114bd5661a59"
       }
     }
   },

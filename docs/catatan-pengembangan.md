@@ -5,6 +5,10 @@ Aplikasi untuk Berta: radar PhD berdana & hibah riset, jalur belajar antropologi
 Saudara dari Cornelieur (arsitektur sama: situs statis + robot harian + Apps Script + scout mingguan). Panduan rawat: README.md. Kontrak desain: docs/SPEC.md.
 
 
+## 1.10.1 · 11 Des 2026 — Claude Ejak: telinga Cegu lebih lebar, gerak `earflap`
+- Pustaka `lib/ngunguk-cegu/` **1.5.0** dari Pawon: telinga Cegu lebar di pangkal seperti di foto bonekanya; gerak baru `earflap` (telinga mengepak maju-mundur bergantian sambil melompat kecil) muncul acak dan saat Cegu merayakan (`cheer`, `dance`).
+- Tidak ada perubahan lain di aplikasi; tidak perlu menempel ulang Code.gs atau Ngobrol.gs.
+
 ## 1.10 · 11 Des 2026 — Claude Ejak: Buku Perjalanan (Claude Berta sudah tahu perjalanannya)
 - Aplikasi menulis **Buku Perjalanan** ke Drive `99 Sistem/perjalanan/BUKU PERJALANAN BERTA (fromodyssey).md`: siapa Berta dan yang dikejar, catatan terbaru dari Claude, Pelacak (tahap, tenggat, checklist, catatan), peluang disimpan/ditolak + alasan, Belajar (kemajuan, tema dari Claude, bacaan), refleksi terbaru, berkas pribadi, artefak Kanvas, ingatan Ngunguk & Cegu, jejak. Ditulis ulang otomatis saat progres tersinkron (isi sama = tidak ditulis; paling sering tiap 3 menit, kecuali sakelar berubah atau catatan baru).
 - Claude Berta menulis **catatan balik** sebagai berkas baru di `99 Sistem/perjalanan/catatan/` (format di `docs/claude/buku-perjalanan.md`); aplikasi membacanya dan memasukkannya ke buku. Tanpa Drive: blok "Untuk Buku Perjalanan fromodyssey" yang ditempel Berta.
