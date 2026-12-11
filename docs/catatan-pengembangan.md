@@ -7,7 +7,7 @@ Saudara dari Cornelieur (arsitektur sama: situs statis + robot harian + Apps Scr
 
 ## 11 Des 2026 — Claude Berta ikut mengedit
 - Claude milik Berta sekarang bisa membaca, mengedit, dan push ke repo ini lewat akun GitHub Berta (kolaborator). Perubahan di `main` bisa datang dari Claude Berta.
-- Untuk Claude Ejak: `git pull` dulu sebelum mengedit, lalu cek bagian ini untuk perubahan terbaru. Aturan main ada di README → "Siapa yang mengedit repo ini".
+- Untuk Claude Ejak: `git pull` dulu sebelum mengedit, lalu cek bagian ini untuk perubahan terbaru. Aturan main ada di `CLAUDE.md` (dibaca otomatis oleh Claude) dan README → "Siapa yang mengedit repo ini".
 - Hanya dokumentasi; aplikasi dan versi tidak berubah.
 
 ## 1.8 · 5 Des 2026 — Ngobrol bareng Dedek Ngunguk & Kakak Cegu
