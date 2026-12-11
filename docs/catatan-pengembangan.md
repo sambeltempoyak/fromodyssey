@@ -5,6 +5,11 @@ Aplikasi untuk Berta: radar PhD berdana & hibah riset, jalur belajar antropologi
 Saudara dari Cornelieur (arsitektur sama: situs statis + robot harian + Apps Script + scout mingguan). Panduan rawat: README.md. Kontrak desain: docs/SPEC.md.
 
 
+## 11 Des 2026 — Claude Berta ikut mengedit
+- Claude milik Berta sekarang bisa membaca, mengedit, dan push ke repo ini lewat akun GitHub Berta (kolaborator). Perubahan di `main` bisa datang dari Claude Berta.
+- Untuk Claude Ejak: `git pull` dulu sebelum mengedit, lalu cek bagian ini untuk perubahan terbaru. Aturan main ada di README → "Siapa yang mengedit repo ini".
+- Hanya dokumentasi; aplikasi dan versi tidak berubah.
+
 ## 1.8 · 5 Des 2026 — Ngobrol bareng Dedek Ngunguk & Kakak Cegu
 - Halaman baru `#/ngobrol` (menu 💬 Ngobrol): ngobrol dengan Ngunguk, Cegu, atau berdua; Makan · Goda · Mandi · Tidur · Main; Buku Kenangan (baca, sematkan, lupakan, izin untuk Ejak).
 - Semua isi dari pustaka `lib/ngunguk-cegu/` 1.3.0 (salinan dari Pawon: soul/, ngobrol/, games/, server/Ngobrol.gs). Jangan diedit di sini.

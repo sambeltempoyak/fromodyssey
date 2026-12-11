@@ -62,6 +62,12 @@ Minta Claude: "Jadwalkan scout mingguan fromodyssey memakai prompt di docs/weekl
 - Pages menayangkan commit dari run sukses terakhir. Jangan "Re-run jobs" pada run lama; pakai "Run workflow".
 - Jangan mengganti nama kunci penyimpanan (`fromodyssey.*`), id pelajaran, atau id peluang: kemajuan Berta akan hilang.
 
+## Siapa yang mengedit repo ini
+- **Ejak** (pemelihara) dan **Claude milik Ejak**.
+- **Berta** adalah kolaborator repo dengan hak push. **Claude milik Berta** juga bisa membaca, mengedit, dan push ke repo ini langsung (sudah dicek 11 Des 2026 lewat akun GitHub Berta).
+- Jadi untuk sesi Claude Ejak: perubahan di `main` bisa datang dari Claude Berta, bukan hanya dari Ejak atau robot. Selalu tarik (`git pull`) dulu sebelum mengedit, dan baca `docs/catatan-pengembangan.md` untuk melihat apa yang sudah berubah.
+- Untuk sesi Claude Berta: ikuti aturan yang sama dengan Claude Ejak (bagian "Rutinitas tambal" di atas, `docs/SPEC.md`), catat setiap perubahan di `docs/catatan-pengembangan.md`, dan jangan menyentuh `data/`, workflow, atau nilai rahasia Apps Script.
+
 ## Yang boleh Berta lakukan tanpa merusak apa pun
 Memindah, mengganti nama, atau menghapus berkas dan folder langsung di Google Drive. Indeks aplikasi memakai id berkas Drive, bukan lokasi; tombol "Sinkronkan dengan Drive" di halaman Berkas menyesuaikan sisanya. Satu-satunya yang jangan dihapus: folder `99 Sistem`.
 
