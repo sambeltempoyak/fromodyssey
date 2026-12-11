@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-10T10:23:17+00:00",
+ "updated": "2026-12-11T11:34:26+00:00",
  "count": 12,
  "sources": 4,
  "report": [
@@ -30,8 +30,8 @@
    "ok": true,
    "error": "",
    "read": 10,
-   "dropped_admin": 0,
-   "dropped_irrelevant": 9
+   "dropped_admin": 1,
+   "dropped_irrelevant": 8
   },
   {
    "name": "Scholars4Dev — beasiswa untuk negara berkembang",
@@ -59,12 +59,12 @@
   },
   {
    "name": "EASA — jobs & calls",
-   "count": 4,
+   "count": 3,
    "ok": true,
    "error": "",
    "read": 9,
    "dropped_admin": 0,
-   "dropped_irrelevant": 5
+   "dropped_irrelevant": 6
   },
   {
    "name": "H-Net Job Guide",
@@ -147,9 +147,9 @@
    "org": "",
    "source": "Scholars4Dev — beasiswa untuk negara berkembang",
    "type": "grant",
-   "summary": "©iStock.com/cofkocof The UK is home to some of the world’s oldest universities, and its one-year Master’s degrees are popular with international students, but fees for international students are high. The British Government and UK universities offer a good number of fully funded scholarships and tuition fee scholarships to help with these costs. To help you, scholars4dev.com lists the top 15+ UK scholarships for international students. UK Government Scholarships » British Chevening Scholarships (UK) Chevening Scholarships are the UK government’s global scholarship programme for future leaders, usually for a one-year Master’s degree at any UK university. A full award covers tuition fees (with a cap for MBAs), a monthly living allowance, economy return travel, arrival and departure allowances and the cost of the visa application. The scholarships cover one-year Master’s courses in any subj",
+   "summary": "©iStock.com/cofkocof The UK is home to some of the world’s oldest universities, and its one-year Master’s degrees are popular with international students, but fees for international students are high. The British Government and UK universities offer a good number of fully funded scholarships and tuition fee scholarships to help with these costs. To help you, scholars4dev.com lists the top 15+ UK scholarships for international students. UK Government Scholarships » British Chevening Scholarships (UK) Chevening Scholarships are the UK government’s global scholarship programme for future leaders, usually for a one-year Master’s degree at any UK university. A full award covers tuition fees (with a cap for MBAs), a monthly living allowance, economy return travel, arrival and departure allowances and the cost of the visa application. Applications for 2027-28 closed on 6 October 2026, and the n",
    "published": "2026-11-30",
-   "deadline": "2027-01-13",
+   "deadline": "2027-01-06",
    "intl": true,
    "location": "Indonesia",
    "first_seen": "2026-11-30",
