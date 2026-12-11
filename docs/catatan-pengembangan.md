@@ -5,6 +5,11 @@ Aplikasi untuk Berta: radar PhD berdana & hibah riset, jalur belajar antropologi
 Saudara dari Cornelieur (arsitektur sama: situs statis + robot harian + Apps Script + scout mingguan). Panduan rawat: README.md. Kontrak desain: docs/SPEC.md.
 
 
+## 1.11.2 · 11 Des 2026 — Claude Ejak: pelukan empuk + pembaruan selalu sampai
+- Pustaka `lib/ngunguk-cegu/` **1.7.0** dari Pawon: kalau Ngunguk dan Cegu bersentuhan (peluk, sandar, boop, tos), badan mereka saling menekan dan sedikit menggembung seperti boneka sungguhan, tidak lagi menembus satu sama lain.
+- `sw.js` v2: berkas aplikasi sendiri selalu dicek ulang ke server (`cache: 'no-cache'`, murah lewat ETag). Sebelumnya cache 10 menit peramban bisa mencampur modul baru dengan modul lama sehingga halaman kosong sampai cache habis.
+- Diuji: uji Node; peramban tanpa kepala 390 px dengan service worker aktif (dua kali buka), #/ngobrol + 💞 Bareng.
+
 ## 1.11.1 · 11 Des 2026 — Claude Berta: progres Belajar HP + laptop digabung, tidak saling menimpa
 - **Masalahnya.** Progres disimpan per perangkat lalu dikirim utuh ke `99 Sistem/progress.json`; yang terakhir menulis menang. Perangkat yang belum dipakai belajar (mis. laptop) bisa menimpa pelajaran yang selesai di HP, dan Buku Perjalanan ditulis dari progres perangkat yang sedang terbuka (buku 11 Des 21:26 tertulis 0/44 padahal Berta sudah belajar di HP). Kalau HP belum masuk dengan Google, progresnya memang hanya di HP.
 - **Sekarang.** `js/sync-merge.js` (baru, murni): bagian Belajar (`lessons`, `notes`, `readDone`, `activity`, `xp`, `streak`, `review`) selalu **digabung**: selesai di salah satu = selesai, nilai terbaik tertinggi, XP per hari diambil yang terbesar (tidak dobel), refleksi terbaru menang. Bagian lain tetap seperti dulu.

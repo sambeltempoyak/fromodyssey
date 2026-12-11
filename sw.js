@@ -6,7 +6,7 @@
    - Pinned libraries and fonts (jsDelivr, Google Fonts): CACHE FIRST. Their URLs carry exact versions, so they never change.
    - Everything else (the Drive server, Google sign-in, OpenAlex, POST requests): not touched.
    Change CACHE_VERSION only if this file's logic changes; app updates don't need it. */
-const CACHE_VERSION = 'v1';
+const CACHE_VERSION = 'v2';   // v2 (11 Dec 2026): own files revalidated on every fetch
 const SHELL = 'fromodyssey-shell-' + CACHE_VERSION;
 const LIBS = 'fromodyssey-libs-' + CACHE_VERSION;
 const CORE = ['./', 'index.html', 'css/theme.css', 'css/style.css', 'css/scene.css', 'js/app.js', 'js/config.js',
@@ -41,7 +41,9 @@ async function keep(cacheName, req, res) {
 
 async function networkFirst(ev) {
   const req = ev.request;
-  const net = fetch(req);
+  // 1.11.2: revalidate with the server every time (ETag, cheap) instead of trusting the browser's 10-minute HTTP cache;
+  // otherwise a fresh module could load next to a stale one it imports and the page stays blank until the cache expires
+  const net = req.mode === 'navigate' ? fetch(req.url, { cache: 'no-cache', credentials: 'same-origin' }) : fetch(req, { cache: 'no-cache' });
   ev.waitUntil(net.then(res => keep(SHELL, req, res)).catch(() => {}));   // keep a copy; a late failure is fine
   const cached = () => caches.match(req, { ignoreSearch: true }).then(r => r ||
     (req.mode === 'navigate' ? caches.match('index.html').then(x => x || caches.match('./')) : undefined));

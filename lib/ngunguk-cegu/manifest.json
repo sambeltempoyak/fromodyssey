@@ -1,6 +1,6 @@
 {
   "name": "Ngunguk & Cegu",
-  "version": "1.6.0",
+  "version": "1.7.0",
   "updated": "2026-12-11",
   "canonical": "sambeltempoyak/pawon · public/characters/ngunguk-cegu (edit here only; other apps get copies through tools/characters/release.mjs --sync)",
   "files": {
@@ -15,9 +15,9 @@
       "sha": "387d93ec9a59"
     },
     "gl.js": {
-      "bytes": 10804,
-      "gzip": 4229,
-      "sha": "317636a09f28"
+      "bytes": 13591,
+      "gzip": 5398,
+      "sha": "e7543e2aab19"
     },
     "rig.js": {
       "bytes": 17716,
@@ -42,7 +42,7 @@
     "duo.js": {
       "bytes": 8325,
       "gzip": 2878,
-      "sha": "fe4db5f64ce0"
+      "sha": "5bd89c7b4eb9"
     },
     "viewer.html": {
       "bytes": 4213,
@@ -56,8 +56,8 @@
     }
   },
   "code": {
-    "kb": 102.1,
-    "gzipKB": 38.2
+    "kb": 104.8,
+    "gzipKB": 39.3
   },
   "characters": {
     "ngunguk": {
@@ -99,7 +99,7 @@
           "tris": 9662,
           "verts": 5494,
           "drawCalls": 15,
-          "buildMs": 12,
+          "buildMs": 7,
           "gpuKB": 271.2
         }
       },
@@ -140,7 +140,7 @@
           "tris": 2347,
           "verts": 1360,
           "drawCalls": 15,
-          "buildMs": 7,
+          "buildMs": 6,
           "gpuKB": 66.9
         },
         "q0.7": {
@@ -154,7 +154,7 @@
           "tris": 7030,
           "verts": 3861,
           "drawCalls": 15,
-          "buildMs": 10,
+          "buildMs": 11,
           "gpuKB": 192
         }
       },
