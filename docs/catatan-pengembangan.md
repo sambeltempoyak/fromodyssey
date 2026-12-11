@@ -5,6 +5,14 @@ Aplikasi untuk Berta: radar PhD berdana & hibah riset, jalur belajar antropologi
 Saudara dari Cornelieur (arsitektur sama: situs statis + robot harian + Apps Script + scout mingguan). Panduan rawat: README.md. Kontrak desain: docs/SPEC.md.
 
 
+## 1.11.1 · 11 Des 2026 — Claude Berta: progres Belajar HP + laptop digabung, tidak saling menimpa
+- **Masalahnya.** Progres disimpan per perangkat lalu dikirim utuh ke `99 Sistem/progress.json`; yang terakhir menulis menang. Perangkat yang belum dipakai belajar (mis. laptop) bisa menimpa pelajaran yang selesai di HP, dan Buku Perjalanan ditulis dari progres perangkat yang sedang terbuka (buku 11 Des 21:26 tertulis 0/44 padahal Berta sudah belajar di HP). Kalau HP belum masuk dengan Google, progresnya memang hanya di HP.
+- **Sekarang.** `js/sync-merge.js` (baru, murni): bagian Belajar (`lessons`, `notes`, `readDone`, `activity`, `xp`, `streak`, `review`) selalu **digabung**: selesai di salah satu = selesai, nilai terbaik tertinggi, XP per hari diambil yang terbesar (tidak dobel), refleksi terbaru menang. Bagian lain tetap seperti dulu.
+- `drive.js`: `syncLearning()` (ambil Drive → gabung diam-diam, toast "n pelajaran dari perangkat lain ikut tersimpan"); `pushState` menggabung dulu sebelum menulis; `initSync` menggabung saat aplikasi dibuka, modal "Pakai di perangkat ini" dan tombol Ambil di Aku memakai `keepLearning()` supaya pelajaran perangkat ini tidak hilang; event baru `fromodyssey:progress` → kirim ke Drive segera (bukan 9 detik).
+- `learn.js`: selesai pelajaran memancarkan `fromodyssey:progress`; layar "Pelajaran selesai" bilang terus terang kalau perangkat ini belum tersambung (atau sinkron mati) dan menunjuk ke Aku. `perjalanan.js`: buku ditulis ulang ±6 detik setelah pelajaran selesai, dan `writeBook` menggabung progres Drive dulu supaya tidak menulis dari data basi.
+- `util.js`: `persist()` (simpan tanpa menandai perubahan, supaya penggabungan tidak memantul). Tidak ada kunci yang diganti nama. Tidak perlu menempel ulang Code.gs.
+- Diuji: `tests/sync-merge.test.mjs` (6 uji, termasuk skenario HP → laptop basi → Drive dengan server tiruan) + semua uji Node lama; peramban tanpa kepala 390 px: pelajaran pertama sampai layar selesai, petunjuk sinkron tampil, tanpa galat.
+
 ## 1.11 · 11 Des 2026 — Claude Ejak: Ngunguk & Cegu satu panggung di Ngobrol
 - Pustaka `lib/ngunguk-cegu/` **1.6.0** dari Pawon: halaman Ngobrol sekarang satu panggung (bukan dua kotak); Dedek Ngunguk berdiri di kiri, sekitar 0,68 tinggi Kakak Cegu. Mereka berpelukan, berjoget, saling colek (boop), berputar-putar, bersandar, dan tos — acak tiap 14–26 detik selama keduanya bangun, lewat tombol baru 💞 Bareng, dan kadang setelah membalas berdua. Ada hati/kilau kecil.
 - Berkas baru di pustaka: `duo.js`; `gl.js` punya `PlushScene`; `characters.js` punya `SIZE`/`sizeScale`. Asisten pojok tidak berubah (tetap satu tokoh).

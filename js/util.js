@@ -78,6 +78,8 @@ export function save() {
   state.updatedAt = Date.now();
   try { localStorage.setItem(KEY, JSON.stringify(state)); window.dispatchEvent(new Event('fromodyssey:saved')); } catch (e) { toast('Gagal menyimpan: penyimpanan browser penuh atau diblokir'); }
 }
+/** Simpan tanpa menandai perubahan baru (dipakai saat menggabung progres dari Drive, supaya tidak memantul). */
+export function persist() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { /* penuh/diblokir: biarkan */ } }
 export function replaceState(obj) { state = deepMerge(structuredClone(DEFAULT_STATE), obj); save(); }
 export function resetState() { state = structuredClone(DEFAULT_STATE); save(); }
 

@@ -3,6 +3,7 @@ import { S, replaceState, toast, modal } from './util.js';
 import * as U from './util.js';
 import { DIR_MAP } from './folders.js';
 import { CFG } from './config.js';
+import { mergeLearning, newlyDone } from './sync-merge.js';
 
 const CFG_KEY = 'fromodyssey.drive';
 
@@ -146,14 +147,35 @@ export async function pushState(manual) {
   if (!connected()) return;
   syncing = true;
   try {
+    // Gabung dulu progres Belajar dari perangkat lain, supaya yang dikirim tidak menimpa pelajaran yang selesai di HP/laptop lain.
+    try { await syncLearning(); } catch (_) {}
     const st = S();
     await putJSONFile(STATE_FILE, { app: 'fromodyssey', updatedAt: st.updatedAt || Date.now(), state: st });
     pushKeywords();
     lastPushed = Date.now();
+    try { window.dispatchEvent(new Event('fromodyssey:pushed')); } catch (_) {}
     if (manual) toast('Progres tersimpan di Drive-mu');
   } catch (e) { if (manual) toast(e.message); }
   finally { syncing = false; }
 }
+/** Ambil progres di Drive dan gabungkan bagian Belajar ke perangkat ini (tanpa menimpa apa pun). Mengembalikan isi Drive atau null. */
+export async function syncLearning() {
+  if (!connected()) return null;
+  const remote = await pullState();
+  if (!remote) return null;
+  const before = S();
+  const { state: merged, changed } = mergeLearning(before, remote.state);
+  if (changed) {
+    const baru = newlyDone(before, merged).length;
+    Object.assign(before, merged);
+    U.persist();
+    try { window.dispatchEvent(new Event('fromodyssey:stats')); } catch (_) {}
+    if (baru) toast(baru > 1 ? `${baru} pelajaran dari perangkat lain ikut tersimpan di sini` : 'Satu pelajaran dari perangkat lain ikut tersimpan di sini');
+  }
+  return remote;
+}
+/** Versi Drive yang dipakai utuh, tapi progres Belajar perangkat ini tetap ikut (dipakai tombol "Pakai di perangkat ini"). */
+export function keepLearning(remoteState) { return mergeLearning(remoteState, S()).state; }
 export async function pullState() {
   const j = await getJSONFile(STATE_FILE, null);
   if (!j || !j.state) return null;
@@ -163,21 +185,30 @@ window.addEventListener('fromodyssey:saved', () => {
   if (!autoSyncOn() || syncing) return;
   clearTimeout(pushTimer); pushTimer = setTimeout(() => pushState(false), 9000);
 });
+// Pelajaran selesai: kirim segera (tidak menunggu 9 detik), supaya HP yang langsung ditutup tetap sempat menyimpan.
+window.addEventListener('fromodyssey:progress', () => {
+  if (!autoSyncOn()) return;
+  clearTimeout(pushTimer); pushTimer = setTimeout(() => pushState(false), syncing ? 4000 : 300);
+});
 
 /** Saat aplikasi dibuka: kalau Drive menyimpan progres yang lebih baru, tawarkan memuatnya. */
 export async function initSync() {
   if (!autoSyncOn()) return;
   try {
-    const remote = await pullState();
-    const mine = S().updatedAt || 0;
+    const mine0 = S().updatedAt || 0;
+    // Progres Belajar dari perangkat lain digabung diam-diam dulu (tidak ada yang hilang di kedua sisi).
+    const remote = await syncLearning();
+    const mine = S().updatedAt || mine0;
     if (!remote) { if (mine) pushState(false); return; }
+    const remoteMissing = mergeLearning(remote.state, S()).changed;   // perangkat ini punya pelajaran yang belum ada di Drive
     if (remote.updatedAt > mine + 2000) {
       modal(`<h2>Ada progres yang lebih baru di Drive</h2>
-        <p class="muted">Drive-mu menyimpan progres dari ${new Date(remote.updatedAt).toLocaleString('id-ID')} (mungkin dari perangkat lain, misalnya HP).</p>
+        <p class="muted">Drive-mu menyimpan progres dari ${new Date(remote.updatedAt).toLocaleString('id-ID')} (mungkin dari perangkat lain, misalnya HP). Progres Belajar sudah digabung otomatis; ini untuk sisanya (Pelacak, peluang, bacaan, pengaturan).</p>
         <div class="row"><button class="btn" id="dLoad">Pakai di perangkat ini</button><button class="btn ghost" data-close>Tetap pakai yang di sini</button></div>`, (m, close) => {
-        m.querySelector('#dLoad').onclick = () => { replaceState(remote.state); close(); toast('Progres dimuat dari Drive'); location.reload(); };
+        m.querySelector('#dLoad').onclick = () => { replaceState(keepLearning(remote.state)); close(); toast('Progres dimuat dari Drive'); location.reload(); };
       });
-    } else if (mine > remote.updatedAt + 2000) pushState(false);
+      if (remoteMissing) pushState(false);
+    } else if (mine > remote.updatedAt + 2000 || remoteMissing) pushState(false);
   } catch (e) { /* offline atau belum terjangkau: diam saja */ }
 }
 

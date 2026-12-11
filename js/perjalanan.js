@@ -124,6 +124,7 @@ export function writeBook(force) {
     if (!drive.connected()) return { ok: false, why: 'login' };
     const st0 = local();
     if (!force && st0.at && Date.now() - new Date(st0.at).getTime() < 180000) { scheduleWrite(180000 - (Date.now() - new Date(st0.at).getTime()) + 1000); return { ok: true, later: true, url: st0.url }; }
+    try { await drive.syncLearning(); } catch (_) {}   // jangan menulis buku dari progres Belajar yang basi (mis. laptop yang lama tak dipakai)
     const md = journeyMarkdown(await collect());
     const h = bookHash(md), st = local();
     if (!force && st.hash === h) return { ok: true, same: true, url: st.url, md };
@@ -194,5 +195,6 @@ let started = false;
 export function startPerjalanan() {
   if (started) return; started = true;
   window.addEventListener('fromodyssey:saved', () => { if (drive.autoSyncOn && drive.autoSyncOn()) scheduleWrite(); });
+  window.addEventListener('fromodyssey:progress', () => { if (drive.autoSyncOn && drive.autoSyncOn()) scheduleWrite(6000, true); });
   if (drive.autoSyncOn && drive.autoSyncOn()) scanNotes().catch(() => {}).finally(() => scheduleWrite(8000));
 }

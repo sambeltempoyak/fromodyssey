@@ -107,3 +107,4 @@ a.node-in:hover{border-color:var(--primary)}
 .plain-ol li{margin:3px 0}
 .bad-notice{background:var(--bad-bg);color:var(--bad);border:1px solid var(--bad-line)}
 .bad-notice b{color:var(--bad)}
+.sync-hint{margin:10px auto 0;max-width:34em;padding:8px 12px;border-radius:12px;background:var(--line);font-size:13.5px;line-height:1.45}.sync-hint a{color:inherit;text-decoration:underline}.sync-ok{font-size:13px;margin-top:6px}

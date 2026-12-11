@@ -3,6 +3,7 @@ import { S, save, esc, $, $$, toast, addXP, today, fmtDate, download, copyText, 
 import { units, allLessons, claudeThemes, findTheme, checkTema, installTema, removeTema, existingRev, scanThemes } from './tema.js';
 import { temaToJson, countSteps } from './tema-format.js';
 import { randomJoke } from './jokes.js';
+import { connected as driveConnected, autoSyncOn } from './drive.js';
 
 const GRADED = new Set(['mcq', 'fill', 'order']);
 // Ngunguk/Cegu menemani pelajaran (js/asisten.js mendengarkan): mulai, benar, beruntun, meleset, refleksi, selesai.
@@ -10,6 +11,13 @@ const coach = (kind, extra = {}) => { try { window.dispatchEvent(new CustomEvent
 const noteKey = (lessonId, i) => `${lessonId}:${i}`;
 
 /* ---------------- progress helpers ---------------- */
+/* Kalau perangkat ini belum tersambung ke Drive, progres hanya tinggal di sini: bilang terus terang setelah pelajaran. */
+function syncHint() {
+  let on = false, signed = false;
+  try { signed = driveConnected(); on = signed && autoSyncOn(); } catch (_) {}
+  if (on) return '<p class="muted sync-ok">☁ Tersimpan ke Drive-mu dan Buku Perjalanan.</p>';
+  return `<p class="sync-hint">📱 Progres ini baru tersimpan di perangkat ini. ${signed ? 'Nyalakan <b>Sinkronkan progresku</b>' : '<b>Masuk dengan Google</b>'} di <a href="#/settings">Aku</a> supaya ikut ke Drive, perangkat lain, dan Buku Perjalanan.</p>`;
+}
 const isDone = id => !!S().lessons[id]?.done;
 function isOpen(lesson) {
   const u = units().find(u => u.lessons.some(l => l.id === lesson.id));
@@ -264,6 +272,7 @@ export async function renderLesson(el, id) {
     }
     save();
     window.dispatchEvent(new Event('fromodyssey:stats'));
+    window.dispatchEvent(new Event('fromodyssey:progress'));   // drive.js: kirim ke Drive segera; perjalanan.js: perbarui buku
     coach(questions && pct === 100 ? 'l_perfect' : 'l_done', { title: lesson.title, score: pct });
     const nl = nextLesson();
     el.innerHTML = `<div class="lesson"><div class="card celebrate leaf">
@@ -271,6 +280,7 @@ export async function renderLesson(el, id) {
       <h2>${isReview ? 'Ulangan selesai' : 'Pelajaran selesai'}</h2>
       <div class="xp">+${xp} XP</div>
       <p class="muted">${questions ? `${correct} dari ${questions} benar di percobaan pertama (${pct}%).` : ''} ${pct < 60 ? 'Yang meleset akan kembali di "Ulang sebentar", begitulah cara ingatan menempel.' : 'Bagus sekali, pelan-pelan tapi sampai.'}</p>
+      ${syncHint()}
       <div class="joke-done"><span class="hand">sambil istirahat…</span><p>${esc(randomJoke())}</p></div>
       <div class="row" style="justify-content:center">${nl ? `<a class="btn big" href="#/lesson/${encodeURIComponent(nl.lesson.id)}">Berikutnya: ${esc(nl.lesson.title)} →</a>` : ''}<a class="btn ghost" href="#/learn">Kembali ke jalur</a></div>
     </div></div>`;

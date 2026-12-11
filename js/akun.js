@@ -1,7 +1,7 @@
 // Kartu "Akun & Drive" di halaman Aku: masuk dengan Google, keluar, sinkron, sambungan manual.
 import { esc, $, toast, loadScript, replaceState } from './util.js';
 import { CFG } from './config.js';
-import { driveCfg, setDriveCfg, driveUrl, sessionValid, connected, call, ping, pushState, pullState, pushKeywords, clearSession, initSync } from './drive.js';
+import { driveCfg, setDriveCfg, driveUrl, sessionValid, connected, call, ping, pushState, pullState, pushKeywords, clearSession, initSync, keepLearning } from './drive.js';
 
 let current = null; // elemen kartu yang sedang tampil
 const GSI = 'https://accounts.google.com/gsi/client';
@@ -80,7 +80,7 @@ export function renderAkunCard(el) {
       try {
         const j = await pullState(); bar.firstElementChild.style.width = '100%';
         if (!j) { say('Belum ada progres tersimpan di Drive.'); }
-        else if (confirm('Ganti progres di perangkat ini dengan versi yang tersimpan pada ' + new Date(j.updatedAt).toLocaleString('id-ID') + '?')) { replaceState(j.state); toast('Progres dimuat'); location.reload(); }
+        else if (confirm('Ganti progres di perangkat ini dengan versi yang tersimpan pada ' + new Date(j.updatedAt).toLocaleString('id-ID') + '?')) { replaceState(keepLearning(j.state)); toast('Progres dimuat'); location.reload(); }
         else say('Dibatalkan.');
       } catch (e) { say(e.message); }
       setTimeout(() => { bar.hidden = true; }, 1200);
