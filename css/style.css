@@ -334,3 +334,11 @@ body.reading .tabbar{display:none}
 main{min-width:0;box-sizing:border-box;overflow-x:clip}
 .shell>main{flex:1 1 0}
 .dropzone small,.dropzone .muted{display:block}
+
+/* ✦ Claude (js/claude.js, lib/claude-bridge): the few explicit "take it to Claude" buttons */
+.btn.claude-btn{background:var(--g-main);border-color:transparent;color:var(--on-primary)}
+.btn.claude-btn:hover{filter:brightness(1.07)}
+.paste-box{margin-top:10px;padding:12px;border-radius:12px;background:var(--water);color:var(--ink);border:1px solid var(--line)}
+.paste-box textarea{width:100%;box-sizing:border-box}
+/* internal links: no iOS link-preview on long-press, so the Claude menu can open (it offers "open/copy link" itself) */
+#app a[href^="#"], .kv-open{-webkit-touch-callout:none}

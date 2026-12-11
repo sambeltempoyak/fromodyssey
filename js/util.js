@@ -37,6 +37,8 @@ const DEFAULT_STATE = {
   papers: [],                  // saved papers
   customOpps: [],              // added manually
   flags: {},                   // opportunity id -> {reason, note, at}  (marked not relevant)
+  tema: {},                    // Belajar themes made with Claude: id -> {tema, src:'tempel'|'drive', at}  (js/tema.js)
+  temaHidden: {},              // theme id -> highest rev she removed (so Drive/repo copies don't come back by themselves)
   updatedAt: 0,                // last change (for syncing between devices)
 };
 

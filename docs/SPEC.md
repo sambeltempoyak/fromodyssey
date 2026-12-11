@@ -139,6 +139,28 @@ const scene = mountScene(containerEl);   // returns { destroy() }; ctx argument 
 Canonical source: private repo `sambeltempoyak/pawon`, `public/characters/ngunguk-cegu/` (pipeline `design/models/ngunguk-cegu/PROCESS.md`).
 Never edit the copy here; refresh it with `node tools/characters/release.mjs --sync <fromodyssey>/lib/ngunguk-cegu` from Pawon.
 
+### Claude bridge (lib/claude-bridge + js/claude.js — added 11 Dec 2026, v1.9)
+Right-click (laptop) / long-press (phone) anywhere in `#app`, the reader overlay or a modal → menu "Bawa ke Claude"; explicit
+buttons only on the opportunity detail (`#dClaude`), the tracker card (`#tClaude`) and Belajar (`#temaMinta`).
+- `lib/claude-bridge/` is a **shared, app-agnostic library** (canonical here; README there). Don't add fromodyssey specifics to it.
+- `js/claude.js` (adapter, lazy-loaded at idle from app.js and on demand by radar.js / learn.js): providers per part of the app
+  (`[data-claude-opp]`, `.opp`, `[data-claude-track]`, `.tcard`, `.lesson`, `.node a`, `.trail-unit[data-unit]`, Kanvas tiles and
+  folders, `.reader-ov`, `.filecard`, `.paper`), opportunity follow-up tasks, theme requests. Exports `mountClaude`,
+  `followUpOpportunity(oppId, trackedId?)`, `requestTheme(seed?)`, `discussUnit(unitId)`, `renderClaudeCard(el)`.
+- New exports elsewhere: `radar.oppById(id)`, `reader.readerDoc()`, `kanvas.kanvasLookup(kind, id)`.
+- Settings per device: localStorage `fromodyssey.claude` `{door:'web'|'desktop', project, menu, tip}` (new key).
+- Opportunity follow-up brief ends with a "Untuk Pelacak fromodyssey" list; the tracker card parses it (`js/claude-steps.js`).
+- Container attributes: `data-claude-opp` on the detail body, `data-claude-track` on the tracker modal, `data-unit` on trail units,
+  `data-claude-off` = never intercept. Protocol for the receiving Claude: `docs/claude/README.md`.
+
+### Belajar themes made with Claude (js/tema-format.js, js/tema.js — v1.9)
+Format `fromodyssey-tema` v1 = one unit shaped like `UNITS[i]` in lessons.js, plus `format, version, rev, made, by, source`.
+Ids: theme `t-…`, lessons `<theme id>-l1…` (frozen once installed). Every string is sanitised (`cleanHtml`: text / inline / block)
+because the lesson player renders q, options, why, title and body as HTML. Routes in: paste (Belajar → Tempel), Drive
+`99 Sistem/tema/*.json` (scanned when Belajar opens, at most every 2 min; `BACA-AKU.md` written there once), repo `tema/index.json`.
+State: `S().tema {id: {tema, src, at}}`, `S().temaHidden {id: rev}` (new keys; synced with progress.json). learn.js uses
+`units()` / `allLessons()` from tema.js (Claude themes first, newest first, then `UNITS`). Guide: `docs/claude/tema-belajar.md`.
+
 ## Jokes (js/jokes.js — owner: shell builder). ~45 one-liners, Indonesian, anthropology humour first.
 Tone: teman antropolog yang jahil; never mean to communities; political jabs aim at power, policy and absurd
 situations, not at ordinary people; no invented quotes from real people. Mix in some of these seeds (rewrite freely):

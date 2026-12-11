@@ -17,6 +17,8 @@ function looksId(t) { let a = 0, b = 0; for (const w of String(t).toLowerCase().
 
 let active = null;
 export function closeReader() { if (active) active.close(true); }
+/** Dokumen yang sedang dibuka {title, md, subtitle, filename, openUrl}, atau null. Dipakai js/claude.js. */
+export const readerDoc = () => (active && active.doc) || null;
 
 /**
  * @param o {title, md, key, filename, openUrl, subtitle}
@@ -101,7 +103,7 @@ export function openReader(o) {
   const onKey = e => { if (e.key === 'Escape') close(true); };
   history.pushState({ rd: 1 }, '');
   window.addEventListener('popstate', onPop); document.addEventListener('keydown', onKey);
-  active = { close };
+  active = { close, doc: o };
 
   root.addEventListener('click', e => {
     const x = e.target.closest('[data-x]'); const j = e.target.closest('[data-jump]');

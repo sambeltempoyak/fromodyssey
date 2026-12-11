@@ -18,6 +18,14 @@ const fmtD = d => { if (!d) return ''; const x = new Date(d + 'T00:00:00'); retu
 const readCache = () => { try { const j = JSON.parse(localStorage.getItem(CACHE_KEY) || 'null'); return j ? normalize(j) : null; } catch (_) { return null; } };
 const writeCache = d => { try { localStorage.setItem(CACHE_KEY, JSON.stringify(d)); } catch (_) {} };
 
+/** Untuk js/claude.js: ('item', id) -> {item, folder} · ('folder', id) -> {folder, items}. Null kalau tidak ada. */
+export function kanvasLookup(kind, id) {
+  const d = db || readCache(); if (!d) return null;
+  if (kind === 'item') { const item = d.items.find(i => i.id === id); return item ? { item, folder: d.folders.find(f => f.id === item.folder) || null } : null; }
+  const folder = d.folders.find(f => f.id === id);
+  return folder ? { folder, items: d.items.filter(i => i.folder === id) } : null;
+}
+
 export function renderKanvas(el) {
   const my = ++token;
   el.innerHTML = `

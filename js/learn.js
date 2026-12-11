@@ -1,6 +1,7 @@
 // Belajar: jalur setapak pelajaran antropologi + pemutar pelajaran (learn, mcq, fill, order, reflect, read).
-import { S, save, esc, $, $$, toast, addXP, today, fmtDate, download } from './util.js';
-import { UNITS, ALL_LESSONS } from './lessons.js';
+import { S, save, esc, $, $$, toast, addXP, today, fmtDate, download, copyText, modal } from './util.js';
+import { units, allLessons, claudeThemes, findTheme, checkTema, installTema, removeTema, existingRev, scanThemes } from './tema.js';
+import { temaToJson, countSteps } from './tema-format.js';
 import { randomJoke } from './jokes.js';
 
 const GRADED = new Set(['mcq', 'fill', 'order']);
@@ -11,13 +12,13 @@ const noteKey = (lessonId, i) => `${lessonId}:${i}`;
 /* ---------------- progress helpers ---------------- */
 const isDone = id => !!S().lessons[id]?.done;
 function isOpen(lesson) {
-  const u = UNITS.find(u => u.lessons.some(l => l.id === lesson.id));
+  const u = units().find(u => u.lessons.some(l => l.id === lesson.id));
   if (!u) return true;
   const i = u.lessons.findIndex(l => l.id === lesson.id);
   return i === 0 || isDone(u.lessons[i - 1].id) || isDone(lesson.id);
 }
 export function nextLesson() {
-  for (const u of UNITS) for (const l of u.lessons) if (!isDone(l.id) && isOpen(l)) return { unit: u, lesson: l, started: !!S().lessons[l.id] };
+  for (const u of units()) for (const l of u.lessons) if (!isDone(l.id) && isOpen(l)) return { unit: u, lesson: l, started: !!S().lessons[l.id] };
   return null;
 }
 export function reviewCount() { return S().review.length; }
@@ -30,7 +31,7 @@ function reflections() {
   const notes = S().notes || {};
   return Object.entries(notes).filter(([, v]) => v && v.text).map(([k, v]) => {
     const [lid, idx] = [k.slice(0, k.lastIndexOf(':')), +k.slice(k.lastIndexOf(':') + 1)];
-    const lesson = ALL_LESSONS.find(l => l.id === lid);
+    const lesson = allLessons().find(l => l.id === lid);
     const st = lesson?.steps?.[idx];
     return { key: k, lesson, q: st?.q || '(pertanyaan tidak ditemukan)', text: v.text, at: v.at };
   }).sort((a, b) => String(b.at).localeCompare(String(a.at)));
@@ -49,9 +50,11 @@ function notebookMarkdown() {
 /* ---------------- path view: jalur setapak ---------------- */
 export function renderLearn(el) {
   const s = S();
-  const total = ALL_LESSONS.length, done = ALL_LESSONS.filter(l => isDone(l.id)).length;
+  const core = allLessons().filter(l => !l.unit.claude);
+  const total = core.length, done = core.filter(l => isDone(l.id)).length;
   const rc = reviewCount();
   const refl = reflections();
+  const themes = claudeThemes();
   const streak = s.streak?.last && (new Date(today()) - new Date(s.streak.last)) / 864e5 <= 1 ? s.streak.count : 0;
   el.innerHTML = `
   <div class="eyebrow">Belajar</div><h1>Jalur setapak antropologi</h1>
@@ -64,18 +67,15 @@ export function renderLearn(el) {
       : `<div class="card dew"><div class="eyebrow">Ulang sebentar</div><b class="head">Belum ada yang perlu diulang</b><br><small class="muted">Pertanyaan yang meleset akan terkumpul di sini.</small></div>`}
     <a class="card water" href="#notebook" style="text-decoration:none;color:inherit"><div class="eyebrow">Buku catatan refleksi</div><b class="head">${refl.length} catatan</b><br><small class="muted">Jawaban refleksimu, siap diunduh jadi Markdown.</small></a>
   </div>
-  <div class="trail">${UNITS.map((u, ui) => `
-    <section class="trail-unit">
-      <div class="unit leaf"><div class="row between"><h2>${u.icon || '🌿'} ${esc(u.title)}</h2><small>${u.lessons.filter(l => isDone(l.id)).length}/${u.lessons.length}</small></div><small>${esc(u.blurb || '')}</small></div>
-      <ol class="nodes">${u.lessons.map((l, li) => {
-        const cls = isDone(l.id) ? 'done' : isOpen(l) ? 'open' : 'locked';
-        const ic = cls === 'done' ? '✓' : cls === 'locked' ? '·' : l.steps.some(x => x.t === 'reflect') ? '✎' : l.steps.some(x => x.t === 'read') ? '📖' : '★';
-        const best = s.lessons[l.id]?.best;
-        return `<li class="node ${cls} side-${li % 4}">${cls === 'locked'
-          ? `<span class="node-in" aria-disabled="true"><span class="disc" aria-hidden="true">${ic}</span><span class="node-txt"><b>${esc(l.title)}</b><small class="muted">Terbuka setelah pelajaran sebelumnya</small></span></span>`
-          : `<a class="node-in" href="#/lesson/${encodeURIComponent(l.id)}"><span class="disc" aria-hidden="true">${ic}</span><span class="node-txt"><b>${esc(l.title)}</b><small class="muted">${esc(l.blurb || '')}${best != null ? ` · terbaik ${best}%` : ''}</small></span></a>`}</li>`;
-      }).join('')}</ol>
-    </section>`).join('') || '<div class="empty">Pelajaran sedang disiapkan.</div>'}
+  <section class="card tema-card" aria-labelledby="temaH">
+    <div class="eyebrow">✦ Tema bersama Claude</div>
+    <h2 id="temaH" style="margin:2px 0 6px">Belajar yang sedang kamu butuhkan</h2>
+    <p class="muted" style="margin-top:0">Minta Claude-mu menyusun tema baru, misalnya untuk satu lamaran PhD. Bentuknya sama dengan unit di bawah: pelajaran pendek, soal, refleksi, bacaan. Hasilnya kamu tempel di sini${themes.length ? '' : ', atau Claude menaruhnya sendiri di Drive'}.</p>
+    <div class="row"><button class="btn claude-btn" id="temaMinta" type="button">✦ Minta Claude membuat tema</button><button class="btn ghost" id="temaTempel" type="button">＋ Tempel tema dari Claude</button></div>
+  </section>
+  ${themes.length ? `<h2 class="trail-h">Tema dari Claude <small class="muted">${themes.length}</small></h2><div class="trail trail-claude">${themes.map(trailUnit).join('')}</div>
+  <h2 class="trail-h">Jalur bawaan</h2>` : ''}
+  <div class="trail">${units().filter(u => !u.claude).map(trailUnit).join('') || '<div class="empty">Pelajaran sedang disiapkan.</div>'}
   </div>
   <div class="spacer"></div>
   <section class="card" id="notebook">
@@ -96,9 +96,98 @@ export function renderLearn(el) {
     if (!confirm('Hapus catatan refleksi ini?')) return;
     delete S().notes[b.dataset.del]; save(); toast('Catatan dihapus'); renderLearn(el);
   });
+  $('#temaMinta', el).onclick = () => import('./claude.js').then(m => m.requestTheme()).catch(e => { console.error(e); toast('Jembatan ke Claude belum bisa dimuat'); });
+  $('#temaTempel', el).onclick = () => pasteThemeModal(() => renderLearn(el));
+  $$('[data-tema-more]', el).forEach(b => b.onclick = () => themeMenu(b.dataset.temaMore, () => renderLearn(el)));
   drawTrail(el);
   const nb = el.querySelector('a[href="#notebook"]');
   if (nb) nb.onclick = e => { e.preventDefault(); $('#notebook', el).scrollIntoView({ behavior: 'smooth' }); };
+  // tema yang Claude taruh di Drive (99 Sistem/tema) atau di repo (tema/): dicek diam-diam, paling sering tiap 2 menit
+  scanThemes().then(r => {
+    if (!r.changed || !el.isConnected || !/^#\/learn/.test(location.hash)) return;
+    if (r.added.length) toast(`Tema baru dari Claude: ${r.added[0].title}`);
+    renderLearn(el);
+  }).catch(() => {});
+}
+
+/* one unit on the trail: same markup for built-in units and Claude themes */
+function trailUnit(u) {
+  const s = S();
+  return `
+    <section class="trail-unit${u.claude ? ' is-claude' : ''}" data-unit="${esc(u.id)}">
+      <div class="unit leaf"><div class="row between"><h2>${esc(u.icon || '🌿')} ${esc(u.title)}</h2><small>${u.lessons.filter(l => isDone(l.id)).length}/${u.lessons.length}</small></div><small>${esc(u.blurb || '')}</small>
+      ${u.claude ? `<div class="tema-meta"><span class="chip">✦ dari Claude${(u.rev || 1) > 1 ? ' · rev ' + esc(u.rev) : ''}</span><small>${esc(fmtDate(u.made))}${u.source && u.source.title ? ' · untuk: ' + esc(u.source.title) : ''}</small><button class="btn sm ghost tema-more" type="button" data-tema-more="${esc(u.id)}" aria-label="Pilihan untuk tema ${esc(u.title)}">⋯</button></div>` : ''}</div>
+      <ol class="nodes">${u.lessons.map((l, li) => {
+        const cls = isDone(l.id) ? 'done' : isOpen(l) ? 'open' : 'locked';
+        const ic = cls === 'done' ? '✓' : cls === 'locked' ? '·' : l.steps.some(x => x.t === 'reflect') ? '✎' : l.steps.some(x => x.t === 'read') ? '📖' : '★';
+        const best = s.lessons[l.id]?.best;
+        return `<li class="node ${cls} side-${li % 4}">${cls === 'locked'
+          ? `<span class="node-in" aria-disabled="true"><span class="disc" aria-hidden="true">${ic}</span><span class="node-txt"><b>${esc(l.title)}</b><small class="muted">Terbuka setelah pelajaran sebelumnya</small></span></span>`
+          : `<a class="node-in" href="#/lesson/${encodeURIComponent(l.id)}"><span class="disc" aria-hidden="true">${ic}</span><span class="node-txt"><b>${esc(l.title)}</b><small class="muted">${esc(l.blurb || '')}${best != null ? ` · terbaik ${best}%` : ''}</small></span></a>`}</li>`;
+      }).join('')}</ol>
+    </section>`;
+}
+
+/* ---------------- tema dari Claude: tempel, pilihan, hapus ---------------- */
+function pasteThemeModal(onDone) {
+  modal(`
+    <div class="row between"><div class="eyebrow">✦ Tema dari Claude</div><button class="btn sm ghost" data-close type="button">Tutup</button></div>
+    <h2>Tempel tema dari Claude</h2>
+    <p class="muted">Salin jawaban Claude yang berisi blok kode <b>json</b> (boleh seluruh jawabannya), lalu tempel di sini. Aplikasi memeriksanya dulu sebelum memasang.</p>
+    <label class="sr-only" for="tmIn">Teks tema dari Claude</label>
+    <textarea id="tmIn" rows="8" spellcheck="false" placeholder='{"format": "fromodyssey-tema", "id": "t-…", "title": "…", "lessons": [ … ]}'></textarea>
+    <div class="row" style="margin-top:8px"><button class="btn" id="tmCheck" type="button">Periksa</button>
+      <label class="btn ghost" style="cursor:pointer">Pilih berkas .json<input type="file" id="tmFile" accept=".json,application/json,text/plain" hidden></label></div>
+    <div id="tmOut" role="status"></div>`, (m, close) => {
+    const out = $('#tmOut', m);
+    const check = text => {
+      const r = checkTema(text);
+      if (!r.ok) { out.innerHTML = `<div class="notice bad-notice" style="margin-top:12px"><b>Belum bisa dipasang:</b><ul class="plain">${r.errors.map(e => `<li>${esc(e)}</li>`).join('')}</ul>${r.warnings.length ? `<small class="muted">${r.warnings.map(esc).join('<br>')}</small>` : ''}</div>`; return; }
+      const t = r.tema, had = existingRev(t.id);
+      out.innerHTML = `<div class="card tema-preview" style="margin-top:12px">
+        <div class="eyebrow">Siap dipasang</div>
+        <h3 style="margin:2px 0">${esc(t.icon)} ${esc(t.title)}</h3>
+        <p class="muted" style="margin:0 0 8px">${esc(t.blurb)}</p>
+        <small class="muted">${t.lessons.length} pelajaran · ${countSteps(t)} langkah · id <code>${esc(t.id)}</code> · rev ${t.rev}${t.source && t.source.title ? ' · untuk: ' + esc(t.source.title) : ''}</small>
+        <ol class="plain-ol">${t.lessons.map(l => `<li><b>${esc(l.title)}</b> <small class="muted">${l.steps.length} langkah</small></li>`).join('')}</ol>
+        ${r.warnings.length ? `<details><summary>${r.warnings.length} hal kecil yang dirapikan</summary><ul class="plain">${r.warnings.map(w => `<li>${esc(w)}</li>`).join('')}</ul></details>` : ''}
+        ${had ? `<p class="notice dew" style="margin:10px 0 0">Tema dengan id ini sudah ada (rev ${had}). Memasang akan menggantinya dengan rev ${t.rev}; kemajuanmu tetap ada karena id pelajarannya sama.</p>` : ''}
+        <div class="row" style="margin-top:12px"><button class="btn" id="tmGo" type="button">${had ? 'Ganti dengan yang ini' : 'Pasang tema'}</button></div>
+      </div>`;
+      $('#tmGo', m).onclick = () => {
+        const res = installTema(t, 'tempel');
+        toast(res === 'baru' ? `Tema “${t.title}” dipasang 🌱` : `Tema “${t.title}” diperbarui`);
+        close(); onDone && onDone();
+        setTimeout(() => { const u = document.querySelector(`.trail-unit[data-unit="${CSS.escape(t.id)}"]`); if (u) u.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 120);
+      };
+    };
+    $('#tmCheck', m).onclick = () => check($('#tmIn', m).value);
+    $('#tmFile', m).onchange = async e => { const f = e.target.files[0]; if (!f) return; const txt = await f.text(); $('#tmIn', m).value = txt; check(txt); };
+    setTimeout(() => $('#tmIn', m).focus(), 30);
+  });
+}
+function themeMenu(id, onDone) {
+  const t = findTheme(id); if (!t) return;
+  const clean = (({ claude, src, at, ...rest }) => rest)(t);
+  const where = { tempel: 'ditempel di aplikasi', drive: 'diambil dari Drive (99 Sistem/tema)', repo: 'dari repo (folder tema/)' }[t.src] || '';
+  modal(`
+    <div class="row between"><div class="eyebrow">✦ Tema dari Claude</div><button class="btn sm ghost" data-close type="button">Tutup</button></div>
+    <h2>${esc(t.icon)} ${esc(t.title)}</h2>
+    <p class="muted">${esc(t.blurb)}</p>
+    <small class="muted">${t.lessons.length} pelajaran · rev ${esc(t.rev || 1)} · dibuat ${esc(fmtDate(t.made))} oleh ${esc(t.by || 'Claude')}${where ? ' · ' + esc(where) : ''}</small>
+    <div class="row" style="margin-top:14px">
+      <button class="btn claude-btn" id="tmTalk" type="button">✨ Perbaiki atau lanjutkan di Claude</button>
+      <button class="btn ghost" id="tmCopy" type="button">📋 Salin JSON</button>
+      <button class="btn ghost" id="tmDl" type="button">⤓ Unduh .json</button>
+    </div>
+    <hr>
+    <p class="muted" style="font-size:13.5px">Menghapus tema tidak menghapus kemajuan dan catatan refleksimu; kalau dipasang lagi, semuanya kembali.</p>
+    <button class="btn danger" id="tmDel" type="button">Hapus tema ini</button>`, (m, close) => {
+    $('#tmTalk', m).onclick = () => { close(); import('./claude.js').then(x => x.discussUnit(id)).catch(e => { console.error(e); toast('Jembatan ke Claude belum bisa dimuat'); }); };
+    $('#tmCopy', m).onclick = () => copyText(temaToJson(clean));
+    $('#tmDl', m).onclick = () => download(`${t.id}.json`, temaToJson(clean));
+    $('#tmDel', m).onclick = () => { if (!confirm(`Hapus tema “${t.title}” dari Belajar?`)) return; removeTema(id); close(); toast('Tema dihapus'); onDone && onDone(); };
+  });
 }
 
 /* winding footpath: a dashed curve through the node discs, redrawn when the layout changes */
@@ -136,13 +225,13 @@ export async function renderLesson(el, id) {
   let lesson, isReview = id === 'review';
   if (isReview) {
     const items = S().review.slice(0, 8).map(r => {
-      const l = ALL_LESSONS.find(x => x.id === r.lesson); const st = l?.steps[r.idx];
+      const l = allLessons().find(x => x.id === r.lesson); const st = l?.steps[r.idx];
       return st && GRADED.has(st.t) ? { ...st, _ref: r } : null;
     }).filter(Boolean);
-    if (!items.length) { S().review = S().review.filter(r => { const l = ALL_LESSONS.find(x => x.id === r.lesson); return l && GRADED.has(l.steps[r.idx]?.t); }); save(); location.hash = '#/learn'; return; }
+    if (!items.length) { S().review = S().review.filter(r => { const l = allLessons().find(x => x.id === r.lesson); return l && GRADED.has(l.steps[r.idx]?.t); }); save(); location.hash = '#/learn'; return; }
     lesson = { id: 'review', title: 'Ulang sebentar', steps: items };
   } else {
-    lesson = ALL_LESSONS.find(l => l.id === id);
+    lesson = allLessons().find(l => l.id === id);
     if (!lesson) { el.innerHTML = '<div class="empty">Pelajaran tidak ditemukan. <a href="#/learn">Kembali ke jalur</a></div>'; return; }
   }
 

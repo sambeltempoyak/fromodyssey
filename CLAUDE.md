@@ -20,8 +20,13 @@ Selain itu ada robot harian dan scout mingguan yang menulis ke `data/`. Jadi isi
 - `lib/ngunguk-cegu/` salinan dari Pawon; jangan diedit di sini.
 - Kalau `apps-script/Code.gs` berubah, Ejak harus menempel dan deploy ulang di akun Google-nya. Beri tahu di catatan pengembangan.
 - Naikkan versi di `js/config.js` kalau aplikasinya berubah.
+- `lib/claude-bridge/` pustaka bersama (sumber utamanya di sini, disalin ke aplikasi lain milik Ejak). Jangan diubah untuk keperluan fromodyssey saja; yang khusus fromodyssey ada di `js/claude.js`. Kalau memang harus diubah: tetap app-agnostic, naikkan versinya di README-nya, catat di catatan pengembangan.
+- `tema/` hanya untuk tema Belajar publik (repo ini publik). Daftarkan di `tema/index.json`. Jangan mengganti id tema atau id pelajaran yang sudah ada.
+
+## Pesan dari aplikasi ("Bawa ke Claude")
+Berta bisa mengirim bagian mana pun dari aplikasi ke Claude-nya (tombol ✦ atau klik kanan / tahan lama). Pesannya dimulai dengan "Halo Claude! Pesan ini aku kirim dari **fromodyssey**". Cara membacanya, jalan pulang hasilnya ke aplikasi, dan aturan kalau kamu dibuka lewat Claude Code di repo ini: `docs/claude/README.md`. Format tema Belajar: `docs/claude/tema-belajar.md`.
 
 ## Setelah mengedit
 - Tambah entri di atas `docs/catatan-pengembangan.md`: tanggal, siapa (Claude Ejak / Claude Berta), apa yang berubah.
-- Jalankan uji yang relevan: `node tests/analyze.test.mjs` · `node tests/kanvas.test.mjs` · `node tests/classify.test.mjs`.
+- Jalankan uji yang relevan: `node tests/analyze.test.mjs` · `node tests/kanvas.test.mjs` · `node tests/classify.test.mjs` · `node tests/tema.test.mjs`.
 - Setelah push: tunggu centang hijau di Actions, lalu cek versi di Aku → Tentang.

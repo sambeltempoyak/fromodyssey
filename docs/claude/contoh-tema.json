@@ -1,0 +1,66 @@
+{
+  "format": "fromodyssey-tema",
+  "version": 1,
+  "rev": 1,
+  "id": "t-contoh-menghubungi-supervisor",
+  "title": "Contoh: menghubungi calon supervisor",
+  "icon": "✉️",
+  "blurb": "Contoh format tema. Satu pelajaran tentang email pertama ke calon pembimbing PhD.",
+  "made": "2026-12-11",
+  "by": "Claude Ejak (contoh format)",
+  "source": { "kind": "contoh", "title": "Contoh untuk docs/claude/tema-belajar.md" },
+  "lessons": [
+    {
+      "id": "t-contoh-menghubungi-supervisor-l1",
+      "title": "Email pertama yang dibaca sampai habis",
+      "blurb": "Singkat, spesifik, dan menunjukkan kecocokan",
+      "steps": [
+        {
+          "t": "learn",
+          "title": "Kenapa email pertama penting",
+          "body": "<p>Di banyak program PhD di Eropa dan Australia, kamu perlu calon pembimbing yang bersedia <b>sebelum</b> mendaftar. Email pertama adalah kesempatan menunjukkan bahwa kamu sudah membaca karyanya dan punya pertanyaan riset yang cocok.</p><ul><li>Satu paragraf siapa kamu.</li><li>Satu paragraf pertanyaan risetmu dan kaitannya dengan karyanya.</li><li>Satu pertanyaan jelas: bersediakah ia membimbing, dan jalur dana apa yang ia sarankan.</li></ul>"
+        },
+        {
+          "t": "mcq",
+          "q": "Kalimat pembuka mana yang paling kuat?",
+          "options": [
+            "Saya sangat tertarik pada universitas Anda yang terkenal.",
+            "Artikel Anda tentang pendengaran di hutan hujan membantu saya merumuskan cara Orang Rimba belajar lewat bunyi.",
+            "Saya mencari pembimbing PhD di bidang apa saja.",
+            "Saya lulusan terbaik dan sangat rajin."
+          ],
+          "a": 1,
+          "why": "Kalimat kedua menyebut karya orang itu secara spesifik dan langsung menghubungkannya dengan pertanyaanmu. Yang lain umum dan bisa dikirim ke siapa saja."
+        },
+        {
+          "t": "fill",
+          "q": "Dokumen satu halaman yang sering dilampirkan bersama CV untuk menjelaskan rencana riset disebut research … (bahasa Inggris, satu kata).",
+          "answers": ["summary", "proposal", "outline"],
+          "why": "Nama dan panjangnya berbeda-beda antarprogram. Cek yang diminta di laman program."
+        },
+        {
+          "t": "order",
+          "q": "Urutkan isi email pertama yang baik.",
+          "items": [
+            "Perkenalan singkat: siapa kamu dan latar belakangmu",
+            "Pertanyaan risetmu dan kaitannya dengan karyanya",
+            "Permintaan yang jelas: kesediaan membimbing dan saran pendanaan",
+            "Lampiran: CV dan ringkasan riset satu halaman"
+          ],
+          "why": "Pembaca yang sibuk perlu tahu cepat siapa kamu, kenapa menulis kepadanya, dan apa yang kamu minta."
+        },
+        {
+          "t": "reflect",
+          "q": "Tulis dua kalimat yang menghubungkan pengalaman lapanganmu dengan karya satu calon pembimbing yang kamu kagumi.",
+          "hint": "Sebut satu momen lapangan yang konkret, lalu satu konsep dari karyanya yang membantu menjelaskannya."
+        },
+        {
+          "t": "read",
+          "title": "How to Get a PhD: A Handbook for Students and Their Supervisors",
+          "author": "Estelle M. Phillips, Derek S. Pugh",
+          "why": "Buku pegangan klasik tentang proses PhD dan hubungan dengan pembimbing; cari edisi terbaru di perpustakaan."
+        }
+      ]
+    }
+  ]
+}

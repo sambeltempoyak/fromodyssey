@@ -240,6 +240,7 @@ function renderSettings(el) {
       <form class="addrow" id="projForm"><label class="sr-only" for="projIn">Proyek baru</label><input type="text" id="projIn" placeholder="mis. Kampung Sodan" autocomplete="off"><button class="btn" type="submit">Tambah</button></form>
     </section>
     <section class="card" id="akunCard"><p class="muted">Memuat akun…</p></section>
+    <section class="card" id="claudeCard"><h2>✦ Claude-ku</h2><p class="muted">Memuat…</p></section>
     <section class="card">
       <h2>Tampilan</h2>
       <p class="muted" style="margin-top:0">Mode malam lebih ramah mata saat membaca di malam hari.</p>
@@ -327,6 +328,10 @@ function renderSettings(el) {
     s.projects.push(v); $('#projIn').value = ''; save(); drawProj(); toast('Proyek ditambahkan');
   };
 
+  /* Claude-ku (js/claude.js → lib/claude-bridge): which Claude opens, project link, right-click menu on/off */
+  import('./claude.js').then(m => { const c = $('#claudeCard'); if (c) m.renderClaudeCard(c); })
+    .catch(e => { console.warn(e); const c = $('#claudeCard'); if (c) c.innerHTML = '<h2>✦ Claude-ku</h2><p class="muted">Jembatan ke Claude belum bisa dimuat. Coba muat ulang halaman.</p>'; });
+
   /* account / drive (owner: akun.js) */
   try { renderAkunCard($('#akunCard')); }
   catch (e) { console.error(e); $('#akunCard').innerHTML = `<h2>Akun &amp; Drive</h2><p class="muted">Kartu akun belum bisa dimuat: ${esc(e.message)}</p>`; }
@@ -376,4 +381,8 @@ route();
   import('./asisten.js').then(m => { asisten = m; m.mountAsisten(); m.asistenRoute((location.hash.replace(/^#\/?/, '') || 'home').split('/')[0]); })
     .catch(e => console.warn('asisten', e));
 }, { timeout: 2500 });
+// Jembatan ke Claude milik Berta (klik kanan / tahan lama → "Bawa ke Claude"); juga dimuat belakangan dan boleh gagal.
+(window.requestIdleCallback || (f => setTimeout(f, 1500)))(() => {
+  import('./claude.js').then(m => m.mountClaude()).catch(e => console.warn('claude', e));
+}, { timeout: 3000 });
 try { drive.initSync && drive.initSync(); } catch (e) { console.warn(e); }

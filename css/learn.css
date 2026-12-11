@@ -87,3 +87,23 @@ a.node-in:hover{border-color:var(--primary)}
 .joke-done p{margin:2px 0 0;font-family:var(--serif);font-size:16.5px}
 .flash{display:grid;place-items:center;min-height:180px;border-radius:16px;background:var(--g-deep);color:var(--on-deep);font-family:var(--serif);font-size:22px;padding:24px;text-align:center;cursor:pointer;user-select:none}
 .flash.back{background:var(--dew);color:var(--head);font-family:var(--sans);font-size:16px}
+
+/* ✦ tema dari Claude (js/tema.js): same trail, a different tint on the unit header */
+.tema-card{margin:14px 0 4px;background:var(--g-pool);color:var(--ink)}
+.tema-card .eyebrow{color:var(--link)}
+.trail-h{max-width:660px;margin:26px auto 0;font-size:19px;color:var(--head)}
+.trail-h small{font-size:14px;font-weight:500}
+.trail-claude{margin-bottom:6px}
+.trail-unit.is-claude .unit{background:linear-gradient(165deg,#17524E 0%,#3F4A26 100%);color:#ECEFE4}
+.trail-unit.is-claude .unit h2{color:#F4F6EE}
+.trail-unit.is-claude .unit small{color:#DCE4D4}
+.tema-meta{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px}
+.tema-meta .chip{background:#DDF0EA;border-color:#A9D6CB;color:#124A45;font-weight:600}
+.tema-meta small{flex:1 1 140px}
+.unit .tema-more{color:#F4F6EE;border-color:rgba(236,239,228,.55);background:transparent;min-width:44px}
+.unit .tema-more:hover{background:rgba(236,239,228,.12)}
+.tema-preview{background:var(--card);color:var(--ink)}
+.plain-ol{margin:10px 0 6px;padding-left:22px}
+.plain-ol li{margin:3px 0}
+.bad-notice{background:var(--bad-bg);color:var(--bad);border:1px solid var(--bad-line)}
+.bad-notice b{color:var(--bad)}

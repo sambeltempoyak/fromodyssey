@@ -5,6 +5,7 @@ import * as U from './util.js';
 import { analyse, toMarkdown, htmlToText, VERDICT, APPLICANT, TYPE_LABEL } from './analyze.js';
 import { DIR, connected, fetchPage, putText, getText, del, list as driveList } from './drive.js';
 import { openReader } from './reader.js';
+import { stepsFromClaude } from './claude-steps.js';
 
 const { S, save, esc, $, $$, toast, fmtDate, daysLeft, uid, getJSON, modal, copyText, addXP, today } = U;
 const CACHE_DIR = (DIR && DIR.cache) || '99 Sistem/cache-peluang';
@@ -47,6 +48,11 @@ async function loadOpps() {
 }
 function hash(s = '') { let h = 0; for (const c of s) h = (h * 31 + c.charCodeAt(0)) | 0; return 'h' + (h >>> 0).toString(36); }
 window.addEventListener('fromodyssey:saved', () => { if (cache && cache.sig !== kwSig()) { cache.sig = kwSig(); cache.items.forEach(applyAnalysis); cache.items.sort((a, b) => b.priority - a.priority); } });
+
+/** Satu peluang (sudah dianalisis) menurut id; dipakai js/claude.js untuk menyusun brief. */
+export async function oppById(id) { const { items } = await loadOpps(); return items.find(o => o.id === id) || null; }
+// "Tindak lanjuti di Claude": dimuat saat diklik, jadi Peluang tetap jalan kalau jembatannya gagal dimuat.
+const claudeFollowUp = (oppId, trackedId) => import('./claude.js').then(m => m.followUpOpportunity(oppId, trackedId)).catch(e => { console.error(e); toast('Jembatan ke Claude belum bisa dimuat'); });
 
 export async function topOpportunities(n = 3) {
   const { items } = await loadOpps();
@@ -329,6 +335,7 @@ async function detail(el, id) {
   const o = items.find(x => x.id === id);
   if (!o) { el.innerHTML = `<div class="card"><h2>Peluang ini sudah tidak ada di daftar</h2><p class="muted">Mungkin sudah tutup dan dibersihkan robot.</p><a class="btn" href="#/radar">Kembali ke daftar</a></div>`; return; }
   let note = '';
+  el.dataset.claudeOpp = o.id;   // klik kanan / tahan lama di mana pun di rincian ini = konteks peluang ini
   const draw = () => {
     const a = o.an, V = VERDICT[a.verdict]; const ranked = rankList(items); const rk = ranked.findIndex(x => x.id === o.id) + 1;
     const fl = S().flags[o.id]; const R = a.requirements || {};
@@ -359,6 +366,7 @@ async function detail(el, id) {
       ${o.steps && o.steps.length ? `<section class="card"><h2>Langkah dari scout</h2><ol class="steps">${o.steps.map(s => `<li>${esc(s)}</li>`).join('')}</ol></section>` : ''}
       <section class="card"><p style="margin-top:0"><b>Langkah berikutnya:</b> ${esc(a.nextStep)}</p>
         <div class="row">
+          <button class="btn claude-btn" id="dClaude" type="button">✦ Tindak lanjuti di Claude</button>
           <button class="btn" id="dTrack">${tracked ? '✓ Ada di Pelacak' : 'Lacak + checklist'}</button>
           ${fl ? '' : '<button class="btn ghost" id="dFlag">Bukan untukku</button>'}
           <button class="btn ghost" id="dMd">📖 Baca sebagai Markdown</button>
@@ -366,6 +374,7 @@ async function detail(el, id) {
         </div>
         <p class="muted small" style="margin:10px 0 0" id="dNote">${note || (a.source === 'page' ? `Dibaca dari laman lengkap pada ${fmtDate(a.analysedAt)}.` : 'Bacaan cepat dari ringkasan singkat saja.')} Cek lagi di laman aslinya untuk tanggal, kelayakan dan dana.</p>
       </section>`;
+    $('#dClaude', el).onclick = () => claudeFollowUp(o.id);
     $('#dTrack', el).onclick = () => { trackOpp(o); draw(); };
     $('#dMd', el).onclick = () => openReader({ title: o.title, md: toMarkdown(a), key: 'an:' + o.id, subtitle: 'Ringkasan peluang', filename: safeName(o.title) + ' (ringkasan).md' });
     const f = $('#dFlag', el); if (f) f.onclick = () => flagModal(o, draw);
@@ -691,18 +700,43 @@ function openTracked(id, onChange) {
       <div><label class="f" for="tDl">Tenggat</label><input type="date" id="tDl" value="${esc(x.deadline || '')}"></div>
     </div>
     <h3 style="margin-top:16px">Checklist</h3>
-    <div id="tSteps">${x.steps.map((s, i) => `<label class="check ${s.done ? 'done' : ''}"><input type="checkbox" data-i="${i}" ${s.done ? 'checked' : ''}><span>${esc(s.t)}</span></label>`).join('')}</div>
+    <div id="tSteps"></div>
+    <div class="row" style="margin-top:10px">
+      <button class="btn sm claude-btn" id="tClaude" type="button">✦ Tindak lanjuti di Claude</button>
+      <button class="btn sm ghost" id="tPasteBtn" type="button" aria-expanded="false" aria-controls="tPaste">＋ Tempel langkah dari Claude</button>
+    </div>
+    <div id="tPaste" class="paste-box" hidden>
+      <label class="f" for="tPasteIn">Tempel jawaban Claude: bagian “Untuk Pelacak fromodyssey”, atau seluruh jawabannya</label>
+      <textarea id="tPasteIn" rows="4" placeholder="- Kirim email perkenalan ke …&#10;- Minta surat rekomendasi dari …"></textarea>
+      <div class="row" style="margin-top:6px"><button class="btn sm" id="tPasteGo" type="button">Tambahkan ke checklist</button><small class="muted" id="tPasteMsg" role="status"></small></div>
+    </div>
     <label class="f" for="tNotes">Catatan</label><textarea id="tNotes" rows="3" placeholder="Nama calon supervisor, siapa yang sudah kamu hubungi, tanggal wawancara…">${esc(x.notes)}</textarea>
     <h3 style="margin-top:16px">Template</h3>
     <div class="row tpl-list">${TEMPLATES.filter(([k]) => x.type === 'phd' ? !/^concept/.test(k) : true).map(([k, l]) => `<button class="btn sm soft" data-tpl="${k}">${l}</button>`).join('')}</div>
     <div class="row between" style="margin-top:20px"><button class="btn ghost danger" id="tDel">Hapus</button><button class="btn" data-close>Selesai</button></div>
   `, (m, close) => {
-    $$('#tSteps input', m).forEach(cb => cb.onchange = () => {
-      const s = x.steps[cb.dataset.i]; s.done = cb.checked; cb.parentElement.classList.toggle('done', cb.checked);
-      if (cb.checked) { addXP(3); toast('+3 XP — satu langkah lebih dekat'); }
-      if (x.stage === 'Saved' && cb.checked) { x.stage = 'Preparing'; $('#tStage', m).value = 'Preparing'; }
-      save(); onChange();
-    });
+    m.dataset.claudeTrack = x.id;   // klik kanan / tahan lama di kartu ini = konteks lamaran ini
+    const drawSteps = () => {
+      $('#tSteps', m).innerHTML = x.steps.map((s, i) => `<label class="check ${s.done ? 'done' : ''}"><input type="checkbox" data-i="${i}" ${s.done ? 'checked' : ''}><span>${esc(s.t)}</span></label>`).join('');
+      $$('#tSteps input', m).forEach(cb => cb.onchange = () => {
+        const s = x.steps[cb.dataset.i]; s.done = cb.checked; cb.parentElement.classList.toggle('done', cb.checked);
+        if (cb.checked) { addXP(3); toast('+3 XP — satu langkah lebih dekat'); }
+        if (x.stage === 'Saved' && cb.checked) { x.stage = 'Preparing'; $('#tStage', m).value = 'Preparing'; }
+        save(); onChange();
+      });
+    };
+    drawSteps();
+    $('#tClaude', m).onclick = () => claudeFollowUp(x.oppId, x.id);
+    $('#tPasteBtn', m).onclick = e => { const box = $('#tPaste', m); box.hidden = !box.hidden; e.currentTarget.setAttribute('aria-expanded', String(!box.hidden)); if (!box.hidden) $('#tPasteIn', m).focus(); };
+    $('#tPasteGo', m).onclick = () => {
+      const have = new Set(x.steps.map(s => s.t.toLowerCase()));
+      const add = stepsFromClaude($('#tPasteIn', m).value).filter(t => !have.has(t.toLowerCase()));
+      if (!add.length) { $('#tPasteMsg', m).textContent = 'Belum ketemu langkah baru. Tempel baris yang diawali “- ”.'; return; }
+      x.steps.push(...add.map(t => ({ t, done: false, from: 'claude' })));
+      save(); onChange(); drawSteps();
+      $('#tPasteIn', m).value = ''; $('#tPasteMsg', m).textContent = `${add.length} langkah ditambahkan ✓`;
+      toast(`${add.length} langkah dari Claude masuk checklist`);
+    };
     $('#tStage', m).onchange = e => { x.stage = e.target.value; save(); onChange(); };
     $('#tDl', m).onchange = e => { x.deadline = e.target.value; save(); onChange(); };
     $('#tNotes', m).oninput = e => { x.notes = e.target.value; save(); };
