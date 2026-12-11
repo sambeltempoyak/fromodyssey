@@ -1,6 +1,6 @@
 {
   "name": "Ngunguk & Cegu",
-  "version": "1.5.0",
+  "version": "1.6.0",
   "updated": "2026-12-11",
   "canonical": "sambeltempoyak/pawon · public/characters/ngunguk-cegu (edit here only; other apps get copies through tools/characters/release.mjs --sync)",
   "files": {
@@ -10,14 +10,14 @@
       "sha": "955a8695076f"
     },
     "characters.js": {
-      "bytes": 17095,
-      "gzip": 5155,
-      "sha": "eae76234b6cf"
+      "bytes": 17479,
+      "gzip": 5342,
+      "sha": "387d93ec9a59"
     },
     "gl.js": {
-      "bytes": 8425,
-      "gzip": 3526,
-      "sha": "1ae73aab4730"
+      "bytes": 10804,
+      "gzip": 4229,
+      "sha": "317636a09f28"
     },
     "rig.js": {
       "bytes": 17716,
@@ -39,20 +39,25 @@
       "gzip": 1052,
       "sha": "bd3d62c20268"
     },
+    "duo.js": {
+      "bytes": 8325,
+      "gzip": 2878,
+      "sha": "fe4db5f64ce0"
+    },
     "viewer.html": {
       "bytes": 4213,
       "gzip": 2083,
       "sha": "689cdcb15348"
     },
     "README.md": {
-      "bytes": 6752,
-      "gzip": 3398,
-      "sha": "33a04cf97de0"
+      "bytes": 7418,
+      "gzip": 3661,
+      "sha": "02a99ed6c09e"
     }
   },
   "code": {
-    "kb": 91.3,
-    "gzipKB": 34.5
+    "kb": 102.1,
+    "gzipKB": 38.2
   },
   "characters": {
     "ngunguk": {
@@ -94,7 +99,7 @@
           "tris": 9662,
           "verts": 5494,
           "drawCalls": 15,
-          "buildMs": 8,
+          "buildMs": 12,
           "gpuKB": 271.2
         }
       },
@@ -135,7 +140,7 @@
           "tris": 2347,
           "verts": 1360,
           "drawCalls": 15,
-          "buildMs": 5,
+          "buildMs": 7,
           "gpuKB": 66.9
         },
         "q0.7": {
@@ -149,7 +154,7 @@
           "tris": 7030,
           "verts": 3861,
           "drawCalls": 15,
-          "buildMs": 6,
+          "buildMs": 10,
           "gpuKB": 192
         }
       },

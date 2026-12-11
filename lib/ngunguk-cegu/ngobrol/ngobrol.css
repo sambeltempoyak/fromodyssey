@@ -11,19 +11,25 @@
 .ngb-btn:hover{border-color:var(--ngb-pri)}.ngb-btn:focus-visible,.ngb-char:focus-visible{outline:3px solid var(--ngb-pri);outline-offset:2px}
 .ngb-banner{margin:0;padding:10px 14px;border-radius:12px;background:var(--warn-bg,#F5EAD2);color:var(--warn,#8A5A12);font-size:.9rem}
 .ngb-muted{color:var(--ngb-muted);font-size:.85rem;margin:.2em 0}
-.ngb-stage{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.ngb-char{position:relative;margin:0;padding:10px;border-radius:18px;background:var(--ngb-card);border:2px solid var(--ngb-line);cursor:pointer;transition:border-color .2s}
-.ngb-char.on{border-color:var(--ngb-warm)}
-.ngb-canvas{position:relative;height:min(42vh,300px)}
-.ngb-canvas canvas{width:100%;height:100%;display:block}
-.ngb-emoji{position:absolute;inset:0;display:grid;place-items:center;font-size:5rem}
+.ngb-stage{position:relative;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:min(46vh,340px) auto;column-gap:10px;border-radius:18px;background:var(--ngb-card);border:2px solid var(--ngb-line);overflow:hidden}
+.ngb-scene{grid-column:1/3;grid-row:1;width:100%;height:100%;display:block}
+.ngb-emoji[hidden]{display:none}.ngb-emoji{grid-column:1/3;grid-row:1;display:grid;place-items:center;font-size:4.5rem}
+.ngb-char{position:relative;grid-row:1/3;display:grid;grid-template-rows:subgrid;margin:0;padding:0 8px 10px;cursor:pointer;background:transparent;border:0}
+.ngb-char[data-who=ngunguk]{grid-column:1}.ngb-char[data-who=cegu]{grid-column:2}
+.ngb-char figcaption{grid-row:2;padding-top:6px;border-top:3px solid transparent;transition:border-color .2s}
+.ngb-char.on figcaption{border-top-color:var(--ngb-warm)}
+.ngb-canvas{position:relative;grid-row:1}
+.ngb-duofx{grid-column:1/3;grid-row:1;position:relative;pointer-events:none;overflow:hidden}
+.ngb-duofx span{position:absolute;bottom:62%;left:var(--x);font-size:calc(22px*var(--s));opacity:0}
+.ngb-duofx.on span{animation:ngb-heart 2.4s ease-out var(--d) forwards}
+@keyframes ngb-heart{0%{opacity:0;transform:translateY(0) scale(.6)}15%{opacity:1}100%{opacity:0;transform:translateY(-90px) scale(1.2)}}
 .ngb-char figcaption{display:flex;flex-direction:column;gap:6px;align-items:center;font-size:.9rem}
 .ngb-meters{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
 .ngb-meter{display:flex;align-items:center;gap:3px;font-size:.8rem}.ngb-meter i{font-style:normal}
 .ngb-bar{display:inline-block;width:42px;height:7px;border-radius:9px;background:var(--ngb-paper);border:1px solid var(--ngb-line);overflow:hidden;vertical-align:middle}
 .ngb-bar span{display:block;height:100%;background:var(--ngb-pri);transition:width .6s}
 .ngb-meter[data-low="1"] .ngb-bar span{background:var(--ngb-warm)}
-.ngb-say{position:absolute;left:8%;right:8%;top:6px;margin:0;padding:8px 12px;border-radius:14px;background:#fff;border:1px solid var(--ngb-line);
+.ngb-say{position:absolute;left:6%;right:6%;top:8px;z-index:2;margin:0;padding:8px 12px;border-radius:14px;background:#fff;border:1px solid var(--ngb-line);
   box-shadow:0 4px 14px rgba(0,0,0,.08);font-size:.92rem;opacity:0;transform:translateY(-4px);transition:opacity .25s,transform .25s;pointer-events:none}
 .ngb-say.show{opacity:1;transform:none}
 .ngb-fx{position:absolute;inset:0;pointer-events:none;overflow:hidden}
@@ -67,5 +73,5 @@
 .ngb-dots i:nth-child(2){animation-delay:.18s}.ngb-dots i:nth-child(3){animation-delay:.36s}
 .ngb-say .ngb-dots{padding:2px 0}
 @keyframes ngb-dot{0%,80%,100%{opacity:.25;transform:translateY(0)}40%{opacity:1;transform:translateY(-3px)}}
-@media (max-width:620px){.ngb-canvas{height:min(34vh,250px)}.ngb-say{font-size:.82rem;padding:6px 10px;left:4%;right:4%}.ngb-bar{width:30px}.ngb-head h1{font-size:1.15rem}}
-@media (prefers-reduced-motion:reduce){.ngb-dots i{animation:none;opacity:.6}.ngb-say,.ngb-bar span{transition:none}.ngb-fx.on span{animation-duration:1.2s}}
+@media (max-width:620px){.ngb-stage{grid-template-rows:min(38vh,280px) auto}.ngb-say{font-size:.82rem;padding:6px 10px;left:4%;right:4%}.ngb-bar{width:30px}.ngb-head h1{font-size:1.15rem}}
+@media (prefers-reduced-motion:reduce){.ngb-duofx.on span{animation-duration:1.2s}.ngb-dots i{animation:none;opacity:.6}.ngb-say,.ngb-bar span{transition:none}.ngb-fx.on span{animation-duration:1.2s}}

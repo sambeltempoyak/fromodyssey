@@ -5,6 +5,11 @@ Aplikasi untuk Berta: radar PhD berdana & hibah riset, jalur belajar antropologi
 Saudara dari Cornelieur (arsitektur sama: situs statis + robot harian + Apps Script + scout mingguan). Panduan rawat: README.md. Kontrak desain: docs/SPEC.md.
 
 
+## 1.11 · 11 Des 2026 — Claude Ejak: Ngunguk & Cegu satu panggung di Ngobrol
+- Pustaka `lib/ngunguk-cegu/` **1.6.0** dari Pawon: halaman Ngobrol sekarang satu panggung (bukan dua kotak); Dedek Ngunguk berdiri di kiri, sekitar 0,68 tinggi Kakak Cegu. Mereka berpelukan, berjoget, saling colek (boop), berputar-putar, bersandar, dan tos — acak tiap 14–26 detik selama keduanya bangun, lewat tombol baru 💞 Bareng, dan kadang setelah membalas berdua. Ada hati/kilau kecil.
+- Berkas baru di pustaka: `duo.js`; `gl.js` punya `PlushScene`; `characters.js` punya `SIZE`/`sizeScale`. Asisten pojok tidak berubah (tetap satu tokoh).
+- Diuji: semua uji Node; peramban tanpa kepala 1280 px dan 390 px (#/ngobrol: Bareng, Goda; asisten pojok di Belajar). Tidak perlu menempel ulang Code.gs atau Ngobrol.gs.
+
 ## 1.10.1 · 11 Des 2026 — Claude Ejak: telinga Cegu lebih lebar, gerak `earflap`
 - Pustaka `lib/ngunguk-cegu/` **1.5.0** dari Pawon: telinga Cegu lebar di pangkal seperti di foto bonekanya; gerak baru `earflap` (telinga mengepak maju-mundur bergantian sambil melompat kecil) muncul acak dan saat Cegu merayakan (`cheer`, `dance`).
 - Tidak ada perubahan lain di aplikasi; tidak perlu menempel ulang Code.gs atau Ngobrol.gs.

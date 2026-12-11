@@ -28,6 +28,16 @@ Dua versi di atas satu kerangka node yang sama: **matematika** (model dihitung d
 - Gerak: tempo 0,72×, napas lambat, kedip lambat, gerak tiap 7–12 detik: `nod`, `slowblink` (kedip kucing), `tilt`, `wag`, `whisper` (wajah tudung berbisik), `paw` (mengangkat sirip), `earflap` (telinga mengepak bergantian maju-mundur sambil melompat kecil; juga saat `cheer` dan `dance`). Telinganya bergerak sendiri seperti telinga anjing selama terjaga (kibasan cepat kiri, kanan atau keduanya tiap 1,3–3,4 detik; `rig.twitchEar('L'|'R'|'both')` untuk memicunya dari game, `new Rig('cegu', { autoTwitch: false })` untuk mematikannya). Masuk panggung: `rise` (bangkit pelan).
 - Suara: kakak yang sedikit bicara, hangat, memperhatikan keadaan Berta, pengingat lembut, sedikit walikan Malang ("oyi", "ojok lali"). Wajah tudung kadang menambah bisikan.
 
+## Berdua (1.6.0)
+
+Ngunguk kira-kira 0,68 tinggi Cegu (`SIZE`, `sizeScale` di `characters.js`). Satu panggung untuk keduanya: `PlushScene` di `gl.js`. Gerak berdua di `duo.js`: `peluk`, `joget`, `boop`, `putar`, `sandar`, `tos`; dipilih acak tiap 14–26 detik selama keduanya bangun, atau `duo.play('peluk')`.
+
+```js
+const scene = new PlushScene(canvas); scene.add('ngunguk', buildGraph(CHARACTERS.ngunguk), { scale: sizeScale('ngunguk') }); scene.add('cegu', buildGraph(CHARACTERS.cegu));
+const duo = new Duo({ ngunguk: rigN, cegu: rigC });
+// tiap frame: rigN.update(dt); rigC.update(dt); scene.draw({ ngunguk: rigN.pose, cegu: rigC.pose }, duo.update(dt));
+```
+
 ## Pakai di proyek lain
 
 ```js
