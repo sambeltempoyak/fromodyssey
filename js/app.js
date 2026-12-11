@@ -45,7 +45,7 @@ function route() {
   const hash = location.hash.replace(/^#\/?/, '') || 'home';
   const [page, ...rest] = hash.split('/');
   $$('[data-nav]').forEach(a => {
-    const on = a.dataset.nav === page || (page === 'lesson' && a.dataset.nav === 'learn') || (page === 'connect' && a.dataset.nav === 'settings') || (!['radar', 'learn', 'lesson', 'read', 'files', 'kanvas', 'ngobrol', 'settings', 'connect'].includes(page) && a.dataset.nav === 'home');
+    const on = a.dataset.nav === page || (page === 'lesson' && a.dataset.nav === 'learn') || ((page === 'connect' || page === 'perjalanan') && a.dataset.nav === 'settings') || (!['radar', 'learn', 'lesson', 'read', 'files', 'kanvas', 'ngobrol', 'settings', 'connect', 'perjalanan'].includes(page) && a.dataset.nav === 'home');
     a.classList.toggle('on', on);
     if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
   });
@@ -67,6 +67,7 @@ function route() {
       case 'kanvas': renderKanvas(app); break;
       case 'ngobrol': scene = renderNgobrol(app); break;
       case 'connect': connectLink(rest.join('/')); break;
+      case 'perjalanan': app.innerHTML = '<p class="muted">Membuka Buku Perjalanan…</p>'; import('./perjalanan-ui.js').then(m => { if (location.hash.startsWith('#/perjalanan')) { app.innerHTML = ''; m.renderPerjalanan(app); } }).catch(e => { app.innerHTML = `<div class="card"><h2>Buku Perjalanan belum bisa dibuka</h2><p class="muted">${esc(e.message)}</p></div>`; }); break;
       case 'settings': renderSettings(app); break;
       default: renderHome(app);
     }
@@ -240,6 +241,9 @@ function renderSettings(el) {
       <form class="addrow" id="projForm"><label class="sr-only" for="projIn">Proyek baru</label><input type="text" id="projIn" placeholder="mis. Kampung Sodan" autocomplete="off"><button class="btn" type="submit">Tambah</button></form>
     </section>
     <section class="card" id="akunCard"><p class="muted">Memuat akun…</p></section>
+    <section class="card pj-link-card"><h2>📔 Buku Perjalanan</h2>
+      <p class="muted" style="margin-top:0">Yang Claude-mu tahu tentang perjalananmu: lamaran, belajar, catatan, dan catatan balik darinya. Kamu yang memutuskan isinya.</p>
+      <a class="btn claude-btn" href="#/perjalanan">Buka Buku Perjalanan</a></section>
     <section class="card" id="claudeCard"><h2>✦ Claude-ku</h2><p class="muted">Memuat…</p></section>
     <section class="card">
       <h2>Tampilan</h2>
@@ -384,5 +388,7 @@ route();
 // Jembatan ke Claude milik Berta (klik kanan / tahan lama → "Bawa ke Claude"); juga dimuat belakangan dan boleh gagal.
 (window.requestIdleCallback || (f => setTimeout(f, 1500)))(() => {
   import('./claude.js').then(m => m.mountClaude()).catch(e => console.warn('claude', e));
+  // Buku Perjalanan: baca catatan baru dari Claude di Drive, lalu tulis ulang bukunya bila ada yang berubah
+  import('./perjalanan.js').then(m => m.startPerjalanan()).catch(e => console.warn('perjalanan', e));
 }, { timeout: 3000 });
 try { drive.initSync && drive.initSync(); } catch (e) { console.warn(e); }

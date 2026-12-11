@@ -161,6 +161,19 @@ because the lesson player renders q, options, why, title and body as HTML. Route
 State: `S().tema {id: {tema, src, at}}`, `S().temaHidden {id: rev}` (new keys; synced with progress.json). learn.js uses
 `units()` / `allLessons()` from tema.js (Claude themes first, newest first, then `UNITS`). Guide: `docs/claude/tema-belajar.md`.
 
+### Buku Perjalanan (js/perjalanan*.js — v1.10, 11 Dec 2026)
+Her Claude knows her journey: the app writes `99 Sistem/perjalanan/BUKU PERJALANAN BERTA (fromodyssey).md` (Drive, via `put`,
+so a new file id each time; her Claude finds it by exact title) and reads notes her Claude creates in `99 Sistem/perjalanan/catatan/`.
+- `js/perjalanan-format.js` (pure): `journeyMarkdown(data)`, `summaryLines(data)`, `parseNote(text,{name,today})`, `noteFileName`,
+  `noteMarkdown`, `bookHash`, `NOTE_SPEC`, `SWITCH_LABELS`, `DEFAULT_SWITCHES` (all on: lamaran, belajar, refleksi, ngobrol, berkas, kanvas).
+- `js/perjalanan.js`: `collectSync()` / `collect()` (adds saved/rejected titles, Berkas personal docs, Kanvas cache, Ngobrol memory via
+  `memori.daftar`), `writeBook(force)` (hash-skips unchanged content; ordinary saves at most every 3 min; switch changes and new notes force;
+  a write requested mid-write runs once more), `scanNotes()`, `pasteNote(text)`, `removeNote(id)`, `briefSection()` (summary in every brief),
+  `startPerjalanan()` (idle, from app.js). Page `#/perjalanan` (`js/perjalanan-ui.js`, `css/perjalanan.css`), linked from Aku.
+- State (synced): `perjalanan.switches`, `catatanClaude[]`, `jejak[]` (events: claude briefs sent, notes, themes). Per device:
+  `fromodyssey.perjalanan` {hash, at, url, readme, seen}. Tracker entries gain `claudeAt`. `util.jejak(kind, text)`.
+- One-time Gudang connection: `claude.connectGudang()` + `claude.SETTINGS_LINE`. Protocol: `docs/claude/buku-perjalanan.md`.
+
 ## Jokes (js/jokes.js — owner: shell builder). ~45 one-liners, Indonesian, anthropology humour first.
 Tone: teman antropolog yang jahil; never mean to communities; political jabs aim at power, policy and absurd
 situations, not at ordinary people; no invented quotes from real people. Mix in some of these seeds (rewrite freely):

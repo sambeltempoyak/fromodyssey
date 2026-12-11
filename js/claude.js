@@ -5,7 +5,9 @@
 // Arsitektur dan alasannya: docs/claude/README.md · lib/claude-bridge/README.md
 import { createBridge } from '../lib/claude-bridge/ui.js';
 import { clip, tidy } from '../lib/claude-bridge/brief.js';
-import { S, toast, fmtDate, daysLeft, allKeywords } from './util.js';
+import { S, save, toast, fmtDate, daysLeft, allKeywords, jejak, today } from './util.js';
+import { profileLines, briefSection, BOOK_NAME, NOTES_DIR } from './perjalanan.js';
+import { NOTE_SPEC, NOTE_MARK } from './perjalanan-format.js';
 import { oppById } from './radar.js';
 import { VERDICT, APPLICANT, TYPE_LABEL } from './analyze.js';
 import { UNITS } from './lessons.js';
@@ -22,24 +24,18 @@ const lines = a => (a || []).filter(Boolean).map(x => '- ' + tidy(x)).join('\n')
 
 /* ---------------- tentang Berta (fakta profesional; sama dengan config/profil.md yang publik) ---------------- */
 function profile() {
-  const p = S().profile || {};
   const kw = allKeywords().slice(0, 18).join(', ');
-  return [
-    `${p.name || 'Berta'}: ${p.background || 'antropolog; S2 Anthropology and Planetary Futures (ANU); peneliti di Sokola Institute'}.`,
-    'S1 Antropologi Universitas Indonesia; Master of Anthropology and Planetary Futures, ANU (2026). Research, Knowledge Management & Campaign Manager di Sokola Institute. Pernah menjadi asisten riset proyek doktoral University of Amsterdam tentang pendidikan Orang Rimba.',
-    'Lapangan: Orang Rimba (Bukit Duabelas, Jambi); kelompok perempuan pengelola sampah (Semarang); kelompok perempuan di Kampung Sodan (Sumba). Metode multimodal: film, stop-motion, foto, bunyi.',
-    kw ? `Minat dan kata kunciku: ${kw}.` : '',
-    'Warga negara Indonesia, belum bergelar doktor. Mencari PhD berdana penuh atau hibah riset, sebagai pribadi atau lewat Sokola.',
-  ].filter(Boolean);
+  return [...profileLines(), kw ? `Minat dan kata kunciku: ${kw}.` : '', 'Mencari PhD berdana penuh atau hibah riset, sebagai pribadi atau lewat Sokola.'].filter(Boolean);
 }
 const RULES = [
   'Jawab dalam bahasa Indonesia yang santai dan hangat (pakai "kamu"); istilah akademik boleh dalam bahasa Inggris.',
   'Kalau ada yang belum jelas, tanyakan dulu satu atau dua hal singkat sebelum bekerja panjang.',
   'Jangan mengarang nama orang, tenggat, judul, kutipan, atau angka. Kalau kamu bisa mencari di web, cek dan sertakan tautannya; kalau tidak bisa memastikan, katakan terus terang.',
   'Kalau kamu punya akses ke Google Drive-ku atau repo sambeltempoyak/fromodyssey, boleh dipakai untuk membaca konteks. Jangan menghapus atau menimpa apa pun tanpa bertanya.',
+  `Kalau obrolan ini menghasilkan keputusan, rencana, atau kemajuan: tulis satu catatan baru untuk Buku Perjalanan-ku (format ada di bagian akhir buku itu; foldernya “catatan” di sebelah “${BOOK_NAME}”). Kalau kamu tidak bisa menulis ke Drive-ku, akhiri jawabanmu dengan judul **${NOTE_MARK}** lalu catatannya, supaya bisa kutempel di aplikasi.`,
 ];
 
-const PAGE = { home: 'Rimba (beranda)', radar: 'Peluang', learn: 'Belajar', lesson: 'Belajar › pelajaran', read: 'Baca', files: 'Berkas', kanvas: 'Kanvas', ngobrol: 'Ngobrol', settings: 'Aku' };
+const PAGE = { home: 'Rimba (beranda)', radar: 'Peluang', learn: 'Belajar', lesson: 'Belajar › pelajaran', read: 'Baca', files: 'Berkas', kanvas: 'Kanvas', ngobrol: 'Ngobrol', settings: 'Aku', perjalanan: 'Aku › Buku Perjalanan' };
 function page() {
   if (document.querySelector('.reader-ov')) return 'Pembaca dokumen';
   const [p, sub] = (location.hash.replace(/^#\/?/, '') || 'home').split('/');
@@ -106,7 +102,7 @@ async function oppContext(id, target, trackedId) {
   const opp = o || { id: tracked.oppId, title: tracked.title, org: tracked.org, link: tracked.link, type: tracked.type, applicant: tracked.applicant, an: { type: tracked.type, applicant: tracked.applicant, deadline: tracked.deadline, daysLeft: daysLeft(tracked.deadline) } };
   const section = target && target.closest && target.closest('section.card, .flagrow, .verdict');
   return {
-    kind: 'peluang', label: 'Peluang ' + (TYPE_LABEL[opp.an?.type || opp.type] || ''), title: opp.title,
+    kind: 'peluang', label: 'Peluang ' + (TYPE_LABEL[opp.an?.type || opp.type] || ''), title: opp.title, ref: { oppId: opp.id, trackedId: tracked && tracked.id },
     link: opp.id && o ? appLink('#/radar/item/' + encodeURIComponent(opp.id)) : appLink('#/radar/pelacak'),
     fields: oppFields(opp, tracked),
     text: section ? clip(section.innerText, 1500) : '',
@@ -225,6 +221,13 @@ function bridge() {
     roots: ['#app', '.reader-ov', '.modal-bg'],
     ignore: '.tabbar, .sidebar, .asisten, .as-peek, #toast, .rimba-ctl',
     store: 'fromodyssey.claude', repo: REPO, profile, rules: RULES, page, link: () => location.href, toast,
+    sections: () => [briefSection()],   // ringkasan Buku Perjalanan di setiap pesan
+    onSend: ({ ctx, intent }) => {      // catat di jejak perjalanan; peluang: tanggal terakhir dibahas
+      const it = (ctx.intents || []).find(i => i.id === intent);
+      jejak('claude', `${it ? it.label : 'Dibawa ke Claude'}: ${ctx.title || ctx.label}`);
+      if (ctx.ref && ctx.ref.oppId) (S().tracker || []).filter(t => t.oppId === ctx.ref.oppId).forEach(t => { t.claudeAt = today(); });
+      save();
+    },
     providers: [
       { match: '[data-claude-opp], .opp[data-id], a.opp[href*="#/radar/item/"]', get: (el, t) => oppContext(el.dataset.claudeOpp || el.dataset.id || decodeURIComponent((el.getAttribute('href') || '').split('/item/')[1] || ''), t) },
       { match: '[data-claude-track], .tcard[data-id]', get: (el, t) => { const x = (S().tracker || []).find(z => z.id === (el.dataset.claudeTrack || el.dataset.id)); return x ? oppContext(x.oppId, t, x.id) : null; } },
@@ -251,5 +254,23 @@ export async function followUpOpportunity(oppId, trackedId) {
 }
 /** Belajar → ⋯ pada tema dari Claude → "Perbaiki atau lanjutkan di Claude". */
 export function discussUnit(unitId) { const c = unitContext(unitId); return c ? bridge().open(c) : null; }
+/** Halaman Perjalanan → "Sambungkan ke Gudang-ku": pesan sekali jalan untuk Claude Berta. */
+export const SETTINGS_LINE = `Untuk obrolan tentang PhD, hibah, lamaran, belajar, atau pesan dari fromodyssey: baca dulu berkas Google Drive “${BOOK_NAME}” (entitas fromodyssey di Gudang-ku). Setelah obrolan yang menghasilkan keputusan, rencana, atau kemajuan, tulis satu catatan BARU di folder “catatan” di sebelahnya, mengikuti format di bagian akhir buku itu.`;
+export function connectGudang() {
+  return bridge().open({
+    kind: 'gudang', label: 'Menyambungkan Buku Perjalanan', title: 'Sambungkan fromodyssey ke Gudang-ku', link: appLink('#/perjalanan'),
+    fields: [['Nama berkas buku', BOOK_NAME], ['Letaknya', `folder “99 Sistem/perjalanan” milik fromodyssey di shared drive Sokola (cari dengan judul persis di atas)`], ['Folder catatan', `“${NOTES_DIR.split('/').pop()}”, di dalam folder yang sama dengan buku`], ['Ditulis ulang oleh', 'aplikasi fromodyssey, otomatis setiap kali progresku tersinkron']],
+    baseIntents: false, defaultIntent: 'gudang',
+    intents: [{ id: 'gudang', icon: '📔', label: 'Sambungkan ke Gudang-ku',
+      ask: `Aplikasi fromodyssey sekarang menulis “Buku Perjalanan” tentang aku di Google Drive: lamaran yang sedang jalan, apa yang sedang kupelajari, catatan refleksiku, yang diingat Ngunguk & Cegu, dan catatan darimu. Aku mau kamu selalu tahu perjalananku tanpa kujelaskan ulang. Tolong sambungkan buku itu ke Gudang-ku, sekali ini saja, mengikuti aturan Gudang-ku sendiri (berkas bertanggal, inbox, jangan menghapus apa pun):
+1. Cari berkas buku itu di Drive-ku dan baca. Kalau tidak ketemu atau tidak bisa dibuka, berhenti dan beri tahu aku (mungkin konektor Google Drive belum menyala, atau aku belum masuk di aplikasi).
+2. Buat entitas **fromodyssey** di Gudang-ku: card yang menjelaskan apa itu, nama dan letak buku, bahwa buku itu ditulis ulang oleh aplikasi (jadi baca saja, jangan disalin atau diedit), dan bahwa untuk entitas ini buku itulah "handover"-nya. Tambahkan barisnya di INDEX dengan alias seperti PhD, hibah, lamaran, peluang, belajar, Pelacak.
+3. Di README Gudang-ku (urutan baca): untuk obrolan fokus tentang PhD, hibah, lamaran, atau belajar, baca buku itu; dan di akhir obrolan semacam itu, selain ritual Gudang biasa, tulis satu catatan baru di folder catatan di sebelah buku (format di bawah).
+4. Periksa baris Gudang di pengaturan Claude-ku (Instructions for Claude). Tuliskan versi barunya yang juga menyebut Buku Perjalanan, untuk kutempel sendiri (contoh baris di bawah).
+5. Sebagai uji, tulis catatan pertama di folder catatan: topik "Buku Perjalanan tersambung", isinya apa yang sudah kamu siapkan.
+Lalu ringkas apa yang kamu tangkap tentang perjalananku sekarang dalam 5 poin, supaya aku tahu kamu benar-benar membacanya.`,
+      appendix: [{ heading: 'contoh baris untuk pengaturan Claude', body: SETTINGS_LINE }, { heading: 'format catatan untuk Buku Perjalanan', body: NOTE_SPEC }] }],
+  });
+}
 /** Aku → kartu "Claude-ku". */
 export function renderClaudeCard(el) { bridge().renderSettings(el); }

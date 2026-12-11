@@ -39,6 +39,9 @@ const DEFAULT_STATE = {
   flags: {},                   // opportunity id -> {reason, note, at}  (marked not relevant)
   tema: {},                    // Belajar themes made with Claude: id -> {tema, src:'tempel'|'drive', at}  (js/tema.js)
   temaHidden: {},              // theme id -> highest rev she removed (so Drive/repo copies don't come back by themselves)
+  perjalanan: { switches: {} },  // Buku Perjalanan: what her Claude may read (js/perjalanan.js; defaults in perjalanan-format.js)
+  catatanClaude: [],           // notes her Claude wrote back: {id, at, topik, terkait, diputuskan[], dikerjakan[], berikutnya[], terbuka[], isi, src, added}
+  jejak: [],                   // journey events, newest first: {at:'YYYY-MM-DD', kind:'claude'|'catatan'|'tema', text}
   updatedAt: 0,                // last change (for syncing between devices)
 };
 
@@ -99,6 +102,13 @@ export function toast(msg) {
   const t = document.getElementById('toast'); if (!t) return;
   t.textContent = msg; t.classList.add('show');
   clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 2600);
+}
+
+/** One line in the journey log (Buku Perjalanan → "Jejak terbaru"). Newest first, capped. Caller saves (or not). */
+export function jejak(kind, text) {
+  state.jejak = Array.isArray(state.jejak) ? state.jejak : [];
+  state.jejak.unshift({ at: today(), kind, text: String(text || '').slice(0, 200) });
+  if (state.jejak.length > 80) state.jejak.length = 80;
 }
 
 export function addXP(n) {

@@ -4,7 +4,7 @@
 //   2. Drive    — Claude-nya membuat berkas baru di Drive "99 Sistem/tema/<id>.json"; aplikasi mengambilnya saat Belajar dibuka.
 //   3. Repo     — Claude Code menaruh tema/<id>.json + tema/index.json di repo (publik); dimuat sebagai berkas statis.
 // Tema yang dipasang (1, 2) tersimpan di state `S().tema` (ikut cadangan dan sinkron progress.json ke Drive).
-import { S, save, getJSON, today } from './util.js';
+import { S, save, getJSON, today, jejak } from './util.js';
 import { UNITS } from './lessons.js';
 import * as drive from './drive.js';
 import { validateTema, TEMA_SPEC, TEMA_FORMAT } from './tema-format.js';
@@ -45,6 +45,7 @@ export function installTema(tema, src = 'tempel') {
   const had = !!s.tema[tema.id] || repoThemes.some(r => r.id === tema.id);
   s.tema[tema.id] = { tema, src, at: new Date().toISOString() };
   delete s.temaHidden[tema.id];
+  jejak('tema', `Tema Belajar dari Claude ${had ? 'diperbarui' : 'dipasang'}: ${tema.title}`);
   save();
   window.dispatchEvent(new CustomEvent('fromodyssey:tema', { detail: { id: tema.id } }));
   return had ? 'diperbarui' : 'baru';

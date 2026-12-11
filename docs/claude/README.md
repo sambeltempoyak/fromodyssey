@@ -25,12 +25,18 @@ Kalau kamu menerima pesan yang dimulai dengan *"Halo Claude! Pesan ini aku kirim
 - Draf yang panjang (email, proposal, CV, research statement) buat sebagai artefak atau dokumen terpisah: Kanvas di
   aplikasi menampilkan artefak Berta.
 
+## Buku Perjalanan: kamu sudah tahu perjalanannya
+Aplikasi menulis **`BUKU PERJALANAN BERTA (fromodyssey).md`** di Drive (`99 Sistem/perjalanan/`), tersambung ke Gudang
+Berta. Baca itu dulu; setiap pesan juga membawa ringkasannya ("Perjalananku sejauh ini"). Setelah obrolan penting, tulis
+catatan baru di folder `catatan` di sebelahnya. Rinciannya: [buku-perjalanan.md](buku-perjalanan.md).
+
 ## Jalan pulang ke aplikasi
 | Hasil | Cara masuk ke aplikasi |
 |---|---|
 | Langkah berikutnya untuk satu lamaran | Akhiri jawaban dengan bagian **Untuk Pelacak fromodyssey**: 3–8 baris, masing-masing diawali `- ` dan kata kerja. Berta menempelnya di kartu Pelacak (＋ Tempel langkah dari Claude); aplikasi hanya membaca baris di bawah judul itu. |
 | Tema Belajar baru | Satu blok ```` ```json ```` berformat `fromodyssey-tema` (lihat [tema-belajar.md](tema-belajar.md)). Berta menempelnya di Belajar → Tempel tema dari Claude. Bisa juga berkas baru di Drive `99 Sistem/tema/<id>.json`, atau (Claude Code, tema publik) `tema/<id>.json` di repo. |
 | Draf dokumen | Artefak/dokumen Claude → muncul di Kanvas setelah daftar artefak diperbarui. |
+| Keputusan, kemajuan, rencana | Catatan baru di Drive `99 Sistem/perjalanan/catatan/` (atau blok **Untuk Buku Perjalanan fromodyssey** yang Berta tempel) → masuk Buku Perjalanan, jadi obrolan berikutnya tahu. |
 
 ## Kalau kamu dibuka lewat Claude Code (repo ini)
 Tombol "Buka di Claude Code" membuka sesi di repo `sambeltempoyak/fromodyssey` dengan brief yang sama. Itu dipakai

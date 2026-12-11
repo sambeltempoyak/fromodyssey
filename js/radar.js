@@ -197,6 +197,7 @@ function rankList(items) { return items.filter(o => !isFlagged(o) && o.an.verdic
 /* ---------------- "Bukan untukku" ---------------- */
 const FLAG_REASONS = [['citizenship', 'Hanya untuk warga negara tertentu'], ['own-students', 'Hanya untuk mahasiswa/staf kampus itu'], ['campus', 'Butuh afiliasi kampus (NIDN, PI universitas)'], ['needs-phd', 'Butuh PhD selesai (postdoc)'], ['self-funded', 'Tidak didanai'], ['field', 'Temanya tidak nyambung'], ['closed', 'Sudah tutup'], ['other', 'Alasan lain']];
 const ALIAS_FLAG = { 'postdoc-title': 'needs-phd' };
+export const flagReasonLabel = k => (FLAG_REASONS.find(([x]) => x === k) || [k, k || 'Alasan lain'])[1];
 function flagModal(o, done) {
   let sug = (o.an.blockers.find(b => b.sev === 'high') || {}).id; sug = ALIAS_FLAG[sug] || sug;
   const pre = FLAG_REASONS.some(([k]) => k === sug) ? sug : 'field';

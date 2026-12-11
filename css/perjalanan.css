@@ -1,0 +1,25 @@
+/* Buku Perjalanan (#/perjalanan, js/perjalanan-ui.js). Tokens from theme.css only; every surface sets its own colour. */
+.pj-cols{display:grid;grid-template-columns:1fr;gap:16px}
+.pj-col{display:grid;gap:16px;align-content:start;min-width:0}
+@media (min-width:900px){.pj-cols{grid-template-columns:1.1fr 1fr}}
+.pj-steps{margin:10px 0 0;padding-left:20px;color:var(--ink)}
+.pj-steps li{margin:0 0 12px;line-height:1.5}
+.pj-steps textarea{width:100%;box-sizing:border-box;margin:8px 0 6px;font-size:13.5px;line-height:1.45;background:var(--field);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:10px}
+.pj-switches{display:grid;gap:8px}
+.pj-sw{display:flex;gap:12px;align-items:flex-start;background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:10px 12px;cursor:pointer}
+.pj-sw input{width:22px;height:22px;flex:0 0 22px;margin:1px 0 0;accent-color:var(--primary)}
+.pj-sw b{display:block;color:var(--head);font-size:14.5px}
+.pj-sw small{display:block;color:var(--muted);font-size:12.5px;line-height:1.4;margin-top:2px}
+.pj-notes{display:grid;gap:10px;margin-top:8px}
+.pj-note{background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:var(--leaf);padding:12px 14px}
+.pj-topik{color:var(--head);font-size:15px}
+.pj-sec{margin-top:6px;font-size:14px}
+.pj-sec b{color:var(--head);font-size:12.5px;letter-spacing:.03em;text-transform:uppercase}
+.pj-sec ul{margin:2px 0 0;padding-left:18px}
+.pj-paste{margin-top:12px}
+.pj-paste summary{cursor:pointer;color:var(--link);font-weight:600;font-size:14px}
+.pj-paste textarea{width:100%;box-sizing:border-box;margin-top:8px}
+.pj-jejak{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:4px}
+.pj-jejak li{display:grid;grid-template-columns:26px 1fr auto;gap:8px;align-items:baseline;padding:6px 0;border-bottom:1px dashed var(--line);color:var(--ink)}
+.pj-jejak small{white-space:nowrap}
+.pj-link-card{background:var(--g-pool);color:var(--ink)}

@@ -1,4 +1,4 @@
-# claude-bridge 1.0.0
+# claude-bridge 1.1.0
 
 A small, app-agnostic library that lets a person take any part of a web app to **their own Claude** with the
 context already written. Built for fromodyssey (Berta's app, 11 Dec 2026); meant to be copied into Ejak's other apps
@@ -46,7 +46,8 @@ without `q` and rely on the clipboard. The link is opened with a hidden anchor c
 3. **What I'm looking at**: place in the app, kind, title, key facts (`fields`, multi-line allowed, empty ones skipped),
    the selected text, the visible text of the part, extra sections, and a link back into the app;
 4. **Please help with**: numbered tasks (only the ticked ones);
-5. **About me** (profile lines), **How to work** (rules), **So the result can come back into the app** (return paths);
+5. **About me** (profile lines), then any always-on `sections` from the app (1.1.0), **How to work** (rules),
+   **So the result can come back into the app** (return paths);
 6. appendices (e.g. a data format), after a `---`.
 Write intents and tasks as instructions with a concrete output shape ("for each person: name, role, two recent works with
 links, why they fit, one opening line"). Always include a "don't invent names, dates, titles or quotes" rule.
@@ -63,6 +64,8 @@ links, why they fit, one opening line"). Always include a "don't invent names, d
      store: '<app>.claude',                                  // NEW localStorage key (per-device settings)
      repo: { name: 'owner/repo', branch: 'main' },           // enables the Claude Code door (omit if no repo)
      profile: () => ['…'], rules: ['…'], page: () => '…', toast,
+     sections: ctx => [{ heading, body }],                   // always-on context in every brief (e.g. a journey summary)
+     onSend: ({ ctx, intent, tasks, door }) => {},           // log what was taken to Claude
      providers: [{ match: '.card[data-id]', get: async (el, target) => ({ kind, label, title, link, fields, text, intents, defaultIntent }) }],
    });
    bridge.attach();                       // once, lazily (requestIdleCallback + dynamic import) so the app never depends on it
@@ -95,6 +98,15 @@ links, why they fit, one opening line"). Always include a "don't invent names, d
   turns animations off.
 - Settings are per device (`store` key): the laptop may use the desktop app, the phone the browser.
 
+## Shared memory with the person's Claude (pattern, 1.1.0)
+A brief only carries one moment. For Claude to *know the person's journey*, add a living file it reads first:
+the app writes one Markdown "journey book" to the person's Drive (its own folder, overwritten by the app), the brief's
+always-on section carries a 5–7 line summary of it plus its exact file name, and the person's Claude writes **new** dated
+note files back into a sibling folder (Drive connectors can create but not overwrite), which the app reads, shows and folds
+into the book. Point the person's own Claude system (custom instructions or their Gudang) at the book once. fromodyssey:
+`js/perjalanan-format.js`, `js/perjalanan.js`, `js/perjalanan-ui.js`, `docs/claude/buku-perjalanan.md`.
+
 ## Versions
+- 1.1.0 · 11 Dec 2026 · `cfg.sections` (always-on sections in every brief), `onSend` documented; journey-book pattern above.
 - 1.0.0 · 11 Dec 2026 · first version, written for fromodyssey 1.9 (Claude Ejak). Canonical copy: this folder in
   `sambeltempoyak/fromodyssey`. Copies elsewhere should say which version they are and not drift; change here first.

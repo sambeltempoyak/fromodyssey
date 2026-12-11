@@ -24,9 +24,9 @@ Selain itu ada robot harian dan scout mingguan yang menulis ke `data/`. Jadi isi
 - `tema/` hanya untuk tema Belajar publik (repo ini publik). Daftarkan di `tema/index.json`. Jangan mengganti id tema atau id pelajaran yang sudah ada.
 
 ## Pesan dari aplikasi ("Bawa ke Claude")
-Berta bisa mengirim bagian mana pun dari aplikasi ke Claude-nya (tombol ✦ atau klik kanan / tahan lama). Pesannya dimulai dengan "Halo Claude! Pesan ini aku kirim dari **fromodyssey**". Cara membacanya, jalan pulang hasilnya ke aplikasi, dan aturan kalau kamu dibuka lewat Claude Code di repo ini: `docs/claude/README.md`. Format tema Belajar: `docs/claude/tema-belajar.md`.
+Berta bisa mengirim bagian mana pun dari aplikasi ke Claude-nya (tombol ✦ atau klik kanan / tahan lama). Pesannya dimulai dengan "Halo Claude! Pesan ini aku kirim dari **fromodyssey**". Cara membacanya, jalan pulang hasilnya ke aplikasi, dan aturan kalau kamu dibuka lewat Claude Code di repo ini: `docs/claude/README.md`. Format tema Belajar: `docs/claude/tema-belajar.md`. Buku Perjalanan Berta (yang dibaca Claude Berta dulu, dan catatan yang ia tulis balik): `docs/claude/buku-perjalanan.md`.
 
 ## Setelah mengedit
 - Tambah entri di atas `docs/catatan-pengembangan.md`: tanggal, siapa (Claude Ejak / Claude Berta), apa yang berubah.
-- Jalankan uji yang relevan: `node tests/analyze.test.mjs` · `node tests/kanvas.test.mjs` · `node tests/classify.test.mjs` · `node tests/tema.test.mjs`.
+- Jalankan uji yang relevan: `node tests/analyze.test.mjs` · `node tests/kanvas.test.mjs` · `node tests/classify.test.mjs` · `node tests/tema.test.mjs` · `node tests/perjalanan.test.mjs`.
 - Setelah push: tunggu centang hijau di Actions, lalu cek versi di Aku → Tentang.
