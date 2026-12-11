@@ -24,8 +24,8 @@ Dua versi di atas satu kerangka node yang sama: **matematika** (model dihitung d
 - Gerak: tempo 1,25×, goyangan besar, lompatan tinggi, gerak iseng tiap 4–8 detik: `wiggle` (goyang pantat + ekor), `spin` (berputar sambil melompat), `peek` (mengintip miring, mata kanan terbuka), `raspberry` (melet), `tailflick`, `bounce`. Masuk panggung: `pop` (meletup dengan pantulan).
 - Suara: adik yang heboh dan jahil, memanggil "Kak Berta", "hehe", sedikit slang London, gampang semangat soal ide baru.
 
-**Kakak Cegu** — bantal corgi dengan dua wajah: wajah tudung yang pendiam di atas, wajah besar tersenyum di badan; kalung biru dengan liontin emas "C", kaki segitiga di atas kalung. Tinggal bersama Berta. Kepribadian INFJ, tenang dan bijak tapi tetap imut:
-- Gerak: tempo 0,72×, napas lambat, kedip lambat, gerak tiap 7–12 detik: `nod`, `slowblink` (kedip kucing), `tilt`, `wag`, `whisper` (wajah tudung berbisik), `paw` (mengangkat kaki kecil). Masuk panggung: `rise` (bangkit pelan).
+**Kakak Cegu** — bantal corgi dengan dua wajah: wajah tudung yang pendiam di atas, wajah besar tersenyum di badan; kalung biru dengan liontin emas "C", telinga corgi yang besar, sirip kecil di kedua sisi di atas kalung (sejak 1.4.0; dulu kaki terlipat ke depan). Tinggal bersama Berta. Kepribadian INFJ, tenang dan bijak tapi tetap imut:
+- Gerak: tempo 0,72×, napas lambat, kedip lambat, gerak tiap 7–12 detik: `nod`, `slowblink` (kedip kucing), `tilt`, `wag`, `whisper` (wajah tudung berbisik), `paw` (mengangkat sirip). Telinganya bergerak sendiri seperti telinga anjing selama terjaga (kibasan cepat kiri, kanan atau keduanya tiap 1,3–3,4 detik; `rig.twitchEar('L'|'R'|'both')` untuk memicunya dari game, `new Rig('cegu', { autoTwitch: false })` untuk mematikannya). Masuk panggung: `rise` (bangkit pelan).
 - Suara: kakak yang sedikit bicara, hangat, memperhatikan keadaan Berta, pengingat lembut, sedikit walikan Malang ("oyi", "ojok lali"). Wajah tudung kadang menambah bisikan.
 
 ## Pakai di proyek lain

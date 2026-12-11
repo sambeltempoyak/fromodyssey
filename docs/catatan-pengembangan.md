@@ -5,6 +5,12 @@ Aplikasi untuk Berta: radar PhD berdana & hibah riset, jalur belajar antropologi
 Saudara dari Cornelieur (arsitektur sama: situs statis + robot harian + Apps Script + scout mingguan). Panduan rawat: README.md. Kontrak desain: docs/SPEC.md.
 
 
+## 1.9.1 · 11 Des 2026 — Claude Ejak: Kakak Cegu bersirip, telinga lebih besar, telinga bergoyang
+- Pustaka `lib/ngunguk-cegu/` naik ke **1.4.1** (disalin dari Pawon, jangan diedit di sini): tangan Cegu sekarang sirip kecil ke samping (dulu terlipat ke depan), telinganya ±1,4× lebih besar, dan selama terjaga telinganya bergoyang seperti telinga anjing (kibasan cepat kiri, kanan atau keduanya tiap 1,3–3,4 detik). Berlaku juga di Ngobrol dan pendamping pelajaran.
+- Di sini hanya `css/asisten.css`: balon bicara Cegu naik sedikit (`.asisten[data-who=cegu] .as-bubble`) supaya ujung telinganya tidak tertutup.
+- `server/Ngobrol.gs` hanya berubah nomor versi di komentar atas; tidak perlu ditempel ulang.
+- Diuji: semua uji Node; peramban tanpa kepala 1280 px dan 390 px (beranda, Peluang, Belajar), Cegu di pojok dan di lukisan, gerak `paw`/`cheer`/`clap`/`dance`, keadaan think/sleep/happy.
+
 ## 1.9 · 11 Des 2026 — Claude Ejak: jembatan ke Claude Berta + tema Belajar dari Claude
 - **Bawa ke Claude.** Klik kanan (laptop) atau tahan lama (HP) di mana saja → menu: tindak lanjuti / bahas / perbaiki / salin konteks. Di HP, memilih teks memunculkan tombol "✦ Bahas di Claude". Aplikasi menulis pesan (brief) berisi konteks bagian itu, menyalinnya, lalu membuka Claude (browser, aplikasi desktop, atau Project milik Berta; atur di Aku → Claude-ku). Shift + klik kanan dan klik kanan di kolom isian tetap memakai menu browser.
 - **Tindak lanjuti di Claude** (rincian peluang + kartu Pelacak): pilih tugas — cek laman resmi, dokumen lamaran, calon supervisor/mentor, topik & bacaan, rencana mundur dari tenggat, jalur Sokola, tema Belajar baru. Claude diminta menutup jawabannya dengan "Untuk Pelacak fromodyssey"; di kartu Pelacak ada "＋ Tempel langkah dari Claude" yang menambahkannya ke checklist.

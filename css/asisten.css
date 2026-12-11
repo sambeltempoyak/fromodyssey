@@ -25,6 +25,7 @@
 .as-name{font:600 12px/1.2 var(--sans);color:var(--muted);margin:0 22px 4px 0;letter-spacing:.02em}
 .as-text{margin:0;font:500 15px/1.5 var(--sans);white-space:pre-line;color:var(--ink)}
 .asisten[data-who=ngunguk] .as-text{font-weight:600}
+.asisten[data-who=cegu] .as-bubble{margin-bottom:calc(var(--h) * .5)}   /* 1.9.1: Cegu's bigger ears stay clear of the bubble */
 .as-aside{margin:6px 0 0;font:italic 14px/1.4 var(--serif);color:var(--muted)}
 .as-aside[hidden]{display:none}
 .as-acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
