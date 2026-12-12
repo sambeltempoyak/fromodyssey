@@ -1,3 +1,4 @@
+import { changedKeys, snapshot } from './sync-merge.js';
 // Shared helpers: storage, escaping, toast, dates, modal
 const KEY = 'fromodyssey.v1';
 
@@ -43,9 +44,11 @@ const DEFAULT_STATE = {
   catatanClaude: [],           // notes her Claude wrote back: {id, at, topik, terkait, diputuskan[], dikerjakan[], berikutnya[], terbuka[], isi, src, added}
   jejak: [],                   // journey events, newest first: {at:'YYYY-MM-DD', kind:'claude'|'catatan'|'tema', text}
   updatedAt: 0,                // last change (for syncing between devices)
+  stamps: {},                  // per top-level key: ms of its last change on any device (js/sync-merge.js mergeAll)
 };
 
 let state = load();
+let snap = snapshot(state);   // last saved JSON per top-level key: save() stamps only what really changed
 
 function load() {
   try {
@@ -75,13 +78,17 @@ export function allKeywords() {
   return out;
 }
 export function save() {
-  state.updatedAt = Date.now();
+  const now = Date.now();
+  state.updatedAt = now;
+  state.stamps = state.stamps && typeof state.stamps === 'object' ? state.stamps : {};
+  for (const k of changedKeys(state, snap)) state.stamps[k] = now;
   try { localStorage.setItem(KEY, JSON.stringify(state)); window.dispatchEvent(new Event('fromodyssey:saved')); } catch (e) { toast('Gagal menyimpan: penyimpanan browser penuh atau diblokir'); }
 }
 /** Simpan tanpa menandai perubahan baru (dipakai saat menggabung progres dari Drive, supaya tidak memantul). */
-export function persist() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { /* penuh/diblokir: biarkan */ } }
+export function persist() { snap = snapshot(state); try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { /* penuh/diblokir: biarkan */ } }
 export function replaceState(obj) { state = deepMerge(structuredClone(DEFAULT_STATE), obj); save(); }
-export function resetState() { state = structuredClone(DEFAULT_STATE); save(); }
+// Reset hanya di browser ini: tidak diberi cap waktu, jadi tidak menghapus apa pun di perangkat lain atau Drive.
+export function resetState() { state = structuredClone(DEFAULT_STATE); snap = snapshot(state); save(); }
 
 export const esc = (s = '') => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 export const $ = (sel, root = document) => root.querySelector(sel);

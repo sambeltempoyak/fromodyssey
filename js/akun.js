@@ -1,7 +1,7 @@
 // Kartu "Akun & Drive" di halaman Aku: masuk dengan Google, keluar, sinkron, sambungan manual.
 import { esc, $, toast, loadScript, replaceState } from './util.js';
 import { CFG } from './config.js';
-import { driveCfg, setDriveCfg, driveUrl, sessionValid, connected, call, ping, pushState, pullState, pushKeywords, clearSession, initSync, keepLearning } from './drive.js';
+import { driveCfg, setDriveCfg, driveUrl, sessionValid, connected, call, ping, syncNow, pullState, pushKeywords, clearSession, initSync, keepLearning } from './drive.js';
 
 let current = null; // elemen kartu yang sedang tampil
 const GSI = 'https://accounts.google.com/gsi/client';
@@ -45,9 +45,10 @@ export function renderAkunCard(el) {
       <p class="muted" id="akGmsg" style="font-size:13px"></p>` : ''}
     ${signed || hasManualKey ? `
       <label class="ak-check"><input type="checkbox" id="akSync" ${c.sync !== false ? 'checked' : ''}> Sinkronkan progresku antar perangkat secara otomatis</label>
+      <p class="muted" style="font-size:13px;margin:4px 0 0">${c.sync !== false ? 'Setiap progres langsung tersimpan ke Drive dan muncul di HP/laptop lain begitu aplikasinya dibuka atau dilihat lagi. Tidak perlu menekan apa-apa.' : 'Sinkron mati: progres hanya tersimpan di perangkat ini.'}</p>
       <div class="row" style="margin-top:10px">
-        <button class="btn" id="akPush">Simpan progres ke Drive</button>
-        <button class="btn soft" id="akPull">Muat progres dari Drive</button>
+        <button class="btn soft" id="akPush">Sinkronkan sekarang</button>
+        <button class="btn ghost" id="akPull" title="Untuk darurat: ganti semua kecuali pelajaran dengan versi Drive">Muat ulang dari Drive</button>
         ${signed ? '<button class="btn ghost" id="akOut">Keluar</button>' : '<button class="btn ghost" id="akOut">Putuskan</button>'}
       </div>
       <div class="ak-prog" id="akProg" hidden><i></i></div>
@@ -68,10 +69,10 @@ export function renderAkunCard(el) {
   if (signed || hasManualKey) {
     ping().then(r => { $('#akState', el).innerHTML = `<span class="dot ok"></span>${signed ? `Masuk sebagai <b>${esc(c.email || r.email || '')}</b>` : 'Tersambung'} · folder “${esc(r.root)}”`; })
       .catch(e => { const s = $('#akState', el); if (s) s.innerHTML = `<span class="dot bad"></span>${esc(e.message)}`; });
-    $('#akSync', el).onchange = e => { const cc = driveCfg(); if (cc) setDriveCfg({ ...cc, sync: e.target.checked }); };
+    $('#akSync', el).onchange = e => { const cc = driveCfg(); if (cc) setDriveCfg({ ...cc, sync: e.target.checked }); if (e.target.checked) initSync(); renderAkunCard(el); };
     $('#akPush', el).onclick = async () => {
-      const bar = $('#akProg', el); bar.hidden = false; bar.firstElementChild.style.width = '35%'; say('Menyimpan…');
-      try { await pushState(false); await pushKeywords(); bar.firstElementChild.style.width = '100%'; say('Progres tersimpan di Drive-mu.'); }
+      const bar = $('#akProg', el); bar.hidden = false; bar.firstElementChild.style.width = '35%'; say('Menyinkronkan…');
+      try { await syncNow(false); await pushKeywords(); bar.firstElementChild.style.width = '100%'; say('Progres di perangkat ini dan di Drive sudah sama.'); }
       catch (e) { say(e.message); }
       setTimeout(() => { bar.hidden = true; }, 1200);
     };

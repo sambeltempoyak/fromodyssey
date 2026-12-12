@@ -1,6 +1,6 @@
 // node tests/sync-merge.test.mjs : progres Belajar HP + laptop digabung, tidak saling menimpa
 import assert from 'node:assert/strict';
-import { mergeLearning, newlyDone } from '../js/sync-merge.js';
+import { mergeLearning, mergeAll, newlyDone } from '../js/sync-merge.js';
 
 let n = 0; const t = async (name, fn) => { await fn(); n++; console.log(' ok  ' + name); };
 
@@ -75,6 +75,52 @@ await t('Drive: "Pakai versi Drive" tetap menyimpan pelajaran perangkat ini', as
   const remote = await D.pullState();
   const kept = D.keepLearning(remote.state);
   assert.ok(kept.lessons.akar9 && kept.lessons.akar1 && kept.lessons.akar2);
+});
+
+
+// ---- 1.13: seluruh progres otomatis, tanpa "pakai versi mana?" ----
+await t('mergeAll: tiap bagian diambil dari sisi yang terakhir mengubahnya', () => {
+  const hp = { updatedAt: 300, stamps: { tracker: 300, papers: 100 }, tracker: [{ id: 'hp' }], papers: [{ id: 'p-lama' }], lessons: {} };
+  const lap = { updatedAt: 200, stamps: { tracker: 50, papers: 200 }, tracker: [{ id: 'lama' }], papers: [{ id: 'p-baru' }], lessons: { a: { done: true } } };
+  const { state, changed, keys } = mergeAll(hp, lap);
+  assert.ok(changed);
+  assert.deepEqual(state.tracker, [{ id: 'hp' }]);
+  assert.deepEqual(state.papers, [{ id: 'p-baru' }]);
+  assert.ok(state.lessons.a.done);
+  assert.deepEqual(state.stamps, { tracker: 300, papers: 200 });
+  assert.ok(keys.includes('lessons') && keys.includes('papers') && !keys.includes('tracker'));
+  assert.equal(mergeAll(state, hp).changed, false, 'menggabung lagi tidak boleh mengubah apa-apa');
+});
+await t('mergeAll: data lama tanpa cap waktu memakai updatedAt; perangkat baru mengambil semuanya', () => {
+  assert.deepEqual(mergeAll({ updatedAt: 1, seen: { x: 'skip' } }, { updatedAt: 9, seen: { x: 'saved' } }).state.seen, { x: 'saved' });
+  assert.deepEqual(mergeAll({ updatedAt: 9, seen: { x: 'skip' } }, { updatedAt: 1, seen: { x: 'saved' } }).state.seen, { x: 'skip' });
+  const fresh = { updatedAt: 0, stamps: {}, tracker: [], profile: { name: 'Berta' } };
+  const r = mergeAll(fresh, { updatedAt: 5, stamps: {}, tracker: [{ id: 't' }], profile: { name: 'Berta', location: 'Canberra' } });
+  assert.deepEqual(r.state.tracker, [{ id: 't' }]); assert.equal(r.state.profile.location, 'Canberra');
+  assert.doesNotThrow(() => mergeAll({}, null));
+});
+await t('Drive: dua perangkat, tanpa modal: Pelacak di laptop + bacaan di HP sama-sama selamat', async () => {
+  const S = U.S;
+  // pindah 'perangkat': pasang salinan localStorage-nya apa adanya (tanpa dianggap perubahan baru)
+  const device = copy => { const st = S(); for (const k of Object.keys(st)) delete st[k]; Object.assign(st, JSON.parse(JSON.stringify(copy))); U.persist(); };
+  // HP
+  U.replaceState({ ...hp, tracker: [] }); await D.syncNow(false);
+  const hpCopy = JSON.parse(JSON.stringify(S()));
+  // laptop menerima, lalu menambah Pelacak
+  U.resetState(); await D.syncNow(false);
+  assert.equal(Object.keys(S().lessons).length, 2);
+  S().tracker = [{ id: 'leiden' }]; U.save(); await D.syncNow(false);
+  const lapCopy = JSON.parse(JSON.stringify(S()));
+  // HP (masih memegang data lama) menyimpan bacaan, lalu sinkron
+  device(hpCopy); S().papers = [{ id: 'kohn' }]; U.save(); await D.syncNow(false);
+  assert.deepEqual(S().tracker, [{ id: 'leiden' }], 'HP tidak menerima Pelacak dari laptop');
+  assert.deepEqual(S().papers, [{ id: 'kohn' }]);
+  // laptop melihat lagi
+  device(lapCopy); await D.syncNow(false);
+  assert.deepEqual(S().papers, [{ id: 'kohn' }], 'laptop tidak menerima bacaan dari HP');
+  assert.deepEqual(S().tracker, [{ id: 'leiden' }]);
+  const remote = await D.pullState();
+  assert.deepEqual(remote.state.papers, [{ id: 'kohn' }]); assert.deepEqual(remote.state.tracker, [{ id: 'leiden' }]);
 });
 
 console.log(`\n${n} uji lulus`);

@@ -73,3 +73,49 @@ export function newlyDone(mine, merged) {
   const m = obj(obj(mine).lessons);
   return Object.entries(obj(obj(merged).lessons)).filter(([id, r]) => r && r.done && !(m[id] && m[id].done)).map(([id]) => id);
 }
+
+/* ---------------------------------------------------------------------------------------------
+ * Seluruh progres (bukan hanya Belajar), sejak 1.13.
+ * Tiap bagian teratas (tracker, papers, seen, profile, tema, ...) punya cap waktu sendiri di
+ * `stamps` (diisi save() di util.js hanya untuk bagian yang benar-benar berubah). Saat dua
+ * perangkat bertemu lewat Drive, tiap bagian diambil dari sisi yang mengubahnya paling akhir.
+ * Bagian Belajar tetap digabung seperti di atas. Tidak ada lagi "pakai versi mana?".
+ * Data lama tanpa cap waktu: dibandingkan lewat updatedAt (perilaku lama).
+ * ------------------------------------------------------------------------------------------- */
+const META = new Set(['updatedAt', 'stamps']);
+const LEARN = new Set(KEYS);
+const stampOf = (s, k) => Number(obj(obj(s).stamps)[k]) || 0;
+const clone = v => (v === undefined ? v : JSON.parse(JSON.stringify(v)));
+
+/** Gabungkan seluruh `other` ke salinan `mine`. Mengembalikan {state, changed, keys}. */
+export function mergeAll(mine, other) {
+  const a = obj(mine), b = obj(other);
+  if (!other || typeof other !== 'object') return { state: { ...a }, changed: false, keys: [] };
+  const out = mergeLearning(a, b).state;
+  const ua = Number(a.updatedAt) || 0, ub = Number(b.updatedAt) || 0;
+  const stamps = { ...obj(a.stamps) };
+  for (const k of Object.keys(b)) {
+    if (META.has(k) || LEARN.has(k)) continue;
+    const ta = stampOf(a, k), tb = stampOf(b, k);
+    const otherWins = !(k in a) || (tb || ta ? tb > ta : ub > ua);
+    if (otherWins) out[k] = clone(b[k]);
+  }
+  for (const [k, v] of Object.entries(obj(b.stamps))) stamps[k] = Math.max(Number(stamps[k]) || 0, Number(v) || 0);
+  out.stamps = stamps;
+  out.updatedAt = Math.max(ua, ub);
+  const keys = [...new Set([...Object.keys(a), ...Object.keys(out)])]
+    .filter(k => !META.has(k) && JSON.stringify(a[k]) !== JSON.stringify(out[k]));
+  return { state: out, changed: keys.length > 0, keys };
+}
+
+/** Bagian mana yang berubah dibanding potret terakhir (dipakai save()). */
+export function changedKeys(state, snap) {
+  const out = [];
+  for (const k of Object.keys(obj(state))) {
+    if (META.has(k)) continue;
+    const s = JSON.stringify(state[k]);
+    if (snap[k] !== s) { out.push(k); snap[k] = s; }
+  }
+  return out;
+}
+export function snapshot(state) { const snap = {}; changedKeys(state, snap); return snap; }

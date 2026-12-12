@@ -81,6 +81,16 @@ function route() {
 }
 window.addEventListener('hashchange', route);
 window.addEventListener('fromodyssey:stats', sideStats);
+// Progres dari perangkat lain baru masuk: gambar ulang halaman ini, kecuali Berta sedang di tengah pelajaran,
+// sedang mengetik, atau ada jendela terbuka (nanti ikut tergambar saat ia pindah halaman).
+window.addEventListener('fromodyssey:synced', () => {
+  const page = (location.hash.replace(/^#\/?/, '') || 'home').split('/')[0];
+  if (['lesson', 'home', 'ngobrol', 'connect', 'kanvas', 'files'].includes(page)) return;
+  const a = document.activeElement;
+  if (a && (/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) || a.isContentEditable)) return;
+  if (document.querySelector('.modal-bg')) return;
+  const y = window.scrollY; route(); window.scrollTo(0, y);
+});
 
 function sideStats() {
   const s = S();
@@ -261,7 +271,7 @@ function renderSettings(el) {
       <label class="btn ghost" style="cursor:pointer">Muat cadangan<input type="file" id="imp" accept=".json,application/json" hidden></label></div>
       <hr>
       <h3>Mulai dari awal</h3>
-      <p class="muted">Menghapus pelajaran, XP, pantauan, catatan refleksi, dan bacaan tersimpan di browser ini. Berkas di Drive tidak tersentuh.</p>
+      <p class="muted">Menghapus pelajaran, XP, pantauan, catatan refleksi, dan bacaan tersimpan di browser ini. Berkas di Drive tidak tersentuh, dan kalau sinkron menyala, progres yang tersimpan di Drive akan kembali lagi ke sini.</p>
       <button class="btn danger" id="reset" type="button">Hapus semuanya</button>
       <hr>
       <h3>Tentang <small class="muted">fromodyssey v${esc((CFG && CFG.VERSION) || '1')}</small></h3>
