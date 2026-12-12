@@ -30,9 +30,11 @@ export function mergeLearning(mine, other) {
   out.lessons = lessons;
 
   // catatan refleksi: per langkah, yang paling baru menang
+  // (sejak 1.14 ada `upd` dalam ms, jadi dua perubahan di hari yang sama, mis. diskusi dengan Ngunguk & Cegu, tetap terurut)
+  const nKey = v => String(obj(v).at || '') + '|' + String(Number(obj(v).upd) || 0).padStart(15, '0');
   const notes = { ...obj(a.notes) };
   for (const [k, v] of Object.entries(obj(b.notes))) {
-    if (!notes[k] || String(obj(v).at || '') > String(obj(notes[k]).at || '')) notes[k] = v;
+    if (!notes[k] || nKey(v) > nKey(notes[k])) notes[k] = v;
   }
   out.notes = notes;
 

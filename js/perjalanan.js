@@ -66,7 +66,8 @@ export function collectSync() {
     reflections: Object.entries(s.notes || {}).filter(([, v]) => v && v.text).map(([k, v]) => {
       const lid = k.slice(0, k.lastIndexOf(':')), idx = +k.slice(k.lastIndexOf(':') + 1);
       const l = lessons.find(x => x.id === lid);
-      return { q: strip(l?.steps?.[idx]?.q) || '(pertanyaan)', text: v.text, lesson: l ? l.title : lid, at: v.at };
+      const diskusi = (v.diskusi || []).filter(d => d && !d.meta && d.text).map(d => ({ who: d.role, text: d.text }));
+      return { q: strip(l?.steps?.[idx]?.q) || '(pertanyaan)', text: v.text, lesson: l ? l.title : lid, at: v.at, diskusi, claudeAt: v.claudeAt || '' };
     }).sort((a, b) => String(b.at).localeCompare(String(a.at))).slice(0, 10),
     projects: s.projects || [],
     notes: (s.catatanClaude || []).slice().sort((a, b) => String(b.at).localeCompare(String(a.at)) || String(b.added).localeCompare(String(a.added))),

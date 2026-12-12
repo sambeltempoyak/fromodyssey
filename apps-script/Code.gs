@@ -22,13 +22,14 @@
  *
  * NGOBROL (v4): tambahkan file skrip kedua bernama "Ngobrol" berisi lib/ngunguk-cegu/server/Ngobrol.gs (jangan diedit,
  * dibuat oleh Pawon). Script Properties: GEMINI_API_KEY, NGOBROL_AKTIF = ya. Tanpa file itu, aplikasi tetap jalan.
+ * BELAJAR (v5): aksi belajar.tanggap memakai Gemini lewat Ngobrol.gs yang sama (tidak ada pengaturan baru).
  */
 var ROOT_ID = 'PASTE-ROOT-FOLDER-ID-HERE';
 var CLIENT_ID = 'PASTE-GOOGLE-OAUTH-CLIENT-ID.apps.googleusercontent.com';
 var ALLOWED_EMAILS = ['paste-email@example.com'];
 var PASSCODE = '';
 
-var VERSION = 4;   // 4 (5 Des 2026): dua kait untuk Ngobrol (file kedua Ngobrol.gs, dari pustaka Ngunguk & Cegu)
+var VERSION = 5;   // 5 (12 Des 2026): belajar.tanggap (Ngunguk & Cegu menanggapi jawaban esai). 4: dua kait untuk Ngobrol
 var SYS_NAME = '99 Sistem';
 var MAX_FETCH_CHARS = 700000;
 var MAX_B64_BYTES = 25 * 1024 * 1024;
@@ -71,6 +72,7 @@ function handle_(req) {
       case 'upStart': return out_(upStart_(req));
       case 'upChunk': return out_(upChunk_(req));
       case 'asset': return out_(asset_(req));
+      case 'belajar.tanggap': return out_(belajarTanggap_(req));
       default:
         // Ngobrol bareng Dedek Ngunguk & Kakak Cegu (file Ngobrol.gs): ngobrol*, memori.*, rumah.*
         if (typeof ngobrolRoute_ === 'function') { var r = ngobrolRoute_(action, req, who); if (r) return out_(r); }
@@ -223,6 +225,48 @@ function resolveTarget_(req, idKey, pathKey) {
   var file = fileAt_(p); if (file) return { item: file, isFolder: false };
   var folder = folderAt_(segs, false); if (folder) return { item: folder, isFolder: true };
   return null;
+}
+
+/* ---------- Belajar: Ngunguk & Cegu menanggapi jawaban esai (v5) ----------
+ * Memakai fungsi dari Ngobrol.gs (jiwa, model gratis bertingkat, penjaga harian). Tanpa file itu: {mati:true}.
+ * req: {judul, unit, isi, q, hint, jawab, turns:[{role:'berta'|'ngunguk'|'cegu', text}], text, hour, perbarui} */
+var BT_JAWAB_MAX = 6000, BT_ISI_MAX = 2500;
+function btClip_(s, n) { s = String(s == null ? '' : s).replace(/\r/g, '').trim(); return s.length > n ? s.slice(0, n - 1) + '…' : s; }
+function belajarTanggapTugas_(req) {
+  return ['## Tugas sekarang: teman belajar',
+    'Berta sedang belajar antropologi di aplikasinya dan baru menjawab pertanyaan esai/refleksi di bawah. Kalian (Ngunguk dan Cegu) menanggapi jawabannya. Tetap dengan suara masing-masing, tapi isinya sungguh-sungguh, seperti teman belajar yang membaca dengan teliti:',
+    '- Sebut satu hal yang kuat dan spesifik dari jawabannya (boleh kutip frasa pendeknya).',
+    '- Beri satu masukan jujur: bagian yang masih kabur, asumsi yang belum diperiksa, contoh yang bisa lebih konkret, atau sudut yang terlewat, dikaitkan dengan isi pelajaran. Jujur tapi lembut.',
+    '- Tutup dengan satu pertanyaan lanjutan yang mengajak berpikir lebih dalam.',
+    '- Jangan memberi nilai atau angka, jangan menggurui. Jangan mengarang nama penulis, judul, tahun, atau kutipan; sebut tokoh atau konsep hanya yang ada di pelajaran atau yang sangat dikenal, dan pakai "kalau nggak salah" bila ragu.',
+    '- Untuk giliran berikutnya, lanjutkan diskusinya: jawab pertanyaannya, tantang pelan-pelan, bantu dia merumuskan.',
+    '- Khusus tugas ini: tiap gelembung boleh sampai 3 kalimat, total 3–4 gelembung. "ingat" hanya kalau ada hal penting tentang minat atau arah risetnya.',
+    '### Pelajaran: ' + btClip_(req.judul, 200) + (req.unit ? ' (' + btClip_(req.unit, 160) + ')' : ''),
+    req.isi ? '### Isi pelajaran (ringkas)\n' + btClip_(req.isi, BT_ISI_MAX) : '',
+    '### Pertanyaan esai\n' + btClip_(req.q, 1500),
+    req.hint ? '### Petunjuk di pelajaran\n' + btClip_(req.hint, 600) : '',
+    '### Jawaban Berta' + (req.perbarui ? ' (sudah ia perbarui)' : '') + '\n' + btClip_(req.jawab, BT_JAWAB_MAX)].filter(String).join('\n\n');
+}
+function belajarTanggap_(req) {
+  if (typeof ngTrickle_ !== 'function' || typeof ngSystem !== 'function') return fail_('Berkas Ngobrol.gs belum dipasang di server', { mati: true });
+  if (!ngAktif_()) return fail_('Ngunguk & Cegu sedang dimatikan (NGOBROL_AKTIF)', { mati: true });
+  var jawab = btClip_(req.jawab, BT_JAWAB_MAX);
+  if (!jawab) return fail_('Jawabannya kosong');
+  var stop = ngGuard_(); if (stop) return fail_(stop, { sibuk: true });
+  var soul = ngSoul_(), idx = { bond: {} };
+  try { idx = ngIndex_(); } catch (e) {}
+  var hour = Number(req.hour); if (!(hour >= 0 && hour < 24)) hour = Number(Utilities.formatDate(new Date(), NG_TZ, 'H'));
+  var base = ngSystem(soul, 'bersama', [], { bond: idx.bond || {}, harian: [] }, null, hour, ngCall_());
+  var at = base.lastIndexOf('\n\n## Format');
+  var system = at > 0 ? base.slice(0, at) + '\n\n' + belajarTanggapTugas_(req) + base.slice(at) : base + '\n\n' + belajarTanggapTugas_(req);
+  var text = btClip_(req.text, NG_TEXT_MAX) || (req.perbarui ? 'Aku sudah memperbarui jawabanku (ada di atas). Gimana sekarang?' : 'Ini jawabanku (ada di atas). Gimana menurut kalian?');
+  var contents = ngContents_(req.turns, text);
+  var run = ngTrickle_('balas', ngEstTokens(system + JSON.stringify(contents)), function (m, id) { return ngGenerate_(m, id, system, contents, ngSchema()); });
+  if (run.live || !run.ok) return fail_('Ngunguk & Cegu lagi penuh (kuota model gratis). Coba sebentar lagi, atau bahas di Claude.', { sibuk: true });
+  var clean = ngCleanReply(run.res.text, 'bersama', run.res.text);
+  if (!clean.balasan.length) return fail_('Jawabannya kosong', { sibuk: true });
+  try { ngKeep_('bersama', '[Belajar · ' + btClip_(req.judul, 80) + '] ' + btClip_(req.text || jawab, 900), clean, run.model.nama, true); } catch (e) {}
+  return { ok: true, balasan: clean.balasan, model: run.model.nama };
 }
 
 /* ---------- actions ---------- */

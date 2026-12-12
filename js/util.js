@@ -24,7 +24,8 @@ const DEFAULT_STATE = {
   },
   customKeywords: [],          // words she adds in the app: {w, at:'YYYY-MM-DD'}; used by scoring, reading, scout
   projects: ['Orang Rimba', 'Sumba', 'Semarang'], // field projects (used to file field data)
-  notes: {},                   // reflection answers: 'lessonId:stepIdx' -> {text, at}
+  notes: {},                   // reflection answers: 'lessonId:stepIdx' -> {text, at, upd, diskusi:[{role,text,at}], claudeAt}
+  lanjutan: {},                // lessons left half-way: id -> {n, pos, queue, firstTry, retried, streak, at, draft:{stepIdx:text}} (js/learn.js)
   readDone: {},                // reading pointers ticked: 'lessonId:stepIdx' -> date
   sound: false,                // forest soundscape on the home scene
   energy: 'normal',            // 'low' | 'normal'

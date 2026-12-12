@@ -12,7 +12,8 @@ Claude-nya sendiri di shared drive Sokola) sebagai entitas `fromodyssey`.
 
 Isi buku (Berta bisa mematikan bagian mana pun di Aku → Buku Perjalanan): siapa dia dan apa yang dikejar; catatan terbaru
 dari Claude; lamaran di Pelacak (tahap, tenggat, checklist, catatannya); peluang yang disimpan dan yang ditolak beserta
-alasannya; Belajar (kemajuan, tema dari Claude, bacaan); catatan refleksi terbaru; berkas pribadi; artefak Kanvas;
+alasannya; Belajar (kemajuan, tema dari Claude, bacaan); catatan refleksi terbaru beserta diskusinya dengan Ngunguk & Cegu
+(tanggapan Gemini di aplikasi: teman belajar, bukan sumber; periksa lagi isinya); berkas pribadi; artefak Kanvas;
 yang diingat Ngunguk & Cegu; jejak terbaru di aplikasi. Bagian yang dimatikan disebut di awal buku: jangan menebak isinya.
 
 ## Cara memakainya

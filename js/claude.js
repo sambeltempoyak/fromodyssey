@@ -16,6 +16,7 @@ import { TEMA_SPEC, TEMA_DELIVERY, temaToJson } from './tema-format.js';
 import { readerDoc } from './reader.js';
 import { kanvasLookup } from './kanvas.js';
 import * as drive from './drive.js';
+import { noteContext, diskusiText } from './tanggap.js';
 
 const REPO = { name: 'sambeltempoyak/fromodyssey', branch: 'main' };
 const base = () => location.origin + location.pathname;
@@ -225,6 +226,7 @@ function bridge() {
     onSend: ({ ctx, intent }) => {      // catat di jejak perjalanan; peluang: tanggal terakhir dibahas
       const it = (ctx.intents || []).find(i => i.id === intent);
       jejak('claude', `${it ? it.label : 'Dibawa ke Claude'}: ${ctx.title || ctx.label}`);
+      if (ctx.ref && ctx.ref.noteKey && S().notes?.[ctx.ref.noteKey]) { const x = S().notes[ctx.ref.noteKey]; x.claudeAt = today(); x.upd = Date.now(); }
       if (ctx.ref && ctx.ref.oppId) (S().tracker || []).filter(t => t.oppId === ctx.ref.oppId).forEach(t => { t.claudeAt = today(); });
       save();
     },
@@ -254,6 +256,29 @@ export async function followUpOpportunity(oppId, trackedId) {
 }
 /** Belajar → ⋯ pada tema dari Claude → "Perbaiki atau lanjutkan di Claude". */
 export function discussUnit(unitId) { const c = unitContext(unitId); return c ? bridge().open(c) : null; }
+/** Belajar → jawaban esai/refleksi → "✦ Bahas lebih jauh di Claude": pertanyaan, jawaban, dan diskusi dengan Ngunguk & Cegu. */
+export function discussReflection(key) {
+  const n = S().notes?.[key]; if (!n || !n.text) { toast('Catatan ini tidak ketemu'); return null; }
+  const c = noteContext(key), d = diskusiText(n, 5000);
+  const ctx = {
+    kind: 'refleksi', label: 'Jawaban esai di Belajar', title: `Refleksi: ${c.judul}`,
+    link: appLink(c.lesson ? '#/lesson/' + encodeURIComponent(c.lesson.id) : '#/learn'),
+    fields: [['Pelajaran', `${c.judul}${c.unit ? ' (' + c.unit + ')' : ''}`], c.isi ? ['Isi pelajaran (ringkas)', clip(c.isi, 2000)] : null,
+      ['Pertanyaan esai', c.q], c.hint ? ['Petunjuk di pelajaran', c.hint] : null, ['Jawabanku', n.text],
+      d ? ['Diskusiku dengan Ngunguk & Cegu (Gemini di aplikasi)', d] : null].filter(Boolean),
+    baseIntents: false, defaultIntent: 'bahas',
+    intents: [
+      { id: 'bahas', icon: '💬', label: 'Bahas jawabanku', menuLabel: 'Bahas di Claude',
+        ask: `Aku baru menjawab pertanyaan esai ini di pelajaran fromodyssey${d ? ', lalu sempat berdiskusi dengan Ngunguk & Cegu (tokoh boneka di aplikasiku; tanggapan mereka dari Gemini, jadi periksa lagi kalau ada yang meragukan)' : ''}. Ajak aku membahasnya lebih jauh: apa yang sudah kuat, apa yang masih kabur atau perlu bukti, sudut atau perdebatan antropologi yang relevan, dan bagaimana ini nyambung dengan arah riset dan lamaran PhD-ku (lihat Buku Perjalanan). Mulai dengan satu-dua pertanyaan balik sebelum menjelaskan panjang. Kalau menyebut bacaan, hanya yang kamu yakin ada.` },
+      { id: 'tulis-ulang', icon: '✍️', label: 'Bantu merapikan jadi paragraf esai',
+        ask: 'Bantu aku mengembangkan jawabanku menjadi satu-dua paragraf esai yang rapi dengan suaraku sendiri (jangan ganti argumenku). Tunjukkan dulu kerangkanya, tanyakan apa yang mau kutambah, baru tulis.' },
+    ],
+    ref: { noteKey: key },
+  };
+  const back = [`Kalau pembahasan ini menghasilkan pemahaman baru, arah riset, atau rencana, tulis catatan untuk Buku Perjalanan-ku dengan topik "Refleksi: ${c.judul}".`];
+  ctx.intents.forEach(i => { i.back = back; });
+  return bridge().open(ctx, { intent: 'bahas' });
+}
 /** Halaman Perjalanan → "Sambungkan ke Gudang-ku": pesan sekali jalan untuk Claude Berta. */
 export const SETTINGS_LINE = `Untuk obrolan tentang PhD, hibah, lamaran, belajar, atau pesan dari fromodyssey: baca dulu berkas Google Drive “${BOOK_NAME}” (entitas fromodyssey di Gudang-ku). Setelah obrolan yang menghasilkan keputusan, rencana, atau kemajuan, tulis satu catatan BARU di folder “catatan” di sebelahnya, mengikuti format di bagian akhir buku itu.`;
 export function connectGudang() {

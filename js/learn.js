@@ -4,6 +4,7 @@ import { units, allLessons, claudeThemes, findTheme, checkTema, installTema, rem
 import { temaToJson, countSteps } from './tema-format.js';
 import { randomJoke } from './jokes.js';
 import { connected as driveConnected, autoSyncOn } from './drive.js';
+import { mountTanggap, keepAnswer } from './tanggap.js';
 
 const GRADED = new Set(['mcq', 'fill', 'order']);
 // Ngunguk/Cegu menemani pelajaran (js/asisten.js mendengarkan): mulai, benar, beruntun, meleset, refleksi, selesai.
@@ -41,7 +42,7 @@ function reflections() {
     const [lid, idx] = [k.slice(0, k.lastIndexOf(':')), +k.slice(k.lastIndexOf(':') + 1)];
     const lesson = allLessons().find(l => l.id === lid);
     const st = lesson?.steps?.[idx];
-    return { key: k, lesson, q: st?.q || '(pertanyaan tidak ditemukan)', text: v.text, at: v.at };
+    return { key: k, lesson, q: st?.q || '(pertanyaan tidak ditemukan)', text: v.text, at: v.at, n: (v.diskusi || []).filter(d => !d.meta).length, diskusi: v.diskusi || [] };
   }).sort((a, b) => String(b.at).localeCompare(String(a.at)));
 }
 function notebookMarkdown() {
@@ -51,6 +52,8 @@ function notebookMarkdown() {
     md += `## ${r.lesson ? r.lesson.title : r.key}\n\n`;
     if (r.lesson?.unit) md += `*${r.lesson.unit.title}* · ${r.at || ''}\n\n`;
     md += `> ${String(r.q).replace(/<[^>]+>/g, '').replace(/\n/g, '\n> ')}\n\n${r.text}\n\n`;
+    const d = r.diskusi.filter(x => !x.meta);
+    if (d.length) md += `**Diskusi dengan Ngunguk & Cegu**\n\n${d.map(x => `- *${x.role === 'berta' ? 'Aku' : x.role === 'cegu' ? 'Kakak Cegu' : 'Dedek Ngunguk'}:* ${x.text}`).join('\n')}\n\n`;
   }
   return md;
 }
@@ -81,6 +84,7 @@ export function renderLearn(el) {
     <p class="muted" style="margin-top:0">Minta Claude-mu menyusun tema baru, misalnya untuk satu lamaran PhD. Bentuknya sama dengan unit di bawah: pelajaran pendek, soal, refleksi, bacaan. Hasilnya kamu tempel di sini${themes.length ? '' : ', atau Claude menaruhnya sendiri di Drive'}.</p>
     <div class="row"><button class="btn claude-btn" id="temaMinta" type="button">✦ Minta Claude membuat tema</button><button class="btn ghost" id="temaTempel" type="button">＋ Tempel tema dari Claude</button></div>
   </section>
+  ${(() => { const ip = inProgress()[0]; return ip ? `<a class="card resume-card" href="#/lesson/${encodeURIComponent(ip.lesson.id)}"><div class="eyebrow">Setengah jalan</div><b class="head">Lanjutkan: ${esc(ip.lesson.title)} →</b><br><small class="muted">Langkah ${ip.sv.pos + 1} dari ${ip.sv.queue.length}${ip.again ? ' · diulang' : ''}. Tersimpan otomatis.</small></a>` : ''; })()}
   ${themes.length ? `<h2 class="trail-h">Tema dari Claude <small class="muted">${themes.length}</small></h2><div class="trail trail-claude">${themes.map(trailUnit).join('')}</div>
   <h2 class="trail-h">Jalur bawaan</h2>` : ''}
   <div class="trail">${units().filter(u => !u.claude).map(trailUnit).join('') || '<div class="empty">Pelajaran sedang disiapkan.</div>'}
@@ -94,10 +98,19 @@ export function renderLearn(el) {
         <div class="note-q">${esc(String(r.q).replace(/<[^>]+>/g, ''))}</div>
         <div class="note-a">${esc(r.text).replace(/\n/g, '<br>')}</div>
         <small class="muted">${esc(r.lesson ? r.lesson.title : r.key)}${r.at ? ' · ' + esc(fmtDate(r.at)) : ''}</small>
-        <div class="row" style="margin-top:6px"><button class="btn sm ghost" data-del="${esc(r.key)}" type="button">Hapus</button>${r.lesson ? `<a class="btn sm ghost" href="#/lesson/${encodeURIComponent(r.lesson.id)}">Buka pelajaran</a>` : ''}</div>
+        <div class="row" style="margin-top:6px"><button class="btn sm soft" data-tg="${esc(r.key)}" type="button" aria-expanded="false">💬 ${r.n ? `Diskusi (${r.n})` : 'Minta tanggapan'}</button><button class="btn sm claude-btn" data-tgc="${esc(r.key)}" type="button">✦ Bahas di Claude</button><button class="btn sm ghost" data-del="${esc(r.key)}" type="button">Hapus</button>${r.lesson ? `<a class="btn sm ghost" href="#/lesson/${encodeURIComponent(r.lesson.id)}">Buka pelajaran</a>` : ''}</div>
+        <div class="tg-host" data-tgh="${esc(r.key)}"></div>
       </article>`).join('')}</div>`
       : '<div class="empty">Belum ada catatan. Saat pelajaran mengajakmu merenung, jawabanmu disimpan di sini. Ora popo kalau dilewati dulu.</div>'}
   </section>`;
+  const open = {};
+  $$('[data-tg]', el).forEach(b => b.onclick = () => {
+    const k = b.dataset.tg, host = el.querySelector(`[data-tgh="${CSS.escape(k)}"]`);
+    if (open[k]) { open[k].destroy(); delete open[k]; b.setAttribute('aria-expanded', 'false'); return; }
+    const n = S().notes[k], has = (n?.diskusi || []).some(d => !d.meta);
+    open[k] = mountTanggap(host, k, { auto: !has }); b.setAttribute('aria-expanded', 'true');
+  });
+  $$('[data-tgc]', el).forEach(b => b.onclick = () => import('./claude.js').then(m => m.discussReflection(b.dataset.tgc)).catch(e => { console.error(e); toast('Jembatan ke Claude belum bisa dimuat'); }));
   const dl = $('#dlNotes', el);
   if (dl) dl.onclick = () => download(`buku-catatan-refleksi-${today()}.md`, notebookMarkdown(), 'text/markdown');
   $$('[data-del]', el).forEach(b => b.onclick = () => {
@@ -229,6 +242,21 @@ function drawTrail(el) {
 }
 
 /* ---------------- lesson runner ---------------- */
+/* Posisi yang tersimpan di tengah pelajaran, kalau masih cocok dengan isi pelajarannya. */
+function resumable(lesson) {
+  const sv = S().lanjutan?.[lesson.id];
+  if (!sv || !Array.isArray(sv.queue) || sv.n !== lesson.steps.length) return null;
+  if (!(sv.pos > 0 && sv.pos < sv.queue.length) || sv.queue.some(i => !(i >= 0 && i < lesson.steps.length))) return null;
+  return sv;
+}
+/** Pelajaran yang sedang setengah jalan (paling baru dulu) untuk kartu "Lanjutkan" di Belajar. */
+function inProgress() {
+  return Object.entries(S().lanjutan || {}).map(([id, sv]) => {
+    const l = allLessons().find(x => x.id === id);
+    return l && resumable(l) && !isDone(id) ? { lesson: l, sv } : (l && resumable(l) ? { lesson: l, sv, again: true } : null);
+  }).filter(Boolean).sort((a, b) => (b.sv.at || 0) - (a.sv.at || 0));
+}
+
 export async function renderLesson(el, id) {
   let lesson, isReview = id === 'review';
   if (isReview) {
@@ -243,25 +271,52 @@ export async function renderLesson(el, id) {
     if (!lesson) { el.innerHTML = '<div class="empty">Pelajaran tidak ditemukan. <a href="#/learn">Kembali ke jalur</a></div>'; return; }
   }
 
-  const queue = lesson.steps.map((_, i) => i);
-  const firstTry = {}; const retried = new Set();
+  let queue = lesson.steps.map((_, i) => i);
+  let firstTry = {}; let retried = new Set();
   let pos = 0, streak = 0, reflected = false;
   const questions = lesson.steps.filter(s => GRADED.has(s.t)).length;
 
+  // Simpan otomatis di tengah pelajaran (sejak 1.14): posisi, jawaban percobaan pertama, dan draf refleksi
+  // ada di S().lanjutan[id], ikut sinkron ke perangkat lain. Dihapus saat pelajaran selesai.
+  const saved = !isReview && resumable(lesson);
+  if (saved) {
+    queue = saved.queue.slice(); pos = saved.pos; firstTry = { ...(saved.firstTry || {}) };
+    retried = new Set(saved.retried || []); streak = Number(saved.streak) || 0;
+  }
+  let draftTimer = null;
+  const slot = () => { S().lanjutan = S().lanjutan || {}; return S().lanjutan[lesson.id] || (S().lanjutan[lesson.id] = { draft: {} }); };
+  const remember = () => {
+    if (isReview) return;
+    const sl = slot();
+    Object.assign(sl, { n: lesson.steps.length, pos, queue: queue.slice(), firstTry: { ...firstTry }, retried: [...retried], streak, at: Date.now(), day: today() });
+    save();
+  };
+  const forget = () => { clearTimeout(draftTimer); if (S().lanjutan && S().lanjutan[lesson.id]) { delete S().lanjutan[lesson.id]; } };
+  const getDraft = i => (!isReview && S().lanjutan?.[lesson.id]?.draft?.[i]) || '';
+  const setDraft = (i, v) => {
+    if (isReview) return;
+    const sl = slot(); sl.draft = sl.draft || {};
+    if (v) sl.draft[i] = String(v).slice(0, 20000); else delete sl.draft[i];
+    clearTimeout(draftTimer); draftTimer = setTimeout(save, 700);
+  };
+
   el.innerHTML = `<div class="lesson">
     <div class="lesson-top"><a href="#/learn" title="Keluar dari pelajaran" aria-label="Keluar dari pelajaran">✕</a><div class="progress" role="progressbar" aria-label="Kemajuan pelajaran"><i id="lp" style="width:0%"></i></div><span class="muted" id="lcount"></span></div>
-    <div class="lesson-title muted">${esc(lesson.title)}</div>
+    <div class="lesson-title muted">${esc(lesson.title)}${saved ? ` <span class="resume-note">· lanjut dari langkah ${saved.pos + 1} <button class="linkish" id="restartBtn" type="button">mulai dari awal</button></span>` : ''}</div>
     <div id="stepBox"></div>
     <div class="lesson-foot"><button class="btn ghost" id="skipBtn" type="button">Lewati</button><button class="btn big" id="mainBtn" type="button">Lanjut</button></div>
   </div>`;
   const box = $('#stepBox', el), main = $('#mainBtn', el), skip = $('#skipBtn', el);
   coach('l_start', { title: lesson.title });
+  const rb = $('#restartBtn', el);
+  if (rb) rb.onclick = () => { forget(); save(); renderLesson(el, id); };
 
   const finish = () => {
     const correct = Object.values(firstTry).filter(Boolean).length;
     const pct = questions ? Math.round(correct / questions * 100) : 100;
     const xp = 10 + correct * 2;
     addXP(xp);
+    forget();
     if (!isReview) {
       const prev = S().lessons[lesson.id];
       S().lessons[lesson.id] = { done: true, best: Math.max(pct, prev?.best || 0), at: today() };
@@ -288,6 +343,7 @@ export async function renderLesson(el, id) {
 
   const show = () => {
     if (pos >= queue.length) return finish();
+    remember();
     const i = queue[pos], st = lesson.steps[i];
     $('#lp', el).style.width = (pos / queue.length * 100) + '%';
     $('#lcount', el).textContent = `${pos + 1}/${queue.length}`;
@@ -311,7 +367,7 @@ export async function renderLesson(el, id) {
     if (!fn) { step.innerHTML = `<div class="notice">Jenis langkah “${esc(st.t)}” belum dikenal. Lewati saja.</div>`; main.textContent = 'Lanjut'; main.disabled = false; main.onclick = () => { pos++; show(); }; return; }
     if (st.t === 'reflect' && !reflected) { reflected = true; coach('l_reflect'); }
     const ref = st._ref ? st._ref : { lesson: lesson.id, idx: i };
-    fn(step, st, main, done, ref, { pos, next: () => { pos++; show(); } });
+    fn(step, st, main, done, ref, { pos, next: () => { pos++; show(); }, draft: () => getDraft(i), setDraft: v => setDraft(i, v) });
   };
   show();
 }
@@ -380,28 +436,48 @@ const STEP = {
       feedback(step, ok, ' ' + (ok ? '' : `Urutan yang tepat: ${st.items.map(esc).join(' → ')}. `) + (st.why || '')); done(ok);
     };
   },
-  /* reflect {q, hint}: free-text field note, never graded, can be skipped */
+  /* reflect {q, hint}: free-text field note, never graded, can be skipped.
+     Sejak 1.14: draf tersimpan otomatis; setelah disimpan, Ngunguk & Cegu menanggapi (js/tanggap.js) dan bisa diajak diskusi
+     atau dibawa ke Claude. */
   reflect(step, st, main, done, ref, nav) {
     const key = noteKey(ref.lesson, ref.idx);
-    const prev = S().notes?.[key];
+    const saved = () => S().notes?.[key];
+    const prev = saved();
+    const draft = nav.draft ? nav.draft() : '';
+    const restored = draft && draft !== (prev?.text || '');
     step.innerHTML = `<div class="reflect leaf">
       <div class="eyebrow">Catatan lapangan · refleksi</div>
       <div class="prompt">${st.q}</div>
       ${st.hint ? `<p class="margin-note">${esc(st.hint)}</p>` : ''}
-      <textarea id="refIn" rows="6" aria-label="Catatan refleksimu" placeholder="Tulis sebebasnya. Tidak dinilai, hanya untukmu.">${esc(prev?.text || '')}</textarea>
-      ${prev ? `<small class="muted">Tersimpan ${esc(fmtDate(prev.at))}. Ubah kalau mau.</small>` : ''}
+      <textarea id="refIn" rows="6" aria-label="Catatan refleksimu" placeholder="Tulis sebebasnya. Tidak dinilai. Setelah disimpan, Ngunguk & Cegu ikut menanggapi.">${esc(restored ? draft : (prev?.text || ''))}</textarea>
+      <small class="muted" id="refState">${restored ? 'Draf yang belum disimpan kupulihkan. Tersimpan otomatis selama kamu menulis.' : prev ? `Tersimpan ${esc(fmtDate(prev.at))}. Ubah kalau mau.` : 'Drafmu tersimpan otomatis, aman kalau aplikasinya ditutup.'}</small>
       <div class="row" style="margin-top:8px"><button class="btn ghost sm" id="refSkip" type="button">Lewati dulu</button></div>
-    </div>`;
-    const ta = $('#refIn', step);
-    main.textContent = 'Simpan catatan →'; main.disabled = !ta.value.trim();
-    ta.oninput = () => { main.disabled = !ta.value.trim(); };
+    </div><div class="tg-host"></div>`;
+    const ta = $('#refIn', step), host = $('.tg-host', step), stateEl = $('#refState', step);
+    let panel = null;
+    if (prev && (prev.diskusi || []).length) panel = mountTanggap(host, key);
+    const dirty = () => ta.value.trim() !== (saved()?.text || '');
+    const label = () => {
+      const v = ta.value.trim();
+      main.disabled = !v && !panel;
+      main.textContent = panel && !dirty() ? 'Lanjut →' : saved() ? 'Simpan jawaban baru →' : 'Simpan & minta tanggapan →';
+      if (panel && !v) main.textContent = 'Lanjut →';
+    };
+    label();
+    ta.oninput = () => { if (nav.setDraft) nav.setDraft(dirty() ? ta.value : ''); stateEl.textContent = dirty() ? 'Draf tersimpan otomatis…' : 'Tersimpan.'; label(); };
     $('#refSkip', step).onclick = () => nav.next();
     main.onclick = () => {
-      const text = ta.value.trim(); if (!text) return;
-      S().notes = S().notes || {};
-      S().notes[key] = { text, at: today() };
-      save(); toast('Catatan disimpan di buku refleksi');
-      nav.next();
+      const text = ta.value.trim();
+      if (panel && (!text || !dirty())) { nav.next(); return; }
+      if (!text) return;
+      const { changed } = keepAnswer(key, text);
+      if (nav.setDraft) nav.setDraft('');
+      stateEl.textContent = 'Tersimpan di buku refleksi.';
+      toast('Catatan disimpan di buku refleksi');
+      if (panel) panel.destroy();
+      panel = mountTanggap(host, key, { auto: true, perbarui: changed });
+      label();
+      host.scrollIntoView({ behavior: 'smooth', block: 'start' });
     };
   },
   /* read {title, author, year, why, url?}: reading pointer card */

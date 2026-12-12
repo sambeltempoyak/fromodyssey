@@ -32,7 +32,7 @@ const bullets = (a, n = 99) => (a || []).filter(Boolean).slice(0, n).map(x => '-
  *   tracker: [{title, org, type, applicant, stage, deadline, daysLeft, link, steps:[{t,done}], notes, added, claudeAt}],
  *   saved: [{title, org, deadline}], rejected: [{title, reason, note, at}],
  *   learning: {done, total, streak, xp, review, next, units:[{title, done, total, claude}], recent:[{title, unit, at, best}], themes:[{title, source, done, total, made}]},
- *   papers: [{title, authors, year, status}], reflections: [{q, text, lesson, at}],
+ *   papers: [{title, authors, year, status}], reflections: [{q, text, lesson, at, diskusi?: [{who, text}], claudeAt?}],
  *   files: [{title, cat, path}], projects: ['…'], kanvas: [{title, type, url, updated}],
  *   ngobrol: {notes: [{title, who, gist, updated, pinned}], harian: ['…']},
  *   notes: [parsed notes, newest first], events: [{at, kind, text}]
@@ -96,7 +96,13 @@ export function journeyMarkdown(d) {
   }
   if (sw.refleksi && (d.reflections || []).length) {
     L.push('## Catatan refleksi terbaru', '_Jawaban Berta sendiri dari pelajaran. Pribadi: pakai untuk memahami arah dan suaranya, jangan dikutip ke dokumen tanpa izinnya._', '');
-    for (const r of d.reflections.slice(0, 10)) L.push(`### ${r.at || ''} · ${cut(r.lesson, 80)}`, `> ${cut(r.q, 240)}`, '', cut(r.text, 700), '');
+    const WHO = { berta: 'Berta', ngunguk: 'Dedek Ngunguk', cegu: 'Kakak Cegu' };
+    for (const r of d.reflections.slice(0, 10)) {
+      L.push(`### ${r.at || ''} · ${cut(r.lesson, 80)}`, `> ${cut(r.q, 240)}`, '', cut(r.text, 1500), '');
+      const dk = (r.diskusi || []).slice(-10);
+      if (dk.length) L.push('**Diskusi di aplikasi dengan Ngunguk & Cegu** (tanggapan dari Gemini; teman belajar, bukan sumber):', ...dk.map(x => `- ${WHO[x.who] || x.who}: ${cut(x.text, 400)}`), '');
+      if (r.claudeAt) L.push(`_Dibawa ke Claude: ${r.claudeAt}_`, '');
+    }
   }
   if (sw.berkas && ((d.files || []).length || (d.projects || []).length)) {
     L.push('## Berkas');

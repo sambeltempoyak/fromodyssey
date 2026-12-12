@@ -138,6 +138,11 @@ export function handle(req) {
         if (!n) return fail('Aset tidak ditemukan', { notFound: true });
         return { ok: true, b64: n.bytes.toString('base64'), mime: n.mime };
       }
+      case 'belajar.tanggap': {   // tiruan Gemini (Code.gs v5): dua gelembung yang menyebut potongan jawaban
+        if (!String(req.jawab || '').trim()) return fail('Jawabannya kosong');
+        const bit = String(req.text || req.jawab).slice(0, 40);
+        return { ok: true, model: 'tiruan', balasan: [{ siapa: 'ngunguk', teks: `Aku suka bagian "${bit}"! Seru banget.` }, { siapa: 'cegu', teks: 'Satu yang masih kabur: siapa yang merasa aneh di situ? Coba ceritakan dari sudut mereka.' }] };
+      }
       default: return fail('Aksi tidak dikenal: ' + req.action);
     }
   } catch (e) { return fail(String(e && e.message || e)); }
