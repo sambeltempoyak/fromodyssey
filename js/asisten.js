@@ -2,8 +2,9 @@
 // persamaan di peramban, tanpa berkas 3D). Bergantian tiap kali aplikasi dibuka; Berta bisa memanggil yang satunya.
 // Kecil saat diam, membesar saat bicara/bergerak. Hemat: 30 fps saat tenang, berhenti saat tab tersembunyi.
 import { buildGraph } from '../lib/ngunguk-cegu/geo.js';
-import { CHARACTERS } from '../lib/ngunguk-cegu/characters.js';
-import { PlushView } from '../lib/ngunguk-cegu/gl.js';
+import { CHARACTERS, sizeScale } from '../lib/ngunguk-cegu/characters.js';
+import { PlushView, PlushScene } from '../lib/ngunguk-cegu/gl.js';
+import { Duo } from '../lib/ngunguk-cegu/duo.js';
 import { Rig } from '../lib/ngunguk-cegu/rig.js';
 import { say, WHO } from '../lib/ngunguk-cegu/lines.js';
 import { coachBeat } from '../lib/ngunguk-cegu/coach.js';
@@ -134,14 +135,14 @@ class Asisten {
     // aturannya dari pustaka (lib/ngunguk-cegu/coach.js): kalimat, gerak, ukuran panggung (small | pop | stage) dan lamanya
     const beat = coachBeat(this.who, d.kind, { title: d.title, n: d.n, score: d.score }, { reducedMotion: reduced() });
     if (!beat) return;
-    this.grow(beat.size, beat.celebrateMs);
+    this.grow(beat.size, beat.celebrateMs, beat.duo);
     if (beat.quiet) { const l = beat.line; if (l.fidget) this.rig.fidget(l.fidget); this.rig.setState('happy'); clearTimeout(this.moodT); this.moodT = setTimeout(() => this.rig.state === 'happy' && this.rig.setState('idle'), 1800); this.kick(); return; }
     this.showId++; if (this.typeDone) this.typeDone();
     this.show({ ...beat.line, actions: [], coach: true, ms: beat.ms });
   }
   /* pop: membesar sebentar di tempat; stage: mengambil seluruh layar untuk merayakan, lalu kembali ke pojok */
-  grow(size, ms) {
-    clearTimeout(this.growT); this.el.classList.remove('pop', 'stage'); this.confetti?.remove(); this.confetti = null;
+  grow(size, ms, duo) {
+    clearTimeout(this.growT); this.el.classList.remove('pop', 'stage'); this.confetti?.remove(); this.confetti = null; this.endDuo();
     if (size !== 'pop' && size !== 'stage') return;
     this.el.classList.add(size);
     if (size === 'stage') {
@@ -151,11 +152,35 @@ class Asisten {
         p.style.animationDelay = (Math.random() * 0.6).toFixed(2) + 's'; p.style.animationDuration = (1.6 + Math.random() * 1.2).toFixed(2) + 's'; p.style.setProperty('--r', (Math.random() * 720 - 360).toFixed(0) + 'deg'); c.append(p); }
       this.el.prepend(c);
       const end = () => this.grow('small'); this.el.addEventListener('click', end, { once: true });
+      if (duo) this.startDuo(duo);
     }
     this.kick();
     this.growT = setTimeout(() => this.grow('small'), ms || 1200);
   }
 
+  /* v1.12: pada momen besar (beruntun, selesai, sempurna) kadang yang satunya datang ikut merayakan; keduanya joget bareng.
+     Peluangnya dari pustaka (coach.js DUO_CHANCE). Satu kanvas sementara berisi keduanya (PlushScene + Duo), lalu kembali seperti semula. */
+  startDuo(move) {
+    if (!this.view || reduced()) return;
+    const other = this.who === 'ngunguk' ? 'cegu' : 'ngunguk', st = this.$('.as-stage');
+    try {
+      const cv = document.createElement('canvas'); cv.className = 'as-duo'; cv.setAttribute('aria-hidden', 'true'); st.append(cv);
+      const scene = new PlushScene(cv, { maxDpr: 2 }); scene.view.pitch = 0.1;
+      const q = phone() ? 0.5 : 0.7;
+      scene.add('ngunguk', this.who === 'ngunguk' ? this.model : buildGraph(CHARACTERS.ngunguk, { quality: q }), { scale: sizeScale('ngunguk') });
+      scene.add('cegu', this.who === 'cegu' ? this.model : buildGraph(CHARACTERS.cegu, { quality: q }));
+      const rigs = { [this.who]: this.rig, [other]: new Rig(other, { reducedMotion: false }) };
+      rigs[other].enter(); this.rig.setState('happy'); rigs[other].setState('happy');
+      const d = new Duo(rigs); d.auto = false; d.home = { ngunguk: -0.62, cegu: 0.56 };
+      this.duo = { cv, scene, rigs, d, move, t: 0 };
+      this.el.classList.add('duo'); this.kick();
+    } catch (e) { console.warn('asisten duo', e); this.endDuo(); }
+  }
+  endDuo() {
+    const x = this.duo; if (!x) return; this.duo = null;
+    try { x.scene.dispose(); } catch (_) {} x.cv.remove(); this.el.classList.remove('duo');
+    if (this.rig.state === 'happy') this.rig.setState('idle');
+  }
   async show(line) {
     const id = ++this.showId, b = this.$('.as-bubble'), tx = this.$('.as-text'), as = this.$('.as-aside'), acts = this.$('.as-acts');
     this.open = true; b.hidden = false; this.el.classList.remove('small'); this.el.classList.add('big'); this.kick();
@@ -274,12 +299,18 @@ class Asisten {
     this.raf = 0;
     if (document.hidden || this.tucked || this.el.classList.contains('away')) return;
     const dt = (now - this.last) / 1000;
-    const active = this.open || this.rig.busy, fps = active ? 60 : phone() ? 24 : 30;
+    const active = this.open || this.rig.busy || !!this.duo, fps = active ? 60 : phone() ? 24 : 30;
     if (dt >= 1 / fps - 0.002) {
       this.last = now;
       if (!this.open && now - this.lastInput > 180e3 && this.rig.state !== 'sleep') this.rig.setState('sleep');
-      this.rig.update(dt);
-      if (this.view) this.view.draw(this.rig.pose);
+      if (this.duo) {
+        const x = this.duo; x.t += dt; if (x.t > 0.5 && !x.d.busy) x.d.play(x.move);
+        for (const w in x.rigs) x.rigs[w].update(dt);
+        x.scene.draw({ ngunguk: x.rigs.ngunguk.pose, cegu: x.rigs.cegu.pose }, x.d.update(dt));
+      } else {
+        this.rig.update(dt);
+        if (this.view) this.view.draw(this.rig.pose);
+      }
       const h = this.rig.hopY || 0; this.shadow.style.transform = `translateX(-50%) scale(${(1 - h * 1.6).toFixed(3)})`; this.shadow.style.opacity = (0.9 - h * 2).toFixed(2);
     }
     this.raf = requestAnimationFrame(this.loop);

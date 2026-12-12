@@ -5,6 +5,11 @@ Aplikasi untuk Berta: radar PhD berdana & hibah riset, jalur belajar antropologi
 Saudara dari Cornelieur (arsitektur sama: situs statis + robot harian + Apps Script + scout mingguan). Panduan rawat: README.md. Kontrak desain: docs/SPEC.md.
 
 
+## 1.12 · 12 Des 2026 — Claude Ejak: rayakan berdua di Belajar, pelukan jauh lebih lembut
+- Pustaka `lib/ngunguk-cegu/` **1.9.0** dari Pawon: saat bersentuhan, badan hanya melesak sedikit sekali (paling banyak 0,08 dari setengah lebar badan, sekitar 0,5 % volume) dan hanya badan/kepala/wajah; mata dan mulut ikut menempel di kulit, lengan/telinga/ekor tidak ditekan.
+- Belajar: pada momen besar (beruntun, pelajaran selesai, sempurna) yang satunya kadang datang ikut merayakan, lalu keduanya joget bareng di layar penuh (peluang dari `coach.js` `DUO_CHANCE`: 40 % / 55 % / 75 %; tidak terjadi kalau "kurangi gerak" aktif). `js/asisten.js` `startDuo/endDuo` (kanvas sementara `canvas.as-duo` dengan `PlushScene` + `Duo`), `css/asisten.css` panggung melebar (`.asisten.stage.duo`).
+- Diuji: semua uji Node; peramban tanpa kepala 1280 px (Ngunguk melatih, Cegu datang) dan 390 px (Cegu melatih, Ngunguk datang): keduanya joget, lalu kembali ke pojok.
+
 ## 1.11.3 · 12 Des 2026 — Claude Ejak: pelukan lebih lembut, pilih gerak berdua
 - Pustaka `lib/ngunguk-cegu/` **1.8.0** dari Pawon: saat bersentuhan, badan mereka hanya melesak lembut (tanpa potongan rata), paling banyak 5 % volume masing-masing; kalau lebih dekat dari itu, panggung menjaga jarak. Lengan ikut menekan, pelukan lebih pelan.
 - Ngobrol: tombol 💞 Bareng sekarang membuka pilihan: 🤗 Pelukan · 💃 Joget · 👉 Boop · 🌀 Putar-putar · 🫶 Sandaran · 🙌 Tos.
