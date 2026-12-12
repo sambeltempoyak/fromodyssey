@@ -5,6 +5,11 @@ Aplikasi untuk Berta: radar PhD berdana & hibah riset, jalur belajar antropologi
 Saudara dari Cornelieur (arsitektur sama: situs statis + robot harian + Apps Script + scout mingguan). Panduan rawat: README.md. Kontrak desain: docs/SPEC.md.
 
 
+## 1.11.3 · 12 Des 2026 — Claude Ejak: pelukan lebih lembut, pilih gerak berdua
+- Pustaka `lib/ngunguk-cegu/` **1.8.0** dari Pawon: saat bersentuhan, badan mereka hanya melesak lembut (tanpa potongan rata), paling banyak 5 % volume masing-masing; kalau lebih dekat dari itu, panggung menjaga jarak. Lengan ikut menekan, pelukan lebih pelan.
+- Ngobrol: tombol 💞 Bareng sekarang membuka pilihan: 🤗 Pelukan · 💃 Joget · 👉 Boop · 🌀 Putar-putar · 🫶 Sandaran · 🙌 Tos.
+- Diuji: uji Node; peramban tanpa kepala 1280 px dan 390 px (#/ngobrol, Bareng → Tos).
+
 ## 1.11.2 · 11 Des 2026 — Claude Ejak: pelukan empuk + pembaruan selalu sampai
 - Pustaka `lib/ngunguk-cegu/` **1.7.0** dari Pawon: kalau Ngunguk dan Cegu bersentuhan (peluk, sandar, boop, tos), badan mereka saling menekan dan sedikit menggembung seperti boneka sungguhan, tidak lagi menembus satu sama lain.
 - `sw.js` v2: berkas aplikasi sendiri selalu dicek ulang ke server (`cache: 'no-cache'`, murah lewat ETag). Sebelumnya cache 10 menit peramban bisa mencampur modul baru dengan modul lama sehingga halaman kosong sampai cache habis.
