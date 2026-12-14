@@ -1,6 +1,6 @@
 {
- "updated": "2026-12-13T09:39:58+00:00",
- "count": 11,
+ "updated": "2026-12-14T09:59:41+00:00",
+ "count": 13,
  "sources": 3,
  "report": [
   {
@@ -17,12 +17,9 @@
   },
   {
    "name": "Opportunity Desk — tag anthropology",
-   "count": 3,
-   "ok": true,
-   "error": "",
-   "read": 10,
-   "dropped_admin": 2,
-   "dropped_irrelevant": 5
+   "count": 0,
+   "ok": false,
+   "error": "terlalu lama, tidak menjawab"
   },
   {
    "name": "Opportunity Desk — fellowships",
@@ -59,9 +56,12 @@
   },
   {
    "name": "EASA — jobs & calls",
-   "count": 0,
-   "ok": false,
-   "error": "HTTP Error 415: Unsupported Media Type"
+   "count": 3,
+   "ok": true,
+   "error": "",
+   "read": 9,
+   "dropped_admin": 0,
+   "dropped_irrelevant": 6
   },
   {
    "name": "H-Net Job Guide",
@@ -89,6 +89,38 @@
   }
  ],
  "items": [
+  {
+   "id": "r047dee510a2e",
+   "title": "EASA2028 in Aarhus: Save the date!",
+   "link": "https://easaonline.org/newsletter/91-1226/easa2028-in-aarhus-save-the-date/",
+   "org": "Aarhus University",
+   "source": "EASA — jobs & calls",
+   "type": "grant",
+   "summary": "4 – 7 July 2028, Aarhus University, Denmark As announced during the EASA2026 Annual General Meeting in Poznań, the next EASA conference will take place in Aarhus, Denmark, from 4 to 7 July 2028 . Hosted by Aarhus University’s Department of Anthropology, EASA2028 will bring together anthropologists from across the world in one of Denmark’s most vibrant university cities. We look forward to welcoming you there! Make sure to save the date! A University Park of Aarhus The conference will be held at Aarhus University’s University Park, renowned for its award-winning yellow-brick architecture set among lakes, walking paths, mature trees and green spaces. Located within easy walking distance of the city centre, the University Park offers convenient access to Aarhus’s many restaurants and cafés, as well as a wide range of accommodation options, including hotels, affordable hostels and private re",
+   "published": "2026-12-12",
+   "deadline": null,
+   "intl": null,
+   "location": "",
+   "first_seen": "2026-12-14",
+   "amount": "",
+   "applicant": "individu"
+  },
+  {
+   "id": "refd941344ab6",
+   "title": "Launching ANTART monthly gatherings!",
+   "link": "https://easaonline.org/networks/anthropology-and-the-arts/launching-antart-monthly-gatherings/",
+   "org": "",
+   "source": "EASA — jobs & calls",
+   "type": "grant",
+   "summary": "Dear ANTART Community, As the new convening team of the EASA Anthropology and the Arts (ANTART) Network, we would like to create more opportunities for our community to meet, exchange ideas, learn from one another, and get to know each other’s work. We are therefore excited to launch a new series of monthly online ANTART gatherings, taking place throughout the year, usually on the second or third Friday of each month at 10:00 AM (CEST). Rather than a formal seminar series, we envision these gatherings as an informal and welcoming space for sharing research, artistic practices, methods, works in progress, publications, projects, and questions related to anthropology and the arts. Each gathering will feature one or more short presentations, followed by time for conversation and exchange. If you would like to present, share a project or publication, or bring an idea or question for discussi",
+   "published": "2026-11-16",
+   "deadline": null,
+   "intl": null,
+   "location": "",
+   "first_seen": "2026-12-14",
+   "amount": "",
+   "applicant": null
+  },
   {
    "id": "r1aeef63593b9",
    "title": "CJF Indigenous Health Journalism Fellowship 2027 ($100,000 stipend)",
