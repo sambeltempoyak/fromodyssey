@@ -1,6 +1,6 @@
 {
- "updated": "2026-12-14T09:59:41+00:00",
- "count": 13,
+ "updated": "2026-12-15T16:02:00+00:00",
+ "count": 12,
  "sources": 3,
  "report": [
   {
@@ -17,18 +17,21 @@
   },
   {
    "name": "Opportunity Desk — tag anthropology",
-   "count": 0,
-   "ok": false,
-   "error": "terlalu lama, tidak menjawab"
+   "count": 3,
+   "ok": true,
+   "error": "",
+   "read": 10,
+   "dropped_admin": 2,
+   "dropped_irrelevant": 5
   },
   {
    "name": "Opportunity Desk — fellowships",
-   "count": 1,
+   "count": 0,
    "ok": true,
    "error": "",
    "read": 10,
    "dropped_admin": 1,
-   "dropped_irrelevant": 8
+   "dropped_irrelevant": 9
   },
   {
    "name": "Scholars4Dev — beasiswa untuk negara berkembang",
@@ -56,12 +59,12 @@
   },
   {
    "name": "EASA — jobs & calls",
-   "count": 3,
+   "count": 2,
    "ok": true,
    "error": "",
    "read": 9,
    "dropped_admin": 0,
-   "dropped_irrelevant": 6
+   "dropped_irrelevant": 7
   },
   {
    "name": "H-Net Job Guide",
@@ -90,19 +93,19 @@
  ],
  "items": [
   {
-   "id": "r047dee510a2e",
-   "title": "EASA2028 in Aarhus: Save the date!",
-   "link": "https://easaonline.org/newsletter/91-1226/easa2028-in-aarhus-save-the-date/",
-   "org": "Aarhus University",
-   "source": "EASA — jobs & calls",
+   "id": "r6644ff61661b",
+   "title": "Top 10+ Scholarships in the Netherlands for International Students",
+   "link": "https://www.scholars4dev.com/scholarships-in-netherlandsfor-international-students/",
+   "org": "",
+   "source": "Scholars4Dev — beasiswa untuk negara berkembang",
    "type": "grant",
-   "summary": "4 – 7 July 2028, Aarhus University, Denmark As announced during the EASA2026 Annual General Meeting in Poznań, the next EASA conference will take place in Aarhus, Denmark, from 4 to 7 July 2028 . Hosted by Aarhus University’s Department of Anthropology, EASA2028 will bring together anthropologists from across the world in one of Denmark’s most vibrant university cities. We look forward to welcoming you there! Make sure to save the date! A University Park of Aarhus The conference will be held at Aarhus University’s University Park, renowned for its award-winning yellow-brick architecture set among lakes, walking paths, mature trees and green spaces. Located within easy walking distance of the city centre, the University Park offers convenient access to Aarhus’s many restaurants and cafés, as well as a wide range of accommodation options, including hotels, affordable hostels and private re",
-   "published": "2026-12-12",
-   "deadline": null,
-   "intl": null,
-   "location": "",
-   "first_seen": "2026-12-14",
-   "amount": "",
+   "summary": "©iStock.com/cofkocof Along with the UK and Germany, the Netherlands is one of the top study destinations in Europe, with hundreds of English-taught programmes and internationally recognised degrees. Unlike the tuition-free countries in Europe , Dutch universities charge students from outside the EU/EEA an institutional fee, which for a Master’s is often around €20,000 a year or more. The scholarships in the Netherlands below help with these costs, and many of them pay tuition in full. Government and International Scholarships » NL Scholarship (Netherlands) The NL Scholarship, formerly the Holland Scholarship, is funded by the Dutch Ministry of Education, Culture and Science together with Dutch universities. It is for non-EEA students starting a full-time Bachelor’s or Master’s programme at a participating institution who do not already hold a Dutch degree. The award is €5,000, paid in th",
+   "published": "2026-12-14",
+   "deadline": "2027-02-01",
+   "intl": true,
+   "location": "Netherlands",
+   "first_seen": "2026-12-15",
+   "amount": "€5,000",
    "applicant": "individu"
   },
   {
@@ -183,22 +186,6 @@
    "location": "Indonesia",
    "first_seen": "2026-11-30",
    "amount": "£1,712",
-   "applicant": "individu"
-  },
-  {
-   "id": "r4bc0012c6b2d",
-   "title": "ASBS Global Impact Scholarship",
-   "link": "https://www.scholars4dev.com/asbs-global-impact-scholarship/",
-   "org": "Glasgow University",
-   "source": "Scholars4Dev — beasiswa untuk negara berkembang",
-   "type": "grant",
-   "summary": "Glasgow University Masters Degree Deadline: 31 Mar 2027 (annual) Study in: UK Course starts Sept 2027 Brief description: The Adam Smith Business School (ASBS) Global Impact Scholarship seeks to attract exceptional students from diverse backgrounds who aspire to make a meaningful difference in the world. This award supports individuals who have demonstrated resilience, curiosity and a commitment to driving positive change through their academic and/or personal endeavours. Host Institution(s): Adam Smith Business School in Glasgow University in UK Field(s) of study: One-year, full-time Master’s programmes only (PgDips, PgCerts and MRes courses are not eligible): Behavioural Science Business Analytics Corporate Finance & Banking Data Analytics for Economics & Finance Economic Development Economics Economics, International Banking & Finance Environment & Sustainable Development Finance & Man",
-   "published": "2026-11-30",
-   "deadline": "2027-03-31",
-   "intl": true,
-   "location": "Australia",
-   "first_seen": "2026-11-30",
-   "amount": "",
    "applicant": "individu"
   },
   {
