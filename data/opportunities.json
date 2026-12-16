@@ -1,6 +1,6 @@
 {
- "updated": "2026-12-15T16:02:00+00:00",
- "count": 12,
+ "updated": "2026-12-16T09:50:23+00:00",
+ "count": 13,
  "sources": 3,
  "report": [
   {
@@ -59,12 +59,12 @@
   },
   {
    "name": "EASA — jobs & calls",
-   "count": 2,
+   "count": 3,
    "ok": true,
    "error": "",
    "read": 9,
    "dropped_admin": 0,
-   "dropped_irrelevant": 7
+   "dropped_irrelevant": 6
   },
   {
    "name": "H-Net Job Guide",
@@ -92,6 +92,22 @@
   }
  ],
  "items": [
+  {
+   "id": "r318a0a001313",
+   "title": "Zoe Eddy wins EASA Creative Anthropologies Prize 2026",
+   "link": "https://easaonline.org/networks/creative-anthropology/creative-anthropologies-prize-2026-winners/",
+   "org": "",
+   "source": "EASA — jobs & calls",
+   "type": "grant",
+   "summary": "The first bi-annual Creative Anthropologies Prize was awarded Zoe Eddy for her installation “ miskobagizi ” (“a tree has red leaves”; an installation of absence and witness. Drawing on anthropological work with Indigenous communities, this urgent and powerful installation from Vermont, USA, uses red dresses to engage with the issue of Missing and Murdered Indigenous Women, Girls, and Two-Spirit People (MMIWG2S). The jury was particularly struck by the way the work captures absence as a political, visual, emotional, and ethical matter. Here, creative practice becomes an extension of anthropological method, enabling audiences to viscerally experience the absence of disappeared Indigenous women. Grounded in extensive fieldwork, the project brings an often-overlooked issue into focus and demonstrates the powerful potential of art and anthropology to make absence itself a form of visual, emot",
+   "published": "2026-12-16",
+   "deadline": null,
+   "intl": null,
+   "location": "",
+   "first_seen": "2026-12-16",
+   "amount": "",
+   "applicant": "individu"
+  },
   {
    "id": "r6644ff61661b",
    "title": "Top 10+ Scholarships in the Netherlands for International Students",
