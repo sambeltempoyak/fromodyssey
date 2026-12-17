@@ -9,7 +9,7 @@ Repo publik: lihat aturan privasi di `../README.md` §8.
 tanggal: YYYY-MM-DD HH:MM
 oleh: claude-berta
 versi: 1.15 (sebelum 1.14)        # versi aplikasi setelah sesi; "tidak berubah" kalau hanya diskusi
-titik-kembali: titik-kembali/…    # kalau ada
+titik-kembali: titik-kembali/…    # cabang, kalau ada
 tangga: 2                          # 1–5, lihat ../README.md §4
 ---
 ## Kata Berta

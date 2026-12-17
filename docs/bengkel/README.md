@@ -88,11 +88,12 @@ menulis berkas baru di Drive lewat konektor Google Drive (kalau sesi ini punya k
 - Butuh layanan luar (API)? Pilih yang gratis dan tanpa kunci rahasia, dipanggil dari peramban; kalau butuh kunci, surati Ejak.
 
 ## 6. Titik kembali (sebelum perubahan besar)
-1. Pastikan `main` bersih dan terbaru, lalu buat tag: `git tag -a titik-kembali/YYYY-MM-DD-nama-singkat -m "sebelum: …"`
-   dan `git push origin titik-kembali/YYYY-MM-DD-nama-singkat`.
+1. Pastikan `main` bersih dan terbaru, lalu simpan keadaan saat ini sebagai **cabang** (bukan tag; proxy git sesi
+   Claude menolak push tag): `git push origin HEAD:refs/heads/titik-kembali/YYYY-MM-DD-nama-singkat`.
+   Cabang `titik-kembali/…` tidak pernah diubah atau dihapus.
 2. Tambahkan satu baris di `docs/bengkel/titik-kembali.md` (tanggal, tag, versi, apa yang akan berubah, permintaan Berta).
 3. Kerjakan perubahannya. Kalau perlu beberapa langkah, kerjakan di cabang `berta/nama-singkat`, uji, lalu gabungkan ke `main`.
-4. **Mengembalikan** (kalau rusak atau Berta berubah pikiran): `git revert` commit-commit sejak tag itu (jangan
+4. **Mengembalikan** (kalau rusak atau Berta berubah pikiran): `git revert` commit-commit sejak titik itu (jangan
    `push --force`, jangan menghapus riwayat), push, catat di tabel titik kembali dan di jurnal.
    Ke Berta cukup: "Sudah aku kembalikan ke versi sebelum …"
 
