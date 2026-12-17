@@ -89,8 +89,8 @@ failure. Auth: every request carries `session` (preferred) or `key` (passcode fa
 - `login {idToken}` → server verifies the Google ID token at `https://oauth2.googleapis.com/tokeninfo?id_token=`,
   checks `aud === CLIENT_ID`, `email_verified`, email ∈ ALLOWED_EMAILS → `{ok, session, email, name, exp}`.
   Session = `base64url(email|exp) + '.' + base64url(HMAC-SHA256(secret))`, valid 30 days; secret auto-generated into
-  Script Properties. Constants at top of Code.gs: `ROOT_ID`, `CLIENT_ID`, `ALLOWED_EMAILS` (array), `PASSCODE` ('' =
-  passcode login disabled). Repo copy holds placeholders only.
+  Script Properties. `ROOT_ID`, `CLIENT_ID` and `ALLOWED_EMAILS` (comma-separated) are read from Script Properties
+  (since 17 Dec 2026), so Code.gs holds no secrets and can be pasted whole. `PASSCODE` is fixed to '' (passcode login disabled).
 - `ping` → `{ok, version:3, root, email}`
 - `tree {}` → `{ok, folders:[{id,name,parent,path}], files:[{id,name,parent,path,mime,size,updated,url}]}` whole
   root, recursive (cap 5000), `path` relative to root. This is the source of truth for the Berkas page.

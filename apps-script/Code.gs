@@ -4,11 +4,12 @@
  * Skrip kecil ini membiarkan aplikasi web Fromodyssey menyimpan dan membaca berkas di SATU folder Drive
  * (ROOT_ID di bawah). Ia berjalan di akun Google pemilik folder (Execute as: Me).
  *
- * ISI 4 KONSTANTA DI BAWAH (hanya ini yang perlu diubah):
+ * NILAI RAHASIA ADA DI SCRIPT PROPERTIES (Project Settings > Script Properties), bukan di file ini:
  *   ROOT_ID        id folder Drive yang jadi "server" (kode panjang di akhir tautan folder)
  *   CLIENT_ID      OAuth Client ID (Web application) dari Google Cloud Console, untuk "Masuk dengan Google"
- *   ALLOWED_EMAILS daftar email yang boleh masuk (huruf kecil)
- *   PASSCODE       '' = login kode sandi dimatikan (disarankan). Isi frasa panjang kalau mau jalur cadangan.
+ *   ALLOWED_EMAILS email yang boleh masuk, dipisah koma (mis. a@gmail.com,b@gmail.com)
+ *   PASSCODE       dimatikan ('') di bawah. Login hanya lewat Google.
+ * Jadi file ini bisa ditempel ulang utuh setiap ada versi baru, tanpa mengisi apa pun.
  *
  * MANIFEST (appsscript.json): skrip ini butuh izin untuk Drive dan permintaan eksternal. Aktifkan
  * "Show appsscript.json" di Project Settings, lalu pastikan ada:
@@ -24,9 +25,11 @@
  * dibuat oleh Pawon). Script Properties: GEMINI_API_KEY, NGOBROL_AKTIF = ya. Tanpa file itu, aplikasi tetap jalan.
  * BELAJAR (v5): aksi belajar.tanggap memakai Gemini lewat Ngobrol.gs yang sama (tidak ada pengaturan baru).
  */
-var ROOT_ID = 'PASTE-ROOT-FOLDER-ID-HERE';
-var CLIENT_ID = 'PASTE-GOOGLE-OAUTH-CLIENT-ID.apps.googleusercontent.com';
-var ALLOWED_EMAILS = ['paste-email@example.com'];
+var P_ = PropertiesService.getScriptProperties();
+var ROOT_ID = P_.getProperty('ROOT_ID') || '';
+var CLIENT_ID = P_.getProperty('CLIENT_ID') || '';
+var ALLOWED_EMAILS = (P_.getProperty('ALLOWED_EMAILS') || '')
+  .toLowerCase().split(',').map(function (s) { return s.trim(); }).filter(String);
 var PASSCODE = '';
 
 var VERSION = 5;   // 5 (12 Des 2026): belajar.tanggap (Ngunguk & Cegu menanggapi jawaban esai). 4: dua kait untuk Ngobrol
@@ -52,7 +55,7 @@ function fail_(msg, extra) { var o = { ok: false, error: msg }; if (extra) for (
 function handle_(req) {
   try {
     if (!req || typeof req !== 'object') return out_(fail_('Permintaan tidak valid'));
-    if (ROOT_ID === 'PASTE-ROOT-FOLDER-ID-HERE' || !ROOT_ID) return out_(fail_('ROOT_ID di Code.gs belum diisi'));
+    if (ROOT_ID === 'PASTE-ROOT-FOLDER-ID-HERE' || !ROOT_ID) return out_(fail_('ROOT_ID belum diisi di Script Properties'));
     var action = String(req.action || '');
     if (action === 'login') return out_(login_(req));
     // Ngobrol: jendela baca-saja untuk Pawon (kunci jembatan, tanpa sesi). Fungsinya ada di Ngobrol.gs.
@@ -460,7 +463,7 @@ function asset_(req) {
 
 /** Jalankan sekali dari editor (Run > authorizeOnce) agar Google meminta izin Drive + permintaan eksternal. */
 function authorizeOnce() {
-  if (ROOT_ID === 'PASTE-ROOT-FOLDER-ID-HERE') throw new Error('Isi ROOT_ID dulu.');
+  if (!ROOT_ID) throw new Error('Isi ROOT_ID di Script Properties dulu.');
   Logger.log('Folder utama: ' + DriveApp.getFolderById(ROOT_ID).getName());
   Logger.log('Folder sistem: ' + sysFolder_().getName());
   UrlFetchApp.fetch('https://www.google.com/generate_204', { muteHttpExceptions: true });

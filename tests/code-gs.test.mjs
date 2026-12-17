@@ -27,4 +27,9 @@ assert.equal(T.checkSession_(s.slice(0, -2) + 'xx'), '');
 assert.equal(T.checkSession_(T.makeSession_('ejak@example.com', Date.now() - 5)), '');
 assert.equal(T.checkSession_(T.makeSession_('other@example.com', exp)), '');
 assert.match(JSON.parse(T.handle_((T.setRoot('A'.repeat(20)), { action: 'tree', session: 'bad.bad' })).t).error, /Sesi/);
+// nilai rahasia dibaca dari Script Properties
+props.ROOT_ID = 'R'.repeat(20); props.CLIENT_ID = 'cid'; props.ALLOWED_EMAILS = ' A@x.com, b@y.com ,';
+const ctx2 = vm.createContext({ ...ctx });
+vm.runInContext(src + `\nthis.__u={r:ROOT_ID,c:CLIENT_ID,a:ALLOWED_EMAILS,p:PASSCODE};`, ctx2);
+assert.deepEqual({ ...ctx2.__u, a: [...ctx2.__u.a] }, { r: 'R'.repeat(20), c: 'cid', a: ['a@x.com', 'b@y.com'], p: '' });
 console.log('code.gs: logika sesi lulus');

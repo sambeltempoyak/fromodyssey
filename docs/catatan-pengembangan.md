@@ -5,6 +5,12 @@ Aplikasi untuk Berta: radar PhD berdana & hibah riset, jalur belajar antropologi
 Saudara dari Cornelieur (arsitektur sama: situs statis + robot harian + Apps Script + scout mingguan). Panduan rawat: README.md. Kontrak desain: docs/SPEC.md.
 
 
+## Server · 17 Des 2026 — Claude Ejak: nilai rahasia Apps Script pindah ke Script Properties
+- `apps-script/Code.gs` (tetap v5): `ROOT_ID`, `CLIENT_ID`, `ALLOWED_EMAILS` (dipisah koma) sekarang dibaca dari Script Properties; `PASSCODE` dikunci `''`. Kodenya tidak memuat rahasia lagi, jadi pembaruan berikutnya cukup tempel utuh → Deploy → New version.
+- Ejak sudah menempel dan men-deploy versi ini di akunnya (17 Des 2026), bersamaan dengan v5 (`belajar.tanggap`).
+- README Bagian 2 dan `docs/SPEC.md` disesuaikan. `tests/code-gs.test.mjs`: satu uji baru (properti terbaca, email dirapikan).
+- Aplikasi tidak berubah; versi di `js/config.js` tidak dinaikkan.
+
 ## 1.14 · 12 Des 2026 — Claude Ejak: jawaban esai ditanggapi Ngunguk & Cegu, bisa dibawa ke Claude, pelajaran tersimpan di tengah jalan
 - **Tanggapan esai.** Setelah Berta menyimpan jawaban di langkah refleksi/esai, Dedek Ngunguk & Kakak Cegu (Gemini, model gratis bertingkat yang sama dengan Ngobrol) menanggapi: satu hal yang kuat, satu masukan jujur yang dikaitkan dengan isi pelajaran, satu pertanyaan lanjutan. Berta bisa membalas dan lanjut berdiskusi di panel "💬 Ngobrolin jawabanmu" (di pelajaran dan di Buku catatan refleksi). Kalau jawabannya diubah, mereka menanggapi versi baru.
 - **✦ Bahas lebih jauh di Claude** (panel dan Buku catatan refleksi): brief berisi pelajaran, isi ringkas, pertanyaan, petunjuk, jawaban, dan seluruh diskusi dengan Ngunguk & Cegu; dua pilihan (bahas jawabanku · rapikan jadi paragraf esai). Tanggal dibawa ke Claude dicatat (`claudeAt`).

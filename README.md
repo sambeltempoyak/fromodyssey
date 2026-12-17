@@ -21,7 +21,7 @@ Situs statis (HTML/CSS/ES modules, tanpa build) di GitHub Pages. Pemelihara: Eja
 Data Berta ada di browser-nya (localStorage `fromodyssey.v1`) dan dicerminkan ke Drive (`99 Sistem/progress.json`).
 
 ### Di mana folder Drive-nya (penting untuk pengembangan)
-- `ROOT_ID` di Apps Script mengarah ke sebuah folder di **shared drive Sokola** yang bisa dibuka Berta dan Ejak. Id folder itu sengaja tidak ditulis di repo publik; lihat konstanta `ROOT_ID` di proyek Apps Script.
+- `ROOT_ID` di Apps Script mengarah ke sebuah folder di **shared drive Sokola** yang bisa dibuka Berta dan Ejak. Id folder itu sengaja tidak ditulis di repo publik; lihat Script Property `ROOT_ID` di proyek Apps Script.
 - Skrip membaca dan menulis berdasarkan **path di dalam folder itu** (mis. `99 Sistem/artifak.json`), bukan berdasarkan siapa pembuat berkasnya. Jadi berkas yang ditaruh atau diedit langsung di folder itu (oleh Berta, Ejak, atau Claude lewat konektor Google Drive) tetap terbaca oleh app.
 - Artinya, sesi Claude berikutnya boleh memperbarui data app (mis. `99 Sistem/artifak.json`) langsung lewat konektor Google Drive di folder `99 Sistem`, tanpa lewat app. Satu berkas per nama: kalau ada dua berkas bernama sama, `put` di skrip membuang yang lama ke sampah.
 
@@ -33,16 +33,16 @@ Data Berta ada di browser-nya (localStorage `fromodyssey.v1`) dan dicerminkan ke
 
 ## Bagian 2 — Server Drive (Apps Script)
 1. Buka https://script.google.com dengan akun Google pemilik folder Drive → **New project** → beri nama "fromodyssey".
-2. Ganti seluruh isi `Code.gs` dengan isi `apps-script/Code.gs` dari repo ini (satu berkas saja).
-3. Isi konstanta di bagian atas (JANGAN pernah menaruh nilai asli ini di repo):
+2. Ganti seluruh isi `Code.gs` dengan isi `apps-script/Code.gs` dari repo ini (satu berkas saja). Tidak ada yang perlu diisi di kodenya.
+3. Isi nilai rahasia di **Project Settings → Script Properties** (JANGAN pernah menaruh nilai asli ini di repo):
    - `ROOT_ID` = kode di ujung tautan folder Drive.
    - `CLIENT_ID` = client id OAuth (sama dengan `GOOGLE_CLIENT_ID` di `js/config.js`).
-   - `ALLOWED_EMAILS` = alamat Google yang boleh masuk (dua alamat Berta, dan alamat Ejak untuk mengecek).
-   - `PASSCODE` = biarkan `''` kecuali butuh sambungan manual darurat.
+   - `ALLOWED_EMAILS` = alamat Google yang boleh masuk, dipisah koma tanpa tanda kutip (dua alamat Berta, dan alamat Ejak untuk mengecek).
+   - Login kode sandi dimatikan (`PASSCODE = ''` di kode); masuk hanya lewat Google.
 4. Pilih fungsi `authorizeOnce` → **Run** → izinkan (Drive + permintaan keluar).
 5. **Deploy → New deployment → Web app** → Execute as: **Me** → Who has access: **Anyone** → Deploy → salin URL yang berakhiran `/exec`.
 6. Tempel URL itu ke `DRIVE_URL` di `js/config.js`, commit. (URL ini boleh publik: tanpa login Google yang terdaftar, server menolak semua permintaan.)
-7. Kalau `Code.gs` berubah di kemudian hari: tempel kode baru (pertahankan baris konstanta) → **Deploy → Manage deployments → ikon pensil → Version: New version → Deploy**. Menyimpan saja tidak mengubah apa-apa; "New deployment" mengubah URL.
+7. Kalau `Code.gs` berubah di kemudian hari: tempel kode baru utuh (nilai rahasia tetap aman di Script Properties) → **Deploy → Manage deployments → ikon pensil → Version: New version → Deploy**. Menyimpan saja tidak mengubah apa-apa; "New deployment" mengubah URL.
 
 ## Bagian 3 — Login Google (OAuth client yang sudah ada)
 Aplikasi memakai client id milik proyek "lumbung sokola" hanya untuk **mengenali siapa yang masuk** (ID token), bukan untuk meminta akses Drive, jadi tidak perlu verifikasi Google tambahan.
