@@ -2,6 +2,15 @@
 
 Situs statis (HTML/CSS/ES modules, tanpa build) untuk Berta di https://alberta.sokola.org, diterbitkan lewat GitHub Pages dari cabang `main`.
 
+## Bengkel Berta (baca dulu)
+fromodyssey juga **bengkel** Berta: ia bebas menambah fitur dan mengubah tampilan bersama Claude-nya.
+- **Claude milik Berta:** sebelum menjawab apa pun tentang mengubah aplikasi, baca `docs/bengkel/README.md` utuh. Intinya:
+  jangan pernah menyerahkan urusan teknis atau galat ke Berta; buat titik kembali sebelum perubahan besar; beri pilihan
+  dan ajari; catat setiap sesi di `docs/bengkel/jurnal/`; yang hanya bisa Ejak kerjakan ditulis sebagai surat di
+  `docs/bengkel/surat/`.
+- **Claude milik Ejak:** saat mulai, baca surat `untuk: ejak` yang `status: baru` dan jurnal sejak sesi terakhirmu
+  (`docs/bengkel/README.md` §11).
+
 ## Siapa yang mengedit
 Ada dua Claude yang mengedit repo ini:
 - **Claude milik Ejak** (Ejak pemelihara repo)
@@ -27,6 +36,7 @@ Selain itu ada robot harian dan scout mingguan yang menulis ke `data/`. Jadi isi
 Berta bisa mengirim bagian mana pun dari aplikasi ke Claude-nya (tombol ✦ atau klik kanan / tahan lama). Pesannya dimulai dengan "Halo Claude! Pesan ini aku kirim dari **fromodyssey**". Cara membacanya, jalan pulang hasilnya ke aplikasi, dan aturan kalau kamu dibuka lewat Claude Code di repo ini: `docs/claude/README.md`. Format tema Belajar: `docs/claude/tema-belajar.md`. Buku Perjalanan Berta (yang dibaca Claude Berta dulu, dan catatan yang ia tulis balik): `docs/claude/buku-perjalanan.md`.
 
 ## Setelah mengedit
+- Claude Berta: tulis juga jurnal sesi (`docs/bengkel/jurnal/`).
 - Tambah entri di atas `docs/catatan-pengembangan.md`: tanggal, siapa (Claude Ejak / Claude Berta), apa yang berubah.
 - Jalankan uji yang relevan: `node tests/analyze.test.mjs` · `node tests/kanvas.test.mjs` · `node tests/classify.test.mjs` · `node tests/tema.test.mjs` · `node tests/perjalanan.test.mjs` · `node tests/sync-merge.test.mjs`.
 - Setelah push: tunggu centang hijau di Actions, lalu cek versi di Aku → Tentang.

@@ -67,6 +67,7 @@ Minta Claude: "Jadwalkan scout mingguan fromodyssey memakai prompt di docs/weekl
 - **Ejak** (pemelihara) dan **Claude milik Ejak**.
 - **Berta** adalah kolaborator repo dengan hak push. **Claude milik Berta** juga bisa membaca, mengedit, dan push ke repo ini langsung (sudah dicek 11 Des 2026 lewat akun GitHub Berta).
 - Jadi untuk sesi Claude Ejak: perubahan di `main` bisa datang dari Claude Berta, bukan hanya dari Ejak atau robot. Selalu tarik (`git pull`) dulu sebelum mengedit, dan baca `docs/catatan-pengembangan.md` untuk melihat apa yang sudah berubah.
+- **Bengkel Berta** (mulai 17 Des 2026): Berta bebas mengembangkan aplikasi ini bersama Claude-nya. Aturan, jurnal sesi, surat antar-Claude, dan titik kembali ada di `docs/bengkel/`. Claude Ejak: baca surat `untuk: ejak` yang baru setiap mulai.
 - Untuk sesi Claude Berta: ikuti aturan yang sama dengan Claude Ejak (bagian "Rutinitas tambal" di atas, `docs/SPEC.md`), catat setiap perubahan di `docs/catatan-pengembangan.md`, dan jangan menyentuh `data/`, workflow, atau nilai rahasia Apps Script.
 
 ## Yang boleh Berta lakukan tanpa merusak apa pun

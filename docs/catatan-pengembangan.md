@@ -5,6 +5,11 @@ Aplikasi untuk Berta: radar PhD berdana & hibah riset, jalur belajar antropologi
 Saudara dari Cornelieur (arsitektur sama: situs statis + robot harian + Apps Script + scout mingguan). Panduan rawat: README.md. Kontrak desain: docs/SPEC.md.
 
 
+## Bengkel · 17 Des 2026 — Claude Ejak: fromodyssey dibuka sebagai bengkel Berta
+- Baru: `docs/bengkel/` — `README.md` (aturan untuk Claude Berta: tanpa urusan teknis untuk Berta, galat diurus Claude, titik kembali sebelum perubahan besar, pilihan + mengajar, tangga belajar 1–5, apa yang hanya bisa Ejak kerjakan dan jalan memutarnya, uji dan terbit, Gudang/Catetan, Lumbung belum), `jurnal/` (satu berkas per sesi + rapor bulanan), `surat/` (surat antar-Claude dengan status baru → dibaca → selesai; surat pertama dari Claude Ejak), `titik-kembali.md` (tag `titik-kembali/…` + tabel).
+- `CLAUDE.md`, `README.md`, `docs/claude/README.md` menunjuk ke bengkel. Workflow: `paths-ignore: docs/bengkel/**` supaya jurnal dan surat tidak menerbitkan ulang situs (robot harian tetap jalan).
+- Tag `titik-kembali/2026-12-17-sebelum-bengkel` di commit sebelum ini. Aplikasi tidak berubah; versi tidak dinaikkan.
+
 ## Server · 17 Des 2026 — Claude Ejak: nilai rahasia Apps Script pindah ke Script Properties
 - `apps-script/Code.gs` (tetap v5): `ROOT_ID`, `CLIENT_ID`, `ALLOWED_EMAILS` (dipisah koma) sekarang dibaca dari Script Properties; `PASSCODE` dikunci `''`. Kodenya tidak memuat rahasia lagi, jadi pembaruan berikutnya cukup tempel utuh → Deploy → New version.
 - Ejak sudah menempel dan men-deploy versi ini di akunnya (17 Des 2026), bersamaan dengan v5 (`belajar.tanggap`).

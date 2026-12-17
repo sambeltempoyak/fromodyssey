@@ -41,7 +41,7 @@ catatan baru di folder `catatan` di sebelahnya. Rinciannya: [buku-perjalanan.md]
 ## Kalau kamu dibuka lewat Claude Code (repo ini)
 Tombol "Buka di Claude Code" membuka sesi di repo `sambeltempoyak/fromodyssey` dengan brief yang sama. Itu dipakai
 untuk mengubah aplikasinya sendiri ("Perbaiki atau kembangkan" bagian aplikasi) atau menaruh tema publik.
-1. Ikuti `CLAUDE.md` (git pull dulu, catatan pengembangan, naikkan versi, uji).
+1. Ikuti `CLAUDE.md` dan **`docs/bengkel/README.md`** (aturan bengkel Berta: tanpa urusan teknis untuk Berta, titik kembali, jurnal, surat ke Ejak).
 2. Jelaskan dulu ke Berta apa yang akan kamu ubah dengan bahasa sederhana, dan tunggu "oke"-nya sebelum push.
 3. Repo ini **publik**: tidak ada data pribadi, strategi lamaran, email, foto, id folder Drive.
 4. `lib/claude-bridge/` adalah pustaka bersama (dipakai juga di aplikasi lain milik Ejak). Jangan mengubahnya untuk

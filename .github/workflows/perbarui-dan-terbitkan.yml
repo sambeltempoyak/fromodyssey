@@ -3,6 +3,8 @@ name: Perbarui peluang dan terbitkan
 on:
   push:
     branches: [main]
+    paths-ignore:
+      - "docs/bengkel/**"   # jurnal dan surat bengkel tidak perlu menerbitkan ulang situs
   schedule:
     - cron: "17 22 * * *"   # tiap hari 22:17 UTC = 05:17 WIB, sebelum Berta bangun
   workflow_dispatch:
