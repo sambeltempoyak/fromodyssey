@@ -1,6 +1,6 @@
 {
- "updated": "2026-12-16T09:50:23+00:00",
- "count": 13,
+ "updated": "2026-12-17T02:23:02+00:00",
+ "count": 14,
  "sources": 3,
  "report": [
   {
@@ -59,10 +59,10 @@
   },
   {
    "name": "EASA — jobs & calls",
-   "count": 3,
+   "count": 4,
    "ok": true,
    "error": "",
-   "read": 9,
+   "read": 10,
    "dropped_admin": 0,
    "dropped_irrelevant": 6
   },
@@ -92,6 +92,22 @@
   }
  ],
  "items": [
+  {
+   "id": "r269390b42175",
+   "title": "News from Networks",
+   "link": "https://easaonline.org/newsletter/91-1226/news-from-networks/",
+   "org": "",
+   "source": "EASA — jobs & calls",
+   "type": "grant",
+   "summary": "Word from Network Liaisons: We are happy to announce we completed a restructuring of the network resources section of our website that will make it easier for network convenors and members to find relevant information: general information including network rules and guidelines , current events , the current list of networks you can join or how to start a network . We have also added a mailing list code of conduct to guide respectful and constructive discussions in the networks spaces. The network convenors manual has also been updated. Please find the most recent version here . If you are a network convenor, please make sure you always refer to the last updated version of the manual on the EASA website and not to an old PDF file you might have saved on your computer! Speaking of updating, we are also kindly reminding convenors who will serve in this role in 2027 to update their EASA memb",
+   "published": "2026-12-16",
+   "deadline": null,
+   "intl": null,
+   "location": "",
+   "first_seen": "2026-12-17",
+   "amount": "75.000 euro",
+   "applicant": "individu"
+  },
   {
    "id": "r318a0a001313",
    "title": "Zoe Eddy wins EASA Creative Anthropologies Prize 2026",
