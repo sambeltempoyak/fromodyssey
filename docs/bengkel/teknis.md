@@ -47,7 +47,9 @@ dan catat di jurnal.
 ## 5. Akun dan izin yang harus ada di akun Claude Berta
 - Konektor **GitHub** dengan akses ke `sambeltempoyak/fromodyssey` (untuk Claude Code dan chat).
 - Konektor **Google Drive** dengan akun Google Berta yang bisa membuka shared drive Sokola.
-- Paket berbayar (Pro atau lebih) untuk Claude Code, dan untuk widget iPhone (beta).
+- Paket berbayar (Pro atau lebih) untuk Claude Code, dan untuk widget iPhone (beta). **Status 18 Des 2026:** akun Berta = kursi di
+  organisasi Sokola (Claude for Nonprofits, paket Team/Enterprise), dikelola admin organisasi (Ejak). Claude Code jalan. Ketersediaan
+  widget untuk paket ini belum pasti: dicek bersama Berta (`ide/widget-iphone.md` §7).
 - Instruksi di pengaturan Claude Berta (Settings → Instructions for Claude), satu baris:
   "Untuk apa pun tentang membuat atau mengubah fromodyssey (termasuk widget iPhone-nya), baca dulu docs/bengkel/README.md di repo GitHub sambeltempoyak/fromodyssey dan ikuti aturannya."
 Status pengecekan ditulis di jurnal sesi perdana.

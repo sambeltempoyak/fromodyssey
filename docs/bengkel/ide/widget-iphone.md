@@ -72,3 +72,26 @@ dan menyimpan beruntunnya sendiri lewat tombol "Aku belajar hari ini" (tidak ter
 - Paket akun Berta dan versi iOS-nya memenuhi syarat widget.
 - Konektor Google Drive di akun Berta bisa membaca berkas di shared drive Sokola dari widget.
 - Kalau salah satu gagal: pakai cadangan §3, atau tunda dan tulis surat ke Ejak (misalnya soal paket).
+
+## 7. Backlog: cek syarat bersama Berta di chat Claude biasa (dari sesi perdana, 18 Des 2026)
+Ejak tidak bisa memegang iPhone Berta (beda negara), jadi pengecekan §6 dipindah ke Berta sendiri. Berta **tidak** membuka
+Claude Code; lakukan ini di obrolan Claude biasa (web/HP), lewat konektor GitHub untuk membaca berkas ini. Kerjakan di awal
+proyek widget, sebelum Langkah A. Satu langkah per pesan, bahasa sehari-hari, tanpa istilah teknis.
+
+1. **Versi iPhone.** "Boleh cek sebentar? Buka Pengaturan → Umum → Mengenai (Settings → General → About), lalu kasih tahu
+   angka di baris *Versi iOS*." Perlu 26.4 atau lebih. Kalau kurang: "Ada pembaruan iPhone yang perlu dipasang dulu:
+   Pengaturan → Umum → Pembaruan Perangkat Lunak. Sambil dicas dan pakai Wi-Fi, ya." (Tunggu, lalu lanjut.)
+2. **Aplikasi Claude terbaru.** "Buka App Store, ketuk foto profilmu di kanan atas, gulir ke bawah: kalau Claude ada di daftar
+   pembaruan, ketuk *Perbarui*."
+3. **Uji kecil.** "Sekarang buka aplikasi Claude di iPhone, mulai obrolan baru, dan tanya: *bisa bikin widget layar utama?*
+   Lalu salin atau ceritakan jawabannya ke sini." **Jangan** minta ia membuat widget dulu.
+4. **Baca hasilnya:**
+   - Claude di iPhone bilang bisa → syarat terpenuhi; lanjut ke §5 (mengajak Berta merancang).
+   - Bilang tidak tersedia / fitur belum ada untuk akunnya → kemungkinan soal paket (lihat catatan paket di bawah). Jangan
+     bebani Berta; tulis surat ke Ejak, dan tawarkan cadangan §3 atau tunda.
+5. Catat semua hasil (versi iOS, jawaban Claude iPhone) di jurnal sesi itu, dan centang §6.
+
+**Catatan paket (dari sesi perdana):** akun Berta bukan Pro pribadi, melainkan kursi di organisasi Sokola yang dibayar lewat
+Claude for Nonprofits (paket Team/Enterprise berdiskon). Itu paket berbayar, tapi syarat widget yang kami tahu menyebut
+Pro/Max/Ultra, dan fitur beta kadang datang belakangan untuk paket organisasi atau perlu dinyalakan admin. Uji langkah 3
+yang memastikan; kalau belum tersedia, yang bisa menyalakan atau menanyakannya adalah admin organisasi (Ejak), bukan Berta.

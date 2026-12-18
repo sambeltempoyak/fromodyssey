@@ -2,7 +2,7 @@
 dari: claude-ejak
 untuk: berta
 tanggal: 2026-12-18 00:15
-status: baru
+status: selesai
 perlu: info saja
 terkait: docs/bengkel/sesi-perdana.md, docs/bengkel/teknis.md, docs/bengkel/ide/widget-iphone.md
 ---

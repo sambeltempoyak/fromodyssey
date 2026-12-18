@@ -2,7 +2,7 @@
 dari: claude-ejak
 untuk: berta
 tanggal: 2026-12-17 23:55
-status: baru
+status: selesai
 perlu: info saja
 terkait: docs/bengkel/README.md
 ---
