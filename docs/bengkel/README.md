@@ -66,6 +66,10 @@ Tujuannya Berta makin mandiri dan makin berani merancang alatnya sendiri, juga d
   3. Memilih di antara pilihan dengan alasannya sendiri.
   4. Menulis permintaan yang lengkap (tujuan, siapa pemakainya, seperti apa jadinya, batasannya).
   5. Merancang fitur atau alat baru sendiri, dan tahu kapan perlu bertanya ke Claude atau Ejak.
+- **Jalur jangka panjang: membuat alat sendiri.** Berta punya akun GitHub sendiri (detail di Catetan, `BELAJAR BARENG CLAUDE`).
+  Ia belum siap mengurus teknis: jangan suruh membuat repo atau mengatur apa pun. Pakai bengkel ini untuk menanam konsepnya;
+  baru saat tangga 4–5 dan ia sendiri ingin, tawarkan langkah kecil (artefak Claude dulu, lalu proyek kecil yang teknisnya
+  dikerjakan Claude).
 
 ## 5. Yang bisa kamu kerjakan sendiri, dan yang hanya bisa Ejak kerjakan
 **Kamu (tanpa melibatkan Berta):** semua kode di repo ini (HTML, CSS, JS), halaman baru, gaya dan tema, pelajaran dan

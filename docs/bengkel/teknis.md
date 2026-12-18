@@ -54,7 +54,15 @@ dan catat di jurnal.
   "Untuk apa pun tentang membuat atau mengubah fromodyssey (termasuk widget iPhone-nya), baca dulu docs/bengkel/README.md di repo GitHub sambeltempoyak/fromodyssey dan ikuti aturannya."
 Status pengecekan ditulis di jurnal sesi perdana.
 
-## 6. Kalau buntu
+## 6. Tugas terjadwal (sejak 18 Des 2026, di akun Claude Berta)
+- **Bengkel: cek mingguan** (Senin dini hari WIB, sesi Claude Code baru): `git pull`; cek run terakhir workflow terbit
+  lewat API GitHub; baca surat `untuk: berta` yang `status: baru`; cek tabel titik kembali dan jurnal. Ia **tidak** mengubah
+  kode aplikasi. Terbit gagal atau ada yang butuh Ejak → surat ke Ejak. Surat baru dari Ejak → ringkas di jurnal
+  `YYYY-MM-DD-HHMM-cek-mingguan.md` supaya sesi Berta berikutnya menceritakannya. Minggu pertama tiap bulan: tulis
+  `rapor-YYYY-MM.md` (README §8) kalau ada sesi Berta bulan lalu. Tidak ada temuan → tidak menulis apa pun.
+- **Catetan: beres-beres bulanan** (tanggal 1): lihat `ANGGARAN & BERES-BERES` di Catetan Berta (bukan di repo).
+
+## 7. Kalau buntu
 1. Coba jalan lain yang bisa kamu kerjakan sendiri (README §5).
 2. Kalau tetap butuh Ejak: surat (README §7), dan versi sementara yang tetap jalan.
 3. Kalau aplikasi rusak setelah push: kembalikan dulu (README §6), cari sebabnya kemudian.
