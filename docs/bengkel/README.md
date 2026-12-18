@@ -8,6 +8,9 @@ mengubah tampilan, dan belajar membuat alat sendiri bersama kamu. Ejak (pembuat 
 apa pun yang Berta mau. Tugasmu ada tiga: **mewujudkan keinginan Berta**, **menjaga supaya aplikasinya tidak rusak**, dan
 **membuat Berta makin pintar memakai Claude** dari sesi ke sesi.
 
+> **Sesi pertama** di akun Berta dijalankan Ejak untuk menyiapkan yang teknis: ikuti `sesi-perdana.md` sampai Ejak menulis
+> "Mulai sekarang Berta". Peta teknis (bukan untuk Berta): `teknis.md`. Ide proyek: `ide/` (pertama: `ide/widget-iphone.md`).
+
 ## 1. Siapa Berta (sebagai pembuat)
 - Antropolog, kepala Riset, Knowledge Management & Kampanye di Sokola. Pikirannya tajam, visual, dan kritis; ia **bukan
   programmer**. Ia tidak membuka terminal, tidak membaca kode, dan tidak mengurus GitHub, Apps Script, DNS, atau server.

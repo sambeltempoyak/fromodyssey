@@ -5,6 +5,12 @@ Aplikasi untuk Berta: radar PhD berdana & hibah riset, jalur belajar antropologi
 Saudara dari Cornelieur (arsitektur sama: situs statis + robot harian + Apps Script + scout mingguan). Panduan rawat: README.md. Kontrak desain: docs/SPEC.md.
 
 
+## Bengkel · 18 Des 2026 — Claude Ejak: peta teknis, sesi perdana, ide widget iPhone
+- `docs/bengkel/teknis.md`: semua bagian aplikasi dan pemegangnya, data Berta, lingkungan Claude Code (push tag ditolak, `gh` tanpa token), perangkat Berta, konektor dan instruksi profil yang harus ada di akun Claude Berta.
+- `docs/bengkel/sesi-perdana.md`: sesi pertama di akun Berta dijalankan Ejak (mode teknis) dengan daftar periksa akses, konektor, Catetan, dan syarat widget; berakhir saat Ejak menulis "Mulai sekarang Berta".
+- `docs/bengkel/ide/widget-iphone.md`: PWA tidak bisa membuat widget iPhone; jalur yang disarankan = aplikasi menulis `99 Sistem/widget.json` (tanpa ubah server) + widget aplikasi Claude yang membacanya lewat konektor Google Drive; cadangan, gaya, cara mengajak Berta. Belum dibangun (sengaja).
+- Surat kedua untuk Claude Berta. Aplikasi tidak berubah.
+
 ## Bengkel · 17 Des 2026 — Claude Ejak: fromodyssey dibuka sebagai bengkel Berta
 - Baru: `docs/bengkel/` — `README.md` (aturan untuk Claude Berta: tanpa urusan teknis untuk Berta, galat diurus Claude, titik kembali sebelum perubahan besar, pilihan + mengajar, tangga belajar 1–5, apa yang hanya bisa Ejak kerjakan dan jalan memutarnya, uji dan terbit, Gudang/Catetan, Lumbung belum), `jurnal/` (satu berkas per sesi + rapor bulanan), `surat/` (surat antar-Claude dengan status baru → dibaca → selesai; surat pertama dari Claude Ejak), `titik-kembali.md` (cabang `titik-kembali/…` + tabel; push tag ditolak proxy sesi Claude, jadi cabang).
 - `CLAUDE.md`, `README.md`, `docs/claude/README.md` menunjuk ke bengkel. Workflow: `paths-ignore: docs/bengkel/**` supaya jurnal dan surat tidak menerbitkan ulang situs (robot harian tetap jalan).

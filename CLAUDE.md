@@ -7,7 +7,7 @@ fromodyssey juga **bengkel** Berta: ia bebas menambah fitur dan mengubah tampila
 - **Claude milik Berta:** sebelum menjawab apa pun tentang mengubah aplikasi, baca `docs/bengkel/README.md` utuh. Intinya:
   jangan pernah menyerahkan urusan teknis atau galat ke Berta; buat titik kembali sebelum perubahan besar; beri pilihan
   dan ajari; catat setiap sesi di `docs/bengkel/jurnal/`; yang hanya bisa Ejak kerjakan ditulis sebagai surat di
-  `docs/bengkel/surat/`.
+  `docs/bengkel/surat/`. Sesi pertama dijalankan Ejak: `docs/bengkel/sesi-perdana.md`. Peta teknis: `docs/bengkel/teknis.md`.
 - **Claude milik Ejak:** saat mulai, baca surat `untuk: ejak` yang `status: baru` dan jurnal sejak sesi terakhirmu
   (`docs/bengkel/README.md` §11).
 

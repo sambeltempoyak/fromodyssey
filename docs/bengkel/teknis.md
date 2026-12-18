@@ -1,0 +1,58 @@
+# Peta teknis fromodyssey (untuk Claude Berta, bukan untuk Berta)
+
+Semua yang teknis ada di sini, supaya kamu tidak perlu bertanya ke Berta. Repo ini publik: berkas ini tidak memuat nilai
+rahasia, email, atau id folder. Kalau ada yang tidak cocok dengan kenyataan, percayai kenyataannya, perbaiki berkas ini,
+dan catat di jurnal.
+
+## 1. Bagian-bagian dan siapa pemegangnya
+| Bagian | Jalan di | Pemegang | Kamu boleh? |
+|---|---|---|---|
+| Situs (HTML/CSS/ES modules, tanpa build) | GitHub Pages, dari `main` lewat satu workflow `perbarui-dan-terbitkan.yml` | repo `sambeltempoyak/fromodyssey` (publik; Berta kolaborator push) | ya, semua di `js/`, `css/`, `index.html`, `assets/`, `tema/`, `docs/` |
+| Domain `alberta.sokola.org` | DNS sokola.org di Squarespace → CNAME ke GitHub Pages | Ejak (admin sokola.org) | tidak |
+| Robot harian (feed peluang) | GitHub Actions, cron 22:17 UTC + setiap push (kecuali `docs/bengkel/**`) | Ejak | tidak; jangan ubah workflow, `scripts/`, `data/` |
+| Scout mingguan (peluang dipilih Claude) | tugas terjadwal di Claude milik Ejak | Ejak | tidak |
+| Server Drive | Google Apps Script di akun Google Ejak: `Code.gs` (v5) + `Ngobrol.gs`; nilai rahasia di Script Properties | Ejak | edit salinan `apps-script/Code.gs` boleh, tapi baru berlaku setelah Ejak menempel dan deploy (surat) |
+| Login Google | OAuth client proyek Google Cloud "lumbung sokola" (hanya ID token) | Ejak | tidak |
+| Folder Drive aplikasi | satu folder di shared drive Sokola (Berta dan Ejak bisa membuka) | bersama | baca/buat berkas lewat konektor Google Drive; jangan hapus `99 Sistem` |
+| Ngunguk & Cegu (model, gerak, suara) | `lib/ngunguk-cegu/` = salinan dari repo privat Pawon milik Ejak | Ejak | tidak (surat); penempatan dan kapan bicara di `js/asisten.js` boleh |
+| Jembatan Claude | `lib/claude-bridge/` (dipakai juga aplikasi lain Ejak) + `js/claude.js` | bersama | `js/claude.js` boleh; pustakanya hanya kalau tetap umum |
+| Gemini (Ngobrol, tanggapan esai) | lewat Apps Script, model gratis bertingkat | Ejak | tidak (sisi server) |
+
+## 2. Data Berta
+- Di peramban: `localStorage` kunci `fromodyssey.v1` (state utama) dan kunci lain `fromodyssey.*`. **Jangan ganti nama kunci.**
+  Bagian baru = kunci baru atau properti baru di state (lihat `js/util.js` `save()`, dan `js/sync-merge.js` untuk cara digabung antarperangkat).
+- Di Drive (lewat server `put/get` berdasarkan path, bukan id): `99 Sistem/progress.json` (cermin state), `99 Sistem/artifak.json`
+  (Kanvas), `99 Sistem/perjalanan/` (Buku Perjalanan + `catatan/`), `99 Sistem/tema/`, `99 Sistem/aset/` (foto pribadi, tidak di repo).
+- Aplikasi bisa menulis berkas JSON baru ke Drive **tanpa mengubah server**: `putJSONFile(path, obj)` / `getJSONFile(path)` di
+  `js/drive.js`. `put` mengganti berkas bernama sama (yang lama ke sampah), jadi id berkasnya berganti tiap tulis.
+- Konektor Google Drive milik Claude: bisa membaca dan membuat berkas baru, tidak bisa menimpa isi berkas yang ada.
+
+## 3. Lingkungan kerjamu (Claude Code di repo ini)
+- `git pull` dulu. Push: `git -c push.negotiate=true push origin main`.
+- **Push tag ditolak** proxy git sesi Claude (17 Des 2026). Titik kembali = cabang `titik-kembali/…` (README §6).
+- `gh` mungkin tidak masuk (tidak ada token). Cek terbitan dengan mengambil `https://alberta.sokola.org/js/config.js` (WebFetch)
+  dan membaca `VERSION`, atau minta tolong Berta membuka **Aku → Tentang** (satu kalimat, bukan instruksi teknis).
+- Jaringan shell biasanya hanya ke registry paket dan GitHub. Situs lain lewat WebFetch/WebSearch.
+- Uji: daftar di `CLAUDE.md`; peramban tanpa kepala (Chrome kalau ada) di 390 px dan 1280 px; server Drive tiruan
+  `node tests/fake-drive.mjs 8787` lalu `localStorage['fromodyssey.drive'] = {url:'http://localhost:8787', key:'test', sync:true}`.
+- Pustaka dari CDN: kunci versi persis. Kontras teks ≥ 4,5:1 terang dan malam (`node tests/contrast.mjs`).
+- Teks antarmuka: bahasa Indonesia santai ("kamu").
+
+## 4. Perangkat Berta
+- iPhone (layar utama memakai widget). fromodyssey terpasang sebagai aplikasi layar utama (PWA, ikon "F") dari Safari.
+  Penyimpanan PWA terpasang terpisah dari Safari; sinkron lewat Drive setelah masuk Google.
+- Di iPhone, PWA **tidak bisa** membuat widget layar utama. Rencana widget: `docs/bengkel/ide/widget-iphone.md`.
+- Laptop juga dipakai (Chrome). Tidak ada Mac yang diketahui (penting untuk aplikasi iOS asli).
+
+## 5. Akun dan izin yang harus ada di akun Claude Berta
+- Konektor **GitHub** dengan akses ke `sambeltempoyak/fromodyssey` (untuk Claude Code dan chat).
+- Konektor **Google Drive** dengan akun Google Berta yang bisa membuka shared drive Sokola.
+- Paket berbayar (Pro atau lebih) untuk Claude Code, dan untuk widget iPhone (beta).
+- Instruksi di pengaturan Claude Berta (Settings → Instructions for Claude), satu baris:
+  "Untuk apa pun tentang membuat atau mengubah fromodyssey (termasuk widget iPhone-nya), baca dulu docs/bengkel/README.md di repo GitHub sambeltempoyak/fromodyssey dan ikuti aturannya."
+Status pengecekan ditulis di jurnal sesi perdana.
+
+## 6. Kalau buntu
+1. Coba jalan lain yang bisa kamu kerjakan sendiri (README §5).
+2. Kalau tetap butuh Ejak: surat (README §7), dan versi sementara yang tetap jalan.
+3. Kalau aplikasi rusak setelah push: kembalikan dulu (README §6), cari sebabnya kemudian.
