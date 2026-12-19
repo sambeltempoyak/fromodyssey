@@ -1,7 +1,7 @@
 {
- "updated": "2026-12-18T01:29:40+00:00",
+ "updated": "2026-12-19T01:17:02+00:00",
  "count": 14,
- "sources": 3,
+ "sources": 2,
  "report": [
   {
    "name": "FundsforNGOs — tag Indonesia",
@@ -17,12 +17,9 @@
   },
   {
    "name": "Opportunity Desk — tag anthropology",
-   "count": 3,
-   "ok": true,
-   "error": "",
-   "read": 10,
-   "dropped_admin": 2,
-   "dropped_irrelevant": 5
+   "count": 0,
+   "ok": false,
+   "error": "terlalu lama, tidak menjawab"
   },
   {
    "name": "Opportunity Desk — fellowships",
