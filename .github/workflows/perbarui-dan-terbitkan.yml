@@ -9,21 +9,21 @@ on:
     - cron: "17 22 * * *"   # tiap hari 22:17 UTC = 05:17 WIB, sebelum Berta bangun
   workflow_dispatch:
 
+# Hak dibagi per job: robot hanya boleh menulis repo, penerbit hanya boleh menerbitkan Pages.
 permissions:
-  contents: write
-  pages: write
-  id-token: write
+  contents: read
 
 concurrency:
   group: pages
   cancel-in-progress: false
 
 jobs:
-  perbarui-dan-terbitkan:
+  # Job 1: robot membaca feed, menyimpan data/opportunities.json, lalu mengemas situs.
+  siapkan:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url || steps.deployment-ulang.outputs.page_url }}
+    permissions:
+      contents: write
+      pages: read        # configure-pages membaca pengaturan Pages
     steps:
       - uses: actions/checkout@v4
 
@@ -70,9 +70,20 @@ jobs:
         with:
           path: "."
 
-      # GitHub kadang belum "melihat" artefak yang baru diunggah, lalu deploy-pages gagal dengan
-      # 'No artifacts named "github-pages" were found' (gagal 23 Nov, 3, 11, 15 Des 2026).
-      # Kegagalan itu terjadi sebelum deployment dibuat, jadi aman dicoba sekali lagi setelah jeda.
+  # Job 2: menerbitkan kemasan dari job 1. Dipisah (pola resmi GitHub) supaya artefak sudah
+  # selesai tercatat sebelum deploy-pages mencarinya. Sebelumnya, dalam satu job, deploy-pages
+  # kadang gagal 'No artifacts named "github-pages" were found' (22-23 Nov, 3, 11, 15 Des 2026).
+  terbitkan:
+    needs: siapkan
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url || steps.deployment-ulang.outputs.page_url }}
+    steps:
+      # Kegagalan di atas terjadi sebelum deployment dibuat, jadi aman dicoba sekali lagi setelah jeda.
       - id: deployment
         uses: actions/deploy-pages@v4
         continue-on-error: true

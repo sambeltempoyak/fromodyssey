@@ -5,10 +5,13 @@ Aplikasi untuk Berta: radar PhD berdana & hibah riset, jalur belajar antropologi
 Saudara dari Cornelieur (arsitektur sama: situs statis + robot harian + Apps Script + scout mingguan). Panduan rawat: README.md. Kontrak desain: docs/SPEC.md.
 
 
-## Workflow · 19 Des 2026 — Claude Ejak: terbitkan dicoba ulang otomatis
-- **Masalahnya.** Run "Perbarui peluang dan terbitkan" gagal 22 dan 23 Nov, 3, 11 (percobaan pertama) dan 15 Des 2026, selalu di langkah `actions/deploy-pages@v4`: artefak `github-pages` sudah terunggah, tapi deploy-pages belum bisa membaca datanya ("Fetching artifact metadata failed … No artifacts named "github-pages" were found"). Ini gangguan sesaat di pihak GitHub, bukan galat kode; robot tetap menyimpan `data/opportunities.json`, hanya situsnya baru terbit di run berikutnya.
-- **Sekarang.** Langkah terbitkan memakai `continue-on-error`; kalau gagal, workflow menunggu 60 detik lalu menjalankan `deploy-pages` sekali lagi (`id: deployment-ulang`). Kalau percobaan kedua juga gagal, run tetap merah. URL environment memakai hasil percobaan mana pun yang berhasil.
-- Aplikasi tidak berubah; versi tidak dinaikkan. Tetap satu berkas workflow.
+## Workflow + robot · 19 Des 2026 — Claude Ejak: penerbitan lebih tahan gangguan, feed mati dimatikan
+- **Masalahnya.** Run "Perbarui peluang dan terbitkan" gagal 22 dan 23 Nov, 3, 11 (percobaan pertama) dan 15 Des 2026, selalu di langkah `actions/deploy-pages@v4`: artefak `github-pages` sudah terunggah, tapi deploy-pages belum bisa membaca datanya ("Fetching artifact metadata failed … No artifacts named "github-pages" were found"). Gangguan sesaat di pihak GitHub; robot tetap menyimpan `data/opportunities.json`, hanya situsnya baru terbit di run berikutnya. (Gagal 15 Nov lain soal: Pages belum dinyalakan saat run pertama.)
+- **Workflow.** Dipecah jadi dua job, pola resmi GitHub: `siapkan` (robot, simpan data, kemas situs) lalu `terbitkan` (`needs: siapkan`), supaya artefak sudah tercatat penuh sebelum dicari. Di `terbitkan`, kalau deploy-pages tetap gagal, tunggu 60 detik dan coba sekali lagi (`id: deployment-ulang`); kalau percobaan kedua gagal juga, run merah. Hak dibagi per job (robot `contents: write`, penerbit `pages`/`id-token`). Tetap satu berkas workflow.
+- **Robot.** `fetch()` sekarang menyimpan cookie selama satu pengambilan, untuk situs yang mengarahkan ulang sampai cookie-nya dikirim balik (gejala H-Net: "redirect error that would lead to an infinite loop"; diuji dengan server lokal tiruan, belum terbukti di H-Net sungguhan).
+- **Feed.** Enam feed yang gagal di setiap run sejak 11 Des diberi `off: true` + `off_reason`: FundsforNGOs ×2 dan FindAPhD (403, situs menolak robot), HASTAC, EURAXESS, AcademicTransfer (404). Opportunity Desk anthropology kadang terlalu lama tapi kadang jalan: dibiarkan.
+- **Sinkron Ejak–Berta dicek:** tidak ada force push, tidak ada run yang dibatalkan, semua commit robot harian ada, dan tidak satu pun kegagalan bertepatan dengan push lain. Kerja dua Claude di `main` tidak menyebabkan kegagalan ini.
+- Aplikasi tidak berubah; versi tidak dinaikkan.
 
 ## Bengkel · 18 Des 2026 — Claude Ejak: peta teknis, sesi perdana, ide widget iPhone
 - `docs/bengkel/teknis.md`: semua bagian aplikasi dan pemegangnya, data Berta, lingkungan Claude Code (push tag ditolak, `gh` tanpa token), perangkat Berta, konektor dan instruksi profil yang harus ada di akun Claude Berta.

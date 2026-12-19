@@ -9,7 +9,7 @@ Pemakaian:
   python3 scripts/update_radar.py --test-feed contoh.xml [--root .]   # uji parser + saringan secara offline
 """
 import argparse, datetime as dt, email.utils, hashlib, html, json, re, sys, time
-import urllib.request, urllib.parse
+import urllib.request, urllib.parse, http.cookiejar
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
@@ -26,7 +26,10 @@ DL_KEY = r"(?:closing date|closes|close on|deadline|apply by|due (?:date|by)|app
 
 def fetch(url, timeout=25):
     req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "application/rss+xml, application/atom+xml, application/xml, text/xml;q=0.9, */*;q=0.5"})
-    with urllib.request.urlopen(req, timeout=timeout) as r:
+    # Simpan cookie selama satu pengambilan: beberapa situs (mis. H-Net) mengarahkan ulang sampai cookie-nya
+    # dikirim balik; tanpa ini urllib berhenti dengan "redirect error that would lead to an infinite loop".
+    opener = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
+    with opener.open(req, timeout=timeout) as r:
         raw = r.read()
         enc = r.headers.get_content_charset() or "utf-8"
     for e in (enc, "utf-8", "iso-8859-1"):

@@ -15,6 +15,8 @@
   "feeds": [
     {
       "name": "FundsforNGOs — tag Indonesia",
+      "off": true,
+      "off_reason": "Dimatikan 19 Des 2026, gagal di setiap run sejak 11 Des: 403: situs menolak robot. Nyalakan lagi (hapus off) kalau sudah ada alamat feed yang benar.",
       "url": "https://www2.fundsforngos.org/tag/indonesia/feed/",
       "type": "grant",
       "relevance": "loose",
@@ -22,6 +24,8 @@
     },
     {
       "name": "FundsforNGOs — tag indigenous peoples",
+      "off": true,
+      "off_reason": "Dimatikan 19 Des 2026, gagal di setiap run sejak 11 Des: 403: situs menolak robot. Nyalakan lagi (hapus off) kalau sudah ada alamat feed yang benar.",
       "url": "https://www2.fundsforngos.org/tag/indigenous-peoples/feed/",
       "type": "grant",
       "relevance": "loose",
@@ -46,6 +50,8 @@
     },
     {
       "name": "HASTAC — jobs & opportunities",
+      "off": true,
+      "off_reason": "Dimatikan 19 Des 2026, gagal di setiap run sejak 11 Des: 404: alamat feed tidak ada. Nyalakan lagi (hapus off) kalau sudah ada alamat feed yang benar.",
       "url": "https://hastac.hcommons.org/groups/jobs-and-opportunities/feed/",
       "note": "Feed RSS ini muncul di hasil pencarian sebagai XML (Nov 2026). Isinya humaniora digital; hanya yang relevan yang tersimpan."
     },
@@ -68,17 +74,23 @@
     },
     {
       "name": "FindAPhD — anthropology",
+      "off": true,
+      "off_reason": "Dimatikan 19 Des 2026, gagal di setiap run sejak 11 Des: 403: situs menolak robot; pakai alert email FindAPhD. Nyalakan lagi (hapus off) kalau sudah ada alamat feed yang benar.",
       "url": "https://www.findaphd.com/phds/anthropology/?rss",
       "type": "phd",
       "note": "DUGAAN: FindAPhD tidak mendokumentasikan alamat RSS publik yang bisa kupastikan. Kalau gagal, pakai alert email FindAPhD (tab Cari cepat) dan set off:true."
     },
     {
       "name": "EURAXESS — jobs",
+      "off": true,
+      "off_reason": "Dimatikan 19 Des 2026, gagal di setiap run sejak 11 Des: 404: alamat feed tidak ada; scout mingguan mencari EURAXESS lewat web. Nyalakan lagi (hapus off) kalau sudah ada alamat feed yang benar.",
       "url": "https://euraxess.ec.europa.eu/jobs/feed",
       "note": "DUGAAN: alamat RSS EURAXESS belum bisa dipastikan. Kalau gagal, set off:true; scout mingguan mencari EURAXESS lewat web."
     },
     {
       "name": "AcademicTransfer (Belanda)",
+      "off": true,
+      "off_reason": "Dimatikan 19 Des 2026, gagal di setiap run sejak 11 Des: 404: alamat feed tidak ada. Nyalakan lagi (hapus off) kalau sudah ada alamat feed yang benar.",
       "url": "https://www.academictransfer.com/en/jobs/rss/",
       "type": "phd",
       "note": "DUGAAN: belum ketemu bukti AcademicTransfer punya RSS. Kemungkinan besar gagal: set off:true kalau laporan bilang 404/bukan feed."
