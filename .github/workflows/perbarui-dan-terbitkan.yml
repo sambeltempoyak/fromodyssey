@@ -23,7 +23,7 @@ jobs:
     runs-on: ubuntu-latest
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+      url: ${{ steps.deployment.outputs.page_url || steps.deployment-ulang.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
 
@@ -70,5 +70,17 @@ jobs:
         with:
           path: "."
 
+      # GitHub kadang belum "melihat" artefak yang baru diunggah, lalu deploy-pages gagal dengan
+      # 'No artifacts named "github-pages" were found' (gagal 23 Nov, 3, 11, 15 Des 2026).
+      # Kegagalan itu terjadi sebelum deployment dibuat, jadi aman dicoba sekali lagi setelah jeda.
       - id: deployment
+        uses: actions/deploy-pages@v4
+        continue-on-error: true
+
+      - name: Tunggu sebentar sebelum mencoba terbitkan lagi
+        if: steps.deployment.outcome == 'failure'
+        run: sleep 60
+
+      - id: deployment-ulang
+        if: steps.deployment.outcome == 'failure'
         uses: actions/deploy-pages@v4

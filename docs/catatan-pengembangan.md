@@ -5,6 +5,11 @@ Aplikasi untuk Berta: radar PhD berdana & hibah riset, jalur belajar antropologi
 Saudara dari Cornelieur (arsitektur sama: situs statis + robot harian + Apps Script + scout mingguan). Panduan rawat: README.md. Kontrak desain: docs/SPEC.md.
 
 
+## Workflow · 19 Des 2026 — Claude Ejak: terbitkan dicoba ulang otomatis
+- **Masalahnya.** Run "Perbarui peluang dan terbitkan" gagal 22 dan 23 Nov, 3, 11 (percobaan pertama) dan 15 Des 2026, selalu di langkah `actions/deploy-pages@v4`: artefak `github-pages` sudah terunggah, tapi deploy-pages belum bisa membaca datanya ("Fetching artifact metadata failed … No artifacts named "github-pages" were found"). Ini gangguan sesaat di pihak GitHub, bukan galat kode; robot tetap menyimpan `data/opportunities.json`, hanya situsnya baru terbit di run berikutnya.
+- **Sekarang.** Langkah terbitkan memakai `continue-on-error`; kalau gagal, workflow menunggu 60 detik lalu menjalankan `deploy-pages` sekali lagi (`id: deployment-ulang`). Kalau percobaan kedua juga gagal, run tetap merah. URL environment memakai hasil percobaan mana pun yang berhasil.
+- Aplikasi tidak berubah; versi tidak dinaikkan. Tetap satu berkas workflow.
+
 ## Bengkel · 18 Des 2026 — Claude Ejak: peta teknis, sesi perdana, ide widget iPhone
 - `docs/bengkel/teknis.md`: semua bagian aplikasi dan pemegangnya, data Berta, lingkungan Claude Code (push tag ditolak, `gh` tanpa token), perangkat Berta, konektor dan instruksi profil yang harus ada di akun Claude Berta.
 - `docs/bengkel/sesi-perdana.md`: sesi pertama di akun Berta dijalankan Ejak (mode teknis) dengan daftar periksa akses, konektor, Catetan, dan syarat widget; berakhir saat Ejak menulis "Mulai sekarang Berta".
