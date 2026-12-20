@@ -1,7 +1,7 @@
 // Peta perjalanan: jalur setapak dari pos-pos yang sudah dilewati, "kamu di sini", quest aktif, sampai puncak (PhD).
 // Data: S().peta = { pos: [{id, judul, tahun, jenis}], puncak, edited } (bagian baru; tidak mengganti kunci lama).
 // Quest = lamaran di Pelacak yang Berta tandai sendiri (tracker[i].quest = true, lihat radar.js openTracked).
-import { S, save, esc, $, $$, toast, streakAlive, daysLeft, fmtDate, uid, modal } from './util.js';
+import { S, save, esc, $, $$, toast, daysLeft, daysBetween, today, fmtDate, uid, modal } from './util.js';
 import { allLessons } from './tema.js';
 
 export const JENIS = { belajar: ['🎓', 'Studi'], kerja: ['🌿', 'Kerja'], riset: ['🔎', 'Riset'], karya: ['✍️', 'Karya'] };
@@ -30,6 +30,11 @@ export function level(xp = S().xp || 0) {
   const n = Math.floor(xp / 100) + 1;
   return { n, isi: xp % 100, perlu: 100 };
 }
+/** Hari aktif dalam 7 hari terakhir. Sengaja bukan runtutan: tidak ada angka yang bisa "putus" dan bikin merasa bersalah. */
+export function hariAktif() {
+  const t = today();
+  return Object.entries(S().activity || {}).filter(([d, n]) => n > 0 && daysBetween(d, t) >= 0 && daysBetween(d, t) < 7).length;
+}
 export const quests = () => (S().tracker || []).filter(t => t.quest);
 export function questAktif() {
   return quests().filter(t => t.stage !== 'Outcome')
@@ -43,7 +48,7 @@ export function gameStrip() {
     <span class="gs-lv">Lv ${lv.n}</span>
     <span class="gs-bar" aria-hidden="true"><i style="width:${lv.isi}%"></i></span>
     <span class="gs-txt">${lv.isi}/100 XP</span>
-    <span class="gs-chip">🔥 ${streakAlive()}</span>
+    <span class="gs-chip" title="hari aktif dalam 7 hari terakhir">🌱 ${hariAktif()}/7 hari</span>
     <span class="gs-chip">⚔ ${q} quest</span>
     <span class="gs-go">Peta →</span></a>`;
 }
@@ -135,7 +140,7 @@ export function renderPeta(el) {
   <p class="lede">Jalur setapakmu dari bawah ke atas. Yang sudah dilewati berwarna, yang di depan masih putus-putus. Quest muncul di sini kalau kamu memilihnya di Pelacak.</p>
   <div class="statline peta-stats">
     <div class="stat"><b>Lv ${lv.n}</b><small>${lv.isi}/100 XP ke Lv ${lv.n + 1}</small></div>
-    <div class="stat"><b>🔥 ${streakAlive()}</b><small>hari berturut-turut</small></div>
+    <div class="stat"><b>🌱 ${hariAktif()}/7</b><small>hari aktif minggu ini</small></div>
     <div class="stat"><b>⚔ ${aktif.length}</b><small>quest aktif</small></div>
   </div>
   <div class="card peta-card">${petaSvg()}</div>
