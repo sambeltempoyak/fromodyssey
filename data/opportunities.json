@@ -1,7 +1,7 @@
 {
- "updated": "2026-12-19T01:17:02+00:00",
- "count": 14,
- "sources": 2,
+ "updated": "2026-12-20T00:55:48+00:00",
+ "count": 15,
+ "sources": 3,
  "report": [
   {
    "name": "FundsforNGOs — tag Indonesia",
@@ -17,9 +17,12 @@
   },
   {
    "name": "Opportunity Desk — tag anthropology",
-   "count": 0,
-   "ok": false,
-   "error": "terlalu lama, tidak menjawab"
+   "count": 3,
+   "ok": true,
+   "error": "",
+   "read": 10,
+   "dropped_admin": 2,
+   "dropped_irrelevant": 5
   },
   {
    "name": "Opportunity Desk — fellowships",
@@ -56,12 +59,12 @@
   },
   {
    "name": "EASA — jobs & calls",
-   "count": 4,
+   "count": 5,
    "ok": true,
    "error": "",
    "read": 10,
    "dropped_admin": 0,
-   "dropped_irrelevant": 6
+   "dropped_irrelevant": 5
   },
   {
    "name": "H-Net Job Guide",
@@ -89,6 +92,22 @@
   }
  ],
  "items": [
+  {
+   "id": "r0a72d20148fe",
+   "title": "News from Social Anthropology/Anthropologie Sociale",
+   "link": "https://easaonline.org/newsletter/91-1226/news-from-social-anthropology-anthropologie-sociale/",
+   "org": "",
+   "source": "EASA — jobs & calls",
+   "type": "grant",
+   "summary": "Following the end of Dimitra Kofti’s and Arne Harms’s mandates as editors within the team of Social Social Anthropology / Anthropologie Sociale , the journal is welcoming two new members – Till Mostowlansky (as editor) and Ramil Zamanov (as book reviews editor), while Magdalena Crăciun , who previously served as book reviews editor, moved to the role of editor. We are happy to introduce them below. A warm message of gratitude and appreciation goes from the executive team to Dimitra and Arne for their amazing work over the years, and a big welcome to the new colleagues! Magda, Till, and Ram join Martin Fotta and Leonardo Schiocchet in the collaborative setting of the journal’s team. Magdalena Crăciun is Assistant Professor at the University of Bucharest and served as the journal’s book reviews editor between 2024 and 2026. She received her PhD from University College London. Her research ",
+   "published": "2026-12-19",
+   "deadline": null,
+   "intl": null,
+   "location": "",
+   "first_seen": "2026-12-20",
+   "amount": "",
+   "applicant": null
+  },
   {
    "id": "r269390b42175",
    "title": "News from Networks",
