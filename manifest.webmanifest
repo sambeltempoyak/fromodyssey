@@ -4,7 +4,7 @@
   "short_name": "fromodyssey",
   "description": "Rimba kecil untuk mencari beasiswa PhD dan hibah riset, belajar antropologi, membaca, dan menyimpan berkas.",
   "lang": "id",
-  "start_url": "./#/home",
+  "start_url": "./#/learn",
   "scope": "./",
   "display": "standalone",
   "background_color": "#F2EEE2",

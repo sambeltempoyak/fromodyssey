@@ -5,6 +5,7 @@ import { temaToJson, countSteps } from './tema-format.js';
 import { randomJoke } from './jokes.js';
 import { connected as driveConnected, autoSyncOn } from './drive.js';
 import { mountTanggap, keepAnswer } from './tanggap.js';
+import { gameStrip } from './peta.js';
 
 const GRADED = new Set(['mcq', 'fill', 'order']);
 // Ngunguk/Cegu menemani pelajaran (js/asisten.js mendengarkan): mulai, benar, beruntun, meleset, refleksi, selesai.
@@ -68,6 +69,7 @@ export function renderLearn(el) {
   const themes = claudeThemes();
   const streak = s.streak?.last && (new Date(today()) - new Date(s.streak.last)) / 864e5 <= 1 ? s.streak.count : 0;
   el.innerHTML = `
+  ${gameStrip()}
   <div class="eyebrow">Belajar</div><h1>Jalur setapak antropologi</h1>
   <p class="lede">Lima menit sekali jalan. Ada bacaan pendek, pertanyaan kecil, dan sesekali ajakan menulis catatan refleksi. Alon-alon asal kelakon.</p>
   <div class="grid g3 learn-stats">

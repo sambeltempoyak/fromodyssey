@@ -5,6 +5,14 @@ Aplikasi untuk Berta: radar PhD berdana & hibah riset, jalur belajar antropologi
 Saudara dari Cornelieur (arsitektur sama: situs statis + robot harian + Apps Script + scout mingguan). Panduan rawat: README.md. Kontrak desain: docs/SPEC.md.
 
 
+## 1.15 · 20 Des 2026 — Claude Berta: lapisan game — Belajar jadi pintu depan, Peta perjalanan, quest
+- **Belajar = pintu depan.** Tanpa hash, aplikasi membuka `#/learn` (dulu `#/home`). Menu (sidebar + tabbar) diurutkan: Belajar · Peta · Peluang · Rimba · Baca · Berkas · Kanvas · Ngobrol · Aku. `manifest` `start_url` → `./#/learn`; ikon layar utama lama (masih `#/home`) diarahkan sekali ke Belajar saat dibuka dalam mode standalone (`app.js`, sebelum `route()`). Rimba tetap ada.
+- **Peta perjalanan** (`#/peta`, baru: `js/peta.js`, `css/peta.css`): jalur setapak SVG dari bawah ke atas — pos yang sudah dilewati, quest tuntas, "Kamu di sini", quest aktif (urut tenggat), puncak. Level = 100 XP per level (hanya tampilan, dari `xp`). Pos bisa diubah (✎ Ubah pos di peta). State baru `peta: {pos, puncak, sekarang, edited}`; selama `edited` belum benar, pos awal diambil dari profil publik dan **tidak disimpan**, supaya perangkat yang belum sinkron tidak menimpa peta yang sudah disunting.
+- **Quest** (`radar.js`): di kartu Pelacak ada "⚔ Jadikan quest" / "Lepas dari quest". Kolom baru di item tracker (tidak ada yang diganti nama): `quest`, `questSejak`, `questKirim`, `questTuntas`. XP: mulai quest +15, langkah quest +10 (lamaran biasa tetap +3), tahap Terkirim +50 sekali, Hasil +100 sekali. Kartu quest diberi tanda ⚔. `#/radar/pelacak/<id>` langsung membuka kartu itu (dipakai Peta).
+- **Belajar**: pita game di atas (Lv, XP ke level berikutnya, runtutan, jumlah quest, → Peta).
+- Diuji: `node --check` semua `js/`, semua uji Node, `contrast.mjs`; peramban tanpa kepala 390 px dan 1280 px (`/`, `#/peta`, `#/radar/pelacak/<id>`) dengan dua quest contoh: tanpa galat halaman, tanpa geser ke samping, sembilan tab muat di 390 px. Tidak menyentuh Apps Script.
+- Titik kembali: `titik-kembali/2026-12-20-sebelum-lapisan-game`.
+
 ## Bengkel · 18 Des 2026 — Claude Ejak: peta teknis, sesi perdana, ide widget iPhone
 - `docs/bengkel/teknis.md`: semua bagian aplikasi dan pemegangnya, data Berta, lingkungan Claude Code (push tag ditolak, `gh` tanpa token), perangkat Berta, konektor dan instruksi profil yang harus ada di akun Claude Berta.
 - `docs/bengkel/sesi-perdana.md`: sesi pertama di akun Berta dijalankan Ejak (mode teknis) dengan daftar periksa akses, konektor, Catetan, dan syarat widget; berakhir saat Ejak menulis "Mulai sekarang Berta".

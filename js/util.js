@@ -43,6 +43,7 @@ const DEFAULT_STATE = {
   temaHidden: {},              // theme id -> highest rev she removed (so Drive/repo copies don't come back by themselves)
   perjalanan: { switches: {} },  // Buku Perjalanan: what her Claude may read (js/perjalanan.js; defaults in perjalanan-format.js)
   catatanClaude: [],           // notes her Claude wrote back: {id, at, topik, terkait, diputuskan[], dikerjakan[], berikutnya[], terbuka[], isi, src, added}
+  peta: {},                    // Peta perjalanan: {pos:[{id,judul,tahun,jenis}], puncak, sekarang, edited} (js/peta.js; kosong = pos awal dari profil)
   jejak: [],                   // journey events, newest first: {at:'YYYY-MM-DD', kind:'claude'|'catatan'|'tema', text}
   updatedAt: 0,                // last change (for syncing between devices)
   stamps: {},                  // per top-level key: ms of its last change on any device (js/sync-merge.js mergeAll)

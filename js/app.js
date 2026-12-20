@@ -11,6 +11,7 @@ import { VERDICT } from './analyze.js';
 import { mountScene } from './scene.js';
 import { renderAkunCard, connectLink } from './akun.js';
 import { CFG } from './config.js';
+import { renderPeta } from './peta.js';
 
 /* ---- tema: ikut HP / terang / malam ---- */
 const THEME_KEY = 'fromodyssey.theme';
@@ -42,10 +43,10 @@ function killScene() {
 }
 
 function route() {
-  const hash = location.hash.replace(/^#\/?/, '') || 'home';
+  const hash = location.hash.replace(/^#\/?/, '') || 'learn';   // Belajar = pintu depan (1.15)
   const [page, ...rest] = hash.split('/');
   $$('[data-nav]').forEach(a => {
-    const on = a.dataset.nav === page || (page === 'lesson' && a.dataset.nav === 'learn') || ((page === 'connect' || page === 'perjalanan') && a.dataset.nav === 'settings') || (!['radar', 'learn', 'lesson', 'read', 'files', 'kanvas', 'ngobrol', 'settings', 'connect', 'perjalanan'].includes(page) && a.dataset.nav === 'home');
+    const on = a.dataset.nav === page || (page === 'lesson' && a.dataset.nav === 'learn') || ((page === 'connect' || page === 'perjalanan') && a.dataset.nav === 'settings') || (!['radar', 'learn', 'peta', 'lesson', 'read', 'files', 'kanvas', 'ngobrol', 'settings', 'connect', 'perjalanan'].includes(page) && a.dataset.nav === 'home');
     a.classList.toggle('on', on);
     if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
   });
@@ -60,6 +61,7 @@ function route() {
       case 'home': renderHome(app); break;
       case 'radar': renderRadar(app, sub); break;
       case 'learn': renderLearn(app); break;
+      case 'peta': renderPeta(app); break;
       case 'lesson': renderLesson(app, sub[0]); break;
       case 'setup': location.hash = '#/learn'; return;
       case 'read': renderRead(app, sub); break;
@@ -84,7 +86,7 @@ window.addEventListener('fromodyssey:stats', sideStats);
 // Progres dari perangkat lain baru masuk: gambar ulang halaman ini, kecuali Berta sedang di tengah pelajaran,
 // sedang mengetik, atau ada jendela terbuka (nanti ikut tergambar saat ia pindah halaman).
 window.addEventListener('fromodyssey:synced', () => {
-  const page = (location.hash.replace(/^#\/?/, '') || 'home').split('/')[0];
+  const page = (location.hash.replace(/^#\/?/, '') || 'learn').split('/')[0];
   if (['lesson', 'home', 'ngobrol', 'connect', 'kanvas', 'files'].includes(page)) return;
   const a = document.activeElement;
   if (a && (/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) || a.isContentEditable)) return;
@@ -389,10 +391,16 @@ function appCard() {
   }
 }
 
+// Belajar = pintu depan. Ikon di layar utama yang dipasang sebelum 1.15 masih membuka #/home: saat aplikasi dibuka
+// dari ikon itu, arahkan sekali ke Belajar (Rimba tetap bisa dibuka dari menu).
+try {
+  const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+  if (standalone && (!location.hash || location.hash === '#/home')) history.replaceState(null, '', '#/learn');
+} catch (_) {}
 route();
 // Asisten pojok (Ngunguk & Cegu): dimuat belakangan supaya Rimba tampil dulu; kalau gagal, aplikasi tetap jalan.
 (window.requestIdleCallback || (f => setTimeout(f, 1200)))(() => {
-  import('./asisten.js').then(m => { asisten = m; m.mountAsisten(); m.asistenRoute((location.hash.replace(/^#\/?/, '') || 'home').split('/')[0]); })
+  import('./asisten.js').then(m => { asisten = m; m.mountAsisten(); m.asistenRoute((location.hash.replace(/^#\/?/, '') || 'learn').split('/')[0]); })
     .catch(e => console.warn('asisten', e));
 }, { timeout: 2500 });
 // Jembatan ke Claude milik Berta (klik kanan / tahan lama → "Bawa ke Claude"); juga dimuat belakangan dan boleh gagal.

@@ -670,14 +670,14 @@ export function trackOpp(o, quiet) {
 }
 
 /* ---------------- Pelacak ---------------- */
-function tracker(el) {
+function tracker(el, sub = []) {
   normStages();
   const t = S().tracker;
   el.innerHTML = `<div class="row between" style="margin-bottom:12px"><p class="muted" style="margin:0">Ketuk kartu untuk checklist, catatan dan template.</p><button class="btn sm ghost" id="addT">+ Tambah manual</button></div>
   <div class="board">${STAGES.map(([st, label]) => `<div class="col"><h4>${label} <span class="pill-n">${t.filter(x => x.stage === st).length}</span></h4>
     ${t.filter(x => x.stage === st).map(x => {
       const done = x.steps.filter(s => s.done).length; const dl = daysLeft(x.deadline);
-      return `<div class="tcard" data-id="${x.id}" tabindex="0" role="button"><b>${esc(x.title)}</b><small class="muted">${esc(x.org)}</small>
+      return `<div class="tcard${x.quest ? ' is-quest' : ''}" data-id="${x.id}" tabindex="0" role="button"><b>${x.quest ? '⚔ ' : ''}${esc(x.title)}</b><small class="muted">${esc(x.org)}</small>
       <div class="rd-chips">${chipHtml(typeChip(x.type))}${x.applicant ? chipHtml(applicantChip(x.applicant)) : ''}</div>
       <div class="progress" style="margin:7px 0 4px;height:5px"><i style="width:${x.steps.length ? done / x.steps.length * 100 : 0}%"></i></div>
       <small class="muted">${done}/${x.steps.length} langkah${dl != null ? ` · ${dl < 0 ? 'tenggat lewat' : 'sisa ' + dl + ' hari'}` : ''}</small></div>`;
@@ -687,6 +687,8 @@ function tracker(el) {
     <div class="row tpl-list">${TEMPLATES.map(([k, l]) => `<button class="btn sm soft" data-tpl="${k}">${l}</button>`).join('')}</div></section>`;
   $$('.tcard', el).forEach(c => { const open = () => openTracked(c.dataset.id, () => tracker(el)); c.onclick = open; c.onkeydown = e => { if (e.key === 'Enter') open(); }; });
   $('#addT', el).onclick = () => addOppModal(() => tracker(el), true);
+  // #/radar/pelacak/<id> (dari Peta): langsung buka kartunya
+  if (sub[0] && t.some(x => x.id === sub[0])) openTracked(sub[0], () => tracker(el));
   $$('[data-tpl]', el).forEach(b => b.onclick = () => copyText(template(b.dataset.tpl, { title: '[judul peluang]', org: '' })));
 }
 
@@ -700,6 +702,7 @@ function openTracked(id, onChange) {
       <div><label class="f" for="tStage">Tahap</label><select id="tStage">${STAGES.map(([s, l]) => `<option value="${s}" ${s === x.stage ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
       <div><label class="f" for="tDl">Tenggat</label><input type="date" id="tDl" value="${esc(x.deadline || '')}"></div>
     </div>
+    <div class="quest-box" id="tQuest"></div>
     <h3 style="margin-top:16px">Checklist</h3>
     <div id="tSteps"></div>
     <div class="row" style="margin-top:10px">
@@ -721,12 +724,22 @@ function openTracked(id, onChange) {
       $('#tSteps', m).innerHTML = x.steps.map((s, i) => `<label class="check ${s.done ? 'done' : ''}"><input type="checkbox" data-i="${i}" ${s.done ? 'checked' : ''}><span>${esc(s.t)}</span></label>`).join('');
       $$('#tSteps input', m).forEach(cb => cb.onchange = () => {
         const s = x.steps[cb.dataset.i]; s.done = cb.checked; cb.parentElement.classList.toggle('done', cb.checked);
-        if (cb.checked) { addXP(3); toast('+3 XP — satu langkah lebih dekat'); }
+        if (cb.checked) { const n = x.quest ? 10 : 3; addXP(n); toast(x.quest ? `⚔ +${n} XP — quest maju selangkah` : `+${n} XP — satu langkah lebih dekat`); }
         if (x.stage === 'Saved' && cb.checked) { x.stage = 'Preparing'; $('#tStage', m).value = 'Preparing'; }
         save(); onChange();
       });
     };
     drawSteps();
+    // Quest: lamaran yang Berta pilih sendiri untuk dikejar. Muncul di Peta; langkahnya bernilai lebih banyak XP.
+    const drawQuest = () => {
+      $('#tQuest', m).innerHTML = x.quest
+        ? `<div class="row between quest-on"><span>⚔ <b>Quest aktif</b> · tampil di <a href="#/peta" data-close>Peta</a></span><button class="btn sm ghost" id="tQuestOff" type="button">Lepas dari quest</button></div>`
+        : `<button class="btn sm soft" id="tQuestOn" type="button">⚔ Jadikan quest</button> <small class="muted">muncul di Peta, tiap langkah +10 XP</small>`;
+      const on = $('#tQuestOn', m), off = $('#tQuestOff', m);
+      if (on) on.onclick = () => { x.quest = true; x.questSejak = x.questSejak || today(); addXP(15); toast('⚔ Quest dimulai! +15 XP'); onChange(); drawQuest(); };
+      if (off) off.onclick = () => { x.quest = false; save(); onChange(); drawQuest(); };
+    };
+    drawQuest();
     $('#tClaude', m).onclick = () => claudeFollowUp(x.oppId, x.id);
     $('#tPasteBtn', m).onclick = e => { const box = $('#tPaste', m); box.hidden = !box.hidden; e.currentTarget.setAttribute('aria-expanded', String(!box.hidden)); if (!box.hidden) $('#tPasteIn', m).focus(); };
     $('#tPasteGo', m).onclick = () => {
@@ -738,7 +751,13 @@ function openTracked(id, onChange) {
       $('#tPasteIn', m).value = ''; $('#tPasteMsg', m).textContent = `${add.length} langkah ditambahkan ✓`;
       toast(`${add.length} langkah dari Claude masuk checklist`);
     };
-    $('#tStage', m).onchange = e => { x.stage = e.target.value; save(); onChange(); };
+    $('#tStage', m).onchange = e => {
+      x.stage = e.target.value;
+      // bonus sekali per quest: lamaran terkirim, lalu tuntas
+      if (x.quest && x.stage === 'Applied' && !x.questKirim) { x.questKirim = today(); addXP(50); toast('⚔ Lamaran terkirim! +50 XP'); }
+      if (x.quest && x.stage === 'Outcome' && !x.questTuntas) { x.questTuntas = today(); addXP(100); toast('🏅 Quest tuntas! +100 XP'); }
+      save(); onChange();
+    };
     $('#tDl', m).onchange = e => { x.deadline = e.target.value; save(); onChange(); };
     $('#tNotes', m).oninput = e => { x.notes = e.target.value; save(); };
     $('#tDel', m).onclick = () => { if (confirm('Hapus dari Pelacak?')) { S().tracker = S().tracker.filter(t => t.id !== x.id); save(); close(); onChange(); } };
