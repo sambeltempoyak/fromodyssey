@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-21T01:15:47+00:00",
+ "updated": "2026-12-22T03:20:18+00:00",
  "count": 13,
  "sources": 2,
  "report": [
@@ -85,10 +85,26 @@
    "name": "AcademicTransfer (Belanda)",
    "count": 0,
    "ok": false,
-   "error": "404: alamat feed tidak ada (ganti atau matikan feed ini)"
+   "error": "<urlopen error [Errno 101] Network is unreachable>"
   }
  ],
  "items": [
+  {
+   "id": "ra271a53ad9a3",
+   "title": "Top 10 Scholarships in Denmark for International Students",
+   "link": "https://www.scholars4dev.com/scholarships-in-denmark-for-international-students/",
+   "org": "IT University",
+   "source": "Scholars4Dev — beasiswa untuk negara berkembang",
+   "type": "grant",
+   "summary": "©iStock.com/cofkocof Higher education in Denmark is free for students from the EU/EEA and Switzerland, but students from other countries pay tuition fees, which can be €16,000 or more a year for a Master’s at universities such as Copenhagen Business School and the IT University of Copenhagen. To attract talented students, the Danish state funds a limited number of government scholarships each year, which Danish universities award as tuition fee waivers, often with a monthly grant for living costs. scholars4dev.com lists the top scholarships in Denmark for international students below. Danish Government Scholarships » Danish Government Scholarships for Non-EU/EEA Students (Denmark) Danish universities receive a limited number of government scholarships each year for highly qualified full-degree students from outside the EU/EEA and Switzerland. Each university chooses its own recipients an",
+   "published": "2026-12-21",
+   "deadline": "2027-01-15",
+   "intl": true,
+   "location": "",
+   "first_seen": "2026-12-22",
+   "amount": "€16,000",
+   "applicant": "individu"
+  },
   {
    "id": "r0a72d20148fe",
    "title": "News from Social Anthropology/Anthropologie Sociale",
@@ -183,22 +199,6 @@
    "location": "Australia",
    "first_seen": "2026-12-08",
    "amount": "AUD 35,550",
-   "applicant": "individu"
-  },
-  {
-   "id": "reeca63b88379",
-   "title": "Top 15+ UK Scholarships for International Students",
-   "link": "https://www.scholars4dev.com/scholarships-in-uk-for-international-students/",
-   "org": "",
-   "source": "Scholars4Dev — beasiswa untuk negara berkembang",
-   "type": "grant",
-   "summary": "©iStock.com/cofkocof The UK is home to some of the world’s oldest universities, and its one-year Master’s degrees are popular with international students, but fees for international students are high. The British Government and UK universities offer a good number of fully funded scholarships and tuition fee scholarships to help with these costs. To help you, scholars4dev.com lists the top 15+ UK scholarships for international students. UK Government Scholarships » British Chevening Scholarships (UK) Chevening Scholarships are the UK government’s global scholarship programme for future leaders, usually for a one-year Master’s degree at any UK university. A full award covers tuition fees (with a cap for MBAs), a monthly living allowance, economy return travel, arrival and departure allowances and the cost of the visa application. Applications for 2027-28 closed on 6 October 2026, and the n",
-   "published": "2026-11-30",
-   "deadline": "2027-01-06",
-   "intl": true,
-   "location": "Indonesia",
-   "first_seen": "2026-11-30",
-   "amount": "£1,712",
    "applicant": "individu"
   },
   {
