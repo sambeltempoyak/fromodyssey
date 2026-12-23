@@ -36,6 +36,9 @@ Reaksi ketukan di halaman Ngobrol (makan, goda, mandi) masih ada di pustaka Pawo
 
 Selama v6 belum dipasang, aplikasi 1.17 berjalan persis seperti 1.16 di server v5.
 
+## Kenangan kosong atau hilang
+Di editor, jalankan `bangunUlangIngatan()`: obrolan tersimpan yang belum pernah dipakai dijadikan kenangan (yang rahasia dilewati). Aman diulang.
+
 ## Mengembalikan progres
 Tutup aplikasi di semua perangkat. Di editor, isi `TANGGAL` di `pulihkanProgres()` lalu Run; versi sekarang dicadangkan dulu.
 Perangkat yang masih menyimpan progres lebih baru akan menggabungkannya lagi saat dibuka.

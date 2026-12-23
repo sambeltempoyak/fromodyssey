@@ -102,4 +102,27 @@ ok('tanpa izin Sheets: ngobrol, belajar, dan progres tetap jalan; rahasia tetap 
 });
 ok('tanpa Ingatan.gs: Code.gs v6 tetap jalan seperti v5', () => { const s = buatServer({ tanpaIngatan: true }); assert.equal(s.minta('ngobrol', chat).ok, true); assert.equal(s.minta('ingatan.dialog').ok, false); });
 ok('diskusi esai di Belajar ikut tercatat', () => { const s = buatServer(); s.minta('belajar.tanggap', { q: 'Q', jawab: 'Jawabku', judul: 'Kula', turns: [] }); assert.equal(s.tab('Obrolan')[0].Tempat, 'Belajar: Kula'); assert.equal(s.tab('Obrolan')[0].Teks, 'Jawabku'); });
+const antri = (s, a) => s.ctx.ngWrite_('', 'antrian.json', J(a.map((isi, i) => ({ at: '2026-12-20T0' + i, jenis: 'tentang-berta', who: 'bersama', isi })))), isiAntre = s => JSON.parse(s.jalur(SYS + '/ngunguk-cegu/antrian.json').isi);
+const tulis = (o = {}) => ({ op: 'tulis', id: 'tentang-berta-metode', title: 'Metode', who: 'bersama', jenis: 'tentang-berta', gist: 'g', isi: 'Isi metode', ...o });
+ok('rapikan: kolom kacau (kejadian 23 Des) dibetulkan dan jadi kenangan', () => {
+  const s = buatServer(); antri(s, ['x']); s.st.balas = { patches: [tulis({ who: 'bersamajoule_or_whatever_wait', jenis: undefined, isi: undefined, gist: 'Berta minta izin komunitas dulu' })] };
+  const r = s.minta('ngobrol.rapikan', { paksa: true }); assert.equal(r.ditulis, 1, J(r)); assert.deepEqual(isiAntre(s), []);
+  assert.equal(s.tab('Kenangan')[0].Isi, 'Berta minta izin komunitas dulu'); assert.equal(s.tab('Kenangan')[0].Milik, 'Berdua'); assert.match(s.prompts.at(-1), /"enum":\["ngunguk","cegu","bersama"\]/);
+});
+ok('rapikan: jawaban rusak tidak membuang antrean; setelah 3 kali disisihkan utuh', () => {
+  const s = buatServer(); antri(s, ['PENTING']); s.st.balas = { ngawur: 1 };
+  assert.equal(s.minta('ngobrol.rapikan', { paksa: true }).gagal, true); assert.equal(isiAntre(s)[0].isi, 'PENTING'); s.minta('ngobrol.rapikan', { paksa: true });
+  assert.equal(s.minta('ngobrol.rapikan', { paksa: true }).disisihkan, 1); assert.deepEqual(isiAntre(s), []); assert.match(s.jalur(SYS + '/ngunguk-cegu/antrian-gagal.json').isi, /PENTING/);
+});
+ok('rapikan: sedikit demi sedikit, dan pesan yang masuk di tengah jalan tidak hilang', () => {
+  const s = buatServer(); antri(s, ['a', 'b', 'c', 'd', 'e', 'f']); s.st.balas = { patches: [tulis()] };
+  const asli = s.ctx.ngApplyPatches; s.ctx.ngApplyPatches = (...x) => { const q = isiAntre(s); s.ctx.ngWrite_('', 'antrian.json', J([...q, { at: 'z', isi: 'BARU' }])); s.ctx.ngApplyPatches = asli; return asli(...x); };
+  assert.equal(s.minta('ngobrol.rapikan', { paksa: true }).sisa, 2); assert.deepEqual(isiAntre(s).map(x => x.isi), ['e', 'f', 'BARU']);
+});
+ok('bangunUlangIngatan: dari obrolan biasa saja, sekali, tanpa rahasia', () => {
+  const s = buatServer(); const o = (i, b, ingat) => J({ at: '2026-12-0' + i + 'T00:00:00Z', mode: 'bersama', berta: b, balasan: [], ingat });
+  s.ctx.ngWrite_('obrolan', '2026-12-01.jsonl', [o(1, 'SATU', true), o(2, 'RHS', false), o(3, 'TIGA', true)].join('\n')); s.st.balas = { patches: [tulis(), { op: 'harian', who: 'cegu', teks: 'h' }] };
+  assert.equal(s.ctx.bangunUlangIngatan().dibaca, 2); assert.match(s.prompts.at(-1), /SATU/); assert.doesNotMatch(s.prompts.join(), /RHS/); assert.equal(s.tab('Kenangan').length, 1); assert.equal(s.jalur(SYS + '/ngunguk-cegu/buku-harian/2026-12.md'), null);
+  const n0 = s.prompts.length; assert.equal(s.ctx.bangunUlangIngatan().dibaca, 0); assert.equal(s.prompts.length, n0);
+});
 console.log(`ingatan: ${n} uji lulus`);

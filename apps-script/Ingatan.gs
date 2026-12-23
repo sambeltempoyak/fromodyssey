@@ -204,6 +204,107 @@ function igSerapRahasia_() {
   return jumlah;
 }
 
+/* ---------- merapikan antrean jadi kenangan ----------
+ * Pengganti ngTidy_ (Ngobrol.gs), yang mengosongkan antrean walau catatannya ditolak. Di sini: pilihan kolom dikunci lewat enum,
+ * kolom yang kacau dibetulkan, antrean diproses sedikit demi sedikit, dan yang gagal dicoba lagi sebelum disisihkan utuh. */
+var IG_ISI_SEKALI = 4, IG_COBA_MAX = 3, IG_JENIS = ['tentang-berta', 'kita', 'diri', 'cerita'], IG_SIAPA = ['ngunguk', 'cegu', 'bersama'];
+function igBetulkan_(patches) {
+  return (Array.isArray(patches) ? patches : []).map(function (p) {
+    if (!p || typeof p !== 'object') return p;
+    var o = {}; for (var k in p) o[k] = p[k];
+    if (IG_SIAPA.indexOf(o.who) < 0) { var w = /^\s*(ngunguk|cegu|bersama)/i.exec(String(o.who || '')); o.who = w ? w[1].toLowerCase() : o.op === 'tulis' ? 'bersama' : o.who; }
+    if (o.op === 'tulis') {
+      if (IG_JENIS.indexOf(o.jenis) < 0) {
+        var asal = (String(o.jenis || '') + ' ' + String(o.id || '')).toLowerCase();
+        o.jenis = IG_JENIS.filter(function (j) { return asal.indexOf(j) >= 0; })[0] || 'tentang-berta';
+      }
+      if (!String(o.isi || '').trim()) o.isi = o.gist;
+      if (!String(o.title || '').trim()) o.title = String(o.gist || o.isi || '').slice(0, 60);
+      if (!o.id) o.id = o.title;
+      o.isi = String(o.isi || '').slice(0, 1200);
+    }
+    return o;
+  });
+}
+function igSkemaRapi_() {
+  var s = { type: 'STRING' };
+  return { type: 'OBJECT', required: ['patches'], properties: { patches: { type: 'ARRAY', items: { type: 'OBJECT', required: ['op'], properties: {
+    op: { type: 'STRING', enum: ['tulis', 'arsip', 'ikatan', 'harian'] }, id: s, title: s, who: { type: 'STRING', enum: IG_SIAPA }, jenis: { type: 'STRING', enum: IG_JENIS },
+    tags: { type: 'ARRAY', items: s }, gist: s, isi: s, delta: { type: 'NUMBER' }, panggilan: s, teks: s } } } } };
+}
+function igSama_(a, b) { return a.at === b.at && a.isi === b.isi; }
+/** Baca antrean lagi sebelum menulis: pesan yang masuk selagi Gemini bekerja tidak boleh hilang. */
+function igSisaAntrean_(selesai, ulangi) {
+  igKunci_(function () {
+    var q = ngJSON_(ngRead_('', 'antrian.json'), []);
+    q = q.filter(function (x) { return !selesai.some(function (y) { return igSama_(x, y); }) && !ulangi.some(function (y) { return igSama_(x, y); }); });
+    ngWrite_('', 'antrian.json', JSON.stringify(q.concat(ulangi), null, 1));
+  });
+}
+function igSisihkan_(baris) {
+  igKunci_(function () { ngWrite_('', 'antrian-gagal.json', JSON.stringify(ngJSON_(ngRead_('', 'antrian-gagal.json'), []).concat(baris).slice(-200), null, 1)); });
+}
+function igRapikan_(opsi) {
+  var c = CacheService.getScriptCache();
+  var q = ngJSON_(ngRead_('', 'antrian.json'), []); if (!q.length) return { ok: true, kosong: true };
+  var g = ngJSON_(ngProps_().getProperty('NG_GUARD'), {});
+  if (!opsi.paksa && g.last && Date.now() - g.last < NG_IDLE_MS) return { ok: true, tunggu: true };
+  if (c.get('ig.rapikan')) return { ok: true, tunggu: true };
+  c.put('ig.rapikan', '1', 300);
+  try {
+    var bagian = q.slice(0, IG_ISI_SEKALI), soul = ngSoul_(), idx = ngIndex_();
+    var pick = ngPilih(idx, bagian.map(function (x) { return x.isi; }).join(' '), [], 'bersama', Date.now(), 6);
+    var notes = pick.ids.map(function (id) { return { id: id, isi: ngNoteText_(id) }; });
+    var prompt = ngTidyPrompt(soul, bagian, notes, idx) +
+      '\n\nPaling banyak 3 patch "tulis", masing-masing "isi" di bawah 500 huruf. Setiap "tulis" wajib punya id, title, who, jenis, gist, dan isi. Isi kolom dengan nilainya saja, tanpa penjelasan.';
+    var run = ngTrickle_('latar', ngEstTokens(prompt), function (m, id) { return ngGenerate_(m, id, prompt, [{ role: 'user', parts: [{ text: 'Rapikan antrian ingatan ini.' }] }], igSkemaRapi_()); });
+    if (!run.ok) return { ok: false, sibuk: true };
+    var obj = ngLooseJSON(run.res.text), kini = ngNowIso_(), terbaca = !!(obj && Array.isArray(obj.patches));
+    var patches = igBetulkan_(terbaca ? obj.patches : []).filter(function (p) { return !(opsi.tanpaHarian && p && p.op === 'harian'); });
+    var hasil = ngApplyPatches(idx, patches, kini), ditulis = Object.keys(hasil.writes);
+    var kurang = hasil.rejected.filter(function (r) { return r.why === 'kolom kurang' || r.why === 'bukan objek'; }).length;
+    if (!terbaca || (kurang && !ditulis.length)) {            // jawaban rusak: antrean dikembalikan, bukan dibuang
+      var ulang = [], menyerah = [];
+      bagian.forEach(function (x) { var y = {}; for (var k in x) y[k] = x[k]; y.coba = (x.coba || 0) + 1; (y.coba >= IG_COBA_MAX ? menyerah : ulang).push(y); });
+      if (menyerah.length) igSisihkan_(menyerah.map(function (x) { return { at: kini, why: 'gagal ' + IG_COBA_MAX + ' kali', antrian: x }; }));
+      igSisaAntrean_(bagian, ulang);
+      return { ok: false, gagal: true, dicobaLagi: ulang.length, disisihkan: menyerah.length, model: run.model.nama };
+    }
+    ditulis.forEach(function (id) { ngWrite_('catatan', id + '.md', hasil.writes[id]); });
+    hasil.archive.forEach(function (id) { var f = ngFile_('catatan', id + '.md'); if (f) f.moveTo(ngDir_('catatan/arsip')); });
+    hasil.harian.forEach(function (h) { ngAppend_('buku-harian', ngToday_().slice(0, 7) + '.md', '- ' + ngToday_().slice(5) + ' · ' + igNama_(h.who) + ' · ' + h.teks); });
+    ngSaveIndex_(hasil.index);
+    if (hasil.rejected.length) igSisihkan_(hasil.rejected.map(function (r) { return { at: kini, why: r.why, patch: r.patch }; }));
+    igSisaAntrean_(bagian, []);
+    igAman_(igKenangan_);
+    return { ok: true, ditulis: ditulis.length, diarsip: hasil.archive.length, ditolak: hasil.rejected.length, sisa: Math.max(0, q.length - bagian.length), model: run.model.nama };
+  } finally { c.remove('ig.rapikan'); }
+}
+/** Dari editor: kenangan dibuat dari obrolan yang tersimpan (tanpa yang rahasia). Obrolan yang sudah pernah dipakai dilewati. */
+function bangunUlangIngatan() {
+  var p = igProps_(), dari = p.getProperty('IG_BANGUN') || '', akhir = dari, baru = [];
+  var folder = folderAt_([SYS_NAME, 'ngunguk-cegu', 'obrolan'], false), it = folder ? folder.getFiles() : null;
+  while (it && it.hasNext()) {
+    var f = it.next(); if (!/\.jsonl$/.test(f.getName())) continue;
+    f.getBlob().getDataAsString('UTF-8').split('\n').forEach(function (l) {
+      var o = null; try { o = JSON.parse(l); } catch (e) { return; }
+      if (!o || !o.at || o.at <= dari || o.ingat === false || !String(o.berta || '').trim()) return;
+      if (o.at > akhir) akhir = o.at;
+      baru.push({ at: o.at, jenis: 'tentang-berta', who: o.mode || 'bersama', isi: 'Berta bilang: ' + String(o.berta).slice(0, 800) });
+    });
+  }
+  baru.sort(function (a, b) { return a.at < b.at ? -1 : 1; });
+  if (baru.length) {
+    igKunci_(function () { ngWrite_('', 'antrian.json', JSON.stringify(ngJSON_(ngRead_('', 'antrian.json'), []).concat(baru), null, 1)); });
+    p.setProperty('IG_BANGUN', akhir);
+  }
+  igJiwa_();
+  var r = null, putaran = 0, mulai = Date.now();
+  do { r = igRapikan_({ paksa: true, tanpaHarian: true }); putaran++; Logger.log(JSON.stringify(r)); } while (!r.kosong && !r.sibuk && !r.tunggu && putaran < 12 && Date.now() - mulai < 240000);
+  Logger.log('Obrolan dibaca: ' + baru.length + '. Kenangan sekarang: ' + ngIndex_().notes.filter(function (n) { return !n.archived && !n.forgotten; }).length);
+  return { dibaca: baru.length, akhir: r };
+}
+
 /* ---------- kenangan (cermin dari INDEX.json + catatan/) ---------- */
 function igKenangan_() {
   var baris = ngIndex_().notes.filter(function (n) { return !n.forgotten && !n.archived; }).map(function (n) {
@@ -266,9 +367,7 @@ function igRoute_(action, req, who) {
   if (action === 'ngobrol' || action === 'ngobrol.catat') return igNgobrol_(action, req, who);
   if (action === 'ngobrol.rapikan') {
     igJiwa_(); igAman_(igSerapRahasia_);
-    var t = ngobrolRoute_(action, req, who);
-    if (t && t.ok && !t.kosong && !t.tunggu) igAman_(igKenangan_);
-    return t;
+    return igRapikan_({ paksa: !!req.paksa });
   }
   if (action === 'memori.lupakan' || action === 'memori.sematkan') { var m = ngobrolRoute_(action, req, who); if (m && m.ok) igAman_(igKenangan_); return m; }
   return null;
