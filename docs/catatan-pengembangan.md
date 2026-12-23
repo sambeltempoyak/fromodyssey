@@ -5,6 +5,13 @@ Aplikasi untuk Berta: radar PhD berdana & hibah riset, jalur belajar antropologi
 Saudara dari Cornelieur (arsitektur sama: situs statis + robot harian + Apps Script + scout mingguan). Panduan rawat: README.md. Kontrak desain: docs/SPEC.md.
 
 
+## 1.21 · 24 Des 2026 — Claude Ejak: Peta dengan perjalanan Berta yang sebenarnya
+- **Tiga tampilan** (`js/peta.js`, `css/peta.css`): **Jalur** (waktu; kartu bisa dibuka, jalurnya ikut memanjang), **Lapangan** (peta Nusantara berisi lukisan Ejak; titik berdekatan bergabung, ketuk untuk mendekat), **Bekal** (tulisan, hibah, konferensi; bisa disalin untuk lamaran).
+- **Rincian TIDAK di repo:** `99 Sistem/peta-profil.json` di Drive, dari LinkedIn dan CV Berta, dibaca setelah login dan dicadangkan di kunci baru `fromodyssey.petaprofil`. Skema dan penyaringnya di `js/peta-data.js`. Tanpa berkas itu, tampil empat pos dan tiga lapangan dari profil publik. Memperbarui: ubah berkasnya di Drive; aplikasi mengambilnya paling cepat 5 menit sekali.
+- **Suntingan Berta tetap menang.** `S().peta` tidak berubah bentuk dan tidak ditulis sebelum ia menyunting. Id `awal-*` dipertahankan. Di penyunting ada tombol untuk menambah pos profil yang belum dipasang.
+- `js/nusantara.js`: bentuk pulau dari Natural Earth 1:10m (domain publik), disederhanakan.
+- Diuji: `node tests/peta.test.mjs`, peramban tanpa kepala 390 px dan 1280 px, terang dan malam, dengan Drive tiruan. Belum dicoba di HP sungguhan.
+
 ## 1.20 · 24 Des 2026 — Claude Ejak: pindah halaman diantar Ngunguk & Cegu
 - **Pindah halaman** (`js/pindah.js`, `css/pindah.css`): halaman baru langsung jadi di bawahnya; yang bergerak hanya salinan mati halaman lama, dibawa pergi oleh boneka. Lima cara: Cegu mendorong, Ngunguk berayun di sulur, berdua (Ngunguk di kepala Cegu), dan untuk masuk ke pelajaran / rincian / makalah: Ngunguk menungganginya turun, Cegu terbang mengangkatnya. Maju di menu = ke kiri, mundur = ke kanan. Mengetuk halaman lama menyelesaikannya seketika. Pindah cepat beruntun atau boneka disembunyikan = geser singkat; kurangi gerak = tanpa animasi.
 - **Taruh di menu:** seret boneka ke salah satu menu lalu lepaskan, dan ia mengantar ke sana. Melintas cepat tetap dihitung melempar. Berlaku juga untuk keduanya di Rimba.
