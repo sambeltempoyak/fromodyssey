@@ -35,7 +35,7 @@ Contoh lengkap yang sah: [contoh-tema.json](contoh-tema.json). Validatornya: `js
 | `id` | huruf kecil, angka, tanda minus; diawali `t-`. **Jangan diganti setelah dipasang.** |
 | `lessons[].id` | id tema + `-l1`, `-l2`, … Kemajuan Berta tersimpan per id ini: **jangan diganti**. |
 | `rev` | revisi tema. Naikkan satu angka setiap kali memperbaiki tema yang sudah ada. |
-| `mcq.a` | indeks jawaban benar, mulai dari 0. 2–6 pilihan. |
+| `mcq.a` | indeks jawaban benar, mulai dari 0. 2–6 pilihan. Panjangnya mirip, pengecoh masuk akal, jawaban benar tidak selalu yang terpanjang. Urutannya diacak di layar: di `why` sebut isinya, bukan "opsi ketiga". |
 | `order.items` | tulis dalam urutan BENAR; aplikasi yang mengacak. 2–8 butir berbeda. |
 | `fill.answers` | jawaban pendek; beri variasi ejaan. Tidak peka huruf besar dan aksen. |
 | `read.url`, `source` | opsional; hanya tautan https yang pasti. |

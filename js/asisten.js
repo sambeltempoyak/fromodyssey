@@ -37,7 +37,8 @@ export function asistenRoute(page) { if (A) A.route(page); }
 
 class Asisten {
   constructor(who, { again, tucked }) {
-    this.who = who; this.showId = 0; this.tapN = 0; this.saidPage = new Set(); this.queue = Promise.resolve(); this.lastInput = performance.now(); this.open = false;
+    this.who = who; this.showId = 0; this.tapN = 0; this.queue = Promise.resolve(); this.lastInput = performance.now(); this.open = false;
+    this.offered = false;   // v1.16: paling banyak satu gelembung tanpa diminta tiap kali aplikasi dibuka
     const el = this.el = document.createElement('div');
     el.className = 'asisten small'; el.setAttribute('role', 'complementary'); el.setAttribute('aria-label', 'Asisten');
     el.innerHTML = `
@@ -69,6 +70,9 @@ class Asisten {
       if (b.dataset.href) { this.close(); location.hash = b.dataset.href; } else this.speak(b.dataset.act);
     });
     const wake = () => { this.lastInput = performance.now(); if (this.rig && this.rig.state === 'sleep') this.rig.setState('idle'); };
+    // gelembung yang tidak diminta mengalah begitu Berta mengetuk tempat lain atau menggulir
+    const yieldTo = e => { if (this.open && this.unasked && !this.el.contains(e.target)) this.close(); };
+    for (const ev of ['pointerdown', 'wheel', 'touchmove']) window.addEventListener(ev, yieldTo, { passive: true });
     window.addEventListener('pointerdown', wake, { passive: true }); window.addEventListener('keydown', wake);
     window.addEventListener('pointermove', e => { wake(); this.lookAt(e); }, { passive: true });
     document.addEventListener('visibilitychange', () => { if (!document.hidden) this.kick(); });
@@ -117,12 +121,17 @@ class Asisten {
     return c;
   }
 
-  speak(kind, extra = {}) {
+  /* sapaan dan kiat halaman: hanya yang pertama tiap kali aplikasi dibuka, dan tidak pernah menyela pelajaran */
+  offer(kind, extra = {}) {
+    if (this.offered || this.open || this.el.classList.contains('coach') || this.el.classList.contains('away')) return;
+    this.offered = true; this.speak(kind, extra, true);
+  }
+  speak(kind, extra = {}, unasked = false) {
     this.queue = this.queue.then(async () => {
-      if (this.tucked) return;
+      if (this.tucked || (unasked && this.el.classList.contains('coach'))) return;
       const ctx = { ...(await this.ctx()), ...extra };
       const line = say(this.who, kind, ctx);
-      if (line) await this.show(line);
+      if (line) await this.show({ ...line, unasked });
     }).catch(e => console.warn('asisten', e));
     return this.queue;
   }
@@ -183,7 +192,7 @@ class Asisten {
   }
   async show(line) {
     const id = ++this.showId, b = this.$('.as-bubble'), tx = this.$('.as-text'), as = this.$('.as-aside'), acts = this.$('.as-acts');
-    this.open = true; b.hidden = false; this.el.classList.remove('small'); this.el.classList.add('big'); this.kick();
+    this.open = true; this.unasked = !!line.unasked; b.hidden = false; this.el.classList.remove('small'); this.el.classList.add('big'); this.kick();
     acts.innerHTML = ''; as.hidden = true; as.textContent = '';
     const r = this.rig;
     if (line.fidget) r.fidget(line.fidget);
@@ -195,7 +204,7 @@ class Asisten {
       await new Promise(res => setTimeout(res, 350)); if (id !== this.showId) return;
       as.hidden = false; r.fidget('whisper'); r.say(line.aside, { speaker: 'top' }); await this.type(as, line.aside); if (id !== this.showId) return;
     }
-    if (line.coach) { clearTimeout(this.closeT); this.closeT = setTimeout(() => { if (id === this.showId) this.close(); }, line.ms || 3600); return; }
+    if (line.coach || this.el.classList.contains('coach')) { clearTimeout(this.closeT); this.closeT = setTimeout(() => { if (id === this.showId) this.close(); }, line.ms || 6000); return; }
     const list = [...(line.actions || []), { label: 'Apa lagi?', act: 'tap' }];
     acts.innerHTML = list.map(a => a.href ? `<button type="button" class="as-act" data-href="${esc(a.href)}">${esc(a.label)}</button>` : `<button type="button" class="as-act soft" data-act="${esc(a.act)}">${esc(a.label)}</button>`).join('');
     this.armAutoClose();
@@ -209,7 +218,7 @@ class Asisten {
       step();
     });
   }
-  armAutoClose() { clearTimeout(this.closeT); this.closeT = setTimeout(() => { if (this.el.matches(':hover') || this.el.contains(document.activeElement)) return this.armAutoClose(); this.close(); }, 60000); }
+  armAutoClose() { clearTimeout(this.closeT); this.closeT = setTimeout(() => { if (this.el.matches(':hover') || this.el.contains(document.activeElement)) return this.armAutoClose(); this.close(); }, this.unasked ? 15000 : 60000); }
   close() {
     clearTimeout(this.closeT); this.showId++; if (this.typeDone) this.typeDone(); this.open = false;
     this.$('.as-bubble').hidden = true;
@@ -217,7 +226,9 @@ class Asisten {
   }
 
   /* ---------- the painting stage: on the home page they come out of the painting, silently ---------- */
-  greetSoon() { if (this.greeted || this.tucked) return; this.greeted = true; setTimeout(() => this.speak('greet', { again: this.again }), this.stage ? 1400 : 900); }
+  greetSoon() { if (this.greeted || this.tucked) return; this.greeted = true;
+    if (this.again) return;   // baru saja dibuka (< 3 jam): tidak menyapa lagi, tempatnya untuk satu kiat halaman
+    setTimeout(() => this.offer('greet'), this.stage ? 1400 : 900); }
   stageFor(el) {
     if (this.stage) this.io.unobserve(this.stage);
     this.stage = el || null; this.stageVisible = !!el;
@@ -281,9 +292,8 @@ class Asisten {
     }   // di pelajaran: tidak menyapa, tidak ada kiat halaman; hanya reaksi
     if (page !== 'home') this.greetSoon();
     if (this.open) this.close();
-    if (PAGE_LINES.includes(page) && !this.saidPage.has(page) && this.greeted) {
-      this.saidPage.add(page);
-      clearTimeout(this.pageT); this.pageT = setTimeout(() => { if (location.hash.includes(page) && !this.open) this.speak('page', { page }); }, 1600);
+    if (PAGE_LINES.includes(page) && !this.offered && this.again) {
+      clearTimeout(this.pageT); this.pageT = setTimeout(() => { if (location.hash.includes(page)) this.offer('page', { page }); }, 1600);
     }
   }
   lookAt(e) {

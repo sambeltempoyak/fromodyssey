@@ -31,7 +31,7 @@ const bullets = (a, n = 99) => (a || []).filter(Boolean).slice(0, n).map(x => '-
  *   profile: ['…'], goals: ['…'], keywords: ['…'],
  *   tracker: [{title, org, type, applicant, stage, deadline, daysLeft, link, steps:[{t,done}], notes, added, claudeAt}],
  *   saved: [{title, org, deadline}], rejected: [{title, reason, note, at}],
- *   learning: {done, total, streak, xp, review, next, units:[{title, done, total, claude}], recent:[{title, unit, at, best}], themes:[{title, source, done, total, made}]},
+ *   learning: {done, total, aktif (hari aktif dalam 7 hari terakhir), xp, review, next, units:[{title, done, total, claude}], recent:[{title, unit, at, best}], themes:[{title, source, done, total, made}]},
  *   papers: [{title, authors, year, status}], reflections: [{q, text, lesson, at, diskusi?: [{who, text}], claudeAt?}],
  *   files: [{title, cat, path}], projects: ['…'], kanvas: [{title, type, url, updated}],
  *   ngobrol: {notes: [{title, who, gist, updated, pinned}], harian: ['…']},
@@ -86,7 +86,7 @@ export function journeyMarkdown(d) {
 
   if (sw.belajar && d.learning) {
     const g = d.learning;
-    L.push('## Belajar', `- Jalur bawaan: ${g.done}/${g.total} pelajaran selesai · runtutan ${g.streak || 0} hari · ${g.xp || 0} XP${g.review ? ` · ${g.review} soal menunggu diulang` : ''}`);
+    L.push('## Belajar', `- Jalur bawaan: ${g.done}/${g.total} pelajaran selesai · aktif ${g.aktif || 0} dari 7 hari terakhir · ${g.xp || 0} XP${g.review ? ` · ${g.review} soal menunggu diulang` : ''}`);
     if (g.next) L.push(`- Pelajaran berikutnya: ${g.next}`);
     if ((g.units || []).length) L.push(`- Per unit: ${g.units.map(u => `${u.title} ${u.done}/${u.total}`).join(' · ')}`);
     if ((g.themes || []).length) L.push('- Tema dari Claude:', ...g.themes.map(m => `  - ${m.title} ${m.done}/${m.total}${m.source ? ' (untuk: ' + m.source + ')' : ''}${m.made ? ' · dibuat ' + m.made : ''}`));

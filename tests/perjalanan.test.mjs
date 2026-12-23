@@ -9,7 +9,7 @@ const data = {
   profile: ['Berta: antropolog.'], goals: ['PhD berdana penuh.'], keywords: ['pluriverse', 'bunyi'],
   tracker: [{ title: 'PhD Leiden', org: 'Leiden', type: 'PhD', applicant: 'Pribadi', stage: 'Menyiapkan', deadline: '2027-02-01', daysLeft: 52, link: 'https://x.org', steps: [{ t: 'Kirim email ke Dr X', done: true }, { t: 'Minta rekomendasi', done: false }], notes: 'Dr X membalas!', added: '2026-12-01', claudeAt: '2026-12-11' }],
   saved: [{ title: 'Hibah Y', org: 'Y' }], rejected: [{ title: 'Postdoc Z', reason: 'butuh gelar doktor', note: '', at: '2026-12-02T10:00:00Z' }],
-  learning: { done: 5, total: 44, streak: 3, xp: 120, review: 2, next: 'Konsep kebudayaan', units: [{ title: 'Akar', done: 4, total: 4 }], recent: [{ title: 'Etnografi', unit: 'Akar', at: '2026-12-10', best: 80 }], themes: [{ title: 'Etnografi bunyi', done: 1, total: 4, source: 'PhD Leiden', made: '2026-12-11' }] },
+  learning: { done: 5, total: 44, aktif: 3, xp: 120, review: 2, next: 'Konsep kebudayaan', units: [{ title: 'Akar', done: 4, total: 4 }], recent: [{ title: 'Etnografi', unit: 'Akar', at: '2026-12-10', best: 80 }], themes: [{ title: 'Etnografi bunyi', done: 1, total: 4, source: 'PhD Leiden', made: '2026-12-11' }] },
   papers: [{ title: 'Sensory Ethnography', authors: 'Pink', year: 2009, status: 'to-read' }],
   reflections: [{ q: 'Apa yang goyah?', text: 'Waktu menimba air…', lesson: 'Akar', at: '2026-12-09' }],
   files: [{ title: 'CV Berta', cat: 'CV & Surat', path: '02 Dokumen Pribadi/CV & Surat/CV.pdf' }], projects: ['Sumba'],

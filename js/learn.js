@@ -5,7 +5,7 @@ import { temaToJson, countSteps } from './tema-format.js';
 import { randomJoke } from './jokes.js';
 import { connected as driveConnected, autoSyncOn } from './drive.js';
 import { mountTanggap, keepAnswer } from './tanggap.js';
-import { gameStrip } from './peta.js';
+import { gameStrip, hariAktif } from './peta.js';
 
 const GRADED = new Set(['mcq', 'fill', 'order']);
 // Ngunguk/Cegu menemani pelajaran (js/asisten.js mendengarkan): mulai, benar, beruntun, meleset, refleksi, selesai.
@@ -67,7 +67,6 @@ export function renderLearn(el) {
   const rc = reviewCount();
   const refl = reflections();
   const themes = claudeThemes();
-  const streak = s.streak?.last && (new Date(today()) - new Date(s.streak.last)) / 864e5 <= 1 ? s.streak.count : 0;
   el.innerHTML = `
   ${gameStrip()}
   <div class="eyebrow">Belajar</div><h1>Jalur setapak antropologi</h1>
@@ -75,7 +74,7 @@ export function renderLearn(el) {
   <div class="grid g3 learn-stats">
     <div class="card"><div class="eyebrow">Perjalananmu</div><b class="big-num">${done}/${total}</b> pelajaran
       <div class="progress" style="margin-top:8px"><i style="width:${total ? done / total * 100 : 0}%"></i></div>
-      <small class="muted">✦ ${s.xp} XP · 🔥 ${streak} hari berturut-turut</small></div>
+      <small class="muted">✦ ${s.xp} XP · 🌱 ${hariAktif()}/7 hari aktif</small></div>
     ${rc ? `<a class="card dew" href="#/lesson/review" style="text-decoration:none;color:inherit"><div class="eyebrow">Ulang sebentar</div><b class="head">${rc} pertanyaan untuk diulang →</b><br><small class="muted">Yang meleset kembali lagi sampai nempel.</small></a>`
       : `<div class="card dew"><div class="eyebrow">Ulang sebentar</div><b class="head">Belum ada yang perlu diulang</b><br><small class="muted">Pertanyaan yang meleset akan terkumpul di sini.</small></div>`}
     <a class="card water" href="#notebook" style="text-decoration:none;color:inherit"><div class="eyebrow">Buku catatan refleksi</div><b class="head">${refl.length} catatan</b><br><small class="muted">Jawaban refleksimu, siap diunduh jadi Markdown.</small></a>
@@ -307,6 +306,7 @@ export async function renderLesson(el, id) {
     <div class="lesson-title muted">${esc(lesson.title)}${saved ? ` <span class="resume-note">· lanjut dari langkah ${saved.pos + 1} <button class="linkish" id="restartBtn" type="button">mulai dari awal</button></span>` : ''}</div>
     <div id="stepBox"></div>
     <div class="lesson-foot"><button class="btn ghost" id="skipBtn" type="button">Lewati</button><button class="btn big" id="mainBtn" type="button">Lanjut</button></div>
+    <div class="lesson-bar" aria-hidden="true"></div>
   </div>`;
   const box = $('#stepBox', el), main = $('#mainBtn', el), skip = $('#skipBtn', el);
   coach('l_start', { title: lesson.title });

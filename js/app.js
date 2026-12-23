@@ -1,4 +1,4 @@
-import { S, save, esc, $, $$, toast, streakAlive, today, download, replaceState, resetState, fmtDate, daysLeft, DEFAULT_KEYWORDS } from './util.js';
+import { S, save, esc, $, $$, toast, today, download, replaceState, resetState, fmtDate, daysLeft, DEFAULT_KEYWORDS } from './util.js';
 import { renderRadar, topOpportunities, nextTrackerSteps } from './radar.js';
 import { renderLearn, renderLesson, nextLesson, reviewCount } from './learn.js';
 import { renderRead, paperOfDay } from './read.js';
@@ -11,7 +11,7 @@ import { VERDICT } from './analyze.js';
 import { mountScene } from './scene.js';
 import { renderAkunCard, connectLink } from './akun.js';
 import { CFG } from './config.js';
-import { renderPeta } from './peta.js';
+import { renderPeta, hariAktif } from './peta.js';
 
 /* ---- tema: ikut HP / terang / malam ---- */
 const THEME_KEY = 'fromodyssey.theme';
@@ -78,6 +78,7 @@ function route() {
     app.innerHTML = `<div class="card"><h2>Waduh, ada yang tersandung</h2><p class="muted">${esc(e.message)}</p><a class="btn" href="#/home">Kembali ke Rimba</a></div>`;
   }
   sideStats();
+  document.body.classList.toggle('in-lesson', page === 'lesson');   // HP: tabbar disembunyikan, tombol pelajaran menempel di bawah (css/learn.css)
   if (asisten) asisten.asistenRoute(page);
   app.focus({ preventScroll: true });
 }
@@ -97,7 +98,7 @@ window.addEventListener('fromodyssey:synced', () => {
 function sideStats() {
   const s = S();
   const el = document.getElementById('sideStats');
-  if (el) el.innerHTML = `<div>🔥 <b>${streakAlive()}</b> hari berturut-turut</div><div>✦ <b>${s.xp}</b> XP</div><div style="margin-top:8px;opacity:.85">Datamu tersimpan di browser ini${drive.connected && drive.connected() ? ' dan disinkronkan ke Drive' : '. Cadangkan di menu Aku'}.</div>`;
+  if (el) el.innerHTML = `<div>🌱 <b>${hariAktif()}/7</b> hari aktif minggu ini</div><div>✦ <b>${s.xp}</b> XP</div><div style="margin-top:8px;opacity:.85">Datamu tersimpan di browser ini${drive.connected && drive.connected() ? ' dan disinkronkan ke Drive' : '. Cadangkan di menu Aku'}.</div>`;
 }
 
 function greeting() {
@@ -137,7 +138,7 @@ function renderHome(el) {
     </div>
   </div>
   <div class="statline" style="margin-bottom:18px">
-    <div class="stat"><b>🔥 ${streakAlive()}</b><small>hari berturut-turut</small></div>
+    <div class="stat"><b>🌱 ${hariAktif()}/7</b><small>hari aktif minggu ini</small></div>
     <div class="stat"><b>${s.xp}</b><small>total XP</small></div>
     <div class="stat"><b>${done}</b><small>pelajaran selesai</small></div>
     <div class="stat"><b>${s.tracker.length}</b><small>lamaran dipantau</small></div>
@@ -177,7 +178,7 @@ function renderHome(el) {
     opps: [], newCount: 0,
     joke: () => randomJoke(),
     lesson: nl ? { title: nl.lesson.title, href: `#/lesson/${encodeURIComponent(nl.lesson.id)}` } : null,
-    reviewCount: rc, streak: streakAlive(), deadlines, paper: null,
+    reviewCount: rc, deadlines, paper: null,
     onEnergy: v => setEnergy(v === 'low' ? 'low' : 'normal'),
     onSound: on => { S().sound = !!on; save(); },
     sound: !!s.sound,

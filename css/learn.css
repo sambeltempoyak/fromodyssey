@@ -132,3 +132,18 @@ a.node-in:hover{border-color:var(--primary)}
 .resume-note{white-space:nowrap}
 .linkish{background:none;border:0;padding:0;color:var(--link);text-decoration:underline;font:inherit;cursor:pointer;min-height:auto}
 .resume-card{display:block;margin:14px 0 4px;text-decoration:none;color:inherit;background:var(--water)}
+
+/* v1.16 HP: di pelajaran tabbar hilang, Lewati/Periksa/Lanjut menempel di bawah, si boneka berdiri di antaranya.
+   Lapisan: .lesson-bar (27) < .asisten (28) < .lesson-foot (29), jadi boneka tidak pernah menutupi tombol. */
+.lesson-bar{display:none}
+.lesson-foot{position:relative;z-index:29}
+@media (max-width:820px){
+  body.in-lesson .tabbar{display:none}
+  .lesson-foot{position:fixed;left:0;right:0;bottom:0;z-index:29;margin:0;pointer-events:none;
+    padding:12px max(14px,env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
+  .lesson-foot .btn{pointer-events:auto}
+  .lesson-foot .btn.ghost{background:var(--card)}
+  .lesson-bar{display:block;position:fixed;left:0;right:0;bottom:0;z-index:27;height:calc(74px + env(safe-area-inset-bottom));background:var(--card);border-top:1px solid var(--line)}
+  body.in-lesson main{padding-bottom:calc(200px + env(safe-area-inset-bottom))}
+  .lesson .feedback{scroll-margin-bottom:calc(190px + env(safe-area-inset-bottom))}
+}

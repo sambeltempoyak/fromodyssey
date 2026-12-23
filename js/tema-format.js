@@ -240,6 +240,7 @@ Aturan:
 - "a" = nomor urut jawaban benar, mulai dari 0. "order": tulis "items" dalam urutan yang BENAR (aplikasi yang mengacak). "fill": jawaban pendek, beri beberapa variasi ejaan.
 - HTML hanya boleh di "body", "q", "options", dan "why": p, ul, ol, li, b, i, em, strong, blockquote, br, dan a dengan tautan https. Kolom lain teks biasa. Tanpa komentar di dalam JSON.
 - Bahasa Indonesia santai ("kamu"); istilah akademik boleh dalam bahasa Inggris. Pakai contoh dari lapangan Berta (Orang Rimba, Sumba, Semarang) kalau pas.
+- Pilihan mcq: panjang dan gaya keempatnya mirip, pengecohnya masuk akal, dan jawaban benar tidak selalu yang terpanjang. Urutan pilihan diacak di layar, jadi di "why" sebut isinya, bukan "opsi ketiga".
 - Jangan mengarang kutipan, tahun, atau judul. Bacaan hanya yang kamu yakin ada; kalau ragu, katakan di "why" dan jangan beri "url".
 - Memperbaiki tema yang sudah ada: id tema dan id pelajaran JANGAN diganti (kemajuan Berta tersimpan per id); naikkan "rev".`;
 

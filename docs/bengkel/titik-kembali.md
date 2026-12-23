@@ -7,3 +7,4 @@ push, lalu isi kolom "Dikembalikan?".
 |---|---|---|---|---|---|
 | 2026-12-17 | `titik-kembali/2026-12-17-sebelum-bengkel` | 1.14 | Bengkel Berta dibuka (hanya dokumen, aplikasi tidak berubah) | — (disiapkan Claude Ejak) | belum |
 | 2026-12-20 | `titik-kembali/2026-12-20-sebelum-lapisan-game` | 1.14 | Belajar jadi pintu depan, menu diurutkan ulang, halaman Peta baru, quest di Pelacak | "bikin aplikasinya jadi bentuk game kayak duolingo … belajar paling depan … quest … visual map perjalanan akademis dan karir, finalnya PhD" | belum |
+| 2026-12-23 | `titik-kembali/2026-12-23-sebelum-perbaikan-belajar` | 1.15 | Tombol pelajaran di HP, pilihan jawaban 78 soal, runtutan harian diganti hari aktif, asisten pojok lebih tenang | — (perbaikan oleh Claude Ejak) | belum |

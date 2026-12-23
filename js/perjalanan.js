@@ -5,6 +5,7 @@ import * as drive from './drive.js';
 import { oppById, flagReasonLabel } from './radar.js';
 import { allLessons, claudeThemes } from './tema.js';
 import { nextLesson, reviewCount } from './learn.js';
+import { hariAktif } from './peta.js';
 import { APPLICANT, TYPE_LABEL } from './analyze.js';
 import { CATS } from './classify.js';
 import { journeyMarkdown, summaryLines, parseNote, noteFileName, noteMarkdown, bookHash, BOOK_NAME, BOOK_DIR, NOTES_DIR, DEFAULT_SWITCHES, NOTE_SPEC } from './perjalanan-format.js';
@@ -56,7 +57,7 @@ export function collectSync() {
       deadline: x.deadline || '', daysLeft: daysLeft(x.deadline), link: x.link, steps: x.steps || [], notes: x.notes, added: x.added, claudeAt: x.claudeAt || '',
     })),
     learning: {
-      done: core.filter(l => done(l.id)).length, total: core.length, streak: s.streak?.count || 0, xp: s.xp || 0, review: reviewCount(),
+      done: core.filter(l => done(l.id)).length, total: core.length, aktif: hariAktif(), xp: s.xp || 0, review: reviewCount(),
       next: nl ? `${nl.lesson.title} (${nl.unit.title})` : '',
       units: [...unitsSeen.values()].filter(u => u.done > 0 && u.done < u.total),
       recent: lessons.filter(l => done(l.id)).map(l => ({ title: l.title, unit: l.unit.title, at: s.lessons[l.id].at, best: s.lessons[l.id].best })).sort((a, b) => String(b.at).localeCompare(String(a.at))).slice(0, 6),

@@ -122,6 +122,7 @@ export function jejak(kind, text) {
   if (state.jejak.length > 80) state.jejak.length = 80;
 }
 
+// `streak` tetap dicatat (kunci lama, ikut sinkron), tetapi sejak 1.16 tidak ditampilkan: yang tampil hariAktif() di peta.js
 export function addXP(n) {
   state.xp += n;
   const d = today();
@@ -133,11 +134,6 @@ export function addXP(n) {
     state.streak.last = d;
   }
   save();
-}
-export function streakAlive() {
-  const last = state.streak.last; if (!last) return 0;
-  const gap = daysBetween(last, today());
-  return gap <= 1 ? state.streak.count : 0;
 }
 
 export function modal(html, onMount) {
