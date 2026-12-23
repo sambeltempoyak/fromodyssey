@@ -5,6 +5,11 @@ Aplikasi untuk Berta: radar PhD berdana & hibah riset, jalur belajar antropologi
 Saudara dari Cornelieur (arsitektur sama: situs statis + robot harian + Apps Script + scout mingguan). Panduan rawat: README.md. Kontrak desain: docs/SPEC.md.
 
 
+## 1.22 · 24 Des 2026 — Claude Ejak: menyeret Ngunguk & Cegu di HP
+- **Bug sejak 1.18:** di layar sentuh setiap seretan langsung batal. Jari mula-mula "milik" kanvas di dalam boneka; saat `js/badan.js` mengambilnya, peristiwa `lostpointercapture` milik kanvas menggelembung dan terbaca sebagai batal. Tetikus tidak mengalaminya, jadi lolos dari uji. Sekarang hanya yang datang dari pegangannya sendiri yang dihitung.
+- Menahan boneka atau buah di HP tidak lagi membuka menu ✦ Claude (`js/asisten.js`); klik kanan di laptop tetap.
+- Diuji dengan sentuhan sungguhan (CDP, `tests/sentuh.cjs`): seret, tahan lalu seret, lempar, ketuk, menggulir.
+
 ## 1.21 · 24 Des 2026 — Claude Ejak: Peta dengan perjalanan Berta yang sebenarnya
 - **Tiga tampilan** (`js/peta.js`, `css/peta.css`): **Jalur** (waktu; kartu bisa dibuka, jalurnya ikut memanjang), **Lapangan** (peta Nusantara berisi lukisan Ejak; titik berdekatan bergabung, ketuk untuk mendekat), **Bekal** (tulisan, hibah, konferensi; bisa disalin untuk lamaran).
 - **Rincian TIDAK di repo:** `99 Sistem/peta-profil.json` di Drive, dari LinkedIn dan CV Berta, dibaca setelah login dan dicadangkan di kunci baru `fromodyssey.petaprofil`. Skema dan penyaringnya di `js/peta-data.js`. Tanpa berkas itu, tampil empat pos dan tiga lapangan dari profil publik. Memperbarui: ubah berkasnya di Drive; aplikasi mengambilnya paling cepat 5 menit sekali.

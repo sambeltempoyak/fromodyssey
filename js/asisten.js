@@ -97,6 +97,10 @@ class Asisten {
     const yieldTo = e => { if (this.open && this.unasked && !this.el.contains(e.target)) this.close(); };
     for (const ev of ['pointerdown', 'wheel', 'touchmove']) window.addEventListener(ev, yieldTo, { passive: true });
     window.addEventListener('pointerdown', wake, { passive: true }); window.addEventListener('keydown', wake);
+    // HP: menahan boneka atau buah berarti memegangnya, bukan membuka menu ✦ Claude (di laptop klik kanan tetap bisa)
+    const mainan = e => e.target.closest && e.target.closest('.as-stage,.rm-buah'); let sentuh = false;
+    window.addEventListener('pointerdown', e => { sentuh = e.pointerType !== 'mouse'; const m = mainan(e); if (m) m.toggleAttribute('data-claude-off', sentuh); }, { capture: true, passive: true });
+    window.addEventListener('contextmenu', e => { if (sentuh && mainan(e)) e.preventDefault(); }, true);
     window.addEventListener('pointermove', e => { wake(); this.lookAt(e); }, { passive: true });
     document.addEventListener('visibilitychange', () => { if (!document.hidden) this.kick(); });
     new ResizeObserver(() => this.kick()).observe(this.canvas);

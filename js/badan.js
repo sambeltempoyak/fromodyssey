@@ -71,7 +71,8 @@ export function buatDunia({ dinding = tepiLayar } = {}) {
       this.lepas = false; this.dipegang = false; this.jalan = null; this.berhenti = false; this.telan = 0;
       const p = this.o.pegangan; p.style.touchAction = 'none';
       this.dengar = [['pointerdown', e => this._turun(e)], ['pointermove', e => this._geser(e)], ['pointerup', e => this._naik(e)], ['pointercancel', e => this._naik(e, true)],
-        ['lostpointercapture', e => this._naik(e, true)], ['click', e => { if (performance.now() < this.telan) { e.stopImmediatePropagation(); e.preventDefault(); } }], ['dragstart', e => e.preventDefault()]];
+        // layar sentuh: jari mula-mula milik anak elemen (kanvas); saat pegangan mengambilnya, "lost" milik si anak ikut menggelembung ke sini. Itu bukan batal.
+        ['lostpointercapture', e => { if (e.target === p) this._naik(e, true); }], ['click', e => { if (performance.now() < this.telan) { e.stopImmediatePropagation(); e.preventDefault(); } }], ['dragstart', e => e.preventDefault()]];
       for (const [n, f] of this.dengar) p.addEventListener(n, f, n === 'click');
       this._ukur();
     }
