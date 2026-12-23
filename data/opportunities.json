@@ -1,6 +1,6 @@
 {
- "updated": "2026-12-22T03:20:18+00:00",
- "count": 13,
+ "updated": "2026-12-23T02:17:56+00:00",
+ "count": 15,
  "sources": 2,
  "report": [
   {
@@ -17,12 +17,9 @@
   },
   {
    "name": "Opportunity Desk — tag anthropology",
-   "count": 3,
-   "ok": true,
-   "error": "",
-   "read": 10,
-   "dropped_admin": 2,
-   "dropped_irrelevant": 5
+   "count": 0,
+   "ok": false,
+   "error": "terlalu lama, tidak menjawab"
   },
   {
    "name": "Opportunity Desk — fellowships",
@@ -59,9 +56,12 @@
   },
   {
    "name": "EASA — jobs & calls",
-   "count": 0,
-   "ok": false,
-   "error": "HTTP Error 415: Unsupported Media Type"
+   "count": 3,
+   "ok": true,
+   "error": "",
+   "read": 10,
+   "dropped_admin": 1,
+   "dropped_irrelevant": 6
   },
   {
    "name": "H-Net Job Guide",
@@ -85,10 +85,42 @@
    "name": "AcademicTransfer (Belanda)",
    "count": 0,
    "ok": false,
-   "error": "<urlopen error [Errno 101] Network is unreachable>"
+   "error": "404: alamat feed tidak ada (ganti atau matikan feed ini)"
   }
  ],
  "items": [
+  {
+   "id": "rb787737e6274",
+   "title": "EASA webinars",
+   "link": "https://easaonline.org/newsletter/91-1226/easa-webinars/",
+   "org": "",
+   "source": "EASA — jobs & calls",
+   "type": "grant",
+   "summary": "EASA Disability and Neurodivergence Webinar Series EASA organised webinar Cripping Anthropology: Access Moves for Ethnographic Knowledge Production as a part of its Disability and Neurodivergence webinar series. Read more and watch the recording featuring Dr Erin L. Durban advocating cripping ethnographic method here: Watch webinar IC webinars Starting with January 2027, the Integrity Committee (IC) is inviting you to the EASA IC seminar series: Navigating Integrity in Praxis. The series is aimed at raising awareness about the role of the IC and fostering dialogue on issues of scholarly integrity, ethics, and professional conduct within the anthropological community. The first webinar will be organized on the theme of The Integrity Committee in Practice , organized by Rachel Spronk and Falia Varelaki . This will be followed by a webinar on Navigating employment relations and abuse across",
+   "published": "2026-12-22",
+   "deadline": null,
+   "intl": null,
+   "location": "",
+   "first_seen": "2026-12-23",
+   "amount": "",
+   "applicant": null
+  },
+  {
+   "id": "r54a6cecb6a57",
+   "title": "European Anthropology Days: 15–21 February 2027",
+   "link": "https://easaonline.org/newsletter/91-1226/european-anthropology-days-15-21-february-2027/",
+   "org": "",
+   "source": "EASA — jobs & calls",
+   "type": "grant",
+   "summary": "Mark your calendars: the fourth edition of the European Anthropology Days will take place between 15 and 21 February 2027. Intended as a public-facing, Europe-wide celebration of anthropology, this festival is an excellent framework for us to communicate anthropological knowledge to the broader public. We have incorporated this initiative under the prerogatives of the Working Group for Public Anthropology, who will coordinate the communication around the European Anthropology Days. National associations and Departments of anthropology are encouraged to organise public-facing events and send information to be incorporated under the European Anthropology Days initiative on the EASA website. Browse the European Anthropology Days from the past three years for inspiration, and let us know if you plan any event by entering your promotional material in the following web form by Friday, 5 Februa",
+   "published": "2026-12-22",
+   "deadline": null,
+   "intl": null,
+   "location": "",
+   "first_seen": "2026-12-23",
+   "amount": "",
+   "applicant": null
+  },
   {
    "id": "ra271a53ad9a3",
    "title": "Top 10 Scholarships in Denmark for International Students",
@@ -112,14 +144,14 @@
    "org": "",
    "source": "EASA — jobs & calls",
    "type": "grant",
-   "summary": "Following the end of Dimitra Kofti’s and Arne Harms’s mandates as editors within the team of Social Social Anthropology / Anthropologie Sociale , the journal is welcoming two new members – Till Mostowlansky (as editor) and Ramil Zamanov (as book reviews editor), while Magdalena Crăciun , who previously served as book reviews editor, moved to the role of editor. We are happy to introduce them below. A warm message of gratitude and appreciation goes from the executive team to Dimitra and Arne for their amazing work over the years, and a big welcome to the new colleagues! Magda, Till, and Ram join Martin Fotta and Leonardo Schiocchet in the collaborative setting of the journal’s team. Magdalena Crăciun is Assistant Professor at the University of Bucharest and served as the journal’s book reviews editor between 2024 and 2026. She received her PhD from University College London. Her research ",
+   "summary": "Following the end of Dimitra Kofti’s and Arne Harms’s mandates as editors within the team of Social Social Anthropology / Anthropologie Sociale, the journal is welcoming two new members – Till Mostowlansk y (as editor) and Ramil Zamanov (as book reviews editor) – while Magdalena Crăciun , who previously served as book reviews editor, moved to the role of editor. We are happy to introduce them below. A warm message of gratitude and appreciation goes from the executive team to Dimitra and Arne for their amazing work over the years, and a big welcome to the new colleagues! Magda, Till, and Ram join Martin Fotta and Leonardo Schiocchet in the collaborative setting of the journal’s team. Magdalena Crăciun is Assistant Professor at the University of Bucharest and served as the journal’s book reviews editor between 2024 and 2026. She received her PhD from University College London. Her research",
    "published": "2026-12-19",
    "deadline": null,
    "intl": null,
    "location": "",
    "first_seen": "2026-12-20",
    "amount": "",
-   "applicant": null
+   "applicant": "individu"
   },
   {
    "id": "r318a0a001313",
