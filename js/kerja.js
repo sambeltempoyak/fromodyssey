@@ -44,7 +44,7 @@ export function renderKerja(el) {
       : '<div class="empty">Belum ada lamaran yang dipantau. Lacak satu peluang, nanti dipecah jadi langkah-langkah kecil.</div>'}</div>
   </section>
   <section class="card" aria-labelledby="kjCocok">
-    <div class="row between"><h2 id="kjCocok" style="margin:0">Paling cocok sekarang</h2><a class="btn sm soft" href="#/radar/ringkas">Ringkas 5 menit</a></div>
+    <div class="row between"><h2 id="kjCocok" style="margin:0">Paling cocok sekarang</h2><a class="btn sm soft" href="#/radar/ringkas" aria-label="Ringkas 5 menit">Ringkas</a></div>
     <div id="kjPeluang"><p class="muted">Sedang memuat…</p></div>
   </section>
   <section class="card dew" aria-labelledby="kjBaca">
