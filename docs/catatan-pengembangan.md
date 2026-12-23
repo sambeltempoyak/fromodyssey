@@ -9,6 +9,7 @@ Saudara dari Cornelieur (arsitektur sama: situs statis + robot harian + Apps Scr
 - Server v6 sudah dipasang di Apps Script (23 Des); esai, pelajaran, dan dialog sudah mengalir.
 - **Bug lama:** `ngTidy_` (Ngobrol.gs) mengosongkan antrean walau catatannya ditolak. Gemini mengisi kolom `who` dengan ocehan, jadi tidak ada kenangan yang tersimpan sama sekali.
 - **Perbaikan** di `apps-script/Ingatan.gs` (`igRapikan_`, menggantikan `ngTidy_` untuk `ngobrol.rapikan`): pilihan kolom dikunci, kolom kacau dibetulkan, 4 butir sekali jalan, jawaban rusak dicoba lagi sampai 3 kali lalu disisihkan utuh di `antrian-gagal.json`. `Ngobrol.gs` dan Pawon tidak diubah.
+- Merapikan memakai permintaan sendiri (4096 token; 1024 token bawaan memotong jawaban) dan menyelamatkan catatan yang utuh dari jawaban terpotong.
 - `bangunUlangIngatan()` (dari editor): membuat kenangan dari obrolan tersimpan, tanpa yang rahasia. Aplikasi tidak berubah (tetap 1.17).
 
 ## 1.17 · 23 Des 2026 — Claude Ejak: ingatan Ngunguk & Cegu di Google Sheets, laci Rahasia, cadangan harian

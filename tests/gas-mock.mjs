@@ -62,7 +62,7 @@ export function buatServer({ tanpaSheets = false, tanpaIngatan = false } = {}) {
       if (/soul\.json/.test(url)) return { getResponseCode: () => 200, getContentText: () => JSON.stringify(soul) };
       const body = JSON.parse(o.payload); prompts.push(JSON.stringify(body));
       const r = st.balas || { balasan: [{ siapa: 'ngunguk', teks: 'Hehe, aku dengerin!', gerak: 'bounce', rasa: 'senang' }, { siapa: 'cegu', teks: 'Aku di sini.', gerak: 'nod', rasa: 'tenang' }], ingat: [{ jenis: 'tentang-berta', isi: 'Berta suka hujan' }] };
-      return { getResponseCode: () => 200, getContentText: () => JSON.stringify({ candidates: [{ content: { parts: [{ text: JSON.stringify(r) }] } }], usageMetadata: { totalTokenCount: 900 } }) };
+      return { getResponseCode: () => 200, getContentText: () => JSON.stringify({ candidates: [{ content: { parts: [{ text: typeof r === 'string' ? r : JSON.stringify(r) }] } }], usageMetadata: { totalTokenCount: 900 } }) };
     } },
   });
   const src = baca('apps-script/Code.gs').replace("var PASSCODE = '';", "var PASSCODE = 'test';");

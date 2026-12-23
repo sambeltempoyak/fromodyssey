@@ -232,6 +232,44 @@ function igSkemaRapi_() {
     op: { type: 'STRING', enum: ['tulis', 'arsip', 'ikatan', 'harian'] }, id: s, title: s, who: { type: 'STRING', enum: IG_SIAPA }, jenis: { type: 'STRING', enum: IG_JENIS },
     tags: { type: 'ARRAY', items: s }, gist: s, isi: s, delta: { type: 'NUMBER' }, panggilan: s, teks: s } } } } };
 }
+/** ngGenerate_ hanya memberi 1024 token (termasuk "berpikir"), jadi jawaban panjang terpotong. Merapikan butuh lebih lega dan lebih tenang. */
+function igMintaRapi_(model, id, prompt) {
+  var minta = 'Rapikan antrian ingatan ini.', kunci = ngKey_(), coba = [], akhir = null;
+  var dasar = { temperature: 0.3, maxOutputTokens: 4096 }, gabung = function (x) { var o = {}; [dasar, x].forEach(function (s) { for (var k in s) o[k] = s[k]; }); return o; };
+  var json = { responseMimeType: 'application/json', responseSchema: igSkemaRapi_() };
+  if (!model.gemma) {
+    var sistem = { parts: [{ text: prompt }] }, isi = [{ role: 'user', parts: [{ text: minta }] }];
+    coba.push({ systemInstruction: sistem, contents: isi, generationConfig: gabung({ responseMimeType: json.responseMimeType, responseSchema: json.responseSchema, thinkingConfig: { thinkingLevel: 'low' } }) });
+    coba.push({ systemInstruction: sistem, contents: isi, generationConfig: gabung(json) });
+  }
+  coba.push({ contents: [{ role: 'user', parts: [{ text: prompt + '\n\n---\n\n' + minta }] }], generationConfig: gabung({}) });
+  for (var i = 0; i < coba.length; i++) {
+    var r = UrlFetchApp.fetch(NG_API + 'models/' + id + ':generateContent', { method: 'post', contentType: 'application/json', headers: { 'x-goog-api-key': kunci }, payload: JSON.stringify(coba[i]), muteHttpExceptions: true });
+    var kode = r.getResponseCode(), badan = r.getContentText();
+    akhir = { ok: false, status: kode, body: badan };
+    if (kode === 400 && i < coba.length - 1) continue;
+    if (kode !== 200) return akhir;
+    var k = (ngJSON_(badan, {}).candidates || [])[0], teks = k && k.content && k.content.parts ? k.content.parts.map(function (p) { return p.thought ? '' : (p.text || ''); }).join('') : '';
+    return { ok: !!teks, status: kode, text: teks, body: teks ? '' : badan, selesai: k && k.finishReason };
+  }
+  return akhir;
+}
+/** Jawaban utuh, daftar tanpa bungkus, atau jawaban terpotong: ambil patch yang lengkap. null = tidak terbaca sama sekali. */
+function igBacaPatch_(teks) {
+  var o = ngLooseJSON(teks);
+  if (Array.isArray(o)) return o;
+  if (o && Array.isArray(o.patches)) return o.patches;
+  if (o && o.op) return [o];
+  var s = String(teks || ''), i = s.indexOf('['), out = [], dalam = 0, awal = -1, kutip = false; if (i < 0) return null;
+  for (i++; i < s.length; i++) {
+    var c = s[i];
+    if (kutip) { if (c === '\\') i++; else if (c === '"') kutip = false; continue; }
+    if (c === '"') kutip = true;
+    else if (c === '{') { if (!dalam++) awal = i; }
+    else if (c === '}' && dalam && !--dalam) { try { out.push(JSON.parse(s.slice(awal, i + 1))); } catch (e) {} }
+  }
+  return out.length ? out : null;
+}
 function igSama_(a, b) { return a.at === b.at && a.isi === b.isi; }
 /** Baca antrean lagi sebelum menulis: pesan yang masuk selagi Gemini bekerja tidak boleh hilang. */
 function igSisaAntrean_(selesai, ulangi) {
@@ -257,13 +295,14 @@ function igRapikan_(opsi) {
     var notes = pick.ids.map(function (id) { return { id: id, isi: ngNoteText_(id) }; });
     var prompt = ngTidyPrompt(soul, bagian, notes, idx) +
       '\n\nPaling banyak 3 patch "tulis", masing-masing "isi" di bawah 500 huruf. Setiap "tulis" wajib punya id, title, who, jenis, gist, dan isi. Isi kolom dengan nilainya saja, tanpa penjelasan.';
-    var run = ngTrickle_('latar', ngEstTokens(prompt), function (m, id) { return ngGenerate_(m, id, prompt, [{ role: 'user', parts: [{ text: 'Rapikan antrian ingatan ini.' }] }], igSkemaRapi_()); });
+    var run = ngTrickle_('latar', ngEstTokens(prompt), function (m, id) { return igMintaRapi_(m, id, prompt); });
     if (!run.ok) return { ok: false, sibuk: true };
-    var obj = ngLooseJSON(run.res.text), kini = ngNowIso_(), terbaca = !!(obj && Array.isArray(obj.patches));
-    var patches = igBetulkan_(terbaca ? obj.patches : []).filter(function (p) { return !(opsi.tanpaHarian && p && p.op === 'harian'); });
+    var daftar = igBacaPatch_(run.res.text), kini = ngNowIso_(), terbaca = !!daftar;
+    var patches = igBetulkan_(daftar || []).filter(function (p) { return !(opsi.tanpaHarian && p && p.op === 'harian'); });
     var hasil = ngApplyPatches(idx, patches, kini), ditulis = Object.keys(hasil.writes);
     var kurang = hasil.rejected.filter(function (r) { return r.why === 'kolom kurang' || r.why === 'bukan objek'; }).length;
     if (!terbaca || (kurang && !ditulis.length)) {            // jawaban rusak: antrean dikembalikan, bukan dibuang
+      Logger.log('Jawaban rusak (' + run.res.selesai + '): ' + String(run.res.text).slice(0, 400) + ' … ' + hasil.rejected.map(function (r) { return r.why; }).join(', '));
       var ulang = [], menyerah = [];
       bagian.forEach(function (x) { var y = {}; for (var k in x) y[k] = x[k]; y.coba = (x.coba || 0) + 1; (y.coba >= IG_COBA_MAX ? menyerah : ulang).push(y); });
       if (menyerah.length) igSisihkan_(menyerah.map(function (x) { return { at: kini, why: 'gagal ' + IG_COBA_MAX + ' kali', antrian: x }; }));
@@ -293,6 +332,11 @@ function bangunUlangIngatan() {
       baru.push({ at: o.at, jenis: 'tentang-berta', who: o.mode || 'bersama', isi: 'Berta bilang: ' + String(o.berta).slice(0, 800) });
     });
   }
+  var dibaca = baru.length, gagal = ngJSON_(ngRead_('', 'antrian-gagal.json'), []), utuh = gagal.filter(function (x) { return x && x.antrian; });
+  if (utuh.length) {                                          // yang pernah disisihkan ikut dicoba lagi
+    baru = baru.concat(utuh.map(function (x) { delete x.antrian.coba; return x.antrian; }));
+    ngWrite_('', 'antrian-gagal.json', JSON.stringify(gagal.filter(function (x) { return !(x && x.antrian); }), null, 1));
+  }
   baru.sort(function (a, b) { return a.at < b.at ? -1 : 1; });
   if (baru.length) {
     igKunci_(function () { ngWrite_('', 'antrian.json', JSON.stringify(ngJSON_(ngRead_('', 'antrian.json'), []).concat(baru), null, 1)); });
@@ -301,8 +345,8 @@ function bangunUlangIngatan() {
   igJiwa_();
   var r = null, putaran = 0, mulai = Date.now();
   do { r = igRapikan_({ paksa: true, tanpaHarian: true }); putaran++; Logger.log(JSON.stringify(r)); } while (!r.kosong && !r.sibuk && !r.tunggu && putaran < 12 && Date.now() - mulai < 240000);
-  Logger.log('Obrolan dibaca: ' + baru.length + '. Kenangan sekarang: ' + ngIndex_().notes.filter(function (n) { return !n.archived && !n.forgotten; }).length);
-  return { dibaca: baru.length, akhir: r };
+  Logger.log('Obrolan dibaca: ' + dibaca + '. Kenangan sekarang: ' + ngIndex_().notes.filter(function (n) { return !n.archived && !n.forgotten; }).length);
+  return { dibaca: dibaca, akhir: r };
 }
 
 /* ---------- kenangan (cermin dari INDEX.json + catatan/) ---------- */
