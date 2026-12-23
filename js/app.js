@@ -12,6 +12,9 @@ import { mountScene } from './scene.js';
 import { renderAkunCard, connectLink } from './akun.js';
 import { CFG } from './config.js';
 import { renderPeta, hariAktif } from './peta.js';
+import { foto, catat, tempat, siapkan, caraPindah, pilihCara } from './pindah.js';
+import { jagaTempat } from './tempat.js';
+import { jagaLevel } from './naik.js';
 
 /* ---- tema: ikut HP / terang / malam ---- */
 const THEME_KEY = 'fromodyssey.theme';
@@ -42,6 +45,9 @@ function killScene() {
   if (scene) { try { scene.destroy(); } catch (e) { console.warn(e); } scene = null; }
 }
 
+let hashLalu = null;         // halaman yang sedang tampil; dipakai untuk mengantar pindah halaman (js/pindah.js)
+const hiasi = jagaTempat(app, () => tempat(location.hash));
+
 function route() {
   const hash = location.hash.replace(/^#\/?/, '') || 'learn';   // Belajar = pintu depan (1.15)
   const [page, ...rest] = hash.split('/');
@@ -50,6 +56,9 @@ function route() {
     a.classList.toggle('on', on);
     if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
   });
+  let pindah = null;
+  try { if (hashLalu !== null && hashLalu !== hash) pindah = foto(hashLalu, hash); } catch (e) { console.warn('pindah', e); }
+  hashLalu = hash;
   killScene();
   homeToken++;
   app.innerHTML = '';
@@ -80,7 +89,10 @@ function route() {
   sideStats();
   document.body.classList.toggle('in-lesson', page === 'lesson');   // HP: tabbar disembunyikan, tombol pelajaran menempel di bawah (css/learn.css)
   if (asisten) asisten.asistenRoute(page);
+  hiasi();
   app.focus({ preventScroll: true });
+  catat();
+  try { if (pindah) pindah.jalan(); } catch (e) { console.warn('pindah', e); pindah.selesai(); }
 }
 window.addEventListener('hashchange', route);
 window.addEventListener('fromodyssey:stats', sideStats);
@@ -262,6 +274,9 @@ function renderSettings(el) {
       <h2>Tampilan</h2>
       <p class="muted" style="margin-top:0">Mode malam lebih ramah mata saat membaca di malam hari.</p>
       <div class="seg" id="themeSeg" role="group" aria-label="Tema">${[['auto', '🌗 Ikut HP'], ['light', '☀️ Terang'], ['dark', '🌙 Malam']].map(([v, l]) => `<button type="button" data-v="${v}" class="${themePref() === v ? 'on' : ''}" aria-pressed="${themePref() === v}">${l}</button>`).join('')}</div>
+      <h3 style="margin-top:16px">Pindah halaman</h3>
+      <p class="muted" style="margin-top:0">Ngunguk dan Cegu mengantarmu dari halaman ke halaman. Kamu juga bisa menyeret salah satu dari mereka dan menaruhnya di menu.</p>
+      <div class="seg" id="pindahSeg" role="group" aria-label="Pindah halaman">${[['antar', '🐒 Diantar'], ['langsung', 'Langsung']].map(([v, l]) => `<button type="button" data-v="${v}" class="${caraPindah() === v ? 'on' : ''}" aria-pressed="${caraPindah() === v}">${l}</button>`).join('')}</div>
     </section>
     <section class="card" id="appCard">
       <h2>Pasang sebagai aplikasi</h2>
@@ -281,6 +296,12 @@ function renderSettings(el) {
       <p class="muted" style="font-size:13.5px">Rimba kecil untuk mencari beasiswa PhD dan hibah riset, belajar antropologi, membaca, dan menyimpan berkas. Peluang dikumpulkan robot harian dari sumber publik dan si pengintai mingguan; bacaan dari indeks akses terbuka. Dibuat bersama Claude. Pelan-pelan, sampai juga.</p>
     </section>
   </div>`;
+
+  $$('#pindahSeg button').forEach(b => b.onclick = () => {
+    pilihCara(b.dataset.v); if (b.dataset.v === 'antar') siapkan();
+    $$('#pindahSeg button').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', String(x === b)); });
+    toast(b.dataset.v === 'antar' ? 'Mereka siap mengantar' : 'Pindah halaman langsung, tanpa diantar');
+  });
 
   /* theme */
   $$('#themeSeg button').forEach(b => b.onclick = () => {
@@ -399,11 +420,12 @@ try {
   if (standalone && (!location.hash || location.hash === '#/home')) history.replaceState(null, '', '#/learn');
 } catch (_) {}
 route();
+jagaLevel();
 // Asisten pojok (Ngunguk & Cegu): dimuat belakangan supaya Rimba tampil dulu; kalau gagal, aplikasi tetap jalan.
 (window.requestIdleCallback || (f => setTimeout(f, 1200)))(() => {
   // Dialog mereka bisa diubah lewat Google Sheets (js/ingatan.js); kalau gagal, kalimat bawaan yang dipakai
   import('./ingatan.js').then(m => m.startIngatan()).catch(e => console.warn('ingatan', e));
-  import('./asisten.js').then(m => { asisten = m; m.mountAsisten(); m.asistenRoute((location.hash.replace(/^#\/?/, '') || 'learn').split('/')[0]); })
+  import('./asisten.js').then(m => { asisten = m; m.mountAsisten(); m.asistenRoute((location.hash.replace(/^#\/?/, '') || 'learn').split('/')[0]); setTimeout(() => siapkan(m), 400); })
     .catch(e => console.warn('asisten', e));
 }, { timeout: 2500 });
 // Jembatan ke Claude milik Berta (klik kanan / tahan lama → "Bawa ke Claude"); juga dimuat belakangan dan boleh gagal.

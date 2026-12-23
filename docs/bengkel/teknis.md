@@ -15,6 +15,7 @@ dan catat di jurnal.
 | Login Google | OAuth client proyek Google Cloud "lumbung sokola" (hanya ID token) | Ejak | tidak |
 | Folder Drive aplikasi | satu folder di shared drive Sokola (Berta dan Ejak bisa membuka) | bersama | baca/buat berkas lewat konektor Google Drive; jangan hapus `99 Sistem` |
 | Ngunguk & Cegu (model, gerak, suara) | `lib/ngunguk-cegu/` = salinan dari repo privat Pawon milik Ejak | Ejak | tidak (surat); penempatan dan kapan bicara di `js/asisten.js` boleh |
+| Pindah halaman, petak lukisan, naik level | `js/pindah.js`, `js/tempat.js`, `js/naik.js`, `css/pindah.css`, `assets/tempat/` | bersama | ya; urutan menu di `index.html` dan `URUT` di `js/pindah.js` harus sama |
 | Jembatan Claude | `lib/claude-bridge/` (dipakai juga aplikasi lain Ejak) + `js/claude.js` | bersama | `js/claude.js` boleh; pustakanya hanya kalau tetap umum |
 | Gemini (Ngobrol, tanggapan esai) | lewat Apps Script, model gratis bertingkat | Ejak | tidak (sisi server) |
 

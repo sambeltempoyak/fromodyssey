@@ -79,4 +79,4 @@ Memindah, mengganti nama, atau menghapus berkas dan folder langsung di Google Dr
 - Semua penilaian otomatis menampilkan kalimat buktinya dan meminta untuk mengecek laman asli.
 
 ## Uji
-`node tests/analyze.test.mjs` · `node tests/kanvas.test.mjs` · `node tests/classify.test.mjs` · `node tests/tema.test.mjs` · `node tests/perjalanan.test.mjs` · server Drive tiruan: `node tests/fake-drive.mjs 8787`.
+`node tests/analyze.test.mjs` · `node tests/kanvas.test.mjs` · `node tests/pindah.test.mjs` · `node tests/classify.test.mjs` · `node tests/tema.test.mjs` · `node tests/perjalanan.test.mjs` · server Drive tiruan: `node tests/fake-drive.mjs 8787`.

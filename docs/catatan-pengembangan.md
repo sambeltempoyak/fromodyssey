@@ -5,6 +5,16 @@ Aplikasi untuk Berta: radar PhD berdana & hibah riset, jalur belajar antropologi
 Saudara dari Cornelieur (arsitektur sama: situs statis + robot harian + Apps Script + scout mingguan). Panduan rawat: README.md. Kontrak desain: docs/SPEC.md.
 
 
+## 1.20 · 24 Des 2026 — Claude Ejak: pindah halaman diantar Ngunguk & Cegu
+- **Pindah halaman** (`js/pindah.js`, `css/pindah.css`): halaman baru langsung jadi di bawahnya; yang bergerak hanya salinan mati halaman lama, dibawa pergi oleh boneka. Lima cara: Cegu mendorong, Ngunguk berayun di sulur, berdua (Ngunguk di kepala Cegu), dan untuk masuk ke pelajaran / rincian / makalah: Ngunguk menungganginya turun, Cegu terbang mengangkatnya. Maju di menu = ke kiri, mundur = ke kanan. Mengetuk halaman lama menyelesaikannya seketika. Pindah cepat beruntun atau boneka disembunyikan = geser singkat; kurangi gerak = tanpa animasi.
+- **Taruh di menu:** seret boneka ke salah satu menu lalu lepaskan, dan ia mengantar ke sana. Melintas cepat tetap dihitung melempar. Berlaku juga untuk keduanya di Rimba.
+- **Tempat** (`js/tempat.js`, `assets/tempat/`): judul tiap halaman berdiri di atas potongan lukisan Ejak. Di HP pengantarnya dilipat dua baris (tidak ada kalimat yang dihapus). Dipasang dari luar; halaman tidak perlu tahu.
+- **Naik level** (`js/naik.js`): kartu kecil dengan keduanya bersorak, sesudah perayaan lain selesai. Tidak muncul untuk XP yang datang dari sinkron.
+- **Peta** lebih rapat, jadi "Kamu di sini" terlihat di layar pertama HP; ikon di jalur terbaca di mode malam. Pita level di Belajar satu baris.
+- **Tombol Kembali** mengembalikan guliran secara eksplisit (nomor entri di `history.state.pd`); sebelumnya bergantung pada peramban.
+- Kunci baru: `fromodyssey.pindah` (`antar` | `langsung`), diatur di Aku → Tampilan. Kunci lama, id, XP, dan **urutan sembilan menu tidak berubah**. Kalau menu berubah, ubah juga `URUT` di `js/pindah.js` (dijaga `tests/pindah.test.mjs`).
+- Diuji di peramban tanpa kepala 390, 800, dan 1280 px, terang dan malam. Belum dicoba di HP sungguhan dan Safari; kelancarannya di HP lama belum diketahui.
+
 ## 1.19 · 24 Des 2026 — Claude Ejak: rumah di lukisan Rimba, teman sekelas, kartu Lanjut
 - **Rumah** (`js/rumah.js`, `css/scene.css`): di Rimba, Ngunguk dan Cegu tinggal berdua di dalam lukisan. Keduanya bisa diseret, dilempar, memantul di tepi, dan berpelukan kalau didekatkan. 🧺 mengeluarkan makanan dan sabun yang memantul; dimakan hanya kalau Berta yang mengantar. 💬 membuka Ngobrol, yang kini berlatar lukisan yang sama.
 - **Obrolan berdua** (`js/duet.js`): satu percakapan pendek tiap kali Rimba dibuka, menyebut pelajaran terakhir atau yang perlu diulang. Unit yang selesai meninggalkan satu catatan kecil (temuan) di lukisan: gagasan, bukan piala atau benda adat.

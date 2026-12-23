@@ -48,8 +48,8 @@ export function gameStrip() {
     <span class="gs-lv">Lv ${lv.n}</span>
     <span class="gs-bar" aria-hidden="true"><i style="width:${lv.isi}%"></i></span>
     <span class="gs-txt">${lv.isi}/100 XP</span>
-    <span class="gs-chip" title="hari aktif dalam 7 hari terakhir">🌱 ${hariAktif()}/7 hari</span>
-    <span class="gs-chip">⚔ ${q} quest</span>
+    <span class="gs-chip" title="hari aktif dalam 7 hari terakhir">🌱 ${hariAktif()}/7<span class="gs-lebar"> hari</span></span>
+    <span class="gs-chip" title="quest aktif">⚔ ${q}<span class="gs-lebar"> quest</span></span>
     <span class="gs-go">Peta →</span></a>`;
 }
 
@@ -64,7 +64,7 @@ function titik() {
 const GAP = 96, W = 340;
 function koord(n) {
   // bawah ke atas, berkelok kiri-kanan
-  const H = n * GAP + 40;
+  const H = (n - 1) * GAP + 84;   // 44 di atas puncak, 40 di bawah pos pertama
   return { H, pts: Array.from({ length: n }, (_, i) => ({ x: W / 2 + Math.sin(i * 1.15 + 0.9) * 95, y: H - 40 - i * GAP })) };
 }
 function jalurD(pts) {
