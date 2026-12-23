@@ -1,9 +1,11 @@
 // Badan empuk (sejak 1.18): benda yang bisa diseret, dilempar, memantul di tepi layar, dan penyok lalu membal lagi.
 // Tidak tahu apa-apa soal halaman atau boneka; dipakai js/asisten.js, dan boleh dipakai layar lain.
 //
-//   const dunia = buatDunia({ dinding: () => ({ left, top, right, bottom }) });   // px viewport; bawaan: tepi layar, lantai = atas tabbar
+//   const dunia = buatDunia({ dinding: () => ({ left, top, right, bottom }) });   // px viewport; bawaan: tepi layar, lantai = atas tabbar;
+//                                                                            `pegang` (opsional) = batas bawah selama masih dipegang
 //   const b = dunia.tambah(el, { kulit, pegangan, jari: .36, pantul: .55, massa: 1, pulangSetelah: 7000,
-//                                bisa: () => true, onAngkat, onLempar(laju), onPantul(sisi, laju), onDiam, onPulang });
+//                                bisa: () => true, onAngkat(x, y), onSeret(x, y), onLepas(x, y, batal) -> true = diambil alih (tidak dilempar), onLempar(laju), onPantul(sisi, laju), onDiam, onPulang,
+//                                dinding: () => ({…}) khusus badan ini, kelompok: 'x' (hanya bertabrakan dengan yang sekelompok), onTemu(lain) -> true = tembus });
 //   b.kirim({ x, y }, { cara: 'lompat' | 'jalan' | 'terbang', ms }) -> Promise<boolean>   (true = sampai, false = terputus)
 //   b.keluar('kiri' | 'kanan' | 'atas' | 'bawah') · b.pulang() · b.lempar(vx, vy) · b.remas(0..1) · b.taruh(x, y) · b.rumah()
 //   b.jeda() · b.lanjut() · b.hapus() · b.x b.y b.vx b.vy b.sibuk b.dipegang b.dirumah
@@ -20,7 +22,7 @@ export const kurangiGerak = () => !!(window.matchMedia && matchMedia('(prefers-r
 
 export function tepiLayar() {
   const t = document.getElementById('tabbar'), r = t && t.getClientRects()[0];
-  return { left: 0, top: 0, right: document.documentElement.clientWidth, bottom: r && r.height ? Math.min(r.top, innerHeight) : innerHeight };
+  return { left: 0, top: 0, right: document.documentElement.clientWidth, bottom: r && r.height ? Math.min(r.top, innerHeight) : innerHeight, pegang: innerHeight };
 }
 
 /** Pegas teredam: x menuju target. */
@@ -36,8 +38,8 @@ export function buatDunia({ dinding = tepiLayar } = {}) {
   function putar(now) {
     raf = 0; let sisa = Math.min(0.05, (now - lalu) / 1000); lalu = now;
     const D = dinding(), aktif = [...isi].filter(b => !b.berhenti);
-    aktif.forEach(b => b._ukur());
-    while (sisa > 1e-4) { const h = Math.min(sisa, 1 / 120); sisa -= h; aktif.forEach(b => b._maju(h, D)); tabrak(aktif); }
+    aktif.forEach(b => { b._ukur(); b.D = b.o.dinding ? b.o.dinding() : D; });
+    while (sisa > 1e-4) { const h = Math.min(sisa, 1 / 120); sisa -= h; aktif.forEach(b => b._maju(h, b.D)); tabrak(aktif); }
     let hidup = false;
     aktif.forEach(b => { b._gambar(); if (b._hidup()) hidup = true; });
     if (hidup) raf = requestAnimationFrame(putar);
@@ -45,17 +47,19 @@ export function buatDunia({ dinding = tepiLayar } = {}) {
   // dua badan bertemu: saling dorong dan sama-sama penyok
   function tabrak(a) {
     for (let i = 0; i < a.length; i++) for (let j = i + 1; j < a.length; j++) {
-      const p = a[i], q = a[j]; if (p.jalan || q.jalan || (p.dirumah && q.dirumah)) continue;
+      const p = a[i], q = a[j]; if (p.jalan || q.jalan || (p.dirumah && q.dirumah) || p.o.kelompok !== q.o.kelompok) continue;
       const rp = p.w * p.o.jari, rq = q.w * q.o.jari;
       let dx = q.x - p.x, dy = (q.y - q.h * 0.45) - (p.y - p.h * 0.45); const d = Math.hypot(dx, dy) || 1, tembus = rp + rq - d;
       if (tembus <= 0) continue;
+      if (p._temu(q) || q._temu(p)) continue;            // mis. buah yang dimakan: tidak memantul
       dx /= d; dy /= d;
-      const mp = p.dipegang ? 0 : 1 / p.o.massa, mq = q.dipegang ? 0 : 1 / q.o.massa, m = mp + mq; if (!m) continue;
+      // yang berat dan sedang diam di rumahnya tidak terdorong oleh benda ringan (buah), hanya penyok
+      const teguh = (b, l) => b.dipegang || (b.dirumah && l.o.massa < 0.5), mp = teguh(p, q) ? 0 : 1 / p.o.massa, mq = teguh(q, p) ? 0 : 1 / q.o.massa, m = mp + mq; if (!m) continue;
       p.ox -= dx * tembus * mp / m; p.oy -= dy * tembus * mp / m; q.ox += dx * tembus * mq / m; q.oy += dy * tembus * mq / m;
       const vn = (q.vx - p.vx) * dx + (q.vy - p.vy) * dy; if (vn >= 0) continue;
       const J = -(1 + 0.75) * vn / m;
       p.vx -= dx * J * mp; p.vy -= dy * J * mp; q.vx += dx * J * mq; q.vy += dy * J * mq;
-      for (const b of [p, q]) { b.lepas = !b.dipegang; b._penyok(-vn, Math.abs(dy) > Math.abs(dx) ? 'bawah' : 'sisi'); b._kabar('onPantul', 'teman', -vn); }
+      for (const [b, l, k] of [[p, q, mp], [q, p, mq]]) { if (k) b.lepas = true; b._penyok(-vn * (l.o.massa < 0.5 ? 0.4 : 1), Math.abs(dy) > Math.abs(dx) ? 'bawah' : 'sisi'); b._kabar('onPantul', l.o.massa < 0.5 ? 'buah' : 'teman', -vn); }
     }
   }
 
@@ -71,6 +75,7 @@ export function buatDunia({ dinding = tepiLayar } = {}) {
       for (const [n, f] of this.dengar) p.addEventListener(n, f, n === 'click');
       this._ukur();
     }
+    _temu(lain) { try { return !!(this.o.onTemu && this.o.onTemu(lain)); } catch (e) { console.warn('badan', e); return false; } }
     get x() { return this.hx + this.ox; }
     get y() { return this.hy + this.oy; }
     get dirumah() { return !this.lepas && !this.dipegang && !this.jalan && Math.abs(this.ox) < 1 && Math.abs(this.oy) < 1; }
@@ -91,12 +96,13 @@ export function buatDunia({ dinding = tepiLayar } = {}) {
     _angkat(e) {
       this._putus(false); this.dipegang = true; this.lepas = false; this.tuju = { x: this.x, y: this.y }; clearTimeout(this.pulangT);
       try { this.o.pegangan.setPointerCapture(e.pointerId); } catch (_) {}
-      this.o.pegangan.classList.add('dipegang'); this._kabar('onAngkat'); bangun();
+      this.o.pegangan.classList.add('dipegang'); this._kabar('onAngkat', e.clientX, e.clientY); bangun();
     }
     _geser(e) {
       const j = this.jari0; if (!j || e.pointerId !== j.id) return;
       if (!this.dipegang) { if (Math.hypot(e.clientX - j.x, e.clientY - j.y) < GESER_MIN) return; this._angkat(e); }
       this.tuju = { x: e.clientX + j.dx, y: e.clientY + j.dy };
+      this._kabar('onSeret', e.clientX, e.clientY);
       this.jejak.push([performance.now(), e.clientX, e.clientY]); if (this.jejak.length > 12) this.jejak.shift();
       bangun();
     }
@@ -104,9 +110,10 @@ export function buatDunia({ dinding = tepiLayar } = {}) {
       const j = this.jari0; if (!j || e.pointerId !== j.id) return; this.jari0 = null;
       if (!this.dipegang) return;
       this.dipegang = false; this.telan = performance.now() + 350; this.o.pegangan.classList.remove('dipegang');
+      try { if (this.o.onLepas && this.o.onLepas(e.clientX, e.clientY, !!batal)) { this.vx = this.vy = 0; bangun(); return; } } catch (err) { console.warn('badan', err); }   // diambil alih
       const t = performance.now(), a = this.jejak.filter(k => t - k[0] < 90), p = a[0], q = a[a.length - 1], dt = p && q ? (q[0] - p[0]) / 1000 : 0;
       let vx = 0, vy = 0; if (!batal && dt > 0.008) { vx = (q[1] - p[1]) / dt; vy = (q[2] - p[2]) / dt; }
-      if (kurangiGerak()) { this.vx = this.vy = 0; const D = dinding(); this.oy = D.bottom - this.hy; this.lepas = false; this._jepit(D); this._gambar(); this._tenang(); return; }
+      if (kurangiGerak()) { this.vx = this.vy = 0; const D = (this.o.dinding || dinding)(); this.oy = D.bottom - this.hy; this.lepas = false; this._jepit(D); this._gambar(); this._tenang(); return; }
       this.lempar(vx, vy); this._kabar('onLempar', Math.hypot(this.vx, this.vy));
     }
 
@@ -114,11 +121,12 @@ export function buatDunia({ dinding = tepiLayar } = {}) {
     lempar(vx, vy) {
       if (this.berhenti || kurangiGerak()) return; clearTimeout(this.pulangT); this._putus(false); this._ukur();
       const l = Math.hypot(vx, vy), s = l > LAJU_MAKS ? LAJU_MAKS / l : 1;
-      this.vx = vx * s; this.vy = vy * s; this.lepas = true; this.putaran = Math.abs(this.vx) > 650 ? this.vx * 0.0075 : 0; bangun();
+      this.vx = vx * s; this.vy = vy * s; if (this.y > (this.o.dinding || dinding)().bottom + 4) this.vy = Math.min(this.vy, -720);   // dilepas di bawah lantai (di atas tabbar): melompat keluar
+      this.lepas = true; this.putaran = Math.abs(this.vx) > 650 ? this.vx * 0.0075 : 0; bangun();
     }
     remas(k = 0.5) { this.lentur.v -= 9 * batas(k, 0, 1); bangun(); }
     _penyok(laju, arah) { const k = batas(laju / 1500, 0, 1); if (kurangiGerak()) return; this.lentur.v += (arah === 'bawah' ? -9.5 : 7) * k; }
-    _jepit(D) { const r = this.w * this.o.jari; this.ox = batas(this.x, D.left + r, Math.max(D.left + r, D.right - r)) - this.hx; this.oy = batas(this.y, D.top + this.h * this.o.atas, D.bottom) - this.hy; }
+    _jepit(D) { const r = this.w * this.o.jari; this.ox = batas(this.x, D.left + r, Math.max(D.left + r, D.right - r)) - this.hx; this.oy = batas(this.y, D.top + this.h * this.o.atas, (this.dipegang && D.pegang) || D.bottom) - this.hy; }
     _maju(dt, D) {
       if (this.jalan) this._langkah(dt);
       else if (this.dipegang) {

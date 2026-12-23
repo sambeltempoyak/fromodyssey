@@ -12,9 +12,9 @@
 .rimba-geo-host[hidden]{display:none}
 .rimba-geo-host canvas{width:100%!important;height:auto!important;display:block}
 html[data-theme=dark] .rimba-img,html[data-theme=dark] .rimba-geo-host{filter:brightness(.72) saturate(.92)}
-.rimba-credit{position:absolute;left:12px;bottom:8px;z-index:3;font:500 15px 'Caveat',cursive;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.6);opacity:.85;pointer-events:none}
+.rimba-credit{position:absolute;left:12px;top:8px;z-index:3;font:500 15px 'Caveat',cursive;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.6);opacity:.85;pointer-events:none}
 /* panggung: tempat Ngunguk / Cegu keluar dari lukisan (diisi js/asisten.js) */
-.rimba-panggung{position:absolute;right:3%;bottom:1.5%;width:34%;height:34%;z-index:4;pointer-events:none}
+.rimba-panggung{position:absolute;left:3%;right:3%;bottom:1.5%;height:34%;z-index:4;pointer-events:none}
 .rimba-panggung.keluar{overflow:hidden;border-radius:0 0 18px 0}
 .rimba-ctl{position:absolute;z-index:5;left:50%;bottom:16px;transform:translateX(-50%);display:flex;gap:8px}
 .rimba-ctl button{border:1px solid rgba(255,255,255,.35);border-radius:999px;min-height:42px;padding:0 16px;background:rgba(16,30,24,.55);color:#F2EEE2;
@@ -31,3 +31,61 @@ html[data-theme=dark] .rimba-img,html[data-theme=dark] .rimba-geo-host{filter:br
 }
 @media (min-width:821px){.rimba-ctl{bottom:18px}}
 @media (prefers-reduced-motion:reduce){.rimba-ctl button:hover{transform:none}}
+
+/* v1.19 rumah Ngunguk & Cegu di dalam lukisan (js/rumah.js): Ngunguk di kiri, Cegu di kanan */
+.rimba-panggung>*{pointer-events:none}
+.asisten.docked,.rm-kawan{position:absolute;inset:auto;bottom:0;width:36%;height:100%}
+.asisten.docked[data-who=ngunguk],.rm-kawan[data-who=ngunguk]{left:0;width:31%;height:80%}
+.asisten.docked[data-who=cegu],.rm-kawan[data-who=cegu]{right:0}
+.rm-kawan{z-index:3}
+.rm-kawan .as-stage{width:100%;height:100%;pointer-events:auto;transition:none}
+.rm-kawan .as-shadow{bottom:2%}
+.asisten.docked .as-swap{display:none}
+.asisten.docked[data-who=ngunguk] .as-bubble{right:auto;left:34%}
+.asisten.docked[data-who=ngunguk] .as-bubble::after{right:auto;left:18px}
+.rm-lapis{position:absolute;inset:0;z-index:5;pointer-events:none}
+.rm-lapis button,.rm-lapis a{pointer-events:auto}
+.rm-alat{position:absolute;left:50%;bottom:2.5%;transform:translateX(-50%);display:flex;flex-direction:column;gap:8px}
+.rm-alat>*{width:46px;height:46px;border-radius:999px;display:grid;place-items:center;font-size:23px;line-height:1;text-decoration:none;cursor:pointer;padding:0;
+  border:1px solid rgba(255,255,255,.4);background:rgba(16,30,24,.5);box-shadow:0 4px 14px rgba(0,0,0,.25);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.rm-alat>*:active{transform:scale(.9)}
+.rm-keranjang{font-size:26px!important}
+.rm-alat>*{background:#FFFDF5E6!important;border-color:#D9A441!important}
+.rm-buah{position:absolute;width:46px;height:46px;display:grid;place-items:center;font-size:36px;line-height:1;pointer-events:auto;cursor:grab;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;filter:drop-shadow(0 3px 4px rgba(0,0,0,.3))}
+.rm-buah.dipegang{cursor:grabbing;z-index:2}
+.rm-buah span{display:block;transition:opacity .2s}
+.rm-buah.habis span{opacity:0}
+.rm-kata{position:absolute;bottom:37%;max-width:58%;width:max-content;padding:9px 13px;border-radius:16px;background:var(--card);color:var(--ink);font:600 14.5px/1.4 var(--sans);box-shadow:0 6px 20px rgba(5,15,10,.35)}
+.rm-kata[hidden]{display:none}
+.rm-kata[data-who=ngunguk]{left:3%;bottom:31%}
+.rm-kata[data-who=cegu]{right:3%;font-weight:500}
+.rm-kata::after{content:'';position:absolute;bottom:-6px;width:13px;height:13px;background:var(--card);transform:rotate(45deg);left:34px;border-radius:0 0 3px 0}
+.rm-kata[data-who=cegu]::after{left:auto;right:42px}
+.rm-kata.on{animation:as-pop .26s cubic-bezier(.3,1.5,.5,1)}
+.rm-temuan button{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;border:0;background:none;padding:0;cursor:pointer;display:grid;place-items:center}
+.rm-temuan span{width:32px;height:36px;display:grid;place-items:center;font-size:18px;background:#FBF6E6;border-radius:3px 9px 3px 3px;box-shadow:0 3px 8px rgba(0,0,0,.35);transform:rotate(-7deg);animation:rm-ayun 4.5s ease-in-out infinite alternate}
+.rm-temuan button:nth-child(even) span{animation-delay:-2s}
+.rm-temuan button:hover span,.rm-temuan button:focus-visible span{outline:2px solid #E7B85C;outline-offset:2px}
+@keyframes rm-ayun{from{transform:rotate(-8deg)}to{transform:rotate(6deg) translateY(-3px)}}
+.rm-kertas{position:absolute;left:50%;top:13%;transform:translateX(-50%) rotate(-1.2deg);width:min(300px,78%);padding:18px 20px 16px;background:#FBF6E6;color:#2A2A20;border-radius:4px 16px 4px 4px;box-shadow:0 14px 40px rgba(5,15,10,.5);pointer-events:auto;z-index:2}
+.rm-kertas small{font:600 13px var(--sans);color:#5B5236}
+.rm-kertas p{margin:6px 0 10px;font:600 25px/1.2 'Caveat',cursive}
+.rm-kertas a{font:600 14px var(--sans);color:#17645D;display:inline-block;padding:6px 0}
+.rm-x{position:absolute;right:2px;top:2px;width:40px;height:40px;border:0;background:none;font-size:22px;color:#5B5236;cursor:pointer}
+.rm-hati{position:absolute;width:0;height:0}
+.rm-hati i{position:absolute;font-style:normal;font-size:20px;color:#F0A9B8;text-shadow:0 1px 3px rgba(0,0,0,.4);animation:rm-naik 1.7s ease-out both}
+@keyframes rm-naik{0%{opacity:0;transform:translate(0,0) scale(.4)}20%{opacity:1}100%{opacity:0;transform:translate(var(--x),-90px) scale(1.2)}}
+.rm-busa{position:absolute}
+.rm-busa i{position:absolute;width:calc(18px*var(--s));height:calc(18px*var(--s));border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,rgba(200,232,242,.6) 60%,rgba(170,210,235,.25));border:1px solid rgba(255,255,255,.85);animation:rm-busa 1.6s ease-out both}
+@keyframes rm-busa{0%{opacity:0;transform:scale(.3)}25%{opacity:1}100%{opacity:0;transform:translateY(-70px) scale(1.2)}}
+.rm-kabut,.rm-kunang{position:absolute;inset:0;border-radius:18px;overflow:hidden}
+.rm-kabut::before{content:'';position:absolute;inset:35% -40% 0;background:radial-gradient(45% 40% at 30% 60%,rgba(255,255,255,.5),transparent),radial-gradient(40% 34% at 70% 75%,rgba(255,255,255,.42),transparent);animation:rm-kabut 26s ease-in-out infinite alternate}
+@keyframes rm-kabut{from{transform:translateX(-8%)}to{transform:translateX(12%)}}
+.rm-kunang i{position:absolute;width:6px;height:6px;border-radius:50%;background:#F7E9A0;box-shadow:0 0 10px 4px rgba(247,233,160,.6);animation:rm-kunang 7s ease-in-out infinite alternate}
+@keyframes rm-kunang{0%{opacity:0;transform:none}30%{opacity:.95}60%{opacity:.15}100%{opacity:.9;transform:translate(26px,-34px)}}
+@media (min-width:821px){.rm-alat{bottom:76px}}
+@media (prefers-reduced-motion:reduce){.rm-temuan span,.rm-kabut::before,.rm-kunang i,.rm-kata.on{animation:none}.rm-kunang i{opacity:.8}}
+/* halaman Ngobrol: panggungnya sudut yang sama di lukisan */
+.ngb .ngb-stage{background:linear-gradient(rgba(12,26,20,.08),rgba(12,26,20,.28)),url(../assets/rimba.webp) center 88%/cover}
+.ngb .ngb-char figcaption{background:var(--card);border-radius:0 0 12px 12px;margin:0 -8px -10px;padding:6px 8px 10px}
+html[data-theme=dark] .ngb .ngb-stage{background:linear-gradient(rgba(8,18,14,.42),rgba(8,18,14,.55)),url(../assets/rimba.webp) center 88%/cover}

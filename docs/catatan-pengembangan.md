@@ -5,6 +5,15 @@ Aplikasi untuk Berta: radar PhD berdana & hibah riset, jalur belajar antropologi
 Saudara dari Cornelieur (arsitektur sama: situs statis + robot harian + Apps Script + scout mingguan). Panduan rawat: README.md. Kontrak desain: docs/SPEC.md.
 
 
+## 1.19 · 24 Des 2026 — Claude Ejak: rumah di lukisan Rimba, teman sekelas, kartu Lanjut
+- **Rumah** (`js/rumah.js`, `css/scene.css`): di Rimba, Ngunguk dan Cegu tinggal berdua di dalam lukisan. Keduanya bisa diseret, dilempar, memantul di tepi, dan berpelukan kalau didekatkan. 🧺 mengeluarkan makanan dan sabun yang memantul; dimakan hanya kalau Berta yang mengantar. 💬 membuka Ngobrol, yang kini berlatar lukisan yang sama.
+- **Obrolan berdua** (`js/duet.js`): satu percakapan pendek tiap kali Rimba dibuka, menyebut pelajaran terakhir atau yang perlu diulang. Unit yang selesai meninggalkan satu catatan kecil (temuan) di lukisan: gagasan, bukan piala atau benda adat.
+- **Teman sekelas** (`js/debat.js`): di 8 soal pilihan ganda unit 3 mereka membela jawaban yang berbeda (kadang dua-duanya salah), lalu Berta memutuskan dan mereka menanggapi. Penilaian, id, urutan langkah, dan kunci penyimpanan tidak berubah. Menambah unit lain: tambah entri di `DEBAT` (kunci `<id pelajaran>:M<pilihan ganda ke-n>`), lalu jalankan `node tests/debat.test.mjs`.
+- **Kartu Lanjut** di atas Belajar: pelajaran yang setengah jalan atau yang berikutnya.
+- `js/badan.js`: dinding dan kelompok per badan, `onSeret`, `onLepas` yang bisa mengambil alih, `onTemu`. Boneka pojok menyiarkan `fromodyssey:badan` (`angkat`, `seret`, `lepas`, `batal`); `lepas` bisa di-`preventDefault()`. Selama `.sedang-pindah` boneka tidak menyapa.
+- `tests/sync-merge.test.mjs`: diberi jeda 5 ms; dulu kadang gagal karena dua "perangkat" menyimpan di milidetik yang sama. Kode sinkron tidak diubah.
+- Diuji di peramban tanpa kepala 390 px dan 1280 px. Belum dicoba di HP sungguhan.
+
 ## 1.18 · 23 Des 2026 — Claude Ejak: Ngunguk & Cegu bisa diseret, dilempar, dan memantul
 - Modul baru `js/badan.js`: badan empuk (pegas penyok, goyang, guling, pantulan di tepi layar, tabrakan antarbadan). Tidak tahu soal halaman, jadi boleh dipakai layar lain; caranya ditulis di atas berkasnya. Yang ditulis hanya `translate` di benda dan `transform` di kulitnya.
 - `js/asisten.js`: boneka pojok memakainya. Dilempar, memantul, lalu pulang ke pojok sendiri setelah 7 detik (1,5 detik di pelajaran). Ketukan tetap membuka gelembung. `asistenBadan()` memberi badan dan rig-nya ke modul lain.

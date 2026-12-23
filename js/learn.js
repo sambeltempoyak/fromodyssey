@@ -1,5 +1,6 @@
 // Belajar: jalur setapak pelajaran antropologi + pemutar pelajaran (learn, mcq, fill, order, reflect, read).
 import { S, save, esc, $, $$, toast, addXP, today, fmtDate, download, copyText, modal } from './util.js';
+import { cariDebat, sesudahDebat, potret } from './debat.js';
 import { units, allLessons, claudeThemes, findTheme, checkTema, installTema, removeTema, existingRev, scanThemes } from './tema.js';
 import { temaToJson, countSteps } from './tema-format.js';
 import { randomJoke } from './jokes.js';
@@ -71,6 +72,7 @@ export function renderLearn(el) {
   ${gameStrip()}
   <div class="eyebrow">Belajar</div><h1>Jalur setapak antropologi</h1>
   <p class="lede">Lima menit sekali jalan. Ada bacaan pendek, pertanyaan kecil, dan sesekali ajakan menulis catatan refleksi. Alon-alon asal kelakon.</p>
+  ${lanjutCard()}
   <div class="grid g3 learn-stats">
     <div class="card"><div class="eyebrow">Perjalananmu</div><b class="big-num">${done}/${total}</b> pelajaran
       <div class="progress" style="margin-top:8px"><i style="width:${total ? done / total * 100 : 0}%"></i></div>
@@ -85,7 +87,7 @@ export function renderLearn(el) {
     <p class="muted" style="margin-top:0">Minta Claude-mu menyusun tema baru, misalnya untuk satu lamaran PhD. Bentuknya sama dengan unit di bawah: pelajaran pendek, soal, refleksi, bacaan. Hasilnya kamu tempel di sini${themes.length ? '' : ', atau Claude menaruhnya sendiri di Drive'}.</p>
     <div class="row"><button class="btn claude-btn" id="temaMinta" type="button">✦ Minta Claude membuat tema</button><button class="btn ghost" id="temaTempel" type="button">＋ Tempel tema dari Claude</button></div>
   </section>
-  ${(() => { const ip = inProgress()[0]; return ip ? `<a class="card resume-card" href="#/lesson/${encodeURIComponent(ip.lesson.id)}"><div class="eyebrow">Setengah jalan</div><b class="head">Lanjutkan: ${esc(ip.lesson.title)} →</b><br><small class="muted">Langkah ${ip.sv.pos + 1} dari ${ip.sv.queue.length}${ip.again ? ' · diulang' : ''}. Tersimpan otomatis.</small></a>` : ''; })()}
+  ${(() => { const ip = inProgress().filter(x => x.lesson.id !== kartuId())[0]; return ip ? `<a class="card resume-card" href="#/lesson/${encodeURIComponent(ip.lesson.id)}"><div class="eyebrow">Setengah jalan</div><b class="head">Lanjutkan: ${esc(ip.lesson.title)} →</b><br><small class="muted">Langkah ${ip.sv.pos + 1} dari ${ip.sv.queue.length}${ip.again ? ' · diulang' : ''}. Tersimpan otomatis.</small></a>` : ''; })()}
   ${themes.length ? `<h2 class="trail-h">Tema dari Claude <small class="muted">${themes.length}</small></h2><div class="trail trail-claude">${themes.map(trailUnit).join('')}</div>
   <h2 class="trail-h">Jalur bawaan</h2>` : ''}
   <div class="trail">${units().filter(u => !u.claude).map(trailUnit).join('') || '<div class="empty">Pelajaran sedang disiapkan.</div>'}
@@ -130,6 +132,16 @@ export function renderLearn(el) {
     if (r.added.length) toast(`Tema baru dari Claude: ${r.added[0].title}`);
     renderLearn(el);
   }).catch(() => {});
+}
+
+/* v1.19: satu kartu besar di atas: pelajaran yang setengah jalan, atau yang berikutnya */
+function kartuId() { const ip = inProgress()[0], nl = nextLesson(); return ip ? ip.lesson.id : nl ? nl.lesson.id : null; }
+function lanjutCard() {
+  const ip = inProgress()[0], nl = nextLesson(), l = ip ? ip.lesson : nl && nl.lesson; if (!l) return '';
+  const u = ip ? allLessons().find(x => x.id === l.id).unit : nl.unit;
+  return `<a class="card lanjut-card" href="#/lesson/${encodeURIComponent(l.id)}"><span class="lc-ikon" aria-hidden="true">${esc(u.icon || '🌿')}</span>
+    <span class="lc-isi"><span class="eyebrow">${ip ? 'Setengah jalan' : 'Berikutnya'} · ${esc(u.title)}</span><b class="head">${esc(l.title)}</b>
+    <small>${ip ? `Langkah ${ip.sv.pos + 1} dari ${ip.sv.queue.length}. Tersimpan otomatis.` : esc(l.blurb || '')}</small></span><span class="btn">${ip ? 'Lanjutkan' : 'Mulai'} →</span></a>`;
 }
 
 /* one unit on the trail: same markup for built-in units and Claude themes */
@@ -353,10 +365,10 @@ export async function renderLesson(el, id) {
     skip.textContent = 'Lewati';
     box.innerHTML = '';
     const step = document.createElement('div'); step.className = 'step'; box.appendChild(step);
-    const done = (ok) => {
+    const done = (ok, diam = false) => {
       if (GRADED.has(st.t)) {
-        if (ok) { streak++; coach(streak >= 3 && streak % 3 === 0 ? 'l_streak' : 'l_right', { n: streak }); }
-        else { streak = 0; coach('l_wrong'); }
+        if (ok) { streak++; coach(streak >= 3 && streak % 3 === 0 ? 'l_streak' : 'l_right', { n: streak, diam: diam && !(streak >= 3 && streak % 3 === 0) }); }
+        else { streak = 0; coach('l_wrong', { diam }); }
       }
       if (GRADED.has(st.t) && !(i in firstTry)) firstTry[i] = ok;
       if (isReview && ok && st._ref) { S().review = S().review.filter(r => !(r.lesson === st._ref.lesson && r.idx === st._ref.idx)); save(); }
@@ -385,15 +397,22 @@ function feedback(step, ok, why, extra = '') {
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const shuffle = a => { const b = [...a]; for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
 
+const muka = (who, sr = '') => `<span class="db-muka" data-who="${who}">${sr ? `<span class="sr-only">${sr}</span>` : ''}<span aria-hidden="true">${who === 'cegu' ? '🐶' : '🐒'}</span></span>`;
+
 const STEP = {
   learn(step, st, main, done) {
     step.innerHTML = `<div class="card leaf"><h2>${st.title || ''}</h2><div class="learn-body">${st.body || ''}</div></div>`;
     main.textContent = 'Paham →'; main.disabled = false;
     main.onclick = () => { done(true); main.click(); };
   },
-  mcq(step, st, main, done) {
+  mcq(step, st, main, done, ref) {
+    const asli = allLessons().find(l => l.id === ref.lesson), d = asli && cariDebat(ref.lesson, ref.idx, asli.steps);   // v1.19: mereka beda pendapat (js/debat.js)
     const order = shuffle(st.options.map((o, k) => k));
-    step.innerHTML = `<div class="prompt">${st.q}</div><div class="opts">${order.map(k => `<button class="opt" type="button" data-k="${k}">${st.options[k]}</button>`).join('')}</div>`;
+    const cap = k => !d ? '' : d.n.k === k ? muka('ngunguk', 'Pilihan Ngunguk: ') : d.c.k === k ? muka('cegu', 'Pilihan Cegu: ') : '';
+    step.innerHTML = `<div class="prompt">${st.q}</div>${d ? `<div class="debat" role="group" aria-label="Ngunguk dan Cegu beda pendapat">
+      <p class="db-kata" data-who="ngunguk">${muka('ngunguk')}<span><b>Ngunguk</b><i>${esc(d.n.teks)}</i></span></p><p class="db-kata" data-who="cegu">${muka('cegu')}<span><b>Cegu</b><i>${esc(d.c.teks)}</i></span></p>
+      <small class="muted">Mereka beda pendapat. Kamu ikut siapa, atau tidak dua-duanya?</small></div>` : ''}<div class="opts">${order.map(k => `<button class="opt${cap(k) ? ' dibela' : ''}" type="button" data-k="${k}"><span>${st.options[k]}</span>${cap(k)}</button>`).join('')}</div>`;
+    if (d) potret().then(p => p && $$('.db-muka', step).forEach(m => { m.style.backgroundImage = `url(${p[m.dataset.who]})`; m.classList.add('siap'); }));
     let sel = null, checked = false;
     main.textContent = 'Periksa'; main.disabled = true;
     $$('.opt', step).forEach(b => b.onclick = () => { if (checked) return; $$('.opt', step).forEach(x => x.classList.remove('sel')); b.classList.add('sel'); sel = +b.dataset.k; main.disabled = false; });
@@ -401,7 +420,8 @@ const STEP = {
       checked = true;
       const ok = sel === st.a;
       $$('.opt', step).forEach(b => { b.disabled = true; if (+b.dataset.k === st.a) b.classList.add('right'); else if (+b.dataset.k === sel) b.classList.add('wrong'); });
-      feedback(step, ok, st.why ? ' ' + st.why : ''); done(ok);
+      feedback(step, ok, st.why ? ' ' + st.why : ''); done(ok, !!d);
+      if (d) { const x = sesudahDebat(d, ok); for (const [w, t] of [['ngunguk', x.n], ['cegu', x.c]]) { const e = $(`.db-kata[data-who=${w}]`, step); $('i', e).textContent = t; e.classList.add('jawab'); } $('.debat small', step).remove(); }
     };
   },
   fill(step, st, main, done) {

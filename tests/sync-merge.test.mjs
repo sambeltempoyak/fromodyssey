@@ -100,7 +100,7 @@ await t('mergeAll: data lama tanpa cap waktu memakai updatedAt; perangkat baru m
   assert.doesNotThrow(() => mergeAll({}, null));
 });
 await t('Drive: dua perangkat, tanpa modal: Pelacak di laptop + bacaan di HP sama-sama selamat', async () => {
-  const S = U.S;
+  const S = U.S, jeda = () => new Promise(r => setTimeout(r, 5));   // cap waktu dalam ms: tanpa jeda dua perangkat bisa seri
   // pindah 'perangkat': pasang salinan localStorage-nya apa adanya (tanpa dianggap perubahan baru)
   const device = copy => { const st = S(); for (const k of Object.keys(st)) delete st[k]; Object.assign(st, JSON.parse(JSON.stringify(copy))); U.persist(); };
   // HP
@@ -109,10 +109,10 @@ await t('Drive: dua perangkat, tanpa modal: Pelacak di laptop + bacaan di HP sam
   // laptop menerima, lalu menambah Pelacak
   U.resetState(); await D.syncNow(false);
   assert.equal(Object.keys(S().lessons).length, 2);
-  S().tracker = [{ id: 'leiden' }]; U.save(); await D.syncNow(false);
+  await jeda(); S().tracker = [{ id: 'leiden' }]; U.save(); await D.syncNow(false);
   const lapCopy = JSON.parse(JSON.stringify(S()));
   // HP (masih memegang data lama) menyimpan bacaan, lalu sinkron
-  device(hpCopy); S().papers = [{ id: 'kohn' }]; U.save(); await D.syncNow(false);
+  await jeda(); device(hpCopy); S().papers = [{ id: 'kohn' }]; U.save(); await D.syncNow(false);
   assert.deepEqual(S().tracker, [{ id: 'leiden' }], 'HP tidak menerima Pelacak dari laptop');
   assert.deepEqual(S().papers, [{ id: 'kohn' }]);
   // laptop melihat lagi

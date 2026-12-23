@@ -13,6 +13,7 @@ import { topOpportunities, newCount } from './radar.js';
 import { nextLesson } from './learn.js';
 import { JOKES } from './jokes.js';
 import { buatDunia, tepiLayar } from './badan.js';
+import { Rumah } from './rumah.js';
 
 const KEY = 'fromodyssey.asisten';
 const pref = () => { try { return JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (_) { return {}; } };
@@ -73,12 +74,13 @@ class Asisten {
 
     this.dunia = buatDunia({ dinding: () => this.dinding() });
     this.badan = this.dunia.tambah(el, {
-      kulit: this.$('.as-kulit'), pegangan: this.$('.as-stage'), jari: 0.36, pulangSetelah: 7000,
+      kulit: this.$('.as-kulit'), pegangan: this.$('.as-stage'), jari: 0.36, pulangSetelah: 7000, kelompok: 'pojok',
       bisa: () => !this.tucked && !el.classList.contains('stage'),
-      onAngkat: () => { this.lastInput = performance.now(); if (this.open) this.close(); this.el.classList.add('melayang'); this.rig.setState('happy'); this.seru('angkat', 1); this.kick(); },
+      onSeret: (x, y) => this.siar('seret', x, y), onLepas: (x, y, batal) => this.siar(batal ? 'batal' : 'lepas', x, y),
+      onAngkat: (x, y) => { this.siar('angkat', x, y); if (this.rumah) this.rumah.diam(); this.lastInput = performance.now(); if (this.open) this.close(); this.el.classList.add('melayang'); this.rig.setState('happy'); this.seru('angkat', 1); this.kick(); },
       onLempar: l => { if (l > 500) this.seru('lempar', 1); },
-      onPantul: (sisi, l) => { this.lastInput = performance.now(); if (l > 420) this.seru(sisi === 'teman' ? 'teman' : 'pantul', 0.5); if (l > 900) this.rig.fidget(this.who === 'cegu' ? 'earflap' : 'wiggle'); },
-      onDiam: () => { this.el.classList.remove('melayang'); this.rig.setState('idle'); this.seru('diam', 0.6); this.rig.fidget(this.who === 'cegu' ? 'nod' : 'cheer'); },
+      onPantul: (sisi, l) => { this.lastInput = performance.now(); if (l > 420 && sisi !== 'buah') this.seru(sisi === 'teman' ? 'teman' : 'pantul', 0.5); if (l > 900) this.rig.fidget(this.who === 'cegu' ? 'earflap' : 'wiggle'); },
+      onDiam: () => { this.el.classList.remove('melayang'); this.rig.setState('idle'); if (this.rumah && this.rumah.panggung && this.rumah.dekat()) return; this.seru('diam', 0.6); this.rig.fidget(this.who === 'cegu' ? 'nod' : 'cheer'); },
       onPulang: () => this.el.classList.remove('melayang'),
     });
     this.$('.as-stage').addEventListener('click', () => this.tap());
@@ -120,6 +122,7 @@ class Asisten {
     const sw = this.$('.as-swap'); sw.textContent = WHO[other].emoji; sw.title = `Panggil ${WHO[other].name}`; sw.setAttribute('aria-label', `Panggil ${WHO[other].name}`);
     this.peek.textContent = w.emoji; this.peek.setAttribute('aria-label', `Panggil ${w.name} lagi`);
     this.rig = new Rig(who, { reducedMotion: reduced() });
+    Object.assign(this.badan.o, who === 'cegu' ? { massa: 1.5, pantul: 0.48 } : { massa: 1, pantul: 0.62 });   // Cegu lebih berat, Ngunguk lebih membal
     if (this.view) {
       const t0 = performance.now();
       this.model = buildGraph(CHARACTERS[who], { quality: phone() ? 0.5 : 0.7 });
@@ -132,13 +135,21 @@ class Asisten {
   /* ---------- badan empuk: tepi layar, seruan, dan pulang sebelum bicara ---------- */
   dinding() {
     const L = tepiLayar(); if (!this.el.classList.contains('docked')) return L;
-    const h = this.stage && this.stage.closest('.rimba-hero'); if (!h) return L;
-    const r = h.getBoundingClientRect();     // di beranda mereka tetap di dalam pemandangan (di luarnya terpotong)
-    return { left: r.left, right: r.right, top: r.top, bottom: r.bottom };
+    return this.rumah && this.rumah.lukisan ? this.rumah.dinding() : L;   // di beranda mereka tetap di dalam pemandangan (di luarnya terpotong)
   }
-  seru(jenis, peluang) {
+  /* kabar seretan untuk modul lain (js/pindah.js): fase angkat | seret | lepas | batal. preventDefault() pada 'lepas' = modul itu yang meneruskan */
+  siar(fase, x, y) {
+    const e = new CustomEvent('fromodyssey:badan', { detail: { fase, who: this.who, x, y }, cancelable: fase === 'lepas' });
+    return !window.dispatchEvent(e);
+  }
+  /* bayangan tetap di lantai saat badannya di udara */
+  bayang(el, rig, b, D) {
+    const h = rig.hopY || 0, jatuh = b.dirumah || !D ? 0 : Math.max(0, (b.jalan ? b.hy : D.bottom) - b.y), k = Math.max(0.35, 1 - h * 1.6 - jatuh / 900);
+    el.style.transform = `translate(-50%,${jatuh.toFixed(0)}px) scale(${k.toFixed(3)})`; el.style.opacity = Math.max(0.12, 0.9 - h * 2 - jatuh / 500).toFixed(2);
+  }
+  seru(jenis, peluang, who = this.who, s = this.$('.as-seru')) {
     const t = performance.now(); if (Math.random() > peluang || (jenis !== 'angkat' && t - (this.seruAt || 0) < 700)) return; this.seruAt = t;
-    const a = SERU[this.who][jenis], s = this.$('.as-seru'); s.textContent = a[Math.floor(Math.random() * a.length)];
+    const a = SERU[who][jenis]; s.textContent = a[Math.floor(Math.random() * a.length)];
     s.classList.remove('on'); void s.offsetWidth; s.classList.add('on');
   }
   async pulangDulu() { if (!this.badan.dirumah) { await this.badan.pulang(); this.el.classList.remove('melayang'); } }
@@ -158,12 +169,12 @@ class Asisten {
 
   /* sapaan dan kiat halaman: hanya yang pertama tiap kali aplikasi dibuka, dan tidak pernah menyela pelajaran */
   offer(kind, extra = {}) {
-    if (this.offered || this.open || this.el.classList.contains('coach') || this.el.classList.contains('away')) return;
+    if (this.offered || document.body.classList.contains('sedang-pindah') || this.open || this.el.classList.contains('coach') || this.el.classList.contains('away')) return;
     this.offered = true; this.speak(kind, extra, true);
   }
   speak(kind, extra = {}, unasked = false) {
     this.queue = this.queue.then(async () => {
-      if (this.tucked || (unasked && this.el.classList.contains('coach'))) return;
+      if (this.tucked || document.body.classList.contains('sedang-pindah') || (unasked && this.el.classList.contains('coach'))) return;
       const ctx = { ...(await this.ctx()), ...extra };
       const line = say(this.who, kind, ctx);
       if (line) await this.show({ ...line, unasked });
@@ -180,7 +191,8 @@ class Asisten {
     const beat = coachBeat(this.who, d.kind, { title: d.title, n: d.n, score: d.score }, { reducedMotion: reduced() });
     if (!beat) return;
     this.grow(beat.size, beat.celebrateMs, beat.duo);
-    if (beat.quiet) { const l = beat.line; if (l.fidget) this.rig.fidget(l.fidget); this.rig.setState('happy'); clearTimeout(this.moodT); this.moodT = setTimeout(() => this.rig.state === 'happy' && this.rig.setState('idle'), 1800); this.kick(); return; }
+    if (beat.quiet || d.diam) {   // d.diam: mereka sudah menanggapi di dalam soalnya (js/debat.js)
+ const l = beat.line; if (l.fidget) this.rig.fidget(l.fidget); this.rig.setState('happy'); clearTimeout(this.moodT); this.moodT = setTimeout(() => this.rig.state === 'happy' && this.rig.setState('idle'), 1800); this.kick(); return; }
     this.showId++; if (this.typeDone) this.typeDone();
     this.show({ ...beat.line, actions: [], coach: true, ms: beat.ms });
   }
@@ -264,6 +276,9 @@ class Asisten {
 
   /* ---------- the painting stage: on the home page they come out of the painting, silently ---------- */
   greetSoon() { if (this.greeted || this.tucked) return; this.greeted = true;
+    if (this.stage && this.stageVisible) {   // di lukisan: bukan sapaan, melainkan satu obrolan pendek berdua
+      if (this.offered) return; this.offered = true; setTimeout(() => { if (this.rumah && this.rumah.panggung && !this.open && !document.body.classList.contains('sedang-pindah') && !this.badan.sibuk) this.rumah.mulaiDuet(); }, 2200); return;
+    }
     if (this.again) return;   // baru saja dibuka (< 3 jam): tidak menyapa lagi, tempatnya untuk satu kiat halaman
     setTimeout(() => this.offer('greet'), this.stage ? 1400 : 900); }
   stageFor(el) {
@@ -271,13 +286,15 @@ class Asisten {
     this.stage = el || null; this.stageVisible = !!el;
     if (el) this.io.observe(el);
     this.place();
+    if (!el && this.rumah) this.rumah.lepas();
   }
   place() {
     const want = this.stage && this.stageVisible && !this.tucked && document.body.contains(this.stage);
     if (want && this.el.parentNode !== this.stage) {
-      this.close(); this.badan.rumah(); this.el.classList.remove('melayang'); this.stage.append(this.el); this.el.classList.add('docked'); this.el.classList.remove('away'); this.emerge(); this.kick();
-    } else if (!want && this.el.parentNode !== document.body) {
-      this.close(); this.badan.rumah(); this.el.classList.remove('melayang'); document.body.append(this.el); this.el.classList.remove('docked'); this.kick();
+      this.close(); this.badan.rumah(); this.el.classList.remove('melayang'); this.stage.append(this.el); this.el.classList.add('docked'); this.el.classList.remove('away'); this.badan.o.kelompok = 'rimba';
+      (this.rumah = this.rumah || new Rumah(this)).pasang(this.stage); this.emerge(); this.kick();
+    } else if (want) { if (this.rumah) this.rumah.pasang(this.stage); } else if (this.el.parentNode !== document.body) {
+      this.close(); this.badan.rumah(); this.el.classList.remove('melayang'); document.body.append(this.el); this.el.classList.remove('docked'); this.badan.o.kelompok = 'pojok'; this.kick();
       if (!this.stage) this.greetSoon();
     }
   }
@@ -290,6 +307,7 @@ class Asisten {
 
   /* ---------- interaction ---------- */
   tap() {
+    if (this.rumah) this.rumah.diam();
     this.lastInput = performance.now();
     this.rig.poke(); if (this.rig.state === 'sleep') this.rig.setState('idle');
     // one click = one bubble: a short reaction and one new line together, which then stays until the next click
@@ -360,9 +378,7 @@ class Asisten {
         this.rig.update(dt);
         if (this.view) this.view.draw(this.rig.pose);
       }
-      // bayangan tetap di lantai saat badannya di udara
-      const h = this.rig.hopY || 0, b = this.badan, jatuh = b.dirumah ? 0 : Math.max(0, (b.jalan ? b.hy : this.dinding().bottom) - b.y), k = Math.max(0.35, 1 - h * 1.6 - jatuh / 900);
-      this.shadow.style.transform = `translate(-50%,${jatuh.toFixed(0)}px) scale(${k.toFixed(3)})`; this.shadow.style.opacity = Math.max(0.12, 0.9 - h * 2 - jatuh / 500).toFixed(2);
+      this.bayang(this.shadow, this.rig, this.badan, this.badan.dirumah ? null : this.dinding());
     }
     this.raf = requestAnimationFrame(this.loop);
   }

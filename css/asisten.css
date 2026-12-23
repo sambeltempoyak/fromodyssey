@@ -50,7 +50,7 @@ body.has-asisten main{padding-bottom:160px}
 }
 @media (prefers-reduced-motion:reduce){.as-bubble{animation:none}.as-stage{transition:none}}
 /* keluar dari lukisan: di beranda asisten menempati .rimba-panggung (js/scene.js) */
-.asisten.docked{position:absolute;inset:0;right:auto;bottom:auto;width:100%;height:100%;display:block;z-index:4;--w:100%;--h:100%}
+.asisten.docked{display:block;z-index:4;--w:100%;--h:100%}
 .asisten.docked .as-body{width:100%;height:100%}
 .asisten.docked .as-stage{width:100%;height:100%;transition:none}
 .asisten.docked .as-shadow{bottom:2%}

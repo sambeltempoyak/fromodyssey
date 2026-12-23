@@ -147,3 +147,25 @@ a.node-in:hover{border-color:var(--primary)}
   body.in-lesson main{padding-bottom:calc(200px + env(safe-area-inset-bottom))}
   .lesson .feedback{scroll-margin-bottom:calc(190px + env(safe-area-inset-bottom))}
 }
+
+/* v1.19 kartu Lanjut di atas Belajar */
+.lanjut-card{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:14px 0;text-decoration:none;color:inherit;background:var(--g-pool);border-width:2px}
+.lc-ikon{font-size:34px;line-height:1}
+.lc-isi{flex:1 1 190px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.lc-isi .head{font:600 21px/1.25 var(--serif)}
+.lanjut-card .btn{flex:0 0 auto}
+/* v1.19 teman sekelas: Ngunguk dan Cegu membela jawaban masing-masing (js/debat.js) */
+.debat{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 14px}
+.debat small{grid-column:1/-1}
+.db-kata{margin:0;display:flex;gap:8px;align-items:flex-start;padding:10px 12px;border-radius:16px 16px 16px 4px;background:var(--dew);color:var(--ink);font-size:14.5px;line-height:1.4}
+.db-kata[data-who=cegu]{background:var(--water);border-radius:16px 16px 4px 16px}
+.db-kata b{display:block;font-size:12.5px;color:var(--muted)}
+.db-kata i{font-style:normal}
+.db-kata.jawab{animation:as-pop .3s cubic-bezier(.3,1.5,.5,1)}
+.db-muka{flex:0 0 auto;width:46px;height:46px;border-radius:50%;background:var(--card) center/cover;display:grid;place-items:center;font-size:24px;line-height:1;border:2px solid #D9A441}
+.db-muka[data-who=cegu]{border-color:var(--primary)}
+.db-muka.siap>[aria-hidden]{visibility:hidden}
+.opt.dibela{display:flex;align-items:center;gap:10px;justify-content:space-between}
+.opt .db-muka{width:34px;height:34px;font-size:18px}
+@media (max-width:820px){.db-kata{padding:8px 10px;font-size:13.5px;flex-direction:column;gap:4px}.debat .db-muka{width:40px;height:40px}.debat{gap:8px}}
+@media (prefers-reduced-motion:reduce){.db-kata.jawab{animation:none}}
