@@ -20,3 +20,9 @@ mark.term:focus-visible{outline:2px solid var(--toska,#22756E);outline-offset:1p
 .rd-filters label{display:inline-flex;align-items:center;gap:6px}
 .chip{min-height:32px}
 .rd-body p.speaking,.rd-body li.speaking{background:color-mix(in srgb,var(--rd-acc) 16%,transparent);border-radius:6px}
+
+/* 1.23: tahun, akses, dan urutan dilipat di bawah kotak cari */
+.bc-saring{margin-top:8px;border:0;background:none;padding:0}
+.bc-saring>summary{display:inline-flex;align-items:center;min-height:40px;font-size:13.5px;color:var(--link)}
+.bc-saring>summary::after{content:'';width:7px;height:7px;margin:-3px 0 0 8px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.bc-saring[open]>summary::after{margin-top:4px;transform:rotate(-135deg)}

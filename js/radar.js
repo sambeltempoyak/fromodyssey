@@ -95,7 +95,9 @@ export function nextTrackerSteps(n = 3) {
 }
 
 /* ---------------- kerangka halaman ---------------- */
-const TABS = [['', 'Arus'], ['ringkas', 'Ringkas 5 menit'], ['kalender', 'Kalender musim'], ['rute', 'Rute'], ['cari', 'Cari cepat'], ['pelacak', 'Pelacak']];
+// Empat tab supaya semuanya tampak di HP. Ringkas dibuka dari Arus, Cari cepat berbagi tab dengan Rute; alamat masing-masing tetap.
+const TABS = [['', 'Arus'], ['pelacak', 'Pelacak'], ['kalender', 'Kalender'], ['rute', 'Rute & cari']];
+const DI_DALAM = { ringkas: '', cari: 'rute' };
 const ALIAS = { digest: 'ringkas', tracker: 'pelacak', search: 'cari', routes: 'rute', calendar: 'kalender', feed: '', arus: '' };
 
 export function renderRadar(el, sub = []) {
@@ -104,7 +106,8 @@ export function renderRadar(el, sub = []) {
     <div class="eyebrow">Peluang</div>
     <h1>PhD berdana, hibah &amp; fellowship</h1>
     <p class="lede">Tiap pagi robot membaca feed publik, tiap minggu scout mencari dengan teliti. Fromodyssey membaca tiap peluang, mengambil tenggat, dana dan syaratnya, menandai yang menghalangimu, lalu mengurutkan sisanya. Ketuk kartu untuk rinciannya. Alon-alon asal kelakon.</p>
-    <nav class="tabs" aria-label="Bagian peluang">${TABS.map(([k, l]) => `<a href="#/radar${k ? '/' + k : ''}" class="${k === tab && tab !== 'item' ? 'on' : ''}">${l}</a>`).join('')}</nav>
+    <nav class="tabs" aria-label="Bagian peluang">${TABS.map(([k, l]) => `<a href="#/radar${k ? '/' + k : ''}" class="${k === (DI_DALAM[tab] ?? tab) ? 'on' : ''}">${esc(l)}</a>`).join('')}</nav>
+    ${tab === 'ringkas' ? '<a class="back" href="#/radar">← Semua peluang</a>' : ''}${tab === 'rute' || tab === 'cari' ? `<nav class="seg" aria-label="Rute atau cari cepat" style="margin-bottom:14px">${[['rute', 'Rute lamaran'], ['cari', 'Cari cepat']].map(([k, l]) => `<a href="#/radar/${k}"${k === tab ? ' class="on" aria-current="page"' : ''}>${l}</a>`).join('')}</nav>` : ''}
     <div id="radarBody" class="radar"></div>`;
   const body = $('#radarBody', el);
   if (tab === 'item') return detail(body, decodeURIComponent(sub[1] || ''));
@@ -253,50 +256,53 @@ function reportHtml(robot, agent) {
     <ul class="plain small">${rep.map(r => `<li>${r.ok ? '✅' : '⚠️'} <b>${esc(r.name)}</b>: ${r.ok ? r.count + ' peluang' : esc(r.error || 'gagal')}</li>`).join('')}</ul></details>`;
 }
 
+// Saringan dan panjang daftar diingat selama aplikasi dibuka, jadi kembali dari rincian tidak mulai dari awal.
+const SEKALI = 10, saring = { f: 'all', q: '', showFlagged: false, n: SEKALI };
 async function feed(el) {
   el.innerHTML = '<p class="muted">Memuat peluang…</p>';
   await loadOpps(); await syncIndexFromDrive();
   const { items, robot, agent } = await loadOpps();
   items.forEach(applyAnalysis); items.sort((a, b) => b.priority - a.priority);
-  const filter = { f: 'all', q: '', showFlagged: false };
+  const filter = saring;
   const draw = () => {
     const ranked = rankList(items); const rankOf = new Map(ranked.map((o, i) => [o.id, i + 1]));
     const flaggedN = items.filter(isFlagged).length;
     const q = filter.q.toLowerCase();
-    const list = items.filter(o => (filter.showFlagged ? isFlagged(o) : !isFlagged(o)) && passFilter(o, filter.f) &&
+    // Tiga teratas tampil sebagai kartu "Mulai dari sini"; daftar di bawahnya melanjutkan dari nomor empat.
+    const top = !filter.showFlagged && !q && filter.f === 'all' ? ranked.filter(o => o.an.verdict === 'top' || o.an.verdict === 'good').slice(0, 3) : [];
+    const list = items.filter(o => !top.includes(o) && (filter.showFlagged ? isFlagged(o) : !isFlagged(o)) && passFilter(o, filter.f) &&
       (!q || (o.title + ' ' + (o.summary || '') + ' ' + (o.org || '')).toLowerCase().includes(q)));
-    const top = !filter.showFlagged && !q ? ranked.filter(o => passFilter(o, filter.f) && (o.an.verdict === 'top' || o.an.verdict === 'good')).slice(0, 3) : [];
-    $('#startHere', el).innerHTML = top.length ? `<section class="card starthere"><div class="eyebrow">Mulai dari sini: ${top.length} teratas</div>${top.map((o, i) => `
-      <a class="sh-item" href="#/radar/item/${enc(o.id)}"><span class="sh-n">${i + 1}</span><div><b>${esc(o.title)}</b><div class="muted small">${esc(o.org || o.source || '')}${o.an.deadline ? ' · tutup ' + fmtDate(o.an.deadline) : ''}</div><div class="why-line">${esc(shorten(whyLine(o), 140))}</div></div><span class="pri ${pri(o.priority)}" title="Prioritas untukmu, dari 99">${o.priority}</span></a>`).join('')}</section>` : '';
-    $('#feedList', el).innerHTML = list.length ? list.slice(0, 80).map(o => oppRow(o, rankOf.get(o.id), filter.showFlagged)).join('') :
+    $('#startHere', el).innerHTML = top.length ? `<section class="card starthere"><div class="eyebrow">Mulai dari sini</div>${top.map((o, i) => `
+      <a class="sh-item" href="#/radar/item/${enc(o.id)}"><span class="sh-n">${i + 1}</span><div><b>${esc(o.title)}</b><div class="muted small">${esc(o.org || o.source || '')}${o.an.deadline ? ' · tutup ' + fmtDate(o.an.deadline) : ''}</div><div class="why-line">${esc(shorten(whyLine(o), 140))}</div></div></a>`).join('')}</section>` : '';
+    $('#feedList', el).innerHTML = list.length ? list.slice(0, filter.n).map(o => oppRow(o, rankOf.get(o.id), filter.showFlagged)).join('') :
       `<div class="empty">${filter.showFlagged ? 'Belum ada yang ditandai.' : items.length ? 'Tidak ada yang cocok dengan saringan ini.' : 'Belum ada peluang. Robot di GitHub mengisi daftar ini setelah jalan pertama kali. Sementara itu, monggo coba <a href="#/radar/cari">Cari cepat</a> atau lihat <a href="#/radar/kalender">Kalender musim</a>.'}</div>`;
+    const sisa = list.length - filter.n, lagi = $('#feedLagi', el); lagi.hidden = sisa <= 0; lagi.textContent = `Tampilkan ${Math.min(SEKALI, sisa)} lagi (dari ${sisa})`;
     const fb = $('#fFlag', el); fb.textContent = `🚩 Ditandai (${flaggedN})`; fb.classList.toggle('on', filter.showFlagged); fb.style.display = flaggedN || filter.showFlagged ? '' : 'none';
     bindOppActions(el, draw, items);
   };
   el.innerHTML = `
-    <div class="rd-filters" role="group" aria-label="Saring peluang">
-      ${FILTERS.map(([k, l]) => `<button class="chip ${k === 'all' ? 'on' : ''}" data-f="${k}" aria-pressed="${k === 'all'}">${l}</button>`).join('')}
+    <div class="row between rd-atas"><a class="btn soft" href="#/radar/ringkas">🐘 Ringkas 5 menit</a><button class="btn ghost" id="addOpp" type="button" aria-label="Tambah peluang yang kutemukan sendiri">+ Tambah</button></div>
+    <div id="startHere"></div>
+    <div class="rd-filters geser" role="group" aria-label="Saring peluang">
+      ${FILTERS.map(([k, l]) => `<button class="chip ${k === filter.f ? 'on' : ''}" data-f="${k}" aria-pressed="${k === filter.f}">${l}</button>`).join('')}
       <button class="chip" id="fFlag" style="display:none"></button>
     </div>
-    <div class="row between" style="margin:8px 0">
-      <div class="searchbar" style="flex:1;min-width:200px"><input type="search" id="fq" placeholder="Saring dengan kata, mis. adat, Leiden, film…" aria-label="Saring dengan kata"></div>
-      <button class="btn sm ghost" id="addOpp">+ Tambah yang kutemukan</button>
-    </div>
-    ${reportHtml(robot, agent)}
-    <p class="muted small">${items.length} peluang</p>
+    <div class="searchbar" style="margin:8px 0"><input type="search" id="fq" value="${esc(filter.q)}" placeholder="Saring ${items.length} peluang: adat, Leiden, film…" aria-label="Saring dengan kata"></div>
     <div id="readStatus"></div>
-    <div id="startHere"></div>
-    <div class="card"><div id="feedList"></div></div>`;
-  $$('[data-f]', el).forEach(b => b.onclick = () => { $$('[data-f]', el).forEach(x => { x.classList.remove('on'); x.setAttribute('aria-pressed', 'false'); }); b.classList.add('on'); b.setAttribute('aria-pressed', 'true'); filter.f = b.dataset.f; draw(); });
-  $('#fFlag', el).onclick = () => { filter.showFlagged = !filter.showFlagged; draw(); };
-  $('#fq', el).oninput = e => { filter.q = e.target.value; draw(); };
+    <div class="card"><div id="feedList"></div><button class="btn soft" id="feedLagi" type="button" style="width:100%;margin-top:10px" hidden></button></div>
+    ${reportHtml(robot, agent)}`;
+  const ganti = o => { Object.assign(filter, o, { n: SEKALI }); draw(); };
+  $$('[data-f]', el).forEach(b => b.onclick = () => { $$('[data-f]', el).forEach(x => { x.classList.remove('on'); x.setAttribute('aria-pressed', 'false'); }); b.classList.add('on'); b.setAttribute('aria-pressed', 'true'); ganti({ f: b.dataset.f }); });
+  $('#fFlag', el).onclick = () => ganti({ showFlagged: !filter.showFlagged });
+  $('#fq', el).oninput = e => ganti({ q: e.target.value });
+  $('#feedLagi', el).onclick = () => { const baru = filter.n; filter.n += SEKALI; draw(); const c = $$('#feedList .opp', el)[baru]; if (c) c.focus({ preventScroll: true }); };
   $('#addOpp', el).onclick = () => addOppModal(() => { cache = null; feed(el); });
   draw();
   pruneCache(items);
   const rs = $('#readStatus', el);
-  if (!connected()) rs.innerHTML = `<div class="notice" style="margin:8px 0">Ini <b>bacaan cepat</b> dari ringkasan singkat tiap peluang. <a href="#/settings">Sambungkan Google Drive</a> supaya Fromodyssey bisa membuka laman aslinya, mengambil tenggat dan syaratnya, lalu mengurutkan ulang.</div>`;
+  if (!connected()) rs.innerHTML = '<p class="muted small">Ini bacaan cepat dari ringkasannya. <a href="#/settings">Sambungkan Drive</a> supaya laman aslinya ikut dibaca dan urutannya lebih tepat.</p>';
   else {
-    const n = await readTopAdverts(items, (d, tot) => { if (document.body.contains(rs)) rs.innerHTML = `<div class="notice" style="margin:8px 0">📖 Membaca laman lengkapnya… ${d} dari ${tot}</div>`; });
+    const n = await readTopAdverts(items, (d, tot) => { if (document.body.contains(rs)) rs.innerHTML = `<p class="muted small">📖 Membaca laman lengkapnya… ${d} dari ${tot}</p>`; });
     if (document.body.contains(rs)) { rs.innerHTML = n ? `<p class="muted small">📖 ${n} laman dibaca lengkap, daftar sudah diurutkan ulang.</p>` : ''; if (n) { items.sort((a, b) => b.priority - a.priority); draw(); } }
   }
 }
@@ -444,6 +450,7 @@ async function digest(el) {
 
 /* ---------------- Kalender musim (data/funders.json) ---------------- */
 const BULAN = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+const bulan = {};      // bulan yang dibuka atau ditutup Berta; bawaannya hanya bulan terdekat yang terbuka
 async function calendar(el) {
   el.innerHTML = '<p class="muted">Memuat kalender…</p>';
   const d = await getJSON('data/funders.json', { funders: [] });
@@ -460,8 +467,9 @@ async function calendar(el) {
     }
     const loose = fs.filter(f => !(f.closeMonths || []).length);
     if (loose.length) groups.push({ title: 'Dibuka terus / tanggal tidak tetap', list: loose });
-    $('#calBody', el).innerHTML = groups.length ? groups.map(g => `<section class="cal-month"><h2>${esc(g.title)}</h2><div class="cal-grid">${g.list.map(funderCard).join('')}</div></section>`).join('')
+    $('#calBody', el).innerHTML = groups.length ? groups.map((g, i) => `<details class="cal-month" data-bulan="${esc(g.title)}"${ql || (g.title in bulan ? bulan[g.title] : !i) ? ' open' : ''}><summary><h2>${esc(g.title)}</h2><span class="pill-n">${g.list.length}</span></summary><div class="cal-grid">${g.list.map(funderCard).join('')}</div></details>`).join('')
       : `<div class="empty">${funders.length ? 'Tidak ada yang cocok dengan kata itu.' : 'Kalender belum terisi. Daftar penyandang dana (data/funders.json) diisi peneliti dan dirawat scout mingguan.'}</div>`;
+    if (!ql) $$('.cal-month', el).forEach(m => m.querySelector('summary').addEventListener('click', () => { bulan[m.dataset.bulan] = !m.open; }));
     $$('[data-track-funder]', el).forEach(b => b.onclick = () => {
       const f = funders.find(x => x.id === b.dataset.trackFunder); if (!f) return;
       trackOpp({ id: 'funder-' + f.id, title: f.name, org: f.org, link: f.url, type: f.type, applicant: f.applicant, summary: [f.eligibility, f.notes].filter(Boolean).join(' '), why: f.why, deadline: '' });

@@ -4,9 +4,9 @@
 //   dorong  Kakak Cegu mendorong halaman lama ke samping dengan perutnya
 //   ayun    Dedek Ngunguk berayun di sulur; halaman lama tersapu di belakangnya
 //   berdua  Cegu mendorong, Ngunguk menumpang di kepalanya
-//   prosot  Ngunguk menunggangi halaman lama sampai jatuh ke lantai      (masuk lebih dalam: pelajaran, rincian peluang, makalah)
+//   prosot  Ngunguk menunggangi halaman lama sampai jatuh ke lantai      (masuk lebih dalam: pelajaran, rincian peluang, makalah, ruang di Kerja)
 //   angkat  Cegu terbang dengan telinganya sambil mengangkat halaman lama (idem)
-// Arahnya mengikuti urutan menu: maju = halaman lama pergi ke kiri, mundur = ke kanan.
+// Arahnya mengikuti urutan ruang (js/ruang.js): maju = halaman lama pergi ke kiri, mundur = ke kanan.
 // Pindah cepat berturut-turut, atau bonekanya disembunyikan = geser singkat tanpa boneka. Kurangi gerak atau "Langsung" = tanpa animasi.
 //
 // app.js:  const t = foto(dari, ke);  …gambar halaman baru…  t && t.jalan();
@@ -16,18 +16,14 @@ import { CHARACTERS } from '../lib/ngunguk-cegu/characters.js';
 import { PlushView } from '../lib/ngunguk-cegu/gl.js';
 import { Rig } from '../lib/ngunguk-cegu/rig.js';
 import { kurangiGerak, tepiLayar } from './badan.js';
+import { tempat, mejaDari } from './ruang.js';
 
 /* ================= ke mana? (murni; diuji di tests/pindah.test.mjs) ================= */
-export const URUT = ['learn', 'peta', 'radar', 'home', 'read', 'files', 'kanvas', 'ngobrol', 'settings'];
-const INDUK = { lesson: 'learn', perjalanan: 'settings', connect: 'settings' };
-export function tempat(hash) {
-  const [p, a] = (String(hash || '').replace(/^#\/?/, '') || 'learn').split('/'), page = INDUK[p] || p;
-  return { page, i: URUT.indexOf(page), dalam: p === 'lesson' || p === 'perjalanan' || (p === 'radar' && a === 'item') || (p === 'read' && a === 'paper') };
-}
 /** null = tidak perlu diantar (halaman yang sama, atau hanya ganti bagian di dalamnya). arah = ke mana halaman lama pergi: -1 kiri, 1 kanan. */
 export function rute(dari, ke) {
   const a = tempat(dari), b = tempat(ke);
   if (a.i < 0 || b.i < 0) return null;
+  if (mejaDari(b.page) === a.page) return { gerak: 'masuk', arah: -1 };        // dari meja Kerja ke salah satu ruangnya
   if (a.i !== b.i) return { gerak: 'samping', arah: b.i > a.i ? -1 : 1 };
   if (a.dalam === b.dalam) return null;
   return b.dalam ? { gerak: 'masuk', arah: -1 } : { gerak: 'samping', arah: 1 };
@@ -324,7 +320,7 @@ function pasangMenu() {
     if (!dipegang) return; const st = dipegang, a = incar, lempar = laju() > 900; usai(); if (!a || lempar) return;      // melintas cepat di atas menu = melempar, bukan menaruh
     const who = st.closest('[data-who]')?.dataset.who, r = st.getBoundingClientRect(), ke = a.getAttribute('href');
     st.dispatchEvent(new PointerEvent('pointercancel', { pointerId: e.pointerId, bubbles: true }));       // dilepas, bukan dilempar
-    if (tempat(ke).page === tempat(location.hash).page && !tempat(location.hash).dalam) return;             // sudah di sini: ia hanya melompat turun
+    if (sudahDi(a)) return;             // sudah di sini: ia hanya melompat turun
     if (who in LAIN) pesanan = { who, x: r.left + r.width / 2, y: r.bottom, w: r.width, at: performance.now() };
     location.hash = ke;
   }, true);
@@ -332,18 +328,20 @@ function pasangMenu() {
 }
 const laju = () => { const t = performance.now(), k = jejak.filter(j => t - j[0] < 90), p = k[0], q = k[k.length - 1]; return k.length > 1 && q[0] > p[0] ? Math.hypot(q[1] - p[1], q[2] - p[2]) / (q[0] - p[0]) * 1000 : 0; };
 const usai = () => { dipegang = null; jejak = []; bidik(null); document.body.classList.remove('bawa-boneka'); if (label) { label.remove(); label = null; } };
+const sudahDi = a => { const ke = tempat(a.getAttribute('href')), di = tempat(location.hash); return ke.page === di.page && !di.dalam; };
 function tautan(x, y) {
   let dekat = null, jarak = 1e9;
-  for (const a of document.querySelectorAll('#tabbar a, #sidebar nav a')) {
-    const r = a.getBoundingClientRect(); if (!r.width || y < r.top - 16 || y > r.bottom + 40 || x < r.left - 4 || x > r.right + 4) continue;
+  for (const a of document.querySelectorAll('#tabbar a, #sidebar nav a, #app .ruangan a, #app a.pintu')) {
+    const r = a.getBoundingClientRect(), [atas, bawah] = a.closest('.ruangan') ? [8, 8] : a.matches('.pintu') ? [0, 0] : [16, 40];      // menu bawah boleh meleset sampai tepi layar
+    if (!r.width || y < r.top - atas || y > r.bottom + bawah || x < r.left - 4 || x > r.right + 4) continue;
     const d = Math.hypot(x - (r.left + r.right) / 2, y - (r.top + r.bottom) / 2); if (d < jarak) { jarak = d; dekat = a; }
   }
   return dekat;
 }
 function bidik(a) {
   if (a === incar) return; if (incar) incar.classList.remove('pd-incar'); incar = a; if (!a) { if (label && label.dataset.tab) { label.remove(); label = null; } return; }
-  a.classList.add('pd-incar'); const nama = [...a.childNodes].filter(n => n.nodeType === 3).map(n => n.textContent).join('').trim();
-  tulis(a.classList.contains('on') ? `${nama}: kita sudah di sini` : `Lepas untuk ke ${nama}`, a);
+  a.classList.add('pd-incar'); const nama = a.dataset.nama || [...a.childNodes].filter(n => n.nodeType === 3).map(n => n.textContent).join('').trim();
+  tulis(sudahDi(a) ? `${nama}: kita sudah di sini` : `Lepas untuk ke ${nama}`, a);
 }
 function tulis(t, a) {
   if (!label) { label = document.createElement('div'); label.className = 'pd-label'; label.setAttribute('role', 'status'); document.body.append(label); }

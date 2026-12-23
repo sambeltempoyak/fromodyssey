@@ -4,6 +4,7 @@
 import { esc, $, $$, toast, modal } from './util.js';
 import * as drive from './drive.js';
 import { TYPES, normalize, groupBoard, countByType, moveItem, addFolder, editFolder, removeFolder } from './kanvas-data.js';
+import { tabBerkas } from './ruang.js';
 
 const FILE = drive.DIR.sys + '/artifak.json';
 const CACHE_KEY = 'fromodyssey.artifak';
@@ -31,11 +32,12 @@ export function renderKanvas(el) {
   el.innerHTML = `
   <div class="kv-head">
     <div>
-      <div class="eyebrow">Kanvas</div>
+      <div class="eyebrow">Berkas</div>
       <h1>Lemari artifak</h1>
       <p class="lede" style="margin-bottom:0">Semua yang pernah kita bikin di Claude, ditata per tema. Ketuk kartu untuk membukanya, seret ke folder lain kalau rumahnya kurang pas.</p>
     </div>
   </div>
+  ${tabBerkas('kanvas')}
   <div id="kvBody"><p class="muted">Membuka lemari…</p></div>`;
   const body = $('#kvBody', el);
   const alive = () => my === token && body.isConnected;

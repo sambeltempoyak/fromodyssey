@@ -73,25 +73,23 @@ export function renderLearn(el) {
   <div class="eyebrow">Belajar</div><h1>Jalur setapak antropologi</h1>
   <p class="lede">Lima menit sekali jalan. Ada bacaan pendek, pertanyaan kecil, dan sesekali ajakan menulis catatan refleksi. Alon-alon asal kelakon.</p>
   ${lanjutCard()}
-  <div class="grid g3 learn-stats">
-    <div class="card"><div class="eyebrow">Perjalananmu</div><b class="big-num">${done}/${total}</b> pelajaran
-      <div class="progress" style="margin-top:8px"><i style="width:${total ? done / total * 100 : 0}%"></i></div>
-      <small class="muted">✦ ${s.xp} XP · 🌱 ${hariAktif()}/7 hari aktif</small></div>
-    ${rc ? `<a class="card dew" href="#/lesson/review" style="text-decoration:none;color:inherit"><div class="eyebrow">Ulang sebentar</div><b class="head">${rc} pertanyaan untuk diulang →</b><br><small class="muted">Yang meleset kembali lagi sampai nempel.</small></a>`
-      : `<div class="card dew"><div class="eyebrow">Ulang sebentar</div><b class="head">Belum ada yang perlu diulang</b><br><small class="muted">Pertanyaan yang meleset akan terkumpul di sini.</small></div>`}
-    <a class="card water" href="#notebook" style="text-decoration:none;color:inherit"><div class="eyebrow">Buku catatan refleksi</div><b class="head">${refl.length} catatan</b><br><small class="muted">Jawaban refleksimu, siap diunduh jadi Markdown.</small></a>
+  <div class="statline learn-stats">
+    <div class="stat"><b>${done}/${total}</b><small>pelajaran selesai</small></div>
+    ${rc ? `<a class="stat" href="#/lesson/review"><b>${rc} →</b><small>soal untuk diulang</small></a>` : '<div class="stat"><b>0</b><small>soal untuk diulang</small></div>'}
+    <a class="stat" href="#notebook"><b>${refl.length}${refl.length ? ' ↓' : ''}</b><small>catatan refleksi</small></a>
   </div>
-  <section class="card tema-card" aria-labelledby="temaH">
-    <div class="eyebrow">✦ Tema bersama Claude</div>
-    <h2 id="temaH" style="margin:2px 0 6px">Belajar yang sedang kamu butuhkan</h2>
-    <p class="muted" style="margin-top:0">Minta Claude-mu menyusun tema baru, misalnya untuk satu lamaran PhD. Bentuknya sama dengan unit di bawah: pelajaran pendek, soal, refleksi, bacaan. Hasilnya kamu tempel di sini${themes.length ? '' : ', atau Claude menaruhnya sendiri di Drive'}.</p>
-    <div class="row"><button class="btn claude-btn" id="temaMinta" type="button">✦ Minta Claude membuat tema</button><button class="btn ghost" id="temaTempel" type="button">＋ Tempel tema dari Claude</button></div>
-  </section>
   ${(() => { const ip = inProgress().filter(x => x.lesson.id !== kartuId())[0]; return ip ? `<a class="card resume-card" href="#/lesson/${encodeURIComponent(ip.lesson.id)}"><div class="eyebrow">Setengah jalan</div><b class="head">Lanjutkan: ${esc(ip.lesson.title)} →</b><br><small class="muted">Langkah ${ip.sv.pos + 1} dari ${ip.sv.queue.length}${ip.again ? ' · diulang' : ''}. Tersimpan otomatis.</small></a>` : ''; })()}
   ${themes.length ? `<h2 class="trail-h">Tema dari Claude <small class="muted">${themes.length}</small></h2><div class="trail trail-claude">${themes.map(trailUnit).join('')}</div>
   <h2 class="trail-h">Jalur bawaan</h2>` : ''}
   <div class="trail">${units().filter(u => !u.claude).map(trailUnit).join('') || '<div class="empty">Pelajaran sedang disiapkan.</div>'}
   </div>
+  <div class="spacer"></div>
+  <section class="card tema-card" aria-labelledby="temaH">
+    <div class="eyebrow">✦ Tema bersama Claude</div>
+    <h2 id="temaH" style="margin:2px 0 6px">Belajar yang sedang kamu butuhkan</h2>
+    <p class="muted" style="margin-top:0">Minta Claude-mu menyusun tema baru, misalnya untuk satu lamaran PhD. Bentuknya sama dengan unit di atas: pelajaran pendek, soal, refleksi, bacaan. Hasilnya kamu tempel di sini${themes.length ? '' : ', atau Claude menaruhnya sendiri di Drive'}.</p>
+    <div class="row"><button class="btn claude-btn" id="temaMinta" type="button">✦ Minta Claude membuat tema</button><button class="btn ghost" id="temaTempel" type="button">＋ Tempel tema dari Claude</button></div>
+  </section>
   <div class="spacer"></div>
   <section class="card" id="notebook">
     <div class="row between"><div><div class="eyebrow">Buku catatan refleksi</div><h2 style="margin:0">Catatan lapanganmu dari pelajaran</h2></div>
@@ -123,6 +121,10 @@ export function renderLearn(el) {
   $('#temaMinta', el).onclick = () => import('./claude.js').then(m => m.requestTheme()).catch(e => { console.error(e); toast('Jembatan ke Claude belum bisa dimuat'); });
   $('#temaTempel', el).onclick = () => pasteThemeModal(() => renderLearn(el));
   $$('[data-tema-more]', el).forEach(b => b.onclick = () => themeMenu(b.dataset.temaMore, () => renderLearn(el)));
+  $$('[data-lipat]', el).forEach(b => b.onclick = () => {
+    const id = b.dataset.lipat, box = b.closest('.trail-unit'), on = lipatan[id] = box.classList.contains('lipat');
+    box.classList.toggle('lipat', !on); b.setAttribute('aria-expanded', String(on)); if (on) garis($('.nodes', box));
+  });
   drawTrail(el);
   const nb = el.querySelector('a[href="#notebook"]');
   if (nb) nb.onclick = e => { e.preventDefault(); $('#notebook', el).scrollIntoView({ behavior: 'smooth' }); };
@@ -145,11 +147,20 @@ function lanjutCard() {
 }
 
 /* one unit on the trail: same markup for built-in units and Claude themes */
+// 1.23: hanya unit yang sedang dijalani (dan tema Claude terbaru yang belum tuntas) terbuka; yang lain satu baris, ketuk untuk membuka.
+// Pilihan Berta diingat selama aplikasi dibuka.
+const lipatan = {};
+function terbuka(u) {
+  if (u.id in lipatan) return lipatan[u.id];
+  const kini = kartuId(); if (u.lessons.some(l => l.id === kini)) return true;
+  return !!u.claude && u.id === claudeThemes()[0]?.id && u.lessons.some(l => !isDone(l.id));
+}
 function trailUnit(u) {
   const s = S();
+  const n = u.lessons.filter(l => isDone(l.id)).length, tuntas = n === u.lessons.length, buka = terbuka(u);
   return `
-    <section class="trail-unit${u.claude ? ' is-claude' : ''}" data-unit="${esc(u.id)}">
-      <div class="unit leaf"><div class="row between"><h2>${esc(u.icon || '🌿')} ${esc(u.title)}</h2><small>${u.lessons.filter(l => isDone(l.id)).length}/${u.lessons.length}</small></div><small>${esc(u.blurb || '')}</small>
+    <section class="trail-unit${u.claude ? ' is-claude' : ''}${buka ? '' : ' lipat'}" data-unit="${esc(u.id)}">
+      <div class="unit leaf"><div class="unit-atas"><h2><button type="button" class="unit-buka" data-lipat="${esc(u.id)}" aria-expanded="${buka}">${esc(u.icon || '🌿')} ${esc(u.title)}</button></h2><small>${tuntas ? '✓ ' : ''}${n}/${u.lessons.length}</small></div><small>${esc(u.blurb || '')}</small>
       ${u.claude ? `<div class="tema-meta"><span class="chip">✦ dari Claude${(u.rev || 1) > 1 ? ' · rev ' + esc(u.rev) : ''}</span><small>${esc(fmtDate(u.made))}${u.source && u.source.title ? ' · untuk: ' + esc(u.source.title) : ''}</small><button class="btn sm ghost tema-more" type="button" data-tema-more="${esc(u.id)}" aria-label="Pilihan untuk tema ${esc(u.title)}">⋯</button></div>` : ''}</div>
       <ol class="nodes">${u.lessons.map((l, li) => {
         const cls = isDone(l.id) ? 'done' : isOpen(l) ? 'open' : 'locked';
@@ -225,25 +236,24 @@ function themeMenu(id, onDone) {
 }
 
 /* winding footpath: a dashed curve through the node discs, redrawn when the layout changes */
+function garis(ol) {      // jalur bertitik di antara pelajaran satu unit
+  ol.querySelector('svg.trail-line')?.remove();
+  const box = ol.getBoundingClientRect(); if (!box.width) return;      // unitnya sedang dilipat
+  const pts = $$('.disc', ol).map(d => { const r = d.getBoundingClientRect(); return [r.left + r.width / 2 - box.left, r.top + r.height / 2 - box.top]; });
+  if (pts.length < 2) return;
+  let d = `M${pts[0][0]},0 L${pts[0][0]},${pts[0][1]}`;
+  for (let i = 1; i < pts.length; i++) {
+    const [x0, y0] = pts[i - 1], [x1, y1] = pts[i], my = (y0 + y1) / 2;
+    d += ` C${x0},${my} ${x1},${my} ${x1},${y1}`;
+  }
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('class', 'trail-line'); svg.setAttribute('aria-hidden', 'true');
+  svg.setAttribute('width', box.width); svg.setAttribute('height', box.height);
+  svg.innerHTML = `<path d="${d}" />`;
+  ol.prepend(svg);
+}
 function drawTrail(el) {
-  const draw = () => {
-    $$('.nodes', el).forEach(ol => {
-      ol.querySelector('svg.trail-line')?.remove();
-      const box = ol.getBoundingClientRect();
-      const pts = $$('.disc', ol).map(d => { const r = d.getBoundingClientRect(); return [r.left + r.width / 2 - box.left, r.top + r.height / 2 - box.top]; });
-      if (pts.length < 2) return;
-      let d = `M${pts[0][0]},0 L${pts[0][0]},${pts[0][1]}`;
-      for (let i = 1; i < pts.length; i++) {
-        const [x0, y0] = pts[i - 1], [x1, y1] = pts[i], my = (y0 + y1) / 2;
-        d += ` C${x0},${my} ${x1},${my} ${x1},${y1}`;
-      }
-      const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-      svg.setAttribute('class', 'trail-line'); svg.setAttribute('aria-hidden', 'true');
-      svg.setAttribute('width', box.width); svg.setAttribute('height', box.height);
-      svg.innerHTML = `<path d="${d}" />`;
-      ol.prepend(svg);
-    });
-  };
+  const draw = () => $$('.nodes', el).forEach(garis);
   requestAnimationFrame(draw);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => el.isConnected && draw());
   if (window.ResizeObserver) {

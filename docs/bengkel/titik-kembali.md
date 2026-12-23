@@ -11,3 +11,4 @@ push, lalu isi kolom "Dikembalikan?".
 | 2026-12-23 | `titik-kembali/2026-12-23-sebelum-ingatan-sheets` | 1.16 | Dialog dan ingatan Ngunguk & Cegu di Google Sheets, laci Rahasia, cadangan harian progres (server v6) | — (permintaan Ejak) | belum |
 | 2026-12-24 | `titik-kembali/2026-12-24-sebelum-pindah-halaman` | 1.19 | Pindah halaman diantar Ngunguk & Cegu, petak lukisan di tiap halaman, kartu naik level, Peta lebih rapat | — (permintaan Ejak) | belum |
 | 2026-12-24 | `titik-kembali/2026-12-24-sebelum-peta-lapangan` | 1.20 | Peta jadi tiga tampilan: Jalur, Lapangan (peta Nusantara), Bekal; rincian dari Drive | — (permintaan Ejak) | belum |
+| 2026-12-24 | `titik-kembali/2026-12-24-sebelum-tiga-pintu` | 1.21 | Sembilan menu jadi tiga pintu (Main, Kerja, Aku), halaman Meja kerja, unit Belajar dan setelan Aku dilipat | — (permintaan Ejak) | belum |

@@ -36,10 +36,10 @@ const RULES = [
   `Kalau obrolan ini menghasilkan keputusan, rencana, atau kemajuan: tulis satu catatan baru untuk Buku Perjalanan-ku (format ada di bagian akhir buku itu; foldernya “catatan” di sebelah “${BOOK_NAME}”). Kalau kamu tidak bisa menulis ke Drive-ku, akhiri jawabanmu dengan judul **${NOTE_MARK}** lalu catatannya, supaya bisa kutempel di aplikasi.`,
 ];
 
-const PAGE = { home: 'Rimba (beranda)', radar: 'Peluang', learn: 'Belajar', lesson: 'Belajar › pelajaran', read: 'Baca', files: 'Berkas', kanvas: 'Kanvas', ngobrol: 'Ngobrol', settings: 'Aku', perjalanan: 'Aku › Buku Perjalanan' };
+const PAGE = { home: 'Rimba', kerja: 'Meja kerja', radar: 'Peluang', learn: 'Belajar', lesson: 'Belajar › pelajaran', read: 'Baca', files: 'Berkas', kanvas: 'Berkas › Lemari artifak', ngobrol: 'Rimba › Ngobrol', settings: 'Aku', perjalanan: 'Aku › Buku Perjalanan' };
 function page() {
   if (document.querySelector('.reader-ov')) return 'Pembaca dokumen';
-  const [p, sub] = (location.hash.replace(/^#\/?/, '') || 'home').split('/');
+  const [p, sub] = (location.hash.replace(/^#\/?/, '') || 'learn').split('/');
   if (p === 'radar' && sub === 'item') return 'Peluang › rincian';
   if (p === 'radar' && sub) return 'Peluang › ' + sub;
   return PAGE[p] || 'fromodyssey';

@@ -278,7 +278,7 @@ export async function paperOfDay() {
 }
 
 /* ---------------- halaman ---------------- */
-const TABS = [['', 'Cari'], ['hari-ini', 'Bacaan hari ini'], ['library', 'Perpustakaanku'], ['jurnal', 'Jurnal'], ['pdf', 'PDF']];
+const TABS = [['', 'Cari'], ['hari-ini', 'Hari ini'], ['library', 'Perpustakaan'], ['jurnal', 'Jurnal'], ['pdf', 'PDF']];
 let last = null; // hasil pencarian terakhir, supaya kembali dari halaman makalah tidak mengulang
 export function renderRead(el, sub = []) {
   bindGlossTip();
@@ -304,13 +304,14 @@ function discover(el) {
   el.innerHTML = `
     <div class="card">
       <form class="searchbar" id="sf"><input type="search" id="sq" placeholder="Topik, penulis, atau judul" value="${esc(last?.q || '')}"><button class="btn">Cari</button></form>
-      <div class="row" style="margin-top:10px">${TOPICS.map((t, i) => `<button class="chip" data-t="${i}">${esc(t[0])}</button>`).join('')}</div>
-      ${custom.length ? `<div class="row" style="margin-top:8px"><small class="muted">Kata kunciku:</small>${custom.map(k => `<button class="chip" data-k="${esc(k)}">${esc(k)}</button>`).join('')}</div>` : ''}
-      <div class="row rd-filters" style="margin-top:12px;gap:14px;font-size:13.5px">
+      <div class="row geser" style="margin-top:10px">${TOPICS.map((t, i) => `<button class="chip" data-t="${i}">${esc(t[0])}</button>`).join('')}</div>
+      ${custom.length ? `<div class="row geser" style="margin-top:8px"><small class="muted">Kata kunciku:</small>${custom.map(k => `<button class="chip" data-k="${esc(k)}">${esc(k)}</button>`).join('')}</div>` : ''}
+      <details class="bc-saring"${o.oa || o.from || o.sort !== 'relevance_score:desc' ? ' open' : ''}><summary>Saringan</summary>
+      <div class="row rd-filters" style="margin-top:4px;gap:14px;font-size:13.5px">
         <label>Tahun <select id="yr" style="width:auto"><option value="">Semua</option><option value="5">5 tahun terakhir</option><option value="10">10 tahun terakhir</option><option value="2000">Sejak 2000</option></select></label>
         <label><input type="checkbox" id="oaOnly" ${o.oa ? 'checked' : ''}> Akses terbuka saja</label>
         <label>Urut <select id="sort" style="width:auto"><option value="relevance_score:desc">Paling relevan</option><option value="publication_date:desc">Terbaru</option><option value="cited_by_count:desc">Paling banyak dikutip</option></select></label>
-      </div>
+      </div></details>
     </div>
     <div id="results" class="card" style="margin-top:14px"><p class="muted" style="margin:0">Tips: mulai dari artikel ulasan atau satu etnografi yang kamu suka, lalu lihat siapa yang dikutip dan siapa yang mengutipnya. Monggo dicoba salah satu topik di atas.</p></div>`;
   $('#yr', el).value = o.from || ''; $('#sort', el).value = o.sort || 'relevance_score:desc';

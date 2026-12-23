@@ -14,7 +14,8 @@ Situs statis (HTML/CSS/ES modules, tanpa build) di GitHub Pages. Pemelihara: Eja
 | Situs | Seluruh aplikasi di browser Berta | akar repo, `js/`, `css/`, `assets/` | GitHub Pages |
 | Robot | Tiap hari membaca feed, menulis `data/opportunities.json` | `scripts/update_radar.py`, `config/sources.json`, `.github/workflows/` | GitHub Actions |
 | Scout | Tiap minggu Claude mencari dan memeriksa peluang, menulis `data/agent-radar.json` dan menyegarkan `data/funders.json` | `docs/weekly-scout-prompt.md`, `config/profil.md` | tugas terjadwal di Claude milik Ejak |
-| Kanvas | Lemari artifak Claude Berta, data di Drive `99 Sistem/artifak.json` (bukan di repo) | `js/kanvas.js`, `js/kanvas-data.js`, `css/kanvas.css` | GitHub Pages + Drive |
+| Susunan menu | Tiga pintu: Main (Belajar, Rimba + Ngobrol), Kerja (Meja kerja, Peluang, Peta, Baca, Berkas + Lemari artifak), Aku | `js/ruang.js` (sumbernya), `index.html`, `js/kerja.js`, `css/kerja.css` | GitHub Pages |
+| Kanvas (di dalam Berkas) | Lemari artifak Claude Berta, data di Drive `99 Sistem/artifak.json` (bukan di repo) | `js/kanvas.js`, `js/kanvas-data.js`, `css/kanvas.css` | GitHub Pages + Drive |
 | Server Drive | Menyimpan/membaca berkas di SATU folder Drive, memeriksa login Google, mengambil laman iklan | `apps-script/Code.gs` (ditempel ke akun Google Ejak) | Google Apps Script |
 | Jembatan Claude | Klik kanan / tahan lama di mana saja → "Bawa ke Claude": aplikasi menulis konteksnya dan membuka Claude milik Berta; tindak lanjut peluang; tema Belajar buatan Claude; Buku Perjalanan di Drive (`99 Sistem/perjalanan/`) yang dibaca Claude Berta dulu, dengan catatan balik darinya | `lib/claude-bridge/` (pustaka umum), `js/claude.js`, `js/tema*.js`, `js/claude-steps.js`, `tema/`, `docs/claude/` | GitHub Pages + Claude Berta |
 

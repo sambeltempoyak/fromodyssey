@@ -5,6 +5,15 @@ Aplikasi untuk Berta: radar PhD berdana & hibah riset, jalur belajar antropologi
 Saudara dari Cornelieur (arsitektur sama: situs statis + robot harian + Apps Script + scout mingguan). Panduan rawat: README.md. Kontrak desain: docs/SPEC.md.
 
 
+## 1.23 · 24 Des 2026 — Claude Ejak: tiga pintu, Main · Kerja · Aku
+- **Menu** (permintaan Ejak): sembilan menu jadi tiga. **Main** = Belajar, Rimba (Ngobrol di dalamnya). **Kerja** = Meja kerja, Peluang, Peta, Baca, Berkas (Kanvas jadi tab "Lemari artifak"). **Aku** = profil dan setelan. Susunannya hanya ditulis di `js/ruang.js`; `tests/pindah.test.mjs` menjaga `index.html` tetap sama. Di HP ruang tetangga tampil sebagai pil di petak lukisan (`js/tempat.js`), di laptop sebagai kelompok di menu samping.
+- **Meja kerja** (`#/kerja`, `js/kerja.js`, `css/kerja.css`): empat pintu berlukisan, langkah berikutnya (ketuk = kartunya terbuka), peluang paling cocok, bacaan hari ini. Dulu semua ini ada di bawah lukisan Rimba. Petak baru: `assets/tempat/kerja.webp`.
+- **Dirampingkan, tidak dihapus:** unit Belajar yang sudah atau belum dijalani dilipat; tab Peluang dari enam jadi empat dan muat di HP (Ringkas dibuka dari Arus, Cari cepat berbagi tab dengan Rute); daftar peluang sepuluh per sepuluh, dan tiga teratas tidak diulang di daftar; kalender hanya membuka bulan terdekat; saringan Baca dilipat; Aku jadi satu baris per hal.
+- **Pindah halaman:** dari Meja kerja ke ruangnya = masuk lebih dalam. Boneka bisa ditaruh di tab, menu samping, pil, dan keempat pintu (diuji dengan sentuhan).
+- Semua alamat lama tetap jalan. Kunci penyimpanan, id, dan bentuk data tidak berubah; tidak ada kunci baru.
+- Menambah permainan di Main nanti: `SISI` + `NAMA` di `js/ruang.js`, satu baris di `index.html`, satu `case` di `js/app.js`.
+- Diuji: semua `tests/*.test.mjs`; peramban tanpa kepala 360, 390, 800, 1280 px, terang dan malam, dengan dan tanpa Drive tiruan; 32 alamat dibuka satu per satu. Belum dicoba di HP sungguhan.
+
 ## 1.22 · 24 Des 2026 — Claude Ejak: menyeret Ngunguk & Cegu di HP
 - **Bug sejak 1.18:** di layar sentuh setiap seretan langsung batal. Jari mula-mula "milik" kanvas di dalam boneka; saat `js/badan.js` mengambilnya, peristiwa `lostpointercapture` milik kanvas menggelembung dan terbaca sebagai batal. Tetikus tidak mengalaminya, jadi lolos dari uji. Sekarang hanya yang datang dari pegangannya sendiri yang dihitung.
 - Menahan boneka atau buah di HP tidak lagi membuka menu ✦ Claude (`js/asisten.js`); klik kanan di laptop tetap.

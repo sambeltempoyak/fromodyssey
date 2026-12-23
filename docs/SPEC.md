@@ -135,7 +135,16 @@ const scene = mountScene(containerEl);   // returns { destroy() }; ctx argument 
 - Two modes: `cat` (Ejak's watercolour, `assets/rimba.webp`, default on every visit) and `geo` (`js/rimba-geo.js`, animals react to taps; ↻ pokes them all).
 - It provides `.rimba-panggung` and announces it with `window` event `fromodyssey:panggung` `{detail:{el}}` (null on destroy); mode changes fire
   `fromodyssey:panggung-ganti` `{detail:{mode, refresh}}`. `js/asisten.js` docks Ngunguk / Cegu there (they rise out of the painting) and they greet Berta from there right away.
-- Below it (`#home-isi`) the shell renders the ordinary cards: greeting, "Langkah berikutnya", peluang teratas, pelajaran berikutnya, bacaan hari ini.
+- Below it (`#home-isi`) the shell renders two cards: Ngobrol and the next lesson. Since 1.23 the work dashboard that used to sit here is its own page, `#/kerja` (`js/kerja.js`).
+
+### Three doors (js/ruang.js — since 1.23)
+The app has three sides: **Main** (play: `learn`, `home`), **Kerja** (serious work: hub `kerja`, rooms `radar`, `peta`, `read`, `files`), **Aku** (`settings`).
+`js/ruang.js` is the single source: sides, room names, order, and which addresses live inside another room (`ngobrol` in `home`, `kanvas` in `files`, `lesson` in `learn`, …).
+- Phone: the tab bar holds the three doors (`[data-sisi]`); neighbouring rooms are pills in the painted banner (`.ruangan`, js/tempat.js), and on Rimba above the painting.
+- Laptop: the sidebar lists every room under its side (`[data-nav]`), no pills.
+- A held plushie can be dropped on tabs, sidebar links, pills and the painted doors of the hub (`tautan()` in js/pindah.js).
+- Old addresses never go away; `#/kanvas`, `#/ngobrol`, `#/radar/ringkas`, `#/radar/cari` open as before.
+- Adding a room: one entry in `SISI`/`NAMA`, one sidebar line in index.html, one `case` in js/app.js. `tests/pindah.test.mjs` fails if they disagree.
 
 ### Characters (lib/ngunguk-cegu — a COPY)
 Canonical source: private repo `sambeltempoyak/pawon`, `public/characters/ngunguk-cegu/` (pipeline `design/models/ngunguk-cegu/PROCESS.md`).

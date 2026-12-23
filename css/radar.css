@@ -3,6 +3,7 @@
 .radar .tiny { font-size: 12px; margin: 6px 0 0; }
 
 /* saringan & chip */
+.rd-atas { margin-bottom: 12px; }
 .rd-filters { display: flex; flex-wrap: wrap; gap: 6px; margin: 2px 0 6px; }
 .rd-filters .chip { min-height: 44px; padding: 6px 14px; font-size: 14px; }
 .rd-chips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
@@ -32,9 +33,14 @@
 .btn.danger { color: var(--bad); border-color: var(--bad); }
 
 /* kalender musim */
-.cal-month { margin: 0 0 22px; }
-.cal-month h2 { font-family: var(--serif); font-size: 21px; margin: 0 0 4px; padding-bottom: 6px;
-  border-bottom: 1px solid var(--line); box-shadow: 0 3px 0 -2px var(--line); }
+.cal-month { margin: 0; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: none; padding: 0; }
+.cal-month + .cal-month { margin-top: 0; }
+.cal-month[open] { padding-bottom: 20px; }
+.cal-month summary { display: flex; align-items: center; gap: 10px; min-height: 52px; list-style: none; }
+.cal-month summary::-webkit-details-marker { display: none; }
+.cal-month summary::after { content: ''; width: 9px; height: 9px; margin: 0 4px 0 auto; border: solid var(--link); border-width: 0 2px 2px 0; transform: rotate(45deg) translate(-2px, -2px); transition: transform .2s; }
+.cal-month[open] summary::after { transform: rotate(-135deg) translate(-2px, -2px); }
+.cal-month h2 { font-family: var(--serif); font-size: 21px; margin: 0; }
 .cal-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; margin-top: 12px; }
 .fcard { display: flex; flex-direction: column; gap: 6px; }
 .fcard h3 { margin: 4px 0 0; font-size: 16.5px; color: var(--head, var(--ink)); }

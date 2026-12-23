@@ -9,6 +9,7 @@ import { pdfToMarkdown } from './pdf2md.js';
 import { fmQuote, parseFrontMatter } from './md.js';
 import { openReader } from './reader.js';
 import { folderFor, FIELD_CATS, UNKNOWN_PROJECT, DEFAULT_TOPIC } from './folders.js';
+import { tabBerkas } from './ruang.js';
 
 const PDFJS = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/';
 let pdfjs = null;
@@ -226,6 +227,7 @@ export async function renderFiles(el, sub) {
     <div class="eyebrow">Berkas</div>
     <h1>Taruh di sini, nanti kutata.</h1>
     <p class="lede">CV, ijazah, catatan lapangan, rekaman, foto, bacaan: unggah apa saja. Aku coba menebak jenisnya, <b>menanyakan dulu</b> sebelum menyimpan, lalu menaruhnya di folder Google Drive yang tepat. Kamu juga boleh menata ulang langsung di Drive; aplikasi ini tinggal mengikuti.</p>
+    ${tabBerkas('files')}
     <div id="fStatus"></div>
     <label class="dropzone" id="fdz"><input type="file" id="ff" multiple accept=".pdf,.docx,.txt,.md,.markdown,audio/*,.m4a,.mp3,.wav,.ogg,.opus,image/*,video/*" hidden>
       <span class="dz-ico">📥</span><b>Taruh berkas di sini, atau ketuk untuk memilih</b><small class="muted">PDF · Word · teks · rekaman suara · foto · video</small></label>

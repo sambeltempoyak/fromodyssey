@@ -1,7 +1,10 @@
 /* Belajar: jalur setapak + pemutar pelajaran (owner: shell builder). Tokens from theme.css only. */
 .big-num{font-family:var(--serif);font-size:28px;color:var(--head)}
 .head{color:var(--head)}
-.learn-stats{margin-bottom:8px}
+.learn-stats{margin-bottom:14px}
+.learn-stats .stat{flex:1;text-decoration:none;color:inherit}
+a.stat:hover{border-color:var(--primary)}
+@media (max-width:560px){.learn-stats{gap:8px;flex-wrap:nowrap}.learn-stats .stat{min-width:0;padding:8px 10px}.learn-stats .stat small{line-height:1.3;display:block}}
 
 /* the trail */
 .trail{position:relative;max-width:660px;margin:0 auto}
@@ -9,6 +12,22 @@
 .unit{margin:28px 0 6px;padding:16px 18px;background:var(--g-deep);color:var(--on-deep);box-shadow:var(--shadow)}
 .unit h2{color:var(--on-deep);margin:0;font-size:21px}
 .unit small{color:var(--on-deep-muted)}
+/* 1.23: unit bisa dilipat; seluruh pitanya bisa diketuk */
+.unit{position:relative}
+.unit-atas{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.unit-atas h2{flex:1;min-width:0}
+.unit-atas>small{flex:none}
+.unit-buka{border:0;background:none;color:inherit;font:inherit;letter-spacing:inherit;text-align:left;padding:0;min-height:32px;line-height:1.25}
+.unit-buka::after{content:'';position:absolute;inset:0;border-radius:inherit}
+.unit-buka:focus-visible{outline:none}
+.unit:has(.unit-buka:focus-visible){outline:3px solid var(--focus);outline-offset:2px}
+.unit-atas::after{content:'';flex:none;width:9px;height:9px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(-135deg) translate(-2px,-2px);transition:transform .2s}
+.lipat .unit-atas::after{transform:rotate(45deg) translate(-2px,-2px)}
+.trail-unit.lipat .nodes,.trail-unit.lipat .unit>small{display:none}
+.trail-unit.lipat .unit{margin:10px 0 0;padding:12px 18px}
+.trail-unit.lipat .unit h2{font-size:18px}
+.unit .tema-meta{position:relative;z-index:1;pointer-events:none}
+.unit .tema-meta button{pointer-events:auto}
 .nodes{list-style:none;margin:0;padding:22px 0 10px;display:flex;flex-direction:column;align-items:center;gap:18px;position:relative}
 /* the footpath: a dashed winding line through the discs (svg drawn by learn.js) */
 .trail-line{position:absolute;left:0;top:0;pointer-events:none;overflow:visible;z-index:0}

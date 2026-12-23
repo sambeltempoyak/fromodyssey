@@ -1,15 +1,24 @@
 // Setiap halaman punya petak hutannya sendiri (sejak 1.20): judul halaman berdiri di atas potongan lukisan Ejak
 // (assets/tempat/<halaman>.webp, dipotong dari assets/rimba.webp), dan pengantar yang panjang dilipat di HP.
 // Dipasang dari luar (js/app.js) pada tiga bagian pembuka yang sudah ada di tiap halaman: .eyebrow, h1, .lede.
-// Halamannya sendiri tidak perlu tahu; halaman tanpa petak (Rimba, Ngobrol, pelajaran, rincian) dibiarkan.
+// Halamannya sendiri tidak perlu tahu; halaman tanpa petak (Ngobrol, pelajaran, rincian) dibiarkan.
+// Sejak 1.23 petak itu juga memuat pintu ke ruang tetangganya di HP (Peluang · Peta · Baca · Berkas); di laptop menu samping sudah cukup.
+import { NAMA, sisiDari } from './ruang.js';
 
 const PETAK = {
   learn: 'burung yang mengembangkan sayap', peta: 'badak di tepi air', radar: 'gajah', read: 'tarsius bermata besar',
-  files: 'burung hijau di balik daun', kanvas: 'lutung di dahan', settings: 'bunga rafflesia',
+  files: 'burung hijau di balik daun', kerja: 'air terjun di tengah hutan', kanvas: 'lutung di dahan', settings: 'bunga rafflesia',
 };
 const anak = (el, sel) => [...el.children].find(c => c.matches(sel));
 
-export function hiasTempat(app, page, dalam) {
+/** Pintu ke ruang-ruang di sisi yang sama, untuk HP. '' kalau sisinya hanya punya satu ruang, atau di meja depannya sendiri. */
+export function ruangan(page) {
+  const s = sisiDari(page); if (!s || s.ruang.length < 2 || !s.ruang.includes(page)) return '';
+  return `<nav class="ruangan" aria-label="Ruang di ${s.nama}">${s.ruang.map(r => `<a href="#/${r}"${r === page ? ' class="on" aria-current="page"' : ''}>${NAMA[r]}</a>`).join('')}</nav>`;
+}
+
+export function hiasTempat(app, { asal, page: ruang, dalam }) {
+  const page = asal in PETAK ? asal : ruang;      // Kanvas tinggal di Berkas, tapi petaknya tetap lutung
   if (!(page in PETAK)) return;
   const el = anak(app, 'h1') ? app : app.querySelector(':scope > .kv-head > div');   // Kanvas membungkus pembukanya
   if (!el) return;
@@ -17,7 +26,7 @@ export function hiasTempat(app, page, dalam) {
   const h1 = anak(el, 'h1'), eb = anak(el, '.eyebrow'), lede = anak(el, '.lede');
   const t = document.createElement('header'); t.className = 'tempat'; t.dataset.tempat = page;
   t.style.setProperty('--petak', `url("${new URL(`../assets/tempat/${page}.webp`, import.meta.url).href}")`);
-  h1.before(t); if (eb) t.append(eb); t.append(h1);
+  h1.before(t); t.innerHTML = ruangan(ruang); if (eb) t.append(eb); t.append(h1);
   if (lede) lipat(lede);
 }
 
@@ -33,7 +42,7 @@ function lipat(p) {
 
 /** Pasang di #app dan jaga tetap terpasang saat halaman menggambar ulang dirinya sendiri. */
 export function jagaTempat(app, kini) {
-  const pasang = () => { const { page, dalam } = kini(); if (!app.querySelector('.tempat')) hiasTempat(app, page, dalam); };
+  const pasang = () => { if (!app.querySelector('.tempat')) hiasTempat(app, kini()); };
   new MutationObserver(pasang).observe(app, { childList: true });
   return pasang;
 }
