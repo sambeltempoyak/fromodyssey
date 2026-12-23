@@ -5,6 +5,12 @@ Aplikasi untuk Berta: radar PhD berdana & hibah riset, jalur belajar antropologi
 Saudara dari Cornelieur (arsitektur sama: situs statis + robot harian + Apps Script + scout mingguan). Panduan rawat: README.md. Kontrak desain: docs/SPEC.md.
 
 
+## 1.18 · 23 Des 2026 — Claude Ejak: Ngunguk & Cegu bisa diseret, dilempar, dan memantul
+- Modul baru `js/badan.js`: badan empuk (pegas penyok, goyang, guling, pantulan di tepi layar, tabrakan antarbadan). Tidak tahu soal halaman, jadi boleh dipakai layar lain; caranya ditulis di atas berkasnya. Yang ditulis hanya `translate` di benda dan `transform` di kulitnya.
+- `js/asisten.js`: boneka pojok memakainya. Dilempar, memantul, lalu pulang ke pojok sendiri setelah 7 detik (1,5 detik di pelajaran). Ketukan tetap membuka gelembung. `asistenBadan()` memberi badan dan rig-nya ke modul lain.
+- Kurangi gerak: menyeret tetap bisa, tanpa lempar dan goyang. Penyimpanan tidak berubah.
+- Diuji di peramban tanpa kepala 390 px dan 1280 px (Berkas dan Rimba). Belum dicoba di HP sungguhan.
+
 ## Server v6.1 · 23 Des 2026 — Claude Ejak: kenangan yang tidak pernah tersimpan
 - Server v6 sudah dipasang di Apps Script (23 Des); esai, pelajaran, dan dialog sudah mengalir.
 - **Bug lama:** `ngTidy_` (Ngobrol.gs) mengosongkan antrean walau catatannya ditolak. Gemini mengisi kolom `who` dengan ocehan, jadi tidak ada kenangan yang tersimpan sama sekali.

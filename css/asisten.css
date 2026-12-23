@@ -4,8 +4,9 @@
 .asisten.big{--w:176px;--h:204px}
 .asisten.away,.asisten[hidden],body.reading .asisten,body.reading .as-peek{display:none}
 .as-body{position:relative;pointer-events:auto}
-.as-stage{position:relative;width:var(--w);height:var(--h);cursor:pointer;transition:width .38s cubic-bezier(.3,1.4,.5,1),height .38s cubic-bezier(.3,1.4,.5,1);
+.as-stage{position:relative;width:var(--w);height:var(--h);cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;transition:width .38s cubic-bezier(.3,1.4,.5,1),height .38s cubic-bezier(.3,1.4,.5,1);
   -webkit-tap-highlight-color:transparent}
+.as-kulit{position:absolute;inset:0;will-change:transform}
 .as-stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .as-shadow{position:absolute;left:50%;bottom:4%;width:56%;height:11%;border-radius:50%;transform:translateX(-50%);
   background:radial-gradient(closest-side,rgba(20,40,30,.28),rgba(20,40,30,0));pointer-events:none}
@@ -89,7 +90,7 @@ html[data-theme=dark] .asisten.stage{background:radial-gradient(closest-side,rgb
 /* v1.12 rayakan berdua: panggung melebar, satu kanvas berisi keduanya */
 .asisten.stage.duo,.asisten.coach.stage.duo,.asisten.coach.big.stage.duo{--w:min(94vw,640px);--h:min(66vw,69vh,420px)}
 .as-stage canvas.as-duo{position:absolute;inset:0;width:100%;height:100%;display:block}
-.asisten.duo .as-stage > canvas:not(.as-duo),.asisten.duo .as-shadow{visibility:hidden}
+.asisten.duo .as-kulit,.asisten.duo .as-shadow{visibility:hidden}
 
 /* v1.16 di pelajaran gelembung tidak menangkap ketukan; di HP boneka berdiri di tengah bilah bawah, gelembung di atasnya */
 .asisten.coach .as-bubble{pointer-events:none}
@@ -100,3 +101,13 @@ html[data-theme=dark] .asisten.stage{background:radial-gradient(closest-side,rgb
   .asisten.coach .as-tools{display:none}
   body.in-lesson .as-peek{right:auto;left:50%;transform:translateX(-50%);bottom:calc(15px + env(safe-area-inset-bottom));border:1px solid var(--line);border-radius:999px;padding:0}
 }
+
+/* v1.18 badan empuk: diseret, dilempar, memantul (js/badan.js menulis `translate` di .asisten dan `transform` di .as-kulit) */
+.as-stage.dipegang{cursor:grabbing}
+.asisten.melayang .as-tools{opacity:0;pointer-events:none}
+.asisten.melayang:not(.docked){z-index:40}
+.as-seru{position:absolute;left:50%;bottom:92%;transform:translate(-50%,0);white-space:nowrap;pointer-events:none;opacity:0;
+  font:700 21px/1.1 'Caveat',cursive;color:var(--ink);background:var(--card);border-radius:999px;padding:4px 12px;box-shadow:var(--shadow)}
+.as-seru.on{animation:as-seru 1.1s ease-out both}
+@keyframes as-seru{0%{opacity:0;transform:translate(-50%,10px) scale(.7)}18%{opacity:1;transform:translate(-50%,-4px) scale(1.06)}70%{opacity:1;transform:translate(-50%,-10px) scale(1)}100%{opacity:0;transform:translate(-50%,-20px) scale(1)}}
+@media (prefers-reduced-motion:reduce){.as-seru.on{animation:as-seru-diam 1.1s linear both}@keyframes as-seru-diam{0%,80%{opacity:1}100%{opacity:0}}}
