@@ -11,6 +11,7 @@ Saudara dari Cornelieur (arsitektur sama: situs statis + robot harian + Apps Scr
 - **Perbaikan** di `apps-script/Ingatan.gs` (`igRapikan_`, menggantikan `ngTidy_` untuk `ngobrol.rapikan`): bentuk jawaban baru dengan semua kolom wajib (Gemini kecil melewatkan isi catatan), kolom kacau dibetulkan, 4 butir sekali jalan, jawaban rusak dicoba lagi sampai 3 kali lalu disisihkan utuh di `antrian-gagal.json`. `Ngobrol.gs` dan Pawon tidak diubah.
 - Merapikan memakai permintaan sendiri (4096 token; 1024 token bawaan memotong jawaban) dan menyelamatkan catatan yang utuh dari jawaban terpotong.
 - `bangunUlangIngatan()` (dari editor): membuat kenangan dari obrolan tersimpan, tanpa yang rahasia. Aplikasi tidak berubah (tetap 1.17).
+- Sudah dipasang dan dicoba dengan Gemini sungguhan (23 Des, deployment versi 6): obrolan lama dibangun ulang, antrean kosong, kenangan pertama muncul di tab Kenangan. Jangan kembali ke versi 5 (perapinya masih yang lama); versi 4 = server sebelum ingatan Sheets.
 
 ## 1.17 · 23 Des 2026 — Claude Ejak: ingatan Ngunguk & Cegu di Google Sheets, laci Rahasia, cadangan harian
 - Panduan lengkap: `docs/ingatan-ngunguk-cegu.md`. **Perlu Ejak memasang server v6** (`Code.gs` + `Ingatan.gs` baru + izin spreadsheets); sebelum itu aplikasi berjalan seperti 1.16.
