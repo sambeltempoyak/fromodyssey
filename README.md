@@ -33,7 +33,7 @@ Data Berta ada di browser-nya (localStorage `fromodyssey.v1`) dan dicerminkan ke
 
 ## Bagian 2 — Server Drive (Apps Script)
 1. Buka https://script.google.com dengan akun Google pemilik folder Drive → **New project** → beri nama "fromodyssey".
-2. Ganti seluruh isi `Code.gs` dengan isi `apps-script/Code.gs` dari repo ini (satu berkas saja). Tidak ada yang perlu diisi di kodenya.
+2. Ganti seluruh isi `Code.gs` dengan isi `apps-script/Code.gs` dari repo ini Tidak ada yang perlu diisi di kodenya. Tambahkan dua berkas skrip: `Ngobrol` (`lib/ngunguk-cegu/server/Ngobrol.gs`) dan `Ingatan` (`apps-script/Ingatan.gs`); pemasangan ingatan di Sheets: `docs/ingatan-ngunguk-cegu.md`.
 3. Isi nilai rahasia di **Project Settings → Script Properties** (JANGAN pernah menaruh nilai asli ini di repo):
    - `ROOT_ID` = kode di ujung tautan folder Drive.
    - `CLIENT_ID` = client id OAuth (sama dengan `GOOGLE_CLIENT_ID` di `js/config.js`).

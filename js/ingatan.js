@@ -1,0 +1,97 @@
+// Ingatan Ngunguk & Cegu di Google Sheets (sejak 1.17; server: apps-script/Ingatan.gs, v6).
+// 1. Dialog pojok dan fakta dibaca dari sheet, lalu menggantikan isi LINES/FACTS pustaka saat aplikasi berjalan (pustakanya tidak diedit).
+// 2. Setelah progres terkirim ke Drive, jawaban esai dan pelajaran selesai disalin ke sheet supaya bisa dibaca orang.
+// 3. Obrolan rahasia: disimpan di berkas terpisah, dan tidak ikut dikirim sebagai konteks obrolan biasa.
+// Server lama (v5) tidak kenal aksi ini: semuanya diam-diam kembali ke bawaan.
+import { LINES, FACTS } from '../lib/ngunguk-cegu/lines.js';
+import { S } from './util.js';
+import { call, connected } from './drive.js';
+import { allLessons } from './tema.js';
+import { noteContext } from './tanggap.js';
+
+const KEY = 'fromodyssey.ingatan';            // {at, dialog, kirim}
+const KEY_RAHASIA = 'fromodyssey.rahasia';    // sidik pesan rahasia di perangkat ini (bukan isinya)
+const SEGAR = 10 * 60000;
+const baca = (k, d) => { try { return JSON.parse(localStorage.getItem(k) || 'null') || d; } catch (_) { return d; } };
+const tulis = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} };
+export const sidik = s => { let h = 5381; for (const c of String(s || '')) h = ((h * 33) ^ c.codePointAt(0)) >>> 0; return h.toString(36) + '.' + String(s || '').length; };
+
+/* ---------- dialog ---------- */
+const BAWAAN = JSON.parse(JSON.stringify({ L: LINES, F: FACTS }));
+/** Semua tempat kalimat: [['ngunguk','greet.pagi',[...]], …]. */
+export function daftarDialog(lines = BAWAAN.L) {
+  const out = [];
+  const jalan = (who, o, p) => { for (const k of Object.keys(o)) { if (Array.isArray(o[k])) out.push([who, p + k, o[k]]); else if (o[k] && typeof o[k] === 'object') jalan(who, o[k], p + k + '.'); } };
+  for (const who of ['ngunguk', 'cegu']) jalan(who, lines[who], '');
+  return out;
+}
+/** Isi yang ada di sheet menang; tempat yang kosong di sheet memakai kalimat bawaan. Kunci yang tidak dikenal diabaikan. */
+export function terapkanDialog(d) {
+  const bersih = a => (Array.isArray(a) ? a : []).filter(x => typeof x === 'string' && x.trim()).map(x => x.trim().slice(0, 400));
+  for (const [who, kunci, asli] of daftarDialog()) {
+    const milik = d && d[who], isi = bersih(milik && Object.hasOwn(milik, kunci) ? milik[kunci] : null);
+    const p = kunci.split('.'), akhir = p.pop();
+    p.reduce((o, k) => o[k], LINES[who])[akhir] = isi.length ? isi : asli.slice();
+  }
+  const f = bersih(d && d.fakta);
+  FACTS.splice(0, FACTS.length, ...(f.length ? f : BAWAAN.F));
+}
+export async function muatDialog(paksa) {
+  const c = baca(KEY, {});
+  if (!connected() || (!paksa && Date.now() - (c.at || 0) < SEGAR)) return false;
+  try {
+    const j = await call('ingatan.dialog');
+    if (!j || !j.dialog) return false;
+    terapkanDialog(j.dialog);
+    tulis(KEY, { ...baca(KEY, {}), at: Date.now(), dialog: j.dialog });
+    return true;
+  } catch (_) { tulis(KEY, { ...baca(KEY, {}), at: Date.now() }); return false; }   // server lama atau sedang luring: coba lagi nanti
+}
+/** Server sudah punya berkas rahasia terpisah? */
+export const adaIngatan = () => !!baca(KEY, {}).dialog;
+
+/* ---------- esai dan pelajaran ---------- */
+export function ringkasan(st = S()) {
+  const semua = new Map(allLessons().map(l => [l.id, l]));
+  const esai = Object.entries(st.notes || {}).filter(([, n]) => n && String(n.text || '').trim()).map(([key, n]) => {
+    const c = noteContext(key);
+    return { key, at: n.at || '', unit: c.unit, judul: c.judul, q: c.q, jawab: String(n.text) };
+  });
+  const pelajaran = Object.entries(st.lessons || {}).filter(([, l]) => l && l.done).map(([id, l]) => {
+    const x = semua.get(id);
+    return { id, unit: x?.unit?.title || '', judul: x?.title || id, best: l.best ?? '', at: l.at || '' };
+  });
+  return { esai, pelajaran, xp: st.xp || 0, ulang: (st.review || []).length };
+}
+let mengirim = false;
+export async function kirimRingkasan() {
+  if (mengirim || !connected() || !adaIngatan()) return false;
+  const r = ringkasan(), tanda = new Date().toDateString() + sidik(JSON.stringify(r));
+  if (baca(KEY, {}).kirim === tanda) return false;
+  mengirim = true;
+  try { await call('ingatan.simpan', r); tulis(KEY, { ...baca(KEY, {}), kirim: tanda }); return true; }
+  catch (_) { return false; } finally { mengirim = false; }
+}
+
+/* ---------- rahasia ---------- */
+export function tandaiRahasia(teks) {
+  const a = baca(KEY_RAHASIA, []); for (const t of teks) a.push(sidik(t));
+  tulis(KEY_RAHASIA, a.slice(-200));
+}
+/** Buang pesan rahasia dari konteks obrolan biasa. Diubah di tempat: layar Ngobrol memakai daftar yang sama untuk jalur suara. */
+export function saringTurns(turns) {
+  const a = new Set(baca(KEY_RAHASIA, []));
+  if (Array.isArray(turns) && a.size) turns.splice(0, turns.length, ...turns.filter(t => !a.has(sidik(t.text))));
+  return turns;
+}
+export const daftarRahasia = () => call('rahasia.daftar').then(j => j.daftar || []);
+export const izinkanRahasia = id => call('rahasia.izin', { id, on: true });
+
+/* ---------- mulai ---------- */
+export function startIngatan() {
+  const c = baca(KEY, {}); if (c.dialog) terapkanDialog(c.dialog);
+  const segarkan = () => muatDialog().then(() => kirimRingkasan());
+  window.addEventListener('fromodyssey:pushed', () => { segarkan(); });
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') muatDialog(); });
+  return segarkan();
+}

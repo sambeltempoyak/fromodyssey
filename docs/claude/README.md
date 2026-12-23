@@ -56,3 +56,7 @@ untuk mengubah aplikasinya sendiri ("Perbaiki atau kembangkan" bagian aplikasi) 
   Drive dan repo, menggabungkan dengan kurikulum; `js/claude-steps.js` membaca "Untuk Pelacak".
 - Pengaturan per perangkat (Aku → Claude-ku): buka lewat browser atau aplikasi Claude di laptop, tautan Project
   (opsional), menu klik kanan nyala/mati. Kunci `fromodyssey.claude` di localStorage.
+
+## Ingatan Ngunguk & Cegu
+Dialog, karakter, esai, dan obrolannya ada di Google Sheets: `docs/ingatan-ngunguk-cegu.md`. Berta boleh mengajak Claude mengembangkan dialog baru dari sana
+(tulis sebagai `usulan`). **Jangan membuka folder `rahasia`** kecuali Berta memintanya dengan kata-katanya sendiri.

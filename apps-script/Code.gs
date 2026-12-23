@@ -14,6 +14,7 @@
  * MANIFEST (appsscript.json): skrip ini butuh izin untuk Drive dan permintaan eksternal. Aktifkan
  * "Show appsscript.json" di Project Settings, lalu pastikan ada:
  *   "oauthScopes": ["https://www.googleapis.com/auth/drive",
+ *                   "https://www.googleapis.com/auth/spreadsheets",
  *                   "https://www.googleapis.com/auth/script.external_request"],
  *   "webapp": {"executeAs": "USER_DEPLOYING", "access": "ANYONE_ANONYMOUS"}
  * Jalankan authorizeOnce() sekali dari editor supaya Google meminta izin tersebut.
@@ -23,6 +24,8 @@
  *
  * NGOBROL (v4): tambahkan file skrip kedua bernama "Ngobrol" berisi lib/ngunguk-cegu/server/Ngobrol.gs (jangan diedit,
  * dibuat oleh Pawon). Script Properties: GEMINI_API_KEY, NGOBROL_AKTIF = ya. Tanpa file itu, aplikasi tetap jalan.
+ * INGATAN (v6): tambahkan file skrip ketiga bernama "Ingatan" berisi apps-script/Ingatan.gs, lalu jalankan pasangIngatan() sekali.
+ * CADANGAN (v6): progress.json tidak lagi dibuang dan dibuat ulang; salinan harian ada di 99 Sistem/cadangan/. Mengembalikan: pulihkanProgres().
  * BELAJAR (v5): aksi belajar.tanggap memakai Gemini lewat Ngobrol.gs yang sama (tidak ada pengaturan baru).
  */
 var P_ = PropertiesService.getScriptProperties();
@@ -32,7 +35,7 @@ var ALLOWED_EMAILS = (P_.getProperty('ALLOWED_EMAILS') || '')
   .toLowerCase().split(',').map(function (s) { return s.trim(); }).filter(String);
 var PASSCODE = '';
 
-var VERSION = 5;   // 5 (12 Des 2026): belajar.tanggap (Ngunguk & Cegu menanggapi jawaban esai). 4: dua kait untuk Ngobrol
+var VERSION = 6;   // 6 (23 Des 2026): cadangan harian progres, ingatan di Google Sheets (Ingatan.gs). 5 (12 Des 2026): belajar.tanggap (Ngunguk & Cegu menanggapi jawaban esai). 4: dua kait untuk Ngobrol
 var SYS_NAME = '99 Sistem';
 var MAX_FETCH_CHARS = 700000;
 var MAX_B64_BYTES = 25 * 1024 * 1024;
@@ -77,6 +80,8 @@ function handle_(req) {
       case 'asset': return out_(asset_(req));
       case 'belajar.tanggap': return out_(belajarTanggap_(req));
       default:
+        // Ingatan di Google Sheets (file Ingatan.gs): ingatan.*, rahasia.*, dan mencatat obrolan di sekitar Ngobrol.gs
+        if (typeof igRoute_ === 'function') { var g = igRoute_(action, req, who); if (g) return out_(g); }
         // Ngobrol bareng Dedek Ngunguk & Kakak Cegu (file Ngobrol.gs): ngobrol*, memori.*, rumah.*
         if (typeof ngobrolRoute_ === 'function') { var r = ngobrolRoute_(action, req, who); if (r) return out_(r); }
         return out_(fail_('Aksi tidak dikenal: ' + action));
@@ -256,6 +261,7 @@ function belajarTanggap_(req) {
   var jawab = btClip_(req.jawab, BT_JAWAB_MAX);
   if (!jawab) return fail_('Jawabannya kosong');
   var stop = ngGuard_(); if (stop) return fail_(stop, { sibuk: true });
+  if (typeof igJiwa_ === 'function') igJiwa_();
   var soul = ngSoul_(), idx = { bond: {} };
   try { idx = ngIndex_(); } catch (e) {}
   var hour = Number(req.hour); if (!(hour >= 0 && hour < 24)) hour = Number(Utilities.formatDate(new Date(), NG_TZ, 'H'));
@@ -269,6 +275,7 @@ function belajarTanggap_(req) {
   var clean = ngCleanReply(run.res.text, 'bersama', run.res.text);
   if (!clean.balasan.length) return fail_('Jawabannya kosong', { sibuk: true });
   try { ngKeep_('bersama', '[Belajar · ' + btClip_(req.judul, 80) + '] ' + btClip_(req.text || jawab, 900), clean, run.model.nama, true); } catch (e) {}
+  if (typeof igCatat_ === 'function') igCatat_('Belajar: ' + btClip_(req.judul, 80), 'bersama', btClip_(req.text || jawab, BT_JAWAB_MAX), clean.balasan, run.model.nama);
   return { ok: true, balasan: clean.balasan, model: run.model.nama };
 }
 
@@ -317,8 +324,52 @@ function trashSameName_(folder, name, exceptId) {
   while (ex.hasNext()) { var o = ex.next(); if (o.getId() !== exceptId) o.setTrashed(true); }
 }
 
+/* ---------- progres Berta: ditulis di berkas yang sama, dengan cadangan harian (v6) ---------- */
+var PROGRES = 'progress.json';
+function isiProgres_(teks) {
+  try { var j = JSON.parse(teks); if (!j || !j.state || typeof j.state !== 'object') return null;
+    var l = j.state.lessons || {}, n = 0; for (var k in l) if (l[k] && l[k].done) n++;
+    return { selesai: n, catatan: Object.keys(j.state.notes || {}).length };
+  } catch (e) { return null; }
+}
+/** Isi lama disalin sekali sehari sebelum ditimpa, dan setiap kali versi baru kehilangan pelajaran atau catatan. */
+function cadangkan_(lama, isi, baru) {
+  var props = PropertiesService.getScriptProperties(), hari = Utilities.formatDate(new Date(), 'Asia/Jakarta', 'yyyy-MM-dd');
+  var dir = folderAt_([SYS_NAME, 'cadangan'], true), nama = 'progress ' + hari + '.json';
+  if (props.getProperty('CAD_HARI') !== hari) {
+    if (!dir.getFilesByName(nama).hasNext()) dir.createFile(nama, lama, 'application/json');
+    props.setProperty('CAD_HARI', hari);
+  }
+  if (isi && (baru.selesai < isi.selesai || baru.catatan < isi.catatan))
+    dir.createFile('progress ' + hari + ' ' + Utilities.formatDate(new Date(), 'Asia/Jakarta', 'HHmmss') + ' sebelum berkurang.json', lama, 'application/json');
+}
+function putProgres_(folder, teks) {
+  var baru = isiProgres_(teks); if (!baru) return fail_('Isi progres tidak utuh, jadi tidak disimpan');
+  var lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    var it = folder.getFilesByName(PROGRES), file = null, kembar = [];
+    while (it.hasNext()) { var f = it.next(); if (!file) file = f; else if (f.getLastUpdated() > file.getLastUpdated()) { kembar.push(file); file = f; } else kembar.push(f); }
+    if (!file) return { ok: true, file: info_(folder.createFile(PROGRES, teks, 'application/json')) };
+    var lama = file.getBlob().getDataAsString('UTF-8');
+    cadangkan_(lama, isiProgres_(lama), baru);
+    file.setContent(teks);                                    // id tetap, riwayat versi Drive ikut tersimpan
+    kembar.forEach(function (k) { k.moveTo(folderAt_([SYS_NAME, 'cadangan'], true)); k.setName('progress kembar ' + k.getId().slice(0, 8) + '.json'); });
+    return { ok: true, file: info_(file) };
+  } finally { lock.releaseLock(); }
+}
+/** Dari editor: isi TANGGAL lalu Run. Versi sekarang dicadangkan dulu. Tutup aplikasi di semua perangkat sebelum menjalankan. */
+function pulihkanProgres(tanggal) {
+  var TANGGAL = '';   // mis. '2026-12-23'
+  tanggal = typeof tanggal === 'string' && tanggal ? tanggal : TANGGAL;
+  var f = fileAt_(SYS_NAME + '/cadangan/progress ' + tanggal + '.json'); if (!f) throw new Error('Tidak ada cadangan untuk "' + tanggal + '"');
+  var kini = fileAt_(SYS_NAME + '/' + PROGRES);
+  if (kini) folderAt_([SYS_NAME, 'cadangan'], true).createFile('progress ' + Utilities.formatDate(new Date(), 'Asia/Jakarta', 'yyyy-MM-dd HHmmss') + ' sebelum dipulihkan.json', kini.getBlob().getDataAsString('UTF-8'), 'application/json');
+  return putProgres_(sysFolder_(), f.getBlob().getDataAsString('UTF-8'));
+}
+
 function put_(req) {
   var segs = parts_(req.path); if (!segs.length) return fail_('Path kosong');
+  if (segs.length === 2 && segs[0] === SYS_NAME && segs[1] === PROGRES && req.b64 == null) return putProgres_(sysFolder_(), String(req.text == null ? '' : req.text));
   var name = segs.pop(); var folder = folderAt_(segs, true);
   trashSameName_(folder, name, '');
   var file;

@@ -401,6 +401,8 @@ try {
 route();
 // Asisten pojok (Ngunguk & Cegu): dimuat belakangan supaya Rimba tampil dulu; kalau gagal, aplikasi tetap jalan.
 (window.requestIdleCallback || (f => setTimeout(f, 1200)))(() => {
+  // Dialog mereka bisa diubah lewat Google Sheets (js/ingatan.js); kalau gagal, kalimat bawaan yang dipakai
+  import('./ingatan.js').then(m => m.startIngatan()).catch(e => console.warn('ingatan', e));
   import('./asisten.js').then(m => { asisten = m; m.mountAsisten(); m.asistenRoute((location.hash.replace(/^#\/?/, '') || 'learn').split('/')[0]); })
     .catch(e => console.warn('asisten', e));
 }, { timeout: 2500 });

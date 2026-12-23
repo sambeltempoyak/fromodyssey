@@ -5,6 +5,15 @@ Aplikasi untuk Berta: radar PhD berdana & hibah riset, jalur belajar antropologi
 Saudara dari Cornelieur (arsitektur sama: situs statis + robot harian + Apps Script + scout mingguan). Panduan rawat: README.md. Kontrak desain: docs/SPEC.md.
 
 
+## 1.17 · 23 Des 2026 — Claude Ejak: ingatan Ngunguk & Cegu di Google Sheets, laci Rahasia, cadangan harian
+- Panduan lengkap: `docs/ingatan-ngunguk-cegu.md`. **Perlu Ejak memasang server v6** (`Code.gs` + `Ingatan.gs` baru + izin spreadsheets); sebelum itu aplikasi berjalan seperti 1.16.
+- **Satu berkas ingatan** dengan tab dialog, fakta, aturan balasan (dibaca aplikasi) dan esai, obrolan, kenangan, pelajaran, cadangan (ditulis aplikasi). `Ngobrol.gs` dan `lib/ngunguk-cegu/` tidak diubah.
+- **Rahasia**: centang "jangan diingat" kini "🔒 rahasia" bila server v6 aktif. Disimpan di berkas terpisah, tidak masuk arsip, antrean, atau konteks obrolan biasa; Berta memberi izin satu per satu.
+- **Progres**: `progress.json` ditulis di berkas yang sama (dulu dibuang dan dibuat ulang, sempat jadi dua). Salinan harian di `99 Sistem/cadangan/`, salinan tambahan bila versi baru kehilangan pelajaran atau catatan, dan `pulihkanProgres()`.
+- Id pelajaran, langkah, dan kunci penyimpanan lama tidak berubah. Kunci baru: `fromodyssey.ingatan`, `fromodyssey.rahasia`.
+- Diuji dengan Drive dan Sheets tiruan (`tests/ingatan.test.mjs`, 16 uji) dan peramban tanpa kepala 390 px dan 1280 px. Belum dicoba di Apps Script sungguhan.
+- Titik kembali: `titik-kembali/2026-12-23-sebelum-ingatan-sheets`.
+
 ## 1.16 · 23 Des 2026 — Claude Ejak: perbaikan Belajar — tombol bebas, pilihan jawaban jujur, tanpa runtutan, pojok lebih tenang
 - **Tombol pelajaran di HP** (`css/learn.css`, `css/asisten.css`): di `#/lesson` tabbar disembunyikan (`body.in-lesson`, dipasang di `route()`), Lewati/Periksa/Lanjut menempel di bawah layar, boneka berdiri di antaranya. Lapisan: `.lesson-bar` 27 < `.asisten` 28 < `.lesson-foot` 29, jadi boneka tidak menutupi tombol (juga di laptop). Gelembung di pelajaran tidak menangkap ketukan. Sebelumnya Lanjut tertutup setelah soal pilihan ganda.
 - **78 soal pilihan ganda** (`js/lessons.js`): semua pilihan ditulis ulang. Dulu jawaban benar selalu yang terpanjang (78 dari 78); sekarang 17 dari 78, dan panjangnya 0,85–1,14 kali rata-rata pengecoh. Jawaban lama yang lebih lengkap pindah ke penjelasan ("Lengkapnya: …"). Penjelasan yang menyebut "opsi ketiga" sekarang menyebut isinya, karena urutan pilihan diacak. Id pelajaran, jumlah, urutan langkah, dan indeks jawaban tidak berubah.

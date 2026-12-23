@@ -27,7 +27,8 @@ Selain itu ada robot harian dan scout mingguan yang menulis ke `data/`. Jadi isi
 - Jangan mengganti nama kunci penyimpanan (`fromodyssey.*`), id pelajaran, atau id peluang, karena kemajuan Berta akan hilang.
 - Repo ini publik: jangan menaruh email, foto, id folder Drive, passcode, atau nilai konstanta Apps Script.
 - `lib/ngunguk-cegu/` salinan dari Pawon; jangan diedit di sini.
-- Kalau `apps-script/Code.gs` berubah, Ejak harus menempel dan deploy ulang di akun Google-nya. Beri tahu di catatan pengembangan.
+- Dialog, aturan balasan, dan ingatan Ngunguk & Cegu ada di Google Sheets (`docs/ingatan-ngunguk-cegu.md`). Jangan membuka folder `rahasia` di Drive kecuali Berta memintanya langsung.
+- Kalau `apps-script/Code.gs` atau `Ingatan.gs` berubah, Ejak harus menempel dan deploy ulang di akun Google-nya. Beri tahu di catatan pengembangan.
 - Naikkan versi di `js/config.js` kalau aplikasinya berubah.
 - `lib/claude-bridge/` pustaka bersama (sumber utamanya di sini, disalin ke aplikasi lain milik Ejak). Jangan diubah untuk keperluan fromodyssey saja; yang khusus fromodyssey ada di `js/claude.js`. Kalau memang harus diubah: tetap app-agnostic, naikkan versinya di README-nya, catat di catatan pengembangan.
 - `tema/` hanya untuk tema Belajar publik (repo ini publik). Daftarkan di `tema/index.json`. Jangan mengganti id tema atau id pelajaran yang sudah ada.
@@ -38,5 +39,5 @@ Berta bisa mengirim bagian mana pun dari aplikasi ke Claude-nya (tombol ✦ atau
 ## Setelah mengedit
 - Claude Berta: tulis juga jurnal sesi (`docs/bengkel/jurnal/`).
 - Tambah entri di atas `docs/catatan-pengembangan.md`: tanggal, siapa (Claude Ejak / Claude Berta), apa yang berubah.
-- Jalankan uji yang relevan: `node tests/analyze.test.mjs` · `node tests/kanvas.test.mjs` · `node tests/classify.test.mjs` · `node tests/tema.test.mjs` · `node tests/perjalanan.test.mjs` · `node tests/sync-merge.test.mjs`.
+- Jalankan uji yang relevan: `node tests/analyze.test.mjs` · `node tests/kanvas.test.mjs` · `node tests/classify.test.mjs` · `node tests/tema.test.mjs` · `node tests/perjalanan.test.mjs` · `node tests/sync-merge.test.mjs` · `node tests/ingatan.test.mjs`.
 - Setelah push: tunggu centang hijau di Actions, lalu cek versi di Aku → Tentang.

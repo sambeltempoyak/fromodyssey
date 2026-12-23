@@ -91,7 +91,9 @@ failure. Auth: every request carries `session` (preferred) or `key` (passcode fa
   Session = `base64url(email|exp) + '.' + base64url(HMAC-SHA256(secret))`, valid 30 days; secret auto-generated into
   Script Properties. `ROOT_ID`, `CLIENT_ID` and `ALLOWED_EMAILS` (comma-separated) are read from Script Properties
   (since 17 Dec 2026), so Code.gs holds no secrets and can be pasted whole. `PASSCODE` is fixed to '' (passcode login disabled).
-- `ping` → `{ok, version:3, root, email}`
+- Since server v6 (`Ingatan.gs`, see `docs/ingatan-ngunguk-cegu.md`): `ingatan.dialog`, `ingatan.simpan`, `rahasia.daftar`, `rahasia.izin`; `put` on
+  `99 Sistem/progress.json` rewrites the same file (id kept) after a daily copy to `99 Sistem/cadangan/`.
+- `ping` → `{ok, version:6, root, email}`
 - `tree {}` → `{ok, folders:[{id,name,parent,path}], files:[{id,name,parent,path,mime,size,updated,url}]}` whole
   root, recursive (cap 5000), `path` relative to root. This is the source of truth for the Berkas page.
 - `list {path}` (kept) · `put {path, text|b64, mime}` → `{ok,file}` · `get {id|path, as?:'b64'}` ·

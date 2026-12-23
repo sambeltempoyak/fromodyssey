@@ -11,7 +11,7 @@ dan catat di jurnal.
 | Domain `alberta.sokola.org` | DNS sokola.org di Squarespace → CNAME ke GitHub Pages | Ejak (admin sokola.org) | tidak |
 | Robot harian (feed peluang) | GitHub Actions, cron 22:17 UTC + setiap push (kecuali `docs/bengkel/**`) | Ejak | tidak; jangan ubah workflow, `scripts/`, `data/` |
 | Scout mingguan (peluang dipilih Claude) | tugas terjadwal di Claude milik Ejak | Ejak | tidak |
-| Server Drive | Google Apps Script di akun Google Ejak: `Code.gs` (v5) + `Ngobrol.gs`; nilai rahasia di Script Properties | Ejak | edit salinan `apps-script/Code.gs` boleh, tapi baru berlaku setelah Ejak menempel dan deploy (surat) |
+| Server Drive | Google Apps Script di akun Google Ejak: `Code.gs` (v6) + `Ngobrol.gs` + `Ingatan.gs`; nilai rahasia di Script Properties | Ejak | edit salinan `apps-script/Code.gs` boleh, tapi baru berlaku setelah Ejak menempel dan deploy (surat) |
 | Login Google | OAuth client proyek Google Cloud "lumbung sokola" (hanya ID token) | Ejak | tidak |
 | Folder Drive aplikasi | satu folder di shared drive Sokola (Berta dan Ejak bisa membuka) | bersama | baca/buat berkas lewat konektor Google Drive; jangan hapus `99 Sistem` |
 | Ngunguk & Cegu (model, gerak, suara) | `lib/ngunguk-cegu/` = salinan dari repo privat Pawon milik Ejak | Ejak | tidak (surat); penempatan dan kapan bicara di `js/asisten.js` boleh |
@@ -25,6 +25,8 @@ dan catat di jurnal.
   (Kanvas), `99 Sistem/perjalanan/` (Buku Perjalanan + `catatan/`), `99 Sistem/tema/`, `99 Sistem/aset/` (foto pribadi, tidak di repo).
 - Aplikasi bisa menulis berkas JSON baru ke Drive **tanpa mengubah server**: `putJSONFile(path, obj)` / `getJSONFile(path)` di
   `js/drive.js`. `put` mengganti berkas bernama sama (yang lama ke sampah), jadi id berkasnya berganti tiap tulis.
+- Dialog, aturan balasan, esai, obrolan, dan kenangan Ngunguk & Cegu: Google Sheets di `99 Sistem/ngunguk-cegu/` (`docs/ingatan-ngunguk-cegu.md`).
+  Folder `rahasia` di dalamnya hanya dibuka kalau Berta memintanya langsung. Cadangan progres harian: `99 Sistem/cadangan/`.
 - Konektor Google Drive milik Claude: bisa membaca dan membuat berkas baru, tidak bisa menimpa isi berkas yang ada.
 
 ## 3. Lingkungan kerjamu (Claude Code di repo ini)

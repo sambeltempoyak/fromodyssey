@@ -27,7 +27,7 @@ vm.runInContext(code + '\n' + ng + '\nthis.__t={belajarTanggap_, VERSION};', ctx
 const T = ctx.__t;
 let n = 0; const ok = (name, fn) => { fn(); n++; console.log(' ok ', name); };
 
-ok('versi server 5', () => assert.equal(T.VERSION, 5));
+ok('versi server 6', () => assert.equal(T.VERSION, 6));
 ok('jawaban kosong ditolak tanpa memanggil Gemini', () => {
   const r = T.belajarTanggap_({ q: 'Apa?', jawab: '  ' }); assert.equal(r.ok, false); assert.equal(calls.length, 0);
 });

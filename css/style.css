@@ -342,3 +342,9 @@ main{min-width:0;box-sizing:border-box;overflow-x:clip}
 .paste-box textarea{width:100%;box-sizing:border-box}
 /* internal links: no iOS link-preview on long-press, so the Claude menu can open (it offers "open/copy link" itself) */
 #app a[href^="#"], .kv-open{-webkit-touch-callout:none}
+
+/* laci Rahasia di Ngobrol (1.17) */
+.rahasia{margin-top:1rem}
+.rahasia summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+.rahasia-item{border-top:1px solid var(--batu);padding:.7rem 0}
+.rahasia-item p{margin:.15rem 0;overflow-wrap:anywhere}
