@@ -119,6 +119,13 @@ ok('rapikan: jawaban terpotong tetap menyelamatkan patch yang lengkap; yang disi
   antri(s, ['LAGI']); s.st.balas = 'maaf'; for (let i = 0; i < 3; i++) s.minta('ngobrol.rapikan', { paksa: true }); assert.deepEqual(isiAntre(s), []);
   s.st.balas = { patches: [tulis({ id: 'tentang-berta-lagi' })] }; s.ctx.bangunUlangIngatan(); assert.match(s.prompts.at(-1), /LAGI/); assert.equal(s.tab('Kenangan').length, 2); assert.doesNotMatch(s.jalur(SYS + '/ngunguk-cegu/antrian-gagal.json').isi, /LAGI/);
 });
+ok('rapikan: bentuk baru (daftar per jenis), dan patch tanpa isi (kejadian 23 Des) dicoba lagi', () => {
+  const s = buatServer(); antri(s, ['x']); s.st.balas = { patches: [{ op: 'tulis', id: 'tentang-berta', title: 'Tentang Berta', who: 'bersama' }, { op: 'harian', who: 'ngunguk' }] };
+  assert.equal(s.minta('ngobrol.rapikan', { paksa: true }).gagal, true); assert.equal(isiAntre(s).length, 1);
+  const { op, ...c } = tulis(); s.st.balas = { catatan: [c], harian: [{ who: 'cegu', teks: 'Halo' }], ikatan: [{ who: 'cegu', delta: 2 }], arsip: [] };
+  assert.equal(s.minta('ngobrol.rapikan', { paksa: true }).ditulis, 1); assert.match(s.jalur(SYS + '/ngunguk-cegu/buku-harian').id, /ID/); assert.match(s.jalur(SYS + '/ngunguk-cegu/INDEX.json').isi, /"level": 12/); assert.equal((s.prompts.at(-1).match(/## Format/g) || []).length, 1);
+  antri(s, ['y']); s.st.balas = { catatan: [] }; assert.equal(s.minta('ngobrol.rapikan', { paksa: true }).ditulis, 0); assert.deepEqual(isiAntre(s), []);
+});
 ok('rapikan: sedikit demi sedikit, dan pesan yang masuk di tengah jalan tidak hilang', () => {
   const s = buatServer(); antri(s, ['a', 'b', 'c', 'd', 'e', 'f']); s.st.balas = { patches: [tulis()] };
   const asli = s.ctx.ngApplyPatches; s.ctx.ngApplyPatches = (...x) => { const q = isiAntre(s); s.ctx.ngWrite_('', 'antrian.json', J([...q, { at: 'z', isi: 'BARU' }])); s.ctx.ngApplyPatches = asli; return asli(...x); };

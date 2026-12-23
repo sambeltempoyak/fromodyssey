@@ -226,11 +226,26 @@ function igBetulkan_(patches) {
     return o;
   });
 }
+/** Satu daftar per jenis perubahan dengan semua kolom wajib: model kecil melewatkan kolom yang boleh kosong. */
 function igSkemaRapi_() {
-  var s = { type: 'STRING' };
-  return { type: 'OBJECT', required: ['patches'], properties: { patches: { type: 'ARRAY', items: { type: 'OBJECT', required: ['op'], properties: {
-    op: { type: 'STRING', enum: ['tulis', 'arsip', 'ikatan', 'harian'] }, id: s, title: s, who: { type: 'STRING', enum: IG_SIAPA }, jenis: { type: 'STRING', enum: IG_JENIS },
-    tags: { type: 'ARRAY', items: s }, gist: s, isi: s, delta: { type: 'NUMBER' }, panggilan: s, teks: s } } } } };
+  var s = { type: 'STRING' }, daftar = function (kolom) { return { type: 'ARRAY', items: { type: 'OBJECT', properties: kolom, required: Object.keys(kolom), propertyOrdering: Object.keys(kolom) } }; };
+  var duo = { type: 'STRING', enum: ['ngunguk', 'cegu'] };
+  return { type: 'OBJECT', required: ['catatan'], propertyOrdering: ['catatan', 'harian', 'ikatan', 'arsip'], properties: {
+    catatan: daftar({ isi: s, title: s, gist: s, id: s, jenis: { type: 'STRING', enum: IG_JENIS }, who: { type: 'STRING', enum: IG_SIAPA } }),
+    harian: daftar({ who: duo, teks: s }), ikatan: daftar({ who: duo, delta: { type: 'NUMBER' } }), arsip: { type: 'ARRAY', items: s } } };
+}
+var IG_FORMAT = '## Format\nBalas HANYA JSON: {"catatan":[{"isi":"isi catatan lengkap, di bawah 500 huruf","title":"judul pendek","gist":"satu kalimat ringkas","id":"huruf-kecil-dengan-strip","jenis":"tentang-berta|kita|diri|cerita","who":"ngunguk|cegu|bersama"}],' +
+  '"harian":[{"who":"ngunguk|cegu","teks":"…"}],"ikatan":[{"who":"ngunguk|cegu","delta":1}],"arsip":["id catatan lama"]}\n' +
+  '"catatan" = patch "tulis" di atas, paling banyak 3, dan setiap kolomnya wajib diisi. Tulis hanya yang benar-benar ada di antrian. Kalau tidak ada yang layak diingat, "catatan" boleh kosong.';
+function igJadiPatch_(o) {
+  if (Array.isArray(o)) return o.map(igOp_);
+  if (o && Array.isArray(o.patches)) return o.patches.map(igOp_);
+  if (!o || !Array.isArray(o.catatan)) return null;
+  return o.catatan.map(igOp_).concat((o.harian || []).map(igOp_), (o.ikatan || []).map(igOp_), (o.arsip || []).map(function (id) { return { op: 'arsip', id: String(id && id.id || id) }; }));
+}
+function igOp_(p) {
+  if (!p || typeof p !== 'object' || p.op) return p;
+  var o = { op: p.teks != null ? 'harian' : p.delta != null ? 'ikatan' : 'tulis' }; for (var k in p) o[k] = p[k]; return o;
 }
 /** ngGenerate_ hanya memberi 1024 token (termasuk "berpikir"), jadi jawaban panjang terpotong. Merapikan butuh lebih lega dan lebih tenang. */
 function igMintaRapi_(model, id, prompt) {
@@ -257,16 +272,15 @@ function igMintaRapi_(model, id, prompt) {
 /** Jawaban utuh, daftar tanpa bungkus, atau jawaban terpotong: ambil patch yang lengkap. null = tidak terbaca sama sekali. */
 function igBacaPatch_(teks) {
   var o = ngLooseJSON(teks);
-  if (Array.isArray(o)) return o;
-  if (o && Array.isArray(o.patches)) return o.patches;
-  if (o && o.op) return [o];
+  var p = igJadiPatch_(o); if (p) return p;
+  if (o && (o.op || o.isi)) return [igOp_(o)];
   var s = String(teks || ''), i = s.indexOf('['), out = [], dalam = 0, awal = -1, kutip = false; if (i < 0) return null;
   for (i++; i < s.length; i++) {
     var c = s[i];
     if (kutip) { if (c === '\\') i++; else if (c === '"') kutip = false; continue; }
     if (c === '"') kutip = true;
     else if (c === '{') { if (!dalam++) awal = i; }
-    else if (c === '}' && dalam && !--dalam) { try { out.push(JSON.parse(s.slice(awal, i + 1))); } catch (e) {} }
+    else if (c === '}' && dalam && !--dalam) { try { out.push(igOp_(JSON.parse(s.slice(awal, i + 1)))); } catch (e) {} }
   }
   return out.length ? out : null;
 }
@@ -293,8 +307,7 @@ function igRapikan_(opsi) {
     var bagian = q.slice(0, IG_ISI_SEKALI), soul = ngSoul_(), idx = ngIndex_();
     var pick = ngPilih(idx, bagian.map(function (x) { return x.isi; }).join(' '), [], 'bersama', Date.now(), 6);
     var notes = pick.ids.map(function (id) { return { id: id, isi: ngNoteText_(id) }; });
-    var prompt = ngTidyPrompt(soul, bagian, notes, idx) +
-      '\n\nPaling banyak 3 patch "tulis", masing-masing "isi" di bawah 500 huruf. Setiap "tulis" wajib punya id, title, who, jenis, gist, dan isi. Isi kolom dengan nilainya saja, tanpa penjelasan.';
+    var prompt = ngTidyPrompt(soul, bagian, notes, idx).split('\n\n## Format\n')[0] + '\n\n' + IG_FORMAT;
     var run = ngTrickle_('latar', ngEstTokens(prompt), function (m, id) { return igMintaRapi_(m, id, prompt); });
     if (!run.ok) return { ok: false, sibuk: true };
     var daftar = igBacaPatch_(run.res.text), kini = ngNowIso_(), terbaca = !!daftar;
