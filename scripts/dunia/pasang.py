@@ -27,7 +27,7 @@ for n in PULAU:
     if (mau and n not in mau) or not f.exists() or not (src / f'{n}-data.png').exists(): continue
     im = rapikan(Image.open(f)); b = [simpan(tajam(im, w), out / 'pulau' / f'{n}{x}.webp', q) for x, w, q in (('-b', 1600, 78), ('', 1200, 78), ('-k', 720, 78))]
     d = Image.open(src / f'{n}-data.png').convert('RGB'); b.append(simpan(d.resize((800, round(800 * d.height / d.width)), Image.LANCZOS), out / 'pulau' / f'{n}-d.webp', 72)); total += sum(b); print(n, [round(x / 1000) for x in b], 'KB', flush=True)
-IKON = 'belajar rimba kemah peluang peta baca berkas catatan air tema aku'.split(); BATU = 'pijak_buka pijak_selesai pijak_kini pijak_kunci loncat_a loncat_b loncat_c'.split()
+IKON = 'belajar rimba kemah peluang peta baca berkas catatan air tema aku main ngobrol'.split(); BATU = 'pijak_buka pijak_selesai pijak_kini pijak_kunci loncat_a loncat_b loncat_c'.split()
 for n in IKON + BATU:
     f = src / 'ikon' / f'{n}.png'
     if (mau and n not in mau) or not f.exists(): continue

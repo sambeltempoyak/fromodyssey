@@ -48,15 +48,22 @@ const hiasi = jagaTempat(app, () => tempat(location.hash));
 
 // Rupa halaman (css/bingkai.css): 'ruang' = lempeng tanah dengan papan nama; sisanya punya panggungnya sendiri.
 const RUPA = { depan: 'depan', learn: 'dunia', kerja: 'dunia', home: 'rimba', lesson: 'pelajaran' };
+// Rimba (#/home) disimpan dulu sejak 1.32: halamannya masih ada di bawah, hanya tidak dibuka. Alamatnya, juga alamat yang tidak dikenal,
+// membuka air terjun. Cara mengembalikannya ada di js/ruang.js.
+const DISIMPAN = ['home'];
+const HALAMAN = ['depan', 'home', 'kerja', 'radar', 'learn', 'peta', 'lesson', 'setup', 'read', 'files', 'kanvas', 'ngobrol', 'connect', 'perjalanan', 'settings'];
 
 function route() {
-  const hash = location.hash.replace(/^#\/?/, '') || 'depan';   // air terjun = pintu depan (1.24)
-  const [page, ...rest] = hash.split('/');
+  let hash = location.hash.replace(/^#\/?/, '') || 'depan';   // air terjun = pintu depan (1.24)
+  let [page, ...rest] = hash.split('/'), bukaDiDepan = '';
+  if (!HALAMAN.includes(page) || DISIMPAN.includes(page)) { page = 'depan'; rest = []; }
+  // #/depan/ngobrol = air terjun dengan kotak obrolannya terbuka; alamatnya langsung dirapikan supaya memuat ulang tidak membukanya lagi
+  if (page === 'depan' && hash !== 'depan') { bukaDiDepan = rest[0] || ''; hash = 'depan'; rest = []; try { history.replaceState(null, '', '#/depan'); } catch (_) {} }
   const t = tempat(hash);
   let pindah = null;
   try { if (hashLalu !== null && hashLalu !== hash) pindah = hashLalu === 'depan' ? pintu.masuk(hash) : page === 'depan' ? pintu.keluar(hashLalu) : foto(hashLalu, hash); } catch (e) { console.warn('pindah', e); }
   hashLalu = hash;
-  tandai(t.i < 0 ? 'home' : t.page);
+  tandai(t.i < 0 ? '' : t.page);
   killScene();
   app.innerHTML = ''; app.dataset.rupa = RUPA[page] && !(page === 'learn' && t.dalam) ? RUPA[page] : 'ruang';
   if (page === 'depan') langit.keluar(); else langit.masuk();
@@ -65,7 +72,7 @@ function route() {
   const sub = rest.map(decodeURIComponent);
   try {
     switch (page) {
-      case 'depan': scene = mountDepan(app); break;
+      case 'depan': scene = mountDepan(app, bukaDiDepan); break;
       case 'home': renderHome(app); break;
       case 'kerja': scene = renderKerja(app); break;
       case 'radar': renderRadar(app, sub); break;
@@ -76,15 +83,15 @@ function route() {
       case 'read': renderRead(app, sub); break;
       case 'files': renderFiles(app, sub); break;
       case 'kanvas': renderKanvas(app); break;
-      case 'ngobrol': app.innerHTML = '<a class="back" href="#/home">← Rimba</a>'; scene = renderNgobrol(app); break;
+      case 'ngobrol': app.innerHTML = '<a class="back" href="#/depan/ngobrol">← Mata Jitu</a>'; scene = renderNgobrol(app); break;
       case 'connect': connectLink(rest.join('/')); break;
       case 'perjalanan': app.innerHTML = '<p class="muted">Membuka Buku Perjalanan…</p>'; import('./perjalanan-ui.js').then(m => { if (location.hash.startsWith('#/perjalanan')) { app.innerHTML = ''; m.renderPerjalanan(app); } }).catch(e => { app.innerHTML = `<div class="card"><h2>Buku Perjalanan belum bisa dibuka</h2><p class="muted">${esc(e.message)}</p></div>`; }); break;
       case 'settings': renderSettings(app); break;
-      default: renderHome(app);
+      default: scene = mountDepan(app);
     }
   } catch (e) {
     console.error(e);
-    app.innerHTML = `<div class="card"><h2>Waduh, ada yang tersandung</h2><p class="muted">${esc(e.message)}</p><a class="btn" href="#/home">Kembali ke Rimba</a></div>`;
+    app.innerHTML = `<div class="card"><h2>Waduh, ada yang tersandung</h2><p class="muted">${esc(e.message)}</p><a class="btn" href="#/depan">Kembali ke air terjun</a></div>`;
   }
   sideStats();
   document.body.classList.toggle('in-lesson', page === 'lesson');   // HP: tabbar disembunyikan, tombol pelajaran menempel di bawah (css/learn.css)
@@ -110,7 +117,8 @@ window.addEventListener('fromodyssey:synced', () => {
 
 function sideStats() { hud(); }
 
-/* ---------------- Rimba (#/home): lukisan Ejak dalam bingkai kayu, rumah Ngunguk & Cegu; di sampingnya dua ajakan ---------------- */
+/* ---------------- Rimba (#/home): lukisan Ejak dalam bingkai kayu, rumah Ngunguk & Cegu; di sampingnya dua ajakan.
+   Disimpan dulu sejak 1.32 (DISIMPAN di atas): tidak dibuka dari mana pun, tapi dibiarkan utuh untuk nanti. ---------------- */
 function renderHome(el) {
   const nl = nextLesson(), rc = reviewCount(), pulau = n => new URL(`../assets/dunia/pulau/${n}-k.webp`, import.meta.url).href;
   el.innerHTML = `<div class="dunia rimba-dunia">

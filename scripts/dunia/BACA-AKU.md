@@ -14,7 +14,7 @@ Tidak perlu kartu grafis. Satu pulau sekitar dua setengah menit di komputer empa
 ```
 v/bin/python pulau.py akar,tema 1600 24 /tmp/r data     # nama, lebar, sampel, folder; "data" = sekalian peta datanya (untuk gerak)
 v/bin/python kemah.py 1800 24 /tmp/r potongan           # perkemahan, dan tiap pos sebagai gambar sendiri
-v/bin/python ikon.py 96 /tmp/r/ikon belajar,papan        # ikon, batu pijakan, papan, rumput
+v/bin/python ikon.py 96 /tmp/r/ikon belajar,papan        # ikon, batu pijakan, papan, rumput; `main` dan `ngobrol` = simbol kapsul di halaman depan (1.32)
 v/bin/python lembar.py /tmp/r/contoh.png 2 600 /tmp/r/akar.png /tmp/r/tema.png      # lembar contoh, jalannya digaris merah
 ```
 Coba dulu dengan lebar 640 dan 14 sampel (sekitar 20 detik). 24 sampel sudah cukup untuk hasil akhir: di 1600 px bedanya dengan 48 dan 96 tidak tampak.

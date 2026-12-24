@@ -27,6 +27,20 @@ const COACH_ON = ['lesson'];   // v1.6: di pemutar pelajaran mereka jadi teman b
 
 let A = null;     // the single widget instance
 
+/** Yang mereka tahu tentang hari ini (nama, jam, peluang teratas, tenggat terdekat, pelajaran berikutnya, bacaan hari ini): bahan untuk say() di pustaka.
+ *  Dipakai dialog pojok di sini dan jawaban Bot di kotak obrolan halaman depan (js/obrol.js). */
+export async function konteksUcapan() {
+  const s = S(), c = { name: s.profile?.name || 'Berta', hour: new Date().getHours(), energy: s.energy, jokes: JOKES };
+  try { const [o] = await topOpportunities(1); if (o) c.opp = { title: o.title, href: `#/radar/item/${encodeURIComponent(o.id)}`, days: o.an?.daysLeft }; } catch (_) {}
+  try { c.newCount = newCount(); } catch (_) {}
+  const dl = (s.tracker || []).filter(t => t.stage !== 'Outcome' && t.deadline).map(t => ({ title: t.title, days: daysLeft(t.deadline), href: '#/radar/tracker' }))
+    .filter(t => t.days != null && t.days >= 0).sort((a, b) => a.days - b.days)[0];
+  if (dl) c.deadline = dl;
+  try { const nl = nextLesson(); if (nl) c.lesson = { title: nl.lesson.title, href: `#/lesson/${encodeURIComponent(nl.lesson.id)}` }; } catch (_) {}
+  if (s.pod?.date === today() && s.pod.paper) c.paper = { title: s.pod.paper.title, year: s.pod.paper.year, href: '#/read/hari-ini' };
+  return c;
+}
+
 export function mountAsisten() {
   if (A || !document.body) return A;
   const p = pref(), again = p.lastSeen && Date.now() - p.lastSeen < 3 * 3600e3;
@@ -169,17 +183,7 @@ class Asisten {
   async pulangDulu() { if (!this.badan.dirumah) { await this.badan.pulang(); this.el.classList.remove('melayang'); } }
 
   /* ---------- talking ---------- */
-  async ctx() {
-    const s = S(), c = { name: s.profile?.name || 'Berta', hour: new Date().getHours(), energy: s.energy, jokes: JOKES };
-    try { const [o] = await topOpportunities(1); if (o) c.opp = { title: o.title, href: `#/radar/item/${encodeURIComponent(o.id)}`, days: o.an?.daysLeft }; } catch (_) {}
-    try { c.newCount = newCount(); } catch (_) {}
-    const dl = (s.tracker || []).filter(t => t.stage !== 'Outcome' && t.deadline).map(t => ({ title: t.title, days: daysLeft(t.deadline), href: '#/radar/tracker' }))
-      .filter(t => t.days != null && t.days >= 0).sort((a, b) => a.days - b.days)[0];
-    if (dl) c.deadline = dl;
-    try { const nl = nextLesson(); if (nl) c.lesson = { title: nl.lesson.title, href: `#/lesson/${encodeURIComponent(nl.lesson.id)}` }; } catch (_) {}
-    if (s.pod?.date === today() && s.pod.paper) c.paper = { title: s.pod.paper.title, year: s.pod.paper.year, href: '#/read/hari-ini' };
-    return c;
-  }
+  ctx() { return konteksUcapan(); }
 
   /* sapaan dan kiat halaman: hanya yang pertama tiap kali aplikasi dibuka, dan tidak pernah menyela pelajaran */
   offer(kind, extra = {}) {

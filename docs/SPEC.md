@@ -43,7 +43,7 @@ Shape: cards 16 px radius, organic feel (soft "leaf" corner `border-radius:18px 
 thin limestone-terrace divider motif (stacked 1px lines) instead of heavy borders.
 
 ## Navigation (index.html is already written; ids/data-nav are fixed)
-`#/home` Rimba (beranda) · `#/radar[/tab]` Peluang · `#/radar/item/<id>` · `#/learn` Belajar · `#/lesson/<id>` ·
+`#/depan` the waterfall (front page and hub; `#/depan/ngobrol` opens it with the chat) · `#/home` Rimba (parked since 1.32: opens the waterfall) · `#/radar[/tab]` Peluang · `#/radar/item/<id>` · `#/learn` Belajar · `#/lesson/<id>` ·
 `#/read[/tab]` Baca · `#/files[/sub]` Berkas · `#/settings` Aku & pengaturan.
 
 ## State (js/util.js DEFAULT_STATE — owner: shell builder)
@@ -127,6 +127,9 @@ drops deleted, adopts unknown files by classifying them from name/mime), and nev
 display-only.
 
 ### Home scene (js/scene.js + css/scene.css — owner: lead; shell builder only calls it)
+**Parked since 1.32** (Ejak: "remove it for now, we'll get back to it later"): `#/home` opens the waterfall and nothing links to this page. The code, the painting and the
+plushies' house (`js/rumah.js`) stay in the repo; how to bring it back is written in `js/ruang.js`. What follows describes the page as it was.
+
 Since v1.5 (3 Dec 2026) the home is an **entry page**: the painting almost full screen, no hotspots, bubbles or speech.
 ```js
 import { mountScene } from './scene.js';
@@ -138,8 +141,9 @@ const scene = mountScene(containerEl);   // returns { destroy() }; ctx argument 
 - Below it (`#home-isi`) the shell renders two cards: Ngobrol and the next lesson. Since 1.23 the work dashboard that used to sit here is its own page, `#/kerja` (`js/kerja.js`).
 
 ### Two worlds and their dock (js/ruang.js, js/bingkai.js — since 1.29; replaces the three doors of 1.23)
-Two worlds: **Main** (play: `learn`, `home`) and **Kerja** (serious work: `kerja` = the camp, then `radar`, `peta`, `read`, `files`), plus **Aku** (`settings`) behind the gear.
-`js/ruang.js` is the single source: worlds, room names, order, and which addresses live inside another room (`ngobrol` in `home`, `kanvas` in `files`, `lesson` in `learn`, …).
+Two worlds: **Main** (play: `learn`; `home` = Rimba is parked since 1.32) and **Kerja** (serious work: `kerja` = the camp, then `radar`, `peta`, `read`, `files`), plus **Aku**
+(`settings`) behind the gear. `js/ruang.js` is the single source: worlds, room names, order, and which addresses live inside another room (`kanvas` in `files`, `lesson` in `learn`, …).
+The fruit game and Ngobrol live on the waterfall, outside both worlds; the full Ngobrol room `#/ngobrol` (Buku Kenangan, Rahasia) is opened from the chat's book button.
 - Same frame on phone and laptop: a wooden dock at the bottom (`nav#tabbar`, one `.dok[data-dunia]` per world) shows only the rooms of the open world plus one button to the other
   (`.dok-tukar`). Top: the little waterfall (front page), level (`#hudStats`, opens Peta), gear. Never list both worlds at once: play should not see the work menu.
 - `app.dataset.rupa` says which kind of page is open: `depan` (waterfall), `dunia` (island map, camp), `rimba`, `pelajaran`, `ruang` (everything else).
@@ -149,6 +153,20 @@ Two worlds: **Main** (play: `learn`, `home`) and **Kerja** (serious work: `kerja
 - Old addresses never go away; `#/kanvas`, `#/ngobrol`, `#/radar/ringkas`, `#/radar/cari` open as before.
 - Adding a room: one entry in `SISI`/`NAMA`, one line in the dock in index.html with an icon in `assets/dunia/ikon/`, one `case` in js/app.js, optionally a sign in `PAPAN`
   (js/tempat.js). `tests/pindah.test.mjs` fails if they disagree.
+
+### The waterfall hub (js/depan.js, js/obrol.js, js/obrol-bot.js, js/mata-jitu/ulah.js — since 1.32)
+The front page is the centre of the app. Ejak's rule for it: streamlined, but still a game.
+- One tap on a plushie: it jumps and exclaims. Double tap (380 ms): both gather on the raft and ask; the menu opens. Drag: it follows the finger; a fast release throws it, it bounces
+  inside the screen box (`ulah.kotak`; the floor is the top edge of the hint at the bottom, so they never fall out) and hops home. Keyboard and screen readers: Enter on either opens the menu, Esc closes.
+- The menu is four gradient capsules, `( symbol text )`, circling the pair on a rounded path (one turn in 46 s, paused under the pointer or keyboard focus, still with reduced motion):
+  **Main** (fruit catching, starts at once), **Belajar**, **Kerja**, **Ngobrol**. Source: `KAPSUL` in js/depan.js; colours in css/latar.css; symbols rendered by `scripts/dunia/ikon.py`.
+  Without WebGL: three capsules (no Main) circle the middle of the still picture. Nothing else on the page is a button except the gear.
+- **Ngobrol** is a chat floating over the waterfall (`js/obrol.js`): hers on the right, theirs on the left above their heads, scrollable, with a close button; the camera lowers so the
+  raft sits just above the text box. Who answers is a choice: **Bot** (`js/obrol-bot.js`: memorised lines from `lines.js` chosen by keyword, no AI, no network; what she writes to it is
+  never sent anywhere and is kept out of Gemini's context by `tandaiLokal()`), **Gemini** (the same server path as `#/ngobrol`, with the lock for secret messages), **Claude** (shown as
+  "nanti"; not connected and not approved yet). History is shared with `#/ngobrol` (key `fromodyssey.ngobrol`, shape untouched). New keys: `fromodyssey.obrol` (engine), `fromodyssey.lokal`.
+- The sky painting (`js/mata-jitu/seni.js`) answers touch: `sentuh(x, y, kuat)` releases a ripple ring; the gold streak replaces the colour under it (never adds), so it cannot burn white.
+- Game rules stay as before: no lives, clock, score, record or streak; leaving costs nothing; sound only after she chooses it.
 
 ### Islands and camp (js/pulau.js, js/kerja.js, js/hidup.js, js/langit.js — since 1.29)
 - `#/learn` is an archipelago: one island per unit (`PULAU` in js/dunia-data.js; Claude themes use the island `tema`), one stepping stone per lesson along the island's path
@@ -163,7 +181,7 @@ Two worlds: **Main** (play: `learn`, `home`) and **Kerja** (serious work: `kerja
   They fade out before the animation rests and never appear with reduced motion.
 - Stumbling (js/sandung.js, since 1.31): once in a while Ngunguk slips off the island's edge, Cegu bumps into it, or he catches her. A surprise, never an obstacle: the plushies take no
   taps, a scene starts only while she is idle, and her first touch ends it. Islands share one outline, so `TEBING` (edge points as fractions of the picture) holds for all of them.
-- `js/langit.js` paints the sky behind every inner page with the shader of the front page (`js/mata-jitu/seni.js`) at quarter size, 20 fps, and rests while she reads. The 3D waterfall
+- `js/langit.js` paints the sky behind every inner page with the shader of the front page (`js/mata-jitu/seni.js`) at quarter size, 20 fps, and rests while she reads. Since 1.32 each tap or click releases a ripple there too. The 3D waterfall
   itself runs only on the front page.
 
 ### Characters (lib/ngunguk-cegu — a COPY)

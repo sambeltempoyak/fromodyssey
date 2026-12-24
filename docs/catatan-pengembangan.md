@@ -5,6 +5,38 @@ Aplikasi untuk Berta: radar PhD berdana & hibah riset, jalur belajar antropologi
 Saudara dari Cornelieur (arsitektur sama: situs statis + robot harian + Apps Script + scout mingguan). Panduan rawat: README.md. Kontrak desain: docs/SPEC.md.
 
 
+## 1.32 · 24 Des 2026 — Claude Ejak: air terjun jadi pusat (ketuk dua kali, empat kapsul, obrolan yang melayang); Rimba disimpan dulu
+- **Kenapa** (permintaan Ejak, sembilan butir; intinya: antarmuka yang ramping tetapi tetap terasa seperti permainan). Ini bagian pertama: butir 1 sampai 5, 8, dan 9. Butir 6 dan 7
+  (di Belajar dan Kerja mereka mendarat di pulaunya, tanpa dok di bawah) menyusul di 1.33.
+- **Menyentuh mereka** (`js/depan.js`, `js/mata-jitu/ulah.js`): ketuk sekali = yang diketuk melonjak dan berseru. Ketuk dua kali (dalam 380 ms) = keduanya berkumpul di rakit dan
+  bertanya. Seret = terbawa jari; dilepas cepat = terlempar, memantul di dalam kotak layar, lalu pulang sendiri. Lantai kotaknya bibir atas ajakan di bawah, jadi mereka tidak pernah
+  jatuh keluar layar. Papan ketik dan pembaca layar: Tab ke salah satu, Enter membuka pilihannya, Esc menutup.
+- **Empat kapsul** mengitari mereka: Main, Belajar, Kerja, Ngobrol (`KAPSUL` di `js/depan.js`, warnanya di `css/latar.css`). Simbolnya dirender seperti ikon lain; `main` dan `ngobrol`
+  baru (`scripts/dunia/ikon.py`). Satu putaran 46 detik, berhenti saat ditunjuk atau difokus; kalau gerak dikurangi mereka diam di tempat. Dua tombol Main/Kerja dan tombol buah yang
+  lama dihapus. Tanpa WebGL: tiga kapsul (tanpa Main) berputar di tengah gambar diam.
+- **Main** = tangkap buah, langsung mulai; suaranya mengikuti pilihan Berta yang terakhir. **Belajar** dan **Kerja** masih diantar adegan pintu yang lama (`js/pintu.js`) sampai 1.33.
+- **Ngobrol** = kotak obrolan yang melayang di atas air terjun (`js/obrol.js`): pesan Berta di kanan, jawaban mereka di kiri tepat di atas kepala mereka, bisa digulung, ada tombol
+  tutup. Kameranya turun sedikit supaya rakitnya pas di atas kotak tulis. Yang menjawab bisa dipilih:
+  **Bot** (`js/obrol-bot.js`): hafalan, tanpa AI dan tanpa internet. Kata di pesannya menentukan kalimat mana yang keluar. Yang ditulis untuk Bot tidak dikirim ke mana pun dan
+  tidak ikut menjadi konteks Gemini (`tandaiLokal()` di `js/ingatan.js`). **Gemini**: jalur server yang sama dengan halaman Ngobrol, dengan gembok untuk pesan rahasia; kalau Drive
+  belum tersambung atau Gemini gagal, Bot yang menjawab dan Berta diberi tahu. **Claude**: tertulis "nanti", belum disambungkan (belum disetujui).
+  Riwayatnya satu dengan halaman `#/ngobrol` (kunci `fromodyssey.ngobrol`, bentuknya tidak diubah). Buku Kenangan dan laci Rahasia tetap di halaman itu, dibuka dari tombol buku di
+  kotaknya; "← Mata Jitu" di sana kembali ke obrolan (`#/depan/ngobrol`).
+- **Kunci penyimpanan baru** (tidak ada yang diganti namanya): `fromodyssey.obrol` (penjawab yang dipilih) dan `fromodyssey.lokal` (sidik pesan untuk Bot, supaya tidak ikut terkirim).
+- **Kalimat baru Bot** yang belum ada di sheet Dialog: `KATA` di `js/obrol-bot.js` (belum hafal, terima kasih, "kalian siapa", ajakan main, dan empat kalimat "belum ada apa-apa").
+  Selebihnya kalimat yang sudah ada di `lines.js`. Kalimat di `KATA` belum dibaca dari sheet; mengubahnya di berkas itu.
+- **Lukisan cahaya** (`js/mata-jitu/seni.js`): berkas emasnya ramping dan hidup (lajunya bernapas, ekornya memanjang saat cepat, ada butir cahaya dan satu berkas kecil yang
+  menyusul), dan emasnya menggantikan warna di bawahnya, bukan menambah, jadi tidak terbakar putih lagi. Gelapnya air terjun tidak diubah. Latarnya menjawab sentuhan: cincin riak di
+  bawah jari, jejak riak saat jari menyapu, dan riak saat boneka yang dilempar membentur tepi atau mendarat. Di halaman dalam tiap ketukan juga melepas riak (`js/langit.js`).
+- **Rimba disimpan dulu** (butir 9): tidak ada di dok, dan `#/home` serta alamat yang tidak dikenal membuka air terjun (`DISIMPAN` di `js/app.js`). Halaman, lukisan, dan rumah mereka
+  tidak dihapus; cara mengembalikannya ada di `js/ruang.js`. Obrolan, kenangan, dan kemajuan Berta tidak disentuh.
+- `apps-script/` tidak berubah: tidak perlu menempel atau deploy ulang.
+- Uji baru: `node tests/obrol.test.mjs` (Bot). `tests/pindah.test.mjs` dan `tests/sentuh.cjs` disesuaikan dengan Rimba yang disimpan.
+- **Diperiksa:** HP 390 px dan laptop 1280 px, tema terang dan gelap; papan ketik saja; gerak dikurangi; tanpa WebGL; Gemini lewat server tiruan (`tests/gas-mock.mjs`), termasuk pesan
+  rahasia. Kontras teks kapsul dan obrolan paling rendah 4,5 : 1, dihitung di atas air terjun yang paling terang. Unduhan halaman depan di HP bertambah sekitar 40 kB (6,12 menjadi 6,16 MB).
+  **Belum** dicoba di HP sungguhan (papan ketik HP hanya ditiru) dan dengan Gemini sungguhan.
+- Titik kembali: komit 1.31 (`988c036`).
+
 ## 1.31 · 24 Des 2026 — Claude Ejak: Ngunguk benar-benar lebih kecil dari Cegu, dan sesekali mereka tersandung pulau
 - **Kenapa** (permintaan Ejak): sebagai pendamping mereka tampak sama besar, padahal Ngunguk adiknya; dan ia mau mereka sesekali tersandung pulau di Belajar.
 - **Ukuran:** tiap boneka selalu memenuhi kanvasnya, jadi besarnya ditentukan lebar kanvas. Sekarang semua ukuran di `css/asisten.css` ditulis untuk Cegu lalu dikali `--u`

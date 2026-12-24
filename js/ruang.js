@@ -1,6 +1,6 @@
 // Dua dunia (sejak 1.23): Main dan Kerja, ditambah Aku. Ini satu-satunya tempat susunan aplikasi ditulis.
 //
-//   Main   bermain: Belajar (kepulauan pelajaran) dan Rimba, rumah Ngunguk & Cegu. Ngobrol ada di dalam Rimba.
+//   Main   bermain: Belajar (kepulauan pelajaran). Permainan buah dan Ngobrol ada di air terjun (js/depan.js), di luar kedua dunia ini.
 //   Kerja  urusan serius: Kemah (#/kerja) membuka ke Peluang, Peta, Baca, Berkas. Kanvas (lemari artifak) ada di dalam Berkas.
 //   Aku    profil dan setelan; pintunya gir kecil di atas, bukan dunia ketiga.
 //
@@ -10,17 +10,21 @@
 // tests/pindah.test.mjs menjaga supaya index.html dan berkas ini tetap sama.
 //
 // Alamat lama tidak pernah dihapus (#/kanvas, #/ngobrol, #/radar/…): tautan di dialog, di Drive, dan di percakapan Claude tetap jalan.
+//
+// Rimba (#/home), rumah lama Ngunguk & Cegu, disimpan dulu sejak 1.32: tidak ada di dok, dan alamatnya membuka air terjun (DISIMPAN di js/app.js).
+// Halamannya tidak dihapus. Mengembalikannya: tambahkan 'home' ke `ruang` Main dan `home: 'Rimba'` ke NAMA di sini, satu baris dok di index.html
+// (ikonnya assets/dunia/ikon/rimba.webp), lalu kosongkan DISIMPAN.
 
 export const SISI = [
-  { id: 'main', nama: 'Main', ikon: '🪁', ke: 'learn', ruang: ['learn', 'home'] },
+  { id: 'main', nama: 'Main', ikon: '🪁', ke: 'learn', ruang: ['learn'] },
   { id: 'kerja', nama: 'Kerja', ikon: '🧭', ke: 'kerja', ruang: ['radar', 'peta', 'read', 'files'] },
   { id: 'aku', nama: 'Aku', ikon: '🌺', ke: 'settings', ruang: [] },
 ];
 export const NAMA = {
-  learn: 'Belajar', home: 'Rimba', kerja: 'Kemah', radar: 'Peluang', peta: 'Peta', read: 'Baca', files: 'Berkas', settings: 'Aku',
+  learn: 'Belajar', kerja: 'Kemah', radar: 'Peluang', peta: 'Peta', read: 'Baca', files: 'Berkas', settings: 'Aku',
 };
 /** Halaman yang tinggal di dalam ruang lain. */
-export const INDUK = { lesson: 'learn', ngobrol: 'home', kanvas: 'files', perjalanan: 'settings', connect: 'settings' };
+export const INDUK = { lesson: 'learn', kanvas: 'files', perjalanan: 'settings', connect: 'settings' };
 /** Urutan semua ruang, kiri ke kanan; menentukan arah Ngunguk & Cegu mengantar. */
 export const URUT = SISI.flatMap(s => s.ruang.includes(s.ke) ? s.ruang : [s.ke, ...s.ruang]);
 
