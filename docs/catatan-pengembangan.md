@@ -5,6 +5,24 @@ Aplikasi untuk Berta: radar PhD berdana & hibah riset, jalur belajar antropologi
 Saudara dari Cornelieur (arsitektur sama: situs statis + robot harian + Apps Script + scout mingguan). Panduan rawat: README.md. Kontrak desain: docs/SPEC.md.
 
 
+## 1.36 · 24 Des 2026 — Claude Ejak: 68 sapaan hari istimewa pilihan Ejak, musim buah, ulang tahun Berta
+- **Hari-harinya** (61 hari yang dicentang Ejak di daftar, 24 Des 2026): semuanya di `js/sapaan-data.js`. Yang tidak dicentang (Gramsci, Audre Lorde, Kenaikan, Sumpah Pemuda) tidak dipasang.
+- **Satu panggung untuk semuanya** (`js/sapaan/panggung.js`): lempeng rumput, satu benda di tengah, Cegu masuk dari kanan dan Ngunguk dari kiri, lalu mengucapkan. Bendanya
+  dihitung dari persamaan di `js/sapaan/benda.js` (buku, lilin, payung, lampion, ketupat, sabit, penjor, bendera, bunga, caping, kain, bumi, pohon, gunungan, kue, balon, uma,
+  surat, telur, teratai, buah): tidak ada gambar yang diunduh. Hari mengenang (Kamisan, Marsinah, Munir, 1965, Nyepi, Waisak, dll.) bersuasana `hening`: berjalan pelan, tanpa
+  sorak, tanpa kertas warna. Menambah hari = satu baris `h(...)`; menambah benda = satu fungsi di `BENDA`.
+- **Dua hari di tanggal yang sama** (Imlek dan Pram, Hari Perempuan dan Nyepi, Hari Guru dan 16 HAKTP, Hari Bahasa Ibu dan Butet) bergiliran tiap aplikasinya dibuka.
+- **Musim** (`musim: true`): Pasola (Feb–Mar), Wulla Poddu (pertengahan Okt–pertengahan Nov), dan musim mangga, durian, rambutan, manggis, duku, semangka. Hanya muncul kalau
+  tidak ada hari bertanggal, paling sering sekali dalam empat hari, bergiliran. Bulan musim buahnya kira-kira saja.
+- **Ulang tahun Berta**: tanggalnya TIDAK ditulis di repo (repo publik). Dibaca dari ingatan bersama: tab Dialog Ngunguk, "Kapan" = `sapaan.ultah.tanggal`, isinya memuat BB-TT.
+- **Hari yang berpindah** (Isra Mikraj, Galungan, Imlek, Nyepi, Lebaran, Paskah, Idul Adha, Waisak, Saraswati, 1 Muharram, Maulid) baru diisi untuk 2027: perlu diisi lagi tiap
+  akhir tahun. Lebaran 2027 menunggu sidang isbat.
+- **Ulang tahun para pemikir** (permintaan Ejak): ucapannya tiga baris, menyebut sumbangan mereka (Boas, Mead, Geertz, Koentjaraningrat, dll.). Gelembung tiga baris tampil lebih lama.
+- **Lima hari sumbangan besar** yang ditambahkan Claude atas permintaan Ejak, belum dicentang satu per satu: Konvensi ILO 169 (27 Jun 1989), Mead tiba di Samoa (31 Agu 1925),
+  Deklarasi PBB Hak Masyarakat Adat (13 Sep 2007), *Their Eyes Were Watching God* terbit (18 Sep 1937), surat Boas "Scientists as Spies" (20 Des 1919).
+- Kunci `fromodyssey.sapaan` tetap, isinya bertambah (`n`, `sudah`, `musim`). Kalimat tiap hari juga ditaruh di Google Sheets (`sapaan.<id>`), jadi bisa diubah di sana.
+- Mencoba satu hari kapan saja: `?sapaan=<id>`, misalnya `?sapaan=kamisan`.
+
 ## 1.35.1 · 24 Des 2026 — Claude Ejak: kalimat sapaan masuk ingatan bersama; gelembungnya berwarna rona adegan
 - **Kalimat sapaan di Google Sheets** (permintaan Ejak): tab `Dialog Ngunguk` dan `Dialog Cegu`, "Kapan" = `sapaan.natal` (ucapannya, satu baris sheet = satu baris di gelembung,
   paling banyak tiga) dan `sapaan.natal.seru` (seruan kecil masing-masing). Yang tampil baris di Dialog Ngunguk; kalau kosong, baris di Dialog Cegu; kalau keduanya kosong, bawaan di

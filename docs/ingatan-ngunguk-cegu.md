@@ -18,7 +18,7 @@ Arsip lama (`obrolan/*.jsonl`, `INDEX.json`, `catatan/`) tetap ditulis dan tetap
 2. Tulis kalimat baru di `Dialog Ngunguk` / `Dialog Cegu` dengan "Aktif" = `usulan` dan "Asal" = dari mana idenya.
 3. Setelah dibaca Ejak atau Berta, ubah menjadi `ya`. "Kapan" harus memakai kunci yang sudah ada; kunci baru diabaikan aplikasi.
    Kecuali sapaan hari istimewa (sejak 1.35.1): `sapaan.<id>` = ucapannya, baris demi baris (yang tampil baris di Dialog Ngunguk; kalau kosong, Dialog Cegu), dan
-   `sapaan.<id>.seru` = seruan kecil masing-masing. Id-nya ada di `js/sapaan-data.js`, misalnya `sapaan.natal`.
+   `sapaan.<id>.seru` = seruan kecil masing-masing. Id-nya ada di `js/sapaan-data.js`, misalnya `sapaan.natal`. Sejak 1.36 juga `sapaan.ultah.tanggal` (isinya memuat BB-TT): ulang tahun Berta, yang sengaja tidak ditulis di repo.
 Reaksi ketukan di halaman Ngobrol (makan, goda, mandi) masih ada di pustaka Pawon, bukan di sheet.
 
 ## Rahasia: aturan untuk semua Claude dan Gemini
