@@ -15,8 +15,10 @@ import { hidupkan } from './hidup.js';
 const aset = n => new URL('../assets/dunia/' + n, import.meta.url).href;
 const jepit = (x, a, b) => Math.max(a, Math.min(b, x));
 
-/** Selebar apa pulau tampil, untuk memilih berkas yang pas: HP dan laptop biasa 1200 px, laptop Retina 1600 px, penghemat data atau sinyal lemah 720 px. */
+/** Selebar apa pulau tampil, untuk memilih berkas yang pas: HP 1200 px, laptop biasa 720 px, laptop Retina 1600 px, penghemat data atau sinyal lemah 720 px. */
 const UKURAN = () => { const n = navigator.connection; return n && (n.saveData || /2g/.test(n.effectiveType || '')) ? '240px' : '(max-width: 820px) min(108vw, 620px), (max-width: 1180px) 56vw, min(46vw, 107vh)'; };
+/** Daftar ukuran satu pulau. HP tidak ditawari yang 1600 px: di layarnya tidak kelihatan bedanya, padahal beratnya satu setengah kali. */
+const BERKAS = (p, besar) => [['-k', 720], ['', 1200], ['-b', 1600]].slice(0, besar ? 3 : 2).map(([x, w]) => aset(`pulau/${p}${x}.webp`) + ` ${w}w`).join(', ');
 
 let terakhir = null;       // pelajaran yang terakhir dipilih, supaya kembali dari pelajaran tetap di pulau yang sama
 let tadi = null;           // yang sudah selesai saat peta terakhir digambar; yang baru dirayakan
@@ -34,8 +36,6 @@ export function bukaDunia(el, o) {
   const inti = semua.filter(x => !x.u.claude), nSelesai = inti.filter(x => o.selesai(x.l.id)).length, tenang = kurangiGerak();
   const beres = new Set(semua.filter(x => o.selesai(x.l.id)).map(x => x.l.id)), baru = tadi ? [...beres].filter(id => !tadi.has(id)) : []; tadi = beres;
 
-  const dekat = Math.max(0, U.findIndex(u => u.lessons.some(l => l.id === (cari.has(terakhir) ? terakhir : o.kini))));      // yang di sekitarnya dimuat lebih dulu
-
   /* ---------- gambar ---------- */
   const keadaan = l => o.selesai(l.id) ? 'done' : l.id === o.kini ? 'open kini' : o.terbuka(l) ? 'open' : 'locked';
   const batu = k => k.includes('kini') ? 'kini' : k === 'done' ? 'selesai' : k === 'open' ? 'buka' : 'kunci';
@@ -47,7 +47,7 @@ export function bukaDunia(el, o) {
   const pulau = (u, i) => {
     const p = PULAU[u.id] || 'tema', n = u.lessons.length, nd = u.lessons.filter(l => o.selesai(l.id)).length;
     return `<section class="trail-unit pulau${u.claude ? ' is-claude' : ''}${nd === n ? ' tuntas' : ''}" data-unit="${esc(u.id)}" data-i="${i}" aria-labelledby="pl-${i}" style="--batu:${Math.min(16.5, 108 / n).toFixed(1)}">
-      <div class="pl-gambar" data-gambar="${p}"><img src="${aset(`pulau/${p}.webp`)}" srcset="${[['-k', 720], ['', 1200], ['-b', 1600]].map(([x, w]) => aset(`pulau/${p}${x}.webp`) + ` ${w}w`).join(', ')}" sizes="${UKURAN()}" alt="" width="1200" height="1320" loading="${Math.abs(i - dekat) < 2 ? 'eager' : 'lazy'}" decoding="async" draggable="false"></div>
+      <div class="pl-gambar" data-gambar="${p}"><img data-src="${aset(`pulau/${p}.webp`)}" data-srcset="${BERKAS(p, laptop.matches)}" sizes="${UKURAN()}" alt="" width="1200" height="1320" decoding="async" draggable="false"></div>
       <h2 class="pl-papan" id="pl-${i}"><span>${esc(u.title)}</span><small>${nd === n ? '✓ ' : ''}${nd}/${n}<span class="sr-only"> pelajaran selesai</span></small></h2>
       <ol class="nodes">${u.lessons.map((l, k) => node(l, k, n, JEJAK[p])).join('')}</ol>
       <img class="pl-loncat" src="${aset(`ikon/loncat_${'abc'[i % 3]}.webp`)}" alt="" draggable="false">
@@ -90,13 +90,26 @@ export function bukaDunia(el, o) {
   }
   const usul = i => { const u = U[i]; if (!u) return null; return (u.lessons.find(l => l.id === o.kini) || u.lessons.find(l => o.sedang.has(l.id)) || u.lessons.find(l => !o.selesai(l.id)) || u.lessons[0]).id; };
 
+  /* ---------- mengunduh gambar pulau: hanya yang tampak dan tetangganya ---------- */
+  // loading="lazy" tidak cukup: Chrome di HP sudah mengunduh sepuluh pulau sekaligus begitu halamannya dibuka.
+  const G = $$('.pl-gambar img', laut); let siapkanNanti = 0;
+  const muatkan = i => { const g = G[i]; if (!g || !g.dataset.src) return; g.srcset = g.dataset.srcset; g.src = g.dataset.src; g.removeAttribute('data-src'); };
+  let mendekat = null, ancang = 200;      // HP: seberapa jauh dari layar (px) sebuah pulau mulai diunduh
+  const amati = () => {
+    mendekat?.disconnect(); if (laptop.matches) return;
+    mendekat = new IntersectionObserver(L => { for (const l of L) if (l.isIntersecting) { muatkan(G.indexOf(l.target)); mendekat.unobserve(l.target); } }, { rootMargin: `${ancang}px 0px` }); G.forEach(g => { if (g.dataset.src) mendekat.observe(g); });
+  };
+  const mulaiGulung = () => { if (ancang < 900) { ancang = 900; amati(); } };      // begitu ia menggulung, pulau di depannya disiapkan lebih awal
+  dunia.addEventListener('touchmove', mulaiGulung, { passive: true, once: true }); dunia.addEventListener('wheel', mulaiGulung, { passive: true, once: true });
+
   /* ---------- laptop: menggeser kepulauan ---------- */
   let p = 0, ke = 0, tengah = -1, raf = 0, lalu = 0, seret = null, roda = 0, kunci = 0;
   const jarak = () => P[0].offsetWidth * 1.035;
   function letakkan() {
     if (!laptop.matches) return; const s = jarak();
-    P.forEach((e, i) => { const d = i - p, a = Math.abs(d), k = 1 - .2 * Math.min(1, a) ** 1.2; e.style.visibility = a > 2.1 ? 'hidden' : ''; e.style.transform = `translate(-50%,-50%) translate3d(${(d * s - Math.sign(d) * Math.min(1, a) * s * .035).toFixed(1)}px,${(a * a * 7).toFixed(1)}px,0) scale(${k.toFixed(4)})`; });
+    P.forEach((e, i) => { const d = i - p, a = Math.abs(d), k = 1 - .2 * Math.min(1, a) ** 1.2; if (a * s < innerWidth / 2 + s * .6) muatkan(i); e.style.visibility = a > 2.1 ? 'hidden' : ''; e.style.transform = `translate(-50%,-50%) translate3d(${(d * s - Math.sign(d) * Math.min(1, a) * s * .035).toFixed(1)}px,${(a * a * 7).toFixed(1)}px,0) scale(${k.toFixed(4)})`; });
     const c = jepit(Math.round(p), 0, N - 1); if (c === tengah) return; tengah = c;
+    clearTimeout(siapkanNanti); siapkanNanti = setTimeout(() => { muatkan(c + 2); muatkan(c - 2); }, 1600);      // dua pulau berikutnya disiapkan sesudah layarnya tenang
     P.forEach((e, i) => e.classList.toggle('di-tengah', i === c)); titikan.forEach((b, i) => { b.classList.toggle('on', i === c); if (i === c) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); });
     for (const b of $$('.dn-panah', el)) b.disabled = b.dataset.arah < 0 ? c === 0 : c === N - 1;
     if (!U[c]) kartu.hidden = true; else if (!dipilih || cari.get(dipilih).u !== U[c]) pilih(usul(c)); else kartu.hidden = false;
@@ -146,7 +159,7 @@ export function bukaDunia(el, o) {
   /* ---------- mulai ---------- */
   const awalId = batuBaru && !tenang ? baru[baru.length - 1] : (terakhir && cari.has(terakhir) && cari.get(terakhir).u.lessons.some(l => l.id === o.kini || !o.selesai(l.id)) ? terakhir : o.kini || semua[0]?.l.id), awal = cari.get(awalId), iAwal = awal ? U.indexOf(awal.u) : 0;
   p = ke = iAwal; if (awal) pilih(o.kini && cari.get(o.kini).u === awal.u ? o.kini : awalId);
-  const atur = () => { tengah = -1; if (laptop.matches) letakkan(); else P.forEach(e => { e.style.transform = ''; e.style.visibility = ''; }); tempatKartu(); };
+  const atur = () => { tengah = -1; if (laptop.matches) letakkan(); else P.forEach(e => { e.style.transform = ''; e.style.visibility = ''; }); amati(); tempatKartu(); };
   atur();
   if (!laptop.matches && iAwal > 0) {      // HP: pulaunya di bawah bilah atas, dan kartunya di atas kepala Ngunguk dan Cegu
     const g = $('.pl-gambar', P[iAwal]).getBoundingClientRect(), k = kartu.getBoundingClientRect(), y = scrollY;
@@ -157,6 +170,6 @@ export function bukaDunia(el, o) {
 
   return {
     ke(id) { const i = U.findIndex(u => u.id === id); if (i >= 0) { pilih(usul(i)); geser(i); } },
-    destroy() { cancelAnimationFrame(raf); removeEventListener('keydown', papan); removeEventListener('resize', ubahUkuran); padam(); },
+    destroy() { cancelAnimationFrame(raf); clearTimeout(siapkanNanti); mendekat?.disconnect(); removeEventListener('keydown', papan); removeEventListener('resize', ubahUkuran); padam(); },
   };
 }

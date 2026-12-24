@@ -23,8 +23,8 @@ export const JEJAK = {
 /** Pos di Kemah: `atas` = puncaknya (tempat papan namanya), `kaki` = tempat ia berdiri, `kotak` = letak potongan gambarnya [kiri, atas, lebar, tinggi]. */
 export const POS = {
   peluang: { atas: [0.231,0.39], kaki: [0.231,0.573], kotak: [0.1222,0.3495,0.2194,0.2319] },
-  peta: { atas: [0.639,0.501], kaki: [0.639,0.585], kotak: [0.5594,0.4806,0.16,0.1389] },
-  baca: { atas: [0.46,0.391], kaki: [0.46,0.481], kotak: [0.3594,0.3753,0.2017,0.177] },
-  berkas: { atas: [0.793,0.471], kaki: [0.793,0.57], kotak: [0.7283,0.4412,0.1317,0.1537] },
-  unggun: { atas: [0.465,0.564], kaki: [0.465,0.589], kotak: [0.3561,0.531,0.2144,0.0801] },
+  peta: { atas: [0.639,0.501], kaki: [0.639,0.585], kotak: [0.5594,0.4806,0.1594,0.1389] },
+  baca: { atas: [0.46,0.391], kaki: [0.46,0.481], kotak: [0.3339,0.3624,0.2433,0.1899] },
+  berkas: { atas: [0.793,0.471], kaki: [0.793,0.57], kotak: [0.7289,0.4412,0.1311,0.1531] },
+  unggun: { atas: [0.465,0.564], kaki: [0.465,0.589], kotak: [0.3561,0.531,0.2144,0.0795] },
 };

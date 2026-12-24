@@ -9,7 +9,7 @@
 //
 // Satu konteks WebGL untuk semuanya; hasilnya disalin ke kanvas 2D di tiap gambar, jadi tetap menempel saat halaman digulung.
 // Kalau WebGL tidak ada, gerak dikurangi, atau penghemat data menyala: gambarnya tetap tampil biasa. Berhenti saat tab tersembunyi
-// dan sesudah 45 detik tanpa sentuhan.
+// dan sesudah 75 detik tanpa sentuhan.
 //
 // Ketajaman (1.29.2): lebar asli berkas dibaca dari salinan tanpa srcset. Pada <img srcset sizes>, naturalWidth sudah dibagi kepadatannya
 // (di HP cuma 240), jadi jangan dipakai untuk ukuran kanvas. Kanvas mengikuti piksel layar sampai TAJAM[0] kali, dan turun sendiri kalau HP-nya kewalahan.
@@ -41,7 +41,7 @@ void main(){
   c.rgb+=nyala*(1.-.45*c.rgb);c.a=max(c.a,min(1.,max(nyala.r,nyala.g)));
   gl_FragColor=c;
 }`;
-const JEDA = 1000 / 24, DIAM = 45e3, LEPAS = 6e3, TAJAM = [2.7, 1.8, 1.2], GESER = .0135;      // GESER: bagian lebar gambar, paling jauh, untuk benda paling depan; LEPAS: ingatan gambar yang sudah lewat dikembalikan sesudah sekian ms
+const JEDA = 1000 / 24, DIAM = 75e3, LEPAS = 6e3, TAJAM = [2.7, 1.8, 1.2], GESER = .0135;      // GESER: bagian lebar gambar, paling jauh, untuk benda paling depan; LEPAS: ingatan gambar yang sudah lewat dikembalikan sesudah sekian ms
 
 let inti = null;       // { gl, kanvas, program } dipakai bersama selama aplikasi terbuka
 let mutu = 0;          // tingkat TAJAM yang dipakai; diingat sampai aplikasi ditutup
@@ -72,6 +72,7 @@ export function hidupkan(els, { tampak = () => true, kunang = false } = {}) {
   const G = els.map((el, benih) => ({ el, benih, img: el.querySelector('img'), kelihatan: false, siap: 0, nyala: 0 })), titik = new Float32Array(BANYAK * 4);
 
   async function siapkan(o) {
+    if (!o.img.getAttribute('src')) return;      // belum mulai diunduh (js/pulau.js memuatnya saat mendekat); dicoba lagi di bingkai berikutnya
     o.siap = 1;
     try {
       await o.img.decode();

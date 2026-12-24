@@ -35,7 +35,7 @@ export function renderKerja(el) {
   el.innerHTML = `<div class="dunia kemah">
   <header class="dn-kepala"><h1>${sapaan()}${s.profile.name ? ', ' + esc(s.profile.name) : ''}.</h1><p>${new Date().toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long' })}</p></header>
   <div class="km-petak">
-    <div class="pl-gambar" data-gambar="kemah"><img src="${aset('kemah.webp')}" srcset="${aset('kemah-k.webp')} 1000w, ${aset('kemah.webp')} 1800w" sizes="(max-width: 820px) min(124vw, 640px), 56vw" width="1800" height="1548" alt="" draggable="false"></div>
+    <div class="pl-gambar" data-gambar="kemah"><img src="${aset('kemah.webp')}" srcset="${aset('kemah-k.webp')} 1200w, ${aset('kemah.webp')} 1800w" sizes="(max-width: 820px) min(124vw, 640px), 56vw" width="1800" height="1548" alt="" draggable="false"></div>
     <nav class="km-pos" aria-label="Ruang di Kerja">${ruang.map(pos).join('')}</nav>
   </div>
   <section class="dn-kartu km-langkah" aria-labelledby="kjLangkah">

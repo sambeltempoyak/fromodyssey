@@ -6,7 +6,7 @@
 .kemah .pl-gambar{bottom:0;height:auto}
 .km-pos{position:absolute;inset:0}
 .pintu{position:absolute;display:block;text-decoration:none;color:var(--kayu-teks);-webkit-tap-highlight-color:transparent}
-/* potongan gambar posnya baru muncul saat ditunjuk: ia terangkat dari gambar di belakangnya */
+/* potongan gambar posnya baru muncul saat ditunjuk: ia menyala di tempatnya, dan hanya papannya yang terangkat (kalau ikut diangkat, tepinya tampak dobel dengan gambar di belakangnya) */
 .pintu>img{position:absolute;inset:0;width:100%;height:100%;opacity:0;transform-origin:50% 92%;transition:transform .26s cubic-bezier(.3,1.6,.5,1),opacity .12s;pointer-events:none}
 html[data-theme=dark] .pintu>img{filter:brightness(.70) saturate(.94)}
 .km-papan{position:absolute;left:50%;bottom:calc(100% - 4px);translate:-50% 0;z-index:3;display:grid;grid-template-rows:1fr 1fr;align-items:center;justify-items:center;height:62px;padding:0 33px;isolation:isolate;white-space:nowrap;transition:transform .26s cubic-bezier(.3,1.6,.5,1)}
@@ -17,13 +17,14 @@ html[data-theme=dark] .pintu>img{filter:brightness(.70) saturate(.94)}
 html[data-theme=dark] .km-papan::before{filter:brightness(.80) saturate(.95)}
 .pintu[data-pos=baca] .km-papan{bottom:calc(100% + 2px)}
 .pintu[data-pos=peta] .km-papan{bottom:auto;top:calc(100% - 26px)}
-@media (hover:hover){.pintu:hover>img{opacity:1;transform:translateY(-3%) scale(1.08);filter:drop-shadow(0 12px 10px rgba(10,40,20,.42))}.pintu:hover .km-papan{transform:translateY(-9px) scale(1.06)}.pintu:hover{z-index:5}}
+@media (hover:hover){.pintu:hover>img{opacity:1;transform:scale(1.015);filter:brightness(1.07) drop-shadow(0 0 1.5px #FFF3C4) drop-shadow(0 0 9px rgba(255,222,130,.9))}.pintu:hover .km-papan{transform:translateY(-9px) scale(1.06)}.pintu:hover{z-index:5}}
 .pintu:active .km-papan{transform:translateY(2px)}
 .pintu.pd-incar{z-index:6}
 .pintu.pd-incar>img{opacity:1;transform:scale(1.13);filter:drop-shadow(0 0 16px #FFE9A0)}
 .pintu.pd-incar .km-papan{transform:translateY(-12px) scale(1.16)}
 .pintu:focus-visible{border-radius:18px}
-.pintu:focus-visible>img{opacity:1}
+.pintu:focus-visible>img{opacity:1;filter:brightness(1.07) drop-shadow(0 0 1.5px #FFF3C4) drop-shadow(0 0 9px rgba(255,222,130,.9))}
+html[data-theme=dark] .pintu:is(:hover,:focus-visible,.pd-incar)>img{filter:brightness(.90) drop-shadow(0 0 1.5px #FFF3C4) drop-shadow(0 0 10px rgba(255,222,130,.75))}
 
 /* ---------- kartu di sekelilingnya ---------- */
 .kemah .dn-kartu h2{margin:0;font:600 21px/1.2 var(--serif);letter-spacing:-.01em;color:var(--head)}
