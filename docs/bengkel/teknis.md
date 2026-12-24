@@ -15,8 +15,11 @@ dan catat di jurnal.
 | Login Google | OAuth client proyek Google Cloud "lumbung sokola" (hanya ID token) | Ejak | tidak |
 | Folder Drive aplikasi | satu folder di shared drive Sokola (Berta dan Ejak bisa membuka) | bersama | baca/buat berkas lewat konektor Google Drive; jangan hapus `99 Sistem` |
 | Ngunguk & Cegu (model, gerak, suara) | `lib/ngunguk-cegu/` = salinan dari repo privat Pawon milik Ejak | Ejak | tidak (surat); penempatan dan kapan bicara di `js/asisten.js` boleh |
-| Pindah halaman, petak lukisan, naik level | `js/pindah.js`, `js/tempat.js`, `js/naik.js`, `css/pindah.css`, `assets/tempat/` | bersama | ya |
-| Susunan menu: tiga pintu Main, Kerja, Aku (1.23) | `js/ruang.js` (sumbernya), `index.html`, `js/kerja.js` (Meja kerja), `css/kerja.css` | bersama | ya, buat titik kembali dulu; `js/ruang.js` dan `index.html` harus sama (dijaga `tests/pindah.test.mjs`) |
+| Pindah halaman, naik level | `js/pindah.js`, `js/naik.js`, `css/pindah.css` | bersama | ya |
+| Susunan menu: dua dunia Main dan Kerja, plus Aku (1.29) | `js/ruang.js` (sumbernya), `index.html`, `js/bingkai.js` (dok kayu dan benda kecil di atas) | bersama | ya, buat titik kembali dulu; `js/ruang.js` dan `index.html` harus sama (dijaga `tests/pindah.test.mjs`) |
+| Bentuk halaman: lempeng tanah, papan nama, tombol, kartu | `css/bingkai.css` (dimuat sesudah gaya tiap halaman), `js/tempat.js` (papan nama) | bersama | ya; kontras dijaga `tests/contrast.mjs` |
+| Peta Belajar (kepulauan) dan Kemah | `js/pulau.js`, `css/pulau.css`, `js/kerja.js`, `css/kerja.css`, `js/dunia-data.js` (letak jalan dan pos, ditulis skrip) | bersama | ya; batu pijakan dibuat dari `js/lessons.js`, jadi pelajaran baru muncul sendiri |
+| Gambar pulau, perkemahan, ikon | `assets/dunia/`; perendernya `scripts/dunia/` (`BACA-AKU.md` di situ) | Ejak | memakai yang ada: ya; gambar baru: surat |
 | Jembatan Claude | `lib/claude-bridge/` (dipakai juga aplikasi lain Ejak) + `js/claude.js` | bersama | `js/claude.js` boleh; pustakanya hanya kalau tetap umum |
 | Gemini (Ngobrol, tanggapan esai) | lewat Apps Script, model gratis bertingkat | Ejak | tidak (sisi server) |
 

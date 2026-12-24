@@ -110,6 +110,10 @@ html[data-theme=dark] .asisten.stage{background:radial-gradient(closest-side,rgb
   .asisten[data-who=ngunguk]:not(.docked,.coach) .as-bubble::after{right:auto;left:calc(var(--w)*.46);transform:rotate(45deg)}
   .asisten:not(.docked,.stage) .as-text{font-size:14.5px;line-height:1.45}
 }
+@media (min-width:821px) and (max-width:1180px){      /* di pelajaran lempengnya sampai ke atas kepala Cegu: katanya di sampingnya, di bawah tombol */
+  .asisten.coach:not(.stage) .as-bubble,.asisten.coach[data-who]:not(.stage) .as-bubble{right:calc(var(--w) + 2px);left:auto;bottom:12px;max-width:250px;border-radius:20px 20px 6px 20px}
+  .asisten.coach:not(.stage) .as-bubble::after,.asisten.coach[data-who]:not(.stage) .as-bubble::after{right:-7px;left:auto;bottom:14px;transform:rotate(-45deg)}
+}
 
 /* v1.29 HP, di peta dan Kemah: katanya muncul di atas, di depan langit dan pucuk pohon, bukan di atas kartu dan tombol Mulai */
 @media (max-width:820px){

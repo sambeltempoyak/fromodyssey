@@ -12,7 +12,7 @@ The project directory `/home/claude/fromodyssey` is a copy of a working template
 English UI, job-hunting focus). **Read the template files you own before rewriting them.** Keep what works.
 
 ## Global rules
-- Static site, no build step, plain ES modules, hash router. Phone-first (390 px), desktop sidebar.
+- Static site, no build step, plain ES modules, hash router. Phone (390 px) and laptop (1280-1440 px) get equal care; no sidebar since 1.29.
 - **UI language: Indonesian** (santai, hangat, "kamu"; sesekali Inggris untuk istilah akademik; sesekali Jawa ringan
   seperti "monggo", "alon-alon", "ora popo" bila pas). No English UI strings left over. Dates: `id-ID`.
 - Storage slug `fromodyssey` (already replaced from `studio`): keys `fromodyssey.v1`, `.theme`, `.drive`, `.analysis`,
@@ -137,14 +137,28 @@ const scene = mountScene(containerEl);   // returns { destroy() }; ctx argument 
   `fromodyssey:panggung-ganti` `{detail:{mode, refresh}}`. `js/asisten.js` docks Ngunguk / Cegu there (they rise out of the painting) and they greet Berta from there right away.
 - Below it (`#home-isi`) the shell renders two cards: Ngobrol and the next lesson. Since 1.23 the work dashboard that used to sit here is its own page, `#/kerja` (`js/kerja.js`).
 
-### Three doors (js/ruang.js — since 1.23)
-The app has three sides: **Main** (play: `learn`, `home`), **Kerja** (serious work: hub `kerja`, rooms `radar`, `peta`, `read`, `files`), **Aku** (`settings`).
-`js/ruang.js` is the single source: sides, room names, order, and which addresses live inside another room (`ngobrol` in `home`, `kanvas` in `files`, `lesson` in `learn`, …).
-- Phone: the tab bar holds the three doors (`[data-sisi]`); neighbouring rooms are pills in the painted banner (`.ruangan`, js/tempat.js), and on Rimba above the painting.
-- Laptop: the sidebar lists every room under its side (`[data-nav]`), no pills.
-- A held plushie can be dropped on tabs, sidebar links, pills and the painted doors of the hub (`tautan()` in js/pindah.js).
+### Two worlds and their dock (js/ruang.js, js/bingkai.js — since 1.29; replaces the three doors of 1.23)
+Two worlds: **Main** (play: `learn`, `home`) and **Kerja** (serious work: `kerja` = the camp, then `radar`, `peta`, `read`, `files`), plus **Aku** (`settings`) behind the gear.
+`js/ruang.js` is the single source: worlds, room names, order, and which addresses live inside another room (`ngobrol` in `home`, `kanvas` in `files`, `lesson` in `learn`, …).
+- Same frame on phone and laptop: a wooden dock at the bottom (`nav#tabbar`, one `.dok[data-dunia]` per world) shows only the rooms of the open world plus one button to the other
+  (`.dok-tukar`). Top: the little waterfall (front page), level (`#hudStats`, opens Peta), gear. Never list both worlds at once: play should not see the work menu.
+- `app.dataset.rupa` says which kind of page is open: `depan` (waterfall), `dunia` (island map, camp), `rimba`, `pelajaran`, `ruang` (everything else).
+- A room (`ruang`) is one slab of ground: grass lip on top, soil strata below, wooden name sign (`js/tempat.js`), content on cream paper. Buttons, tabs and cards take their shape from
+  `css/bingkai.css`, which loads after every page's own css. New pages should need no new button styles.
+- A held plushie can be dropped on the dock, the lesson stones and the camp's signs (`tautan()` in js/pindah.js).
 - Old addresses never go away; `#/kanvas`, `#/ngobrol`, `#/radar/ringkas`, `#/radar/cari` open as before.
-- Adding a room: one entry in `SISI`/`NAMA`, one sidebar line in index.html, one `case` in js/app.js. `tests/pindah.test.mjs` fails if they disagree.
+- Adding a room: one entry in `SISI`/`NAMA`, one line in the dock in index.html with an icon in `assets/dunia/ikon/`, one `case` in js/app.js, optionally a sign in `PAPAN`
+  (js/tempat.js). `tests/pindah.test.mjs` fails if they disagree.
+
+### Islands and camp (js/pulau.js, js/kerja.js, js/hidup.js, js/langit.js — since 1.29)
+- `#/learn` is an archipelago: one island per unit (`PULAU` in js/dunia-data.js; Claude themes use the island `tema`), one stepping stone per lesson along the island's path
+  (`JEJAK`), state from `S().lessons` only. Laptop scrolls sideways (wheel, arrows, drag, dots), phone scrolls down. Nothing new is stored: the map is a view of her progress.
+- `#/learn/buku` (notebook) and `#/learn/tema` (themes) are their own pages, reached from the buttons on the map's left edge.
+- `#/kerja` is the camp: board = Peluang, map table = Peta, hammock = Baca, chest = Berkas, positions in `POS`. Next steps, best matches and today's reading stand beside it.
+- Pictures are ray-traced once (`scripts/dunia/`) and come with a data map (`*-d.webp`: sway, water, depth). `js/hidup.js` moves leaves and water with one shared WebGL context;
+  without WebGL, with reduced motion, or off screen they are plain images.
+- `js/langit.js` paints the sky behind every inner page with the shader of the front page (`js/mata-jitu/seni.js`) at quarter size, 20 fps, and rests while she reads. The 3D waterfall
+  itself runs only on the front page.
 
 ### Characters (lib/ngunguk-cegu — a COPY)
 Canonical source: private repo `sambeltempoyak/pawon`, `public/characters/ngunguk-cegu/` (pipeline `design/models/ngunguk-cegu/PROCESS.md`).

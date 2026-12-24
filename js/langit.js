@@ -13,6 +13,7 @@ const JEDA = 1000 / 20, DIAM = 45e3;
 
 class Langit {
   constructor() {
+    this.gulir = 0;
     const el = this.el = document.createElement('div'); el.id = 'langit'; el.className = 'langit'; el.hidden = true; el.setAttribute('aria-hidden', 'true');
     this.kanvas = document.createElement('canvas'); el.append(this.kanvas); latar.el.after(el);
     this.seni = new Seni(this.kanvas); this.sentuhan = 0; this.lalu = 0; this.jam = Math.random() * 60;
@@ -28,7 +29,12 @@ class Langit {
     addEventListener('resize', () => { this.ukur(); hidup(); });
     document.addEventListener('visibilitychange', () => { if (!document.hidden) hidup(); });
   }
-  tempatkan(app) { const pintu = app.classList.contains('pt-lembar'); if (pintu === (this.el.parentNode === app)) return; if (pintu) app.prepend(this.el); else latar.el.after(this.el); }
+  /** Halaman yang masuk lewat pintu dipotong setinggi layar (css/latar.css), jadi guliran awalnya (this.gulir, dari js/app.js) dipindahkan ke dalamnya lalu dikembalikan. */
+  tempatkan(app) {
+    const pintu = app.classList.contains('pt-lembar'), y = this.gulir; if (pintu === (this.el.parentNode === app)) return;
+    if (pintu) { app.prepend(this.el); if (y) { app.scrollTop = y; app.style.setProperty('--gulir', y + 'px'); } }
+    else { latar.el.after(this.el); if (y) { app.scrollTop = 0; app.style.removeProperty('--gulir'); scrollTo(0, y); this.gulir = 0; } }
+  }
   ukur() { this.seni.ukuran(Math.max(200, innerWidth / 4), Math.max(160, innerHeight / 4)); this.sekali = true; }
 
   masuk() {

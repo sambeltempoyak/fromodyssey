@@ -1,0 +1,30 @@
+# Gambar dunia (pulau, perkemahan, ikon)
+
+Semua gambar di `assets/dunia/` dirender dengan ray tracing dari skrip di folder ini (Blender sebagai modul Python). Tidak ada model atau foto
+dari luar: bentuknya dari persamaan di `kit.py` dan `bagian.py`, bendanya di `benda.py`.
+
+## Menyiapkan
+```
+python3.13 -m venv v && v/bin/pip install bpy==5.3.1 numpy pillow
+```
+Tidak perlu kartu grafis. Satu pulau sekitar dua menit di komputer empat inti, perkemahan sekitar tujuh menit.
+
+## Merender
+```
+v/bin/python pulau.py akar,tema 1200 96 /tmp/r data     # nama, lebar, sampel, folder; "data" = sekalian peta datanya (untuk gerak)
+v/bin/python kemah.py 1800 96 /tmp/r potongan           # perkemahan, dan tiap pos sebagai gambar sendiri
+v/bin/python ikon.py 96 /tmp/r/ikon belajar,papan        # ikon, batu pijakan, papan, rumput
+v/bin/python lembar.py /tmp/r/contoh.png 2 600 /tmp/r/akar.png /tmp/r/tema.png      # lembar contoh, jalannya digaris merah
+```
+Coba dulu dengan lebar 400 dan 16 sampel.
+
+## Memasang
+```
+v/bin/python pasang.py /tmp/r ../../assets/dunia akar,tema     # jadi webp; letak jalan dan pos disalin ke letak/
+v/bin/python data.py                                           # menulis js/dunia-data.js
+node ../../tests/pulau.test.mjs
+```
+
+## Menambah pulau
+Tulis satu fungsi di `pulau.py` dan daftarkan di `SEMUA`, tambahkan namanya di `PULAU` (`pasang.py`) dan di `data.py`, termasuk unit mana yang
+memakainya. Jalan setapaknya (`J`) masuk dari kiri dan keluar di kanan, di sisi depan, supaya batu pijakan pelajaran tidak tertutup pohon.

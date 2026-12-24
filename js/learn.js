@@ -9,6 +9,7 @@ import { connected as driveConnected, autoSyncOn } from './drive.js';
 import { mountTanggap, keepAnswer } from './tanggap.js';
 import { bukaDunia } from './pulau.js';
 import { PULAU } from './dunia-data.js';
+import { benda } from './tempat.js';
 
 const GRADED = new Set(['mcq', 'fill', 'order']);
 // Ngunguk/Cegu menemani pelajaran (js/asisten.js mendengarkan): mulai, benar, beruntun, meleset, refleksi, selesai.
@@ -296,14 +297,15 @@ export async function renderLesson(el, id) {
     coach(questions && pct === 100 ? 'l_perfect' : 'l_done', { title: lesson.title, score: pct });
     const nl = nextLesson();
     el.innerHTML = `<div class="lesson"><div class="card celebrate leaf">
-      <div class="big" aria-hidden="true">${pct >= 80 ? '🌺' : pct >= 50 ? '🌱' : '🐢'}</div>
+      <div class="big tamat-batu" aria-hidden="true"><img src="${benda('pijak_selesai')}" alt="" width="190" height="190"><span>${pct >= 80 ? '🌺' : pct >= 50 ? '🌱' : '🐢'}</span></div>
       <h2>${isReview ? 'Ulangan selesai' : 'Pelajaran selesai'}</h2>
       <div class="xp">+${xp} XP</div>
       <p class="muted">${questions ? `${correct} dari ${questions} benar di percobaan pertama (${pct}%).` : ''} ${pct < 60 ? 'Yang meleset akan kembali di "Ulang sebentar", begitulah cara ingatan menempel.' : 'Bagus sekali, pelan-pelan tapi sampai.'}</p>
       ${syncHint()}
       <div class="joke-done"><span class="hand">sambil istirahat…</span><p>${esc(randomJoke())}</p></div>
-      <div class="row" style="justify-content:center">${nl ? `<a class="btn big" href="#/lesson/${encodeURIComponent(nl.lesson.id)}">Berikutnya: ${esc(nl.lesson.title)} →</a>` : ''}<a class="btn ghost" href="#/learn">Kembali ke peta</a></div>
-    </div></div>`;
+    </div>
+    <div class="lesson-foot">${nl ? `<a class="btn ghost" href="#/lesson/${encodeURIComponent(nl.lesson.id)}" title="${esc(nl.lesson.title)}">Langsung lanjut</a>` : '<span></span>'}<a class="btn big emas" href="#/learn">Lihat di peta →</a></div>
+    <div class="lesson-bar" aria-hidden="true"></div></div>`;      // di petanya batunya mekar dan Ngunguk melompat ke batu berikutnya (js/pulau.js)
   };
 
   const show = () => {

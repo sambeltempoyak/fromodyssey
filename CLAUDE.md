@@ -39,5 +39,5 @@ Berta bisa mengirim bagian mana pun dari aplikasi ke Claude-nya (tombol ✦ atau
 ## Setelah mengedit
 - Claude Berta: tulis juga jurnal sesi (`docs/bengkel/jurnal/`).
 - Tambah entri di atas `docs/catatan-pengembangan.md`: tanggal, siapa (Claude Ejak / Claude Berta), apa yang berubah.
-- Jalankan uji yang relevan: `node tests/analyze.test.mjs` · `node tests/kanvas.test.mjs` · `node tests/pindah.test.mjs` · `node tests/peta.test.mjs` · `node tests/classify.test.mjs` · `node tests/tema.test.mjs` · `node tests/perjalanan.test.mjs` · `node tests/sync-merge.test.mjs` · `node tests/ingatan.test.mjs` · `node tests/debat.test.mjs`.
+- Jalankan uji yang relevan: `node tests/analyze.test.mjs` · `node tests/kanvas.test.mjs` · `node tests/pindah.test.mjs` · `node tests/pulau.test.mjs` · `node tests/peta.test.mjs` · `node tests/classify.test.mjs` · `node tests/tema.test.mjs` · `node tests/perjalanan.test.mjs` · `node tests/sync-merge.test.mjs` · `node tests/ingatan.test.mjs` · `node tests/debat.test.mjs`.
 - Setelah push: tunggu centang hijau di Actions, lalu cek versi di Aku → Tentang.

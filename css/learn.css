@@ -76,7 +76,7 @@ html[data-theme=dark] :is(#stepBox,.lesson>.celebrate)::before{filter:brightness
 .feedback.ok{background:var(--good-bg);color:var(--good)}
 .feedback.no{background:var(--bad-bg);color:var(--bad)}
 .feedback b{display:block;font-size:16px;margin-bottom:2px}
-.lesson-foot{display:flex;justify-content:space-between;align-items:center;margin-top:46px;gap:10px}
+.lesson-foot{display:flex;justify-content:flex-end;align-items:center;margin-top:46px;gap:14px}
 .order-pool,.order-ans{display:flex;flex-wrap:wrap;gap:8px;min-height:56px;padding:10px;border-radius:14px}
 .order-ans{background:var(--card);border:2px dashed var(--batu);margin-bottom:10px}
 .order-pool .opt,.order-ans .opt{padding:8px 12px;font-size:14px;min-height:44px}
@@ -93,6 +93,13 @@ html[data-theme=dark] :is(#stepBox,.lesson>.celebrate)::before{filter:brightness
 /* celebration */
 .celebrate{text-align:center}
 .celebrate > .big{font-size:58px;line-height:1.1}
+/* selesai: tandanya berdiri di atas batu pijakan yang baru mekar, batu yang sama dengan di peta */
+.celebrate>.tamat-batu{position:relative;width:190px;height:146px;margin:-6px auto 4px}
+.tamat-batu img{position:absolute;left:0;bottom:-38px;width:190px;height:190px;animation:dn-mekar .8s .1s cubic-bezier(.3,1.7,.5,1) both}
+html[data-theme=dark] .tamat-batu img{filter:brightness(.78) saturate(.94)}
+.tamat-batu span{position:absolute;left:0;right:0;bottom:50px;animation:tamat-turun .55s .45s cubic-bezier(.3,1.5,.5,1) both}
+@keyframes tamat-turun{from{opacity:0;transform:translateY(-46px) scale(.6)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.tamat-batu :is(img,span){animation:none}}
 .celebrate .btn{max-width:100%;text-align:center}
 .xp{font-family:var(--serif);font-size:40px;color:var(--link)}
 .joke-done{max-width:480px;margin:6px auto 18px;padding:12px 16px;background:var(--g-warm);border-radius:var(--leaf);border:1px solid var(--line)}
@@ -132,8 +139,10 @@ html[data-theme=dark] :is(#stepBox,.lesson>.celebrate)::before{filter:brightness
    Lapisan: .lesson-bar (27) < .asisten (28) < .lesson-foot (29), jadi boneka tidak pernah menutupi tombol. */
 .lesson-bar{display:none}
 .lesson-foot{position:relative;z-index:29}
+@media (min-width:821px){.celebrate+.lesson-foot{position:sticky;bottom:18px}}
+@media (min-width:821px) and (max-height:700px){.lesson>.celebrate{padding-top:28px}.celebrate>.tamat-batu{height:116px}.celebrate .xp{font-size:32px}}
 @media (max-width:820px){
-  .lesson-foot{position:fixed;left:0;right:0;bottom:0;z-index:29;margin:0;pointer-events:none;
+  .lesson-foot{position:fixed;left:0;right:0;bottom:0;z-index:29;margin:0;justify-content:space-between;gap:10px;pointer-events:none;
     padding:12px max(14px,env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
   .lesson-foot .btn{pointer-events:auto}
   .lesson-bar{display:block;position:fixed;left:-26px;right:-26px;bottom:-14px;z-index:27;height:calc(90px + env(safe-area-inset-bottom));border:1px solid transparent;border-image:url(../assets/dunia/papan.webp) 50% 96 fill/50% 60px/0 stretch;filter:drop-shadow(0 -4px 9px rgba(3,34,32,.35))}

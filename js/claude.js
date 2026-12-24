@@ -152,7 +152,7 @@ function unitContext(unitId) {
 }
 const stripMeta = t => { const { claude, src, at, ...rest } = t || {}; return rest; };
 
-/** Belajar → "✦ Minta Claude membuat tema". */
+/** Belajar → Tema → "✦ Minta Claude membuat tema". */
 export function requestTheme(seed = '') {
   const tracker = (S().tracker || []).filter(t => t.stage !== 'Outcome').slice(0, 8);
   const mine = claudeThemes();
@@ -254,7 +254,7 @@ export async function followUpOpportunity(oppId, trackedId) {
   if (!ctx) { toast('Peluang ini tidak ketemu lagi di daftar'); return; }
   return bridge().open(ctx, { intent: 'tindak' });
 }
-/** Belajar → ⋯ pada tema dari Claude → "Perbaiki atau lanjutkan di Claude". */
+/** Belajar → kartu pelajaran di pulau dari Claude → ⋯ → "Perbaiki atau lanjutkan di Claude". */
 export function discussUnit(unitId) { const c = unitContext(unitId); return c ? bridge().open(c) : null; }
 /** Belajar → jawaban esai/refleksi → "✦ Bahas lebih jauh di Claude": pertanyaan, jawaban, dan diskusi dengan Ngunguk & Cegu. */
 export function discussReflection(key) {

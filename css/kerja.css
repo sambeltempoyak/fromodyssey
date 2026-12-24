@@ -28,8 +28,8 @@ html[data-theme=dark] .km-papan::before{filter:brightness(.80) saturate(.95)}
 /* ---------- kartu di sekelilingnya ---------- */
 .kemah .dn-kartu h2{margin:0;font:600 21px/1.2 var(--serif);letter-spacing:-.01em;color:var(--head)}
 .kemah .dn-kartu p{margin:8px 0 2px;font-size:14.5px;line-height:1.5}
-.energi{display:flex;margin:12px 0 4px}
-.energi button{flex:1 1 auto;padding:7px 10px 8px;font-size:14px;white-space:nowrap}
+.energi{display:flex;flex-wrap:nowrap;margin:12px 0 4px}
+.energi button{flex:1 1 auto;padding:7px 8px 8px;font-size:13.5px;white-space:nowrap}
 .km-daftar :is(.check,.kj-baris){display:flex;gap:11px;align-items:flex-start;padding:11px 0;text-decoration:none;color:inherit;border-bottom:3px dotted var(--lempeng-tepi)}
 .km-daftar>:last-child{border-bottom:0;padding-bottom:3px}
 .kemah :is(.check,.kj-baris,.kj-baca) b{display:block;color:var(--head);font-weight:700;font-size:15px;line-height:1.35}
@@ -48,8 +48,14 @@ html[data-theme=dark] .km-papan::before{filter:brightness(.80) saturate(.95)}
 @media (min-width:821px) and (max-width:1180px){
   .kemah{--k:min(58vw,calc((100vh - 40px)*1.12))}
   .km-petak{left:47%;top:calc(50vh + 40px)}
-  .dunia.kemah>.km-langkah{width:216px}.km-kanan{right:108px;width:216px}
+  .dunia.kemah>.km-langkah{width:216px}.km-kanan{right:108px;width:216px;gap:24px}
   .kemah .dn-kartu{padding:13px 13px 9px}
+  .kemah .dn-kartu h2{font-size:19px}
+  .energi{gap:6px}.energi button{padding-inline:4px;font-size:12px}
+  .kemah :is(.check,.kj-baris) b{font-size:14px}.kemah :is(.check,.kj-baris) small{font-size:12.5px}
+  .km-kanan .kj-baris:nth-child(n+3){display:none}
+  .km-papan{height:54px;padding:0 24px}.km-papan::before{border-image-width:50% 27px}.km-papan b{font-size:18px}
+  .km-papan .lebar{display:none}.km-papan .sempit{display:inline}
 }
 @media (min-width:821px) and (max-height:700px){
   .dunia.kemah>.km-langkah{max-height:calc(100vh - 250px)}

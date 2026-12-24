@@ -20,7 +20,7 @@ html[data-theme=dark]{
 .langit canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .langit::after{content:'';position:absolute;inset:0;background:radial-gradient(120% 90% at 50% 40%,transparent 55%,rgba(4,44,42,.42)),linear-gradient(0deg,rgba(4,44,42,.44),transparent 34%),linear-gradient(180deg,rgba(4,44,42,.46),transparent 25%)}
 html[data-theme=dark] .langit::after{background:linear-gradient(rgba(3,20,22,.62),rgba(3,20,22,.70))}
-main.pt-lembar>.langit{position:absolute;height:100%}
+main.pt-lembar>.langit{position:absolute;height:100%;top:var(--gulir,0px);bottom:auto}
 .pd-lama>.langit{position:absolute;width:100vw;height:100%;z-index:0}
 .pd-lama{background:#1A6F66}
 
@@ -177,7 +177,7 @@ main hr,.terrace{height:4px;border-radius:9px;background:var(--lempeng-tepi)}
   .tp-papan::before{border-image-width:50% 36px}
   .tp-papan::after{bottom:-32px;height:38px}
   .tp-nama{font-size:24px}
-  .tempat h1{font-size:18.5px;max-width:calc(100vw - 214px)}
+  .tempat h1{font-size:clamp(15px,4.3vw,18.5px);max-width:calc(100vw - 212px)}
   .tp-tanya{width:44px;height:44px;margin:0 0 52px 6px}
   .lede.kertas{margin-top:-6px;font-size:14.5px}
 

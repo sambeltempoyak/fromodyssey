@@ -92,6 +92,7 @@ function route() {
   hiasi();
   app.focus({ preventScroll: true });
   catat();
+  langit.gulir = scrollY;                                          // peta di HP dibuka di pulau yang sedang dikerjakan, bukan di puncak halaman
   try { if (pindah) pindah.jalan(); } catch (e) { console.warn('pindah', e); pindah.selesai(); }
 }
 window.addEventListener('hashchange', route);
