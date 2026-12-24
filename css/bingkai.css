@@ -4,6 +4,8 @@
   --lempeng:#FAF4E3; --lempeng-tepi:#EBDDB9; --kotak:#FFFEF8; --kotak-tepi:#E6D9B6;
   --tanah-1:#C28C4E; --tanah-2:#996633; --tanah-3:#6C4520;
   --kayu:#E9B262; --kayu-teks:#3A2109; --kayu-teks-2:#4E2E0D; --bibir:#C89B52;
+  /* kayu polos di belakang tiap papan: gambarnya terpotong tiga, dan di layar rapat sambungannya menyisakan celah setipis rambut */
+  --sela:linear-gradient(#EAB462,#E2A956) 50% 50%/calc(100% - 40px) calc(100% - 5px) no-repeat;
   --daun-a:#A5D64A; --daun-b:#7DB52E; --daun-bibir:#50801B; --daun-teks:#1C2F08;
   --air-a:#29877D; --air-b:#1E6C65; --air-bibir:#114844;
 }
@@ -45,7 +47,7 @@ html[data-theme=dark] main[data-rupa=ruang]::after,html[data-theme=dark] :is(.tp
 .tempat::before,.tempat::after{display:none}
 .tp-benda{position:relative;z-index:-1;flex:none;width:146px;height:146px;margin:0 2px -6px -18px;object-fit:contain;object-position:50% 100%}
 .tp-papan{position:relative;display:grid;grid-template-rows:1fr 1fr;align-items:center;height:98px;min-width:min(330px,100%);padding:0 48px 0 46px;margin-bottom:52px}
-.tp-papan::before,.dok::before,.tabbar::before,.papan-kecil::before{content:'';position:absolute;inset:0;z-index:-1;border:1px solid transparent;border-image:url(../assets/dunia/papan.webp) 50% 96 fill/50% 48px/0 stretch}
+.tp-papan::before,.dok::before,.tabbar::before,.papan-kecil::before{content:'';position:absolute;inset:0;z-index:-1;background:var(--sela);border:1px solid transparent;border-image:url(../assets/dunia/papan.webp) 50% 96 fill/50% 48px/0 stretch}
 .tp-papan::before{filter:drop-shadow(0 6px 5px rgba(30,40,6,.30))}
 .tp-papan::after{content:'';position:absolute;z-index:-2;left:18%;right:18%;bottom:-44px;height:54px;background:linear-gradient(90deg,#7A4E22,#B07A3C 6px,#6A411A 14px,transparent 14px calc(100% - 14px),#7A4E22 calc(100% - 14px),#B07A3C calc(100% - 8px),#6A411A)}
 .tp-nama{font:600 31px/1 var(--serif);letter-spacing:-.01em;color:var(--kayu-teks);padding-top:4px;white-space:nowrap}
@@ -182,7 +184,7 @@ main hr,.terrace{height:4px;border-radius:9px;background:var(--lempeng-tepi)}
   .lede.kertas{margin-top:-6px;font-size:14.5px}
 
   .tabbar{left:0;right:0;bottom:0;translate:none;gap:0;align-items:stretch;height:calc(66px + env(safe-area-inset-bottom));padding:0 4px env(safe-area-inset-bottom)}
-  .tabbar::before{width:auto;height:auto;margin:0;inset:-2px -26px -14px;z-index:-1;border:1px solid transparent;background:none;border-image:url(../assets/dunia/papan.webp) 50% 96 fill/50% 60px/0 stretch;filter:drop-shadow(0 -4px 9px rgba(3,34,32,.35))}
+  .tabbar::before{width:auto;height:auto;margin:0;inset:-2px -26px -14px;z-index:-1;border:1px solid transparent;background:var(--sela);border-image:url(../assets/dunia/papan.webp) 50% 96 fill/50% 60px/0 stretch;filter:drop-shadow(0 -4px 9px rgba(3,34,32,.35))}
   .dok{flex:1 1 0;min-width:0;padding:0}
   .dok::before{display:none}
   .tabbar a{flex:1 1 0;width:auto;min-width:0;height:66px;padding:0 0 7px;font-size:12.5px}

@@ -145,7 +145,7 @@ html[data-theme=dark] .tamat-batu img{filter:brightness(.78) saturate(.94)}
   .lesson-foot{position:fixed;left:0;right:0;bottom:0;z-index:29;margin:0;justify-content:space-between;gap:10px;pointer-events:none;
     padding:12px max(14px,env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
   .lesson-foot .btn{pointer-events:auto}
-  .lesson-bar{display:block;position:fixed;left:-26px;right:-26px;bottom:-14px;z-index:27;height:calc(90px + env(safe-area-inset-bottom));border:1px solid transparent;border-image:url(../assets/dunia/papan.webp) 50% 96 fill/50% 60px/0 stretch;filter:drop-shadow(0 -4px 9px rgba(3,34,32,.35))}
+  .lesson-bar{display:block;position:fixed;left:-26px;right:-26px;bottom:-14px;z-index:27;height:calc(90px + env(safe-area-inset-bottom));background:var(--sela);border:1px solid transparent;border-image:url(../assets/dunia/papan.webp) 50% 96 fill/50% 60px/0 stretch;filter:drop-shadow(0 -4px 9px rgba(3,34,32,.35))}
   html[data-theme=dark] .lesson-bar{filter:brightness(.72) saturate(.92)}
   main[data-rupa=pelajaran],body.has-asisten main[data-rupa=pelajaran]{padding:calc(12px + env(safe-area-inset-top)) 12px calc(200px + env(safe-area-inset-bottom))}
   .lesson-top{gap:12px;margin-bottom:10px}.lesson-top a{width:46px;height:46px}.lesson-top .progress{height:18px}.lesson-top #lcount{min-width:34px;font-size:15px}

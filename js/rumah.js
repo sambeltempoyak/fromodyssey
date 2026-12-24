@@ -128,6 +128,7 @@ export class Rumah {
   /* ---------- bicara ---------- */
   kata(w, teks, gerak) {
     if (!this.lapis) return 0; const b = this.lapis.querySelector(`.rm-kata[data-who=${w}]`), rig = this.rig(w), ms = 1700 + teks.length * 55;
+    const lain = this.lapis.querySelector(`.rm-kata:not([data-who=${w}])`); if (lain) { clearTimeout(lain._t); lain.hidden = true; }      // bergantian: di bingkainya dua balon saling menutupi
     b.textContent = teks; b.hidden = false; b.classList.remove('on'); void b.offsetWidth; b.classList.add('on');
     if (rig) { if (gerak) rig.fidget(gerak); if (!teks.startsWith('(')) rig.say(teks, { speaker: 'big' }); else rig.say(teks, { speaker: 'top' }); }
     clearTimeout(b._t); b._t = setTimeout(() => { b.hidden = true; }, ms + 900); this.kick(); this.a.kick(); return ms;

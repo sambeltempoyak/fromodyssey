@@ -5,6 +5,10 @@ Aplikasi untuk Berta: radar PhD berdana & hibah riset, jalur belajar antropologi
 Saudara dari Cornelieur (arsitektur sama: situs statis + robot harian + Apps Script + scout mingguan). Panduan rawat: README.md. Kontrak desain: docs/SPEC.md.
 
 
+## 1.29.1 · 24 Des 2026 — Claude Ejak: dua perbaikan kecil sesudah 1.29
+- Rimba: Ngunguk & Cegu bicara bergantian, balonnya tidak lagi saling menutupi (`kata()` di `js/rumah.js`).
+- Papan kayu: garis setipis rambut di sambungan gambarnya hilang di layar rapat (`--sela` di `css/bingkai.css`).
+
 ## 1.29 · 24 Des 2026 — Claude Ejak: halaman dalam jadi dunia hutan, laptop dan HP
 - **Kenapa** (permintaan Ejak): sesudah memilih Main atau Kerja, halamannya kembali seperti situs biasa, dan di laptop buruk. Menu sampingnya dihapus. Sekarang tiap dunia
   punya tempatnya sendiri, dan urusan kerja tidak tampak dari Main.
