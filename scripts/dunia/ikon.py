@@ -71,6 +71,33 @@ def aku():
     b.tambah(np.concatenate(V), [kisi(len(prof), n, True)], np.concatenate(C)); b.jadi('mangkuk', bahan('cat', kasar=.5, kilap=.4)); d = M(); d.tambah(np.concatenate([np.column_stack([r * np.cos(th), r * np.sin(th), np.full(n, h)]) for r, h in ((.04, .08), (.05, .13), (.088, .150), (.080, .160), (0, .162))]), [kisi(5, n, True)], hexa('#E58A3C'))
     for i in range(17): a = i * 2.399; r = .072 * math.sqrt((i + .5) / 17); d.tambah(*tabung([[r * math.cos(a), r * math.sin(a), .155], [r * math.cos(a) * 1.1, r * math.sin(a) * 1.1, .200]], [.008, .002], 6, hexa('#FFD9A0')))
     d.jadi('putik', bahan('cat', kasar=.5)); lebar(p, [(*uv(-.34, .26), .20), (*uv(.36, .24), .20)]); return .52, .11
+# ---- kapsul halaman depan (1.32): Main dan Ngobrol ----
+@ikon
+def main():
+    """tiga buah dari permainan menangkap buah: mangga, manggis, rambutan"""
+    Rata(.37, s_=15); v, f = _IKO[3]; b = M(); r = np.random.default_rng(7)
+    q = v * [.165, .140, .235]; q[:, 0] += .055 * (v[:, 2] ** 2); w = mix(hexa('#EE4A26'), hexa('#FFAE22'), sm(-.95, .15, v[:, 2])[:, None]); w = mix(w, hexa('#D2DC4A'), sm(.30, 1., v[:, 2])[:, None]) * (1 + .10 * fbm(v[:, 0] * 5, v[:, 1] * 5, v[:, 2] * 5, 3))[:, None]
+    Tm = T((*uv(.12, .10), .245), AZ, -.16, .34); b.sebar((q, [f], w), Tm); pk = (Tm[0] @ np.array([.055, 0, .235, 1]))[:3]; b.tambah(*tabung([pk - [0, 0, .012], pk + [.012, .0, .055]], [.014, .010], 8, hexa('#6B4A22')))
+    q = v * [.165, .165, .147]; w = np.tile(hexa('#521C44'), (len(v), 1)) * (1 + .22 * fbm(v[:, 0] * 4, v[:, 1] * 4, v[:, 2] * 4, 5) + .5 * sm(.2, 1., v[:, 2]))[:, None]; pm = np.array([*uv(-.17, -.09), .162]); b.tambah(q + pm, [f], w)
+    q = v * .110; pr = np.array([*uv(.17, -.22), .124]); b.tambah(q + pr, [f], hexa('#C22E26'))
+    b.jadi('buah', bahan('cat', kasar=.42, kilap=.55)); k = M(); g = helai(1., .62, 5, .10, .55, .50, ('#5E9A2E', '#9CCB4A'))
+    for i in range(4): k.sebar(g, T(pm + [0, 0, .141], i * TAU / 4 + .5, -.10, 0, .135))
+    k.tambah(*tabung([pm + [0, 0, .138], pm + [.006, .004, .200]], [.022, .015], 8, hexa('#6E8A32'))); k.sebar(helai(1., .40, 6, .16, .30, .45, ('#3F8A26', '#B4DC4C')), T(pk + [0, 0, .03], AZ + 2.3, .35, 0, .26)); k.jadi('kelopak', bahan('daun', 'daun'))
+    h = M(); n = 150; a = np.arange(n) * 2.39996; zz = 1 - 2 * (np.arange(n) + .5) / n; rr = np.sqrt(1 - zz ** 2); N = np.column_stack([rr * np.cos(a), rr * np.sin(a), zz])
+    for i in range(n):
+        if N[i, 2] < -.72: continue
+        t = N[i] + r.normal(0, .22, 3); t /= np.linalg.norm(t); L = r.uniform(.034, .052); h.tambah(*tabung([pr + N[i] * .104, pr + N[i] * (.110 + L * .5) + t * L * .2, pr + N[i] * (.110 + L) + t * L * .5], [.0085, .0055, .0018], 5, mix(hexa('#D8402C'), hexa('#B9D24A'), .0 if i % 3 else .55), ujung=False))
+    h.jadi('rambut', bahan('cat', kasar=.6, kilap=.2)); return .43, .21
+@ikon
+def ngobrol():
+    """dua balon obrolan di atas rumput: yang depan krem dengan tiga titik, yang belakang toska"""
+    Rata(.34, s_=17); v, f = _IKO[4]; b = M(); d = np.hypot(v[:, 0], v[:, 2]) + 1e-9; ux, uz = v[:, 0] / d, v[:, 2] / d; kotak = np.maximum(np.abs(ux) ** 4.6 + np.abs(uz) ** 4.6, 1e-9) ** (-1 / 4.6); bantal = np.column_stack([ux * d * kotak, v[:, 1] * (.55 + .45 * (1 - d ** 6)), uz * d * kotak])
+    def balon(pusat, uk, warna, ekor, rz, rx):
+        Tb = T(pusat, AZ + rz, rx); b.sebar((bantal * uk, [f], np.tile(hexa(warna), (len(v), 1))), Tb); a = np.array([ekor * uk[0] * .46, 0, -uk[2] * .80]); c = np.array([ekor * uk[0] * .84, 0, -uk[2] * 1.62]); P = np.array([a, a + (c - a) * .55 + [ekor * -.01, 0, 0], c]); V, F, W = tabung(P, [uk[2] * .36, uk[2] * .20, .004], 12, hexa(warna)); V[:, 1] *= uk[1] / (uk[2] * .36) * .55; b.sebar((V, F, W), Tb); return Tb
+    balon((*uv(.12, .13), .49), (.250, .060, .170), '#2FA79C', 1, -.10, -.26); Td = balon((*uv(-.06, -.10), .36), (.300, .066, .200), '#FFF0D0', -1, .08, -.30); b.jadi('balon', bahan('cat', kasar=.38, kilap=.5))
+    t = M(); bola = _I2[0] * [.040, .020, .040]
+    for x in (-.135, 0, .135): t.sebar((bola + [x, -.060, .0], [_I2[1]], np.tile(hexa('#12766E'), (len(bola), 1))), Td)
+    t.jadi('titik', bahan('cat', kasar=.3, kilap=.6)); return .455, .30
 # ---- pijakan pelajaran: empat keadaan ----
 def _batu(warna, hias=None, r=.30, t=.135):
     m = M(); m.tambah(*bulat(r, t, warna, s=2)); m.jadi('pijakan', bahan('batu', kasar=.8, bintik=.10, sb=22., bump=.25, sbump=30.))

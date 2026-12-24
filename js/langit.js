@@ -4,7 +4,9 @@
 //   langit.masuk()    halaman dalam: lukisannya tampil dan mengalir     langit.keluar()   halaman depan: disembunyikan
 //   langit.salinan()  salinan diam untuk "foto" halaman lama (js/pindah.js)
 //
-// Hemat: 20 gambar per detik, berhenti saat membaca, saat tab tersembunyi, dan sesudah 45 detik tanpa sentuhan. Kurangi gerak = satu gambar diam.
+// Sejak 1.32 lukisannya menjawab sentuhan seperti langit di halaman depan: tiap ketukan atau klik melepas satu cincin riak di bawah jari.
+// Hemat: 20 gambar per detik (selama ada riak: tiap bingkai, supaya cincinnya mulus), berhenti saat membaca, saat tab tersembunyi, dan sesudah
+// 45 detik tanpa sentuhan. Kurangi gerak = satu gambar diam, tanpa riak.
 import { Seni } from './mata-jitu/seni.js';
 import { latar } from './latar.js';
 import { kurangiGerak } from './badan.js';
@@ -26,6 +28,7 @@ class Langit {
     const hidup = () => { this.sentuhan = performance.now(); this.bangun(); };
     addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { this.tx = e.clientX / innerWidth * 2 - 1; this.ty = 1 - e.clientY / innerHeight * 2; } hidup(); }, { passive: true });
     for (const n of ['pointerdown', 'keydown', 'scroll']) addEventListener(n, hidup, { passive: true });
+    addEventListener('pointerdown', e => this.riak(e.clientX, e.clientY), { passive: true });
     addEventListener('resize', () => { this.ukur(); hidup(); });
     document.addEventListener('visibilitychange', () => { if (!document.hidden) hidup(); });
   }
@@ -45,13 +48,18 @@ class Langit {
   }
   keluar() { clearTimeout(this.istirahat); this.el.hidden = true; }
 
+  /** Satu cincin riak di lukisannya, di titik layar (cx, cy). Saat membaca atau kalau gerak dikurangi lukisannya diam, jadi tidak beriak. */
+  riak(cx, cy, kuat = 1) {
+    if (this.el.hidden || !this.seni.ada || kurangiGerak() || document.body.classList.contains('reading')) return;
+    const r = this.kanvas.getBoundingClientRect(); if (r.width && r.height) this.seni.sentuh((cx - r.left) / r.width * 2 - 1, 1 - (cy - r.top) / r.height * 2, kuat);
+  }
   lukis() { if (this.seni.ada) this.seni.gambar(this.jam, this.x, this.y); }
   bangun() { if (!this.raf && this.seni.ada && !this.el.hidden && !document.hidden) this.raf = requestAnimationFrame(this.putar); }
   putar(now) {
     this.raf = 0; if (this.el.hidden || document.hidden || !this.seni.ada) return;
     const tenang = kurangiGerak(), diam = tenang || document.body.classList.contains('reading') || now - this.sentuhan > DIAM;
     if (diam && !this.sekali) { this.lalu = 0; return; }                                      // sentuhan berikutnya membangunkannya
-    if (this.sekali || now - this.lalu >= JEDA) {
+    if (this.sekali || now - this.lalu >= (this.seni.riak ? 0 : JEDA)) {
       const dt = this.lalu ? Math.min(0.1, (now - this.lalu) / 1000) : 0, k = Math.min(1, dt * 2.2); this.lalu = now; this.sekali = false;
       if (!tenang) { this.jam += dt; this.x += (this.tx - this.x) * k; this.y += (this.ty - this.y) * k; }
       this.lukis();

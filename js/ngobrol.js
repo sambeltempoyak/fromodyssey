@@ -3,20 +3,8 @@
 // File ini menyambungkan layar itu ke server Drive (Apps Script + Ngobrol.gs + Ingatan.gs) dan menambah laci Rahasia.
 // Ingatan mereka tinggal di Drive aplikasi ini.
 import { mountNgobrol } from '../lib/ngunguk-cegu/ngobrol/ui.js';
-import { call } from './drive.js';
 import { S, esc, toast } from './util.js';
-import { adaIngatan, tandaiRahasia, saringTurns, daftarRahasia, izinkanRahasia } from './ingatan.js';
-
-const api = async (action, payload) => {
-  const chat = action === 'ngobrol' || action === 'ngobrol.catat', rahasia = chat && payload.ingat === false;
-  if (rahasia) tandaiRahasia([payload.text]);
-  else if (chat) saringTurns(payload.turns);
-  try {
-    const r = await call(action, payload);
-    if (rahasia && r && r.balasan) tandaiRahasia(r.balasan.map(b => b.teks));
-    return r;
-  } catch (e) { return { ok: false, error: e.message }; }
-};
+import { adaIngatan, apiNgobrol as api, daftarRahasia, izinkanRahasia } from './ingatan.js';
 
 /** Laci di bawah obrolan: isi rahasia hanya diambil saat dibuka. */
 function pasangRahasia(app, el) {

@@ -11,6 +11,7 @@ import { noteContext } from './tanggap.js';
 
 const KEY = 'fromodyssey.ingatan';            // {at, dialog, kirim}
 const KEY_RAHASIA = 'fromodyssey.rahasia';    // sidik pesan rahasia di perangkat ini (bukan isinya)
+const KEY_LOKAL = 'fromodyssey.lokal';        // sidik pesan yang dijawab Bot (hafalan, js/obrol.js): tinggal di perangkat ini
 const SEGAR = 10 * 60000;
 const baca = (k, d) => { try { return JSON.parse(localStorage.getItem(k) || 'null') || d; } catch (_) { return d; } };
 const tulis = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} };
@@ -78,12 +79,29 @@ export function tandaiRahasia(teks) {
   const a = baca(KEY_RAHASIA, []); for (const t of teks) a.push(sidik(t));
   tulis(KEY_RAHASIA, a.slice(-200));
 }
-/** Buang pesan rahasia dari konteks obrolan biasa. Diubah di tempat: layar Ngobrol memakai daftar yang sama untuk jalur suara. */
-export function saringTurns(turns) {
-  const a = new Set(baca(KEY_RAHASIA, []));
+/** Buang pesan rahasia dari konteks obrolan biasa, dan pesan untuk Bot dari konteks apa pun. Diubah di tempat: layar Ngobrol memakai daftar yang sama untuk jalur suara.
+ *  rahasiaJuga = false: giliran ini sendiri rahasia, jadi pesan rahasia sebelumnya boleh ikut (supaya jawabannya nyambung); yang untuk Bot tetap tidak. */
+export function saringTurns(turns, rahasiaJuga = true) {
+  const a = new Set([...(rahasiaJuga ? baca(KEY_RAHASIA, []) : []), ...baca(KEY_LOKAL, [])]);
   if (Array.isArray(turns) && a.size) turns.splice(0, turns.length, ...turns.filter(t => !a.has(sidik(t.text))));
   return turns;
 }
+/** Obrolan dengan Bot (hafalan) tidak dikirim ke mana pun. Sidiknya dicatat supaya nanti juga tidak terbawa sebagai konteks ke Gemini. */
+export function tandaiLokal(teks) {
+  const a = baca(KEY_LOKAL, []); for (const t of teks) a.push(sidik(t));
+  tulis(KEY_LOKAL, a.slice(-240));
+}
+/** Jalan ke server obrolan untuk kedua layarnya (halaman #/ngobrol dan kotak obrolan di halaman depan): yang rahasia ditandai, konteksnya disaring. */
+export const apiNgobrol = async (action, payload) => {
+  const chat = action === 'ngobrol' || action === 'ngobrol.catat', rahasia = chat && payload.ingat === false;
+  if (rahasia) { tandaiRahasia([payload.text]); saringTurns(payload.turns, false); }
+  else if (chat) saringTurns(payload.turns);
+  try {
+    const r = await call(action, payload);
+    if (rahasia && r && r.balasan) tandaiRahasia(r.balasan.map(b => b.teks));
+    return r;
+  } catch (e) { return { ok: false, error: e.message }; }
+};
 export const daftarRahasia = () => call('rahasia.daftar').then(j => j.daftar || []);
 export const izinkanRahasia = id => call('rahasia.izin', { id, on: true });
 

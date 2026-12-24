@@ -10,7 +10,9 @@ async function drag(nama,s,hold=0,lift=true){await p.waitForTimeout(300);const [
  const m=await pos(s),held=await p.evaluate(()=>!!document.querySelector('.dipegang'));if(lift)await T('touchEnd');
  if(!m&&nama==='buah'){console.log('buah dimakan di jalan (jarinya lewat di depan mulut mereka)');return}
  if(!held||Math.hypot(m[0]-(x+(x>200?-1:1)*144),m[1]-(y-168))>60)gagal++;console.log(nama,'awal',[x,y],'jari',[x+(x>200?-1:1)*144,y-168],'boneka',m,'dipegang',held,'scroll',await p.evaluate(()=>scrollY)-s0,await p.evaluate(()=>__e));}
-for(const [h,ss] of [['#/files',['.asisten .as-stage']],['#/home',['.asisten .as-stage','.rm-kawan .as-stage']]]){
+// Rimba (#/home) disimpan dulu sejak 1.32, jadi bagiannya dilewati. Saat Rimba dikembalikan (js/ruang.js), tambahkan lagi:
+//   ['#/home',['.asisten .as-stage','.rm-kawan .as-stage']]
+for(const [h,ss] of [['#/files',['.asisten .as-stage']]]){
  await p.goto('http://localhost:8123/'+h);await p.waitForTimeout(6000);
  for(const s of ss){try{await drag(h+' '+s,s);await p.waitForTimeout(9500);await drag(h+' tahan dulu '+s,s,900);await p.waitForTimeout(500);console.log('menu',await p.evaluate(()=>[...document.querySelectorAll('[role=menu],dialog[open],.modal')].map(e=>e.className)));await p.keyboard.press('Escape');await p.waitForTimeout(9000)}catch(e){console.log(h,s,e.message.slice(0,200))}}
  if(h==='#/home'){await p.locator('.rm-keranjang').evaluate(e=>e.click());await p.waitForTimeout(2500);console.log('buah',await p.locator('.rm-buah').count());if(await p.locator('.rm-buah').count())await drag('buah','.rm-buah')}
