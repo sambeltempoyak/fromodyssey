@@ -26,7 +26,7 @@ Saudara dari Cornelieur (arsitektur sama: situs statis + robot harian + Apps Scr
 - **Dilempar** tetap bisa: mereka memantul di dalam layar (lantainya tepi bawah layar, karena dok sudah tidak ada) dan pulang sendiri ke pulaunya sesudah 2,6 detik, atau
   langsung begitu petanya digulir atau pulaunya berganti.
 - **Ditaruh** (`tautan()` di `js/pindah.js`): boneka yang dipegang bisa dilepas di batu pijakan (kartu pelajarannya terbuka, tombol Mulai yang memulainya; acara
-  `fromodyssey:batu`), di pos perkemahan (ruangnya terbuka), atau di tombol pulau (mereka melompat ke sana). Tulisan di jarinya: "Lepas untuk membuka: …". Mengetuk batu
+  `fromodyssey:batu`), di pos perkemahan (ruangnya terbuka), atau di tombol pulau (mereka melompat ke sana). Tulisan kecil di atas layar: "Lepas untuk membuka: …" (batu) atau "Lepas untuk ke …" (pos dan tombol pulau). Mengetuk batu
   atau pos tetap bisa seperti biasa.
 - **Tersandung** (`js/sandung.js`): ketiga adegan sekarang berangkat dari atas pulau dan pulang ke sana. Yang jatuh mendarat di tepi bawah layar; Ngunguk melompat naik lagi,
   Cegu terbang naik. Kalau Berta menyudahinya dengan menggulir atau berpindah pulau, mereka ikut tergulung dan menyusul ke pulau yang baru.
