@@ -15,8 +15,10 @@ import { units } from './tema.js';
 import { terbuka, muatGambar } from './koleksi.js';
 import { sapa } from './sapaan.js';
 import { Rig } from '../lib/ngunguk-cegu/rig.js';
+import { alam } from './mata-jitu/alam.js';
 
 const GIR = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v2.6M12 18.6v2.6M2.8 12h2.6M18.6 12h2.6M5.5 5.5l1.9 1.9M16.6 16.6l1.9 1.9M18.5 5.5l-1.9 1.9M7.4 16.6l-1.9 1.9"/><circle cx="12" cy="12" r="6.6"/></svg>';
+const SUARA = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.6h3.2L12 5.6v12.8l-4.8-4H4z"/><path class="dp-ada" d="M15.4 9.2a4 4 0 0 1 0 5.6M17.9 6.7a7.5 7.5 0 0 1 0 10.6"/><path class="dp-tiada" d="M15.6 9.6l4.8 4.8M20.4 9.6l-4.8 4.8"/></svg>';
 const catatanBuah = () => { const beres = S().lessons || {}, u = units().filter(x => TEMUAN[x.id] && x.lessons.every(l => beres[l.id] && beres[l.id].done)), x = u[Math.floor(Math.random() * u.length)]; return x ? { id: x.id, teks: TEMUAN[x.id].catatan } : null; };
 const ikon = n => new URL(`../assets/dunia/ikon/${n}.webp`, import.meta.url).href;
 const jepit = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), acak = a => a[Math.floor(Math.random() * a.length)];
@@ -51,6 +53,7 @@ export function mountDepan(app, awal = '') {
   const halus = matchMedia('(hover: hover) and (pointer: fine)').matches, AJAK = [`${halus ? 'Klik' : 'Ketuk'} dua kali Ngunguk atau Cegu`, 'Mereka bisa diseret dan dilempar'];
   el.innerHTML = `<h1 class="dp-nama">fromodyssey</h1>
     <a class="dp-setelan" href="#/settings" aria-label="Setelan" title="Setelan">${GIR}</a>
+    <button type="button" class="dp-suara" aria-pressed="false" aria-label="Suara air terjun dan rimba" title="Suara air terjun dan rimba">${SUARA}</button>
     ${['cegu', 'ngunguk'].map(w => `<button type="button" class="dp-sentuh" data-w="${w}" aria-label="${w === 'cegu' ? 'Kakak Cegu' : 'Dedek Ngunguk'}. Ketuk dua kali, atau tekan Enter, untuk memilih mau ke mana. Bisa juga diseret."></button><span class="dp-seru" data-w="${w}" aria-hidden="true"><span class="as-seru"></span></span>`).join('')}
     <p class="dp-kabar" role="status"></p>
     <p class="dp-ajak">${AJAK[0]}</p>
@@ -60,7 +63,7 @@ export function mountDepan(app, awal = '') {
   const tombol = ambil('.dp-sentuh'), seruan = ambil('.dp-seru'), tenang = kurangiGerak(); let kapsul = [...menu.children];
 
   /* ---------- dunia dan tingkah mereka ---------- */
-  const isi = dt => { if (!ulah) return null; const q = ulah.maju(dt); letakkan(); kitari(dt); if (obrolan) obrolan.bingkai(dt); if (main && main.bingkai && main.ikut) main.bingkai(dt); return q; };
+  const isi = dt => { if (!ulah) return null; if (alam.jalan) alam.atur(latar.dunia ? latar.dunia.dekat : 0); const q = ulah.maju(dt); letakkan(); kitari(dt); if (obrolan) obrolan.bingkai(dt); if (main && main.bingkai && main.ikut) main.bingkai(dt); return q; };
   // tombol sentuh dan seruan mengikuti badan mereka; di layar sempit sasarannya tetap paling kecil 64 px
   function letakkan() {
     for (const w in tombol) {
@@ -75,6 +78,7 @@ export function mountDepan(app, awal = '') {
     kabar.textContent = ''; if (!hidup) return; if (!d) { if (sapaan) await sapaan.siap(); if (hidup) tanpaBoneka(); return; }
     const { Ulah } = await import('./mata-jitu/ulah.js'); if (!hidup) return;
     ulah = new Ulah(d, { ngunguk: new Rig('ngunguk', { reducedMotion: tenang }), cegu: new Rig('cegu', { reducedMotion: tenang }) }, { reduksi: tenang }); api.ulah = ulah; ulah.padaKabar = (w, apa, kuat) => { if (apa === 'pantul' || apa === 'duduk') riakBadan(w, kuat); seru(w, apa, kuat); }; lebar(); d.mode('beranda'); d.turunKe = 0; latar.depan(isi);
+    d.padaPercik = (kuat, x, y, z) => { if (main || !alam.jalan) return; const p = d.proyeksi([x, y, z]); alam.cebur(kuat, p ? geserBunyi(p.x) : 0); };      // di dalam permainan, permainannya sendiri yang berbunyi
     // datang melompat dari Belajar atau Kerja (js/pintu.js): mereka keluar dulu lewat atas layar, baru tercebur di sini dari sisi itu
     const dari = dariMana();
     if (sapaan) {      // air terjunnya menunggu di belakang: beberapa gambar pertama saja, lalu diam supaya sapaannya tetap mulus
@@ -168,15 +172,25 @@ export function mountDepan(app, awal = '') {
     el.classList.add('berangkat'); bukakan(ke, { ulah });
   }
 
+  /* ---------- suara air terjun dan rimba (js/mata-jitu/alam.js, 1.36): diam sampai Berta menyalakannya; pilihannya diingat ---------- */
+  const tSuara = $('.dp-suara'), mauSuara = () => (S().alam || {}).suara === 1, geserBunyi = x => jepit(x / innerWidth * 2 - 1, -1, 1) * .8;
+  const pasangSuara = ya => { const jadi = ya ? alam.nyalakan() : (alam.matikan(), false); tSuara.setAttribute('aria-pressed', jadi ? 'true' : 'false'); return jadi; };
+  // peramban hanya mengizinkan suara sesudah sentuhan: kalau kunjungan lalu suaranya menyala, sentuhan pertama di sini menyalakannya lagi
+  const sentuhPertama = e => { if (e.target.closest && e.target.closest('.dp-suara')) return; lepasPertama(); if (hidup && mauSuara() && !document.hidden) pasangSuara(true); }, lepasPertama = () => { removeEventListener('pointerdown', sentuhPertama, true); removeEventListener('keydown', sentuhPertama, true); };
+  if (mauSuara()) { tSuara.setAttribute('aria-pressed', 'true'); if (!pasangSuara(true) || alam.ctx.state !== 'running') { addEventListener('pointerdown', sentuhPertama, true); addEventListener('keydown', sentuhPertama, true); } }
+  tSuara.addEventListener('click', () => { lepasPertama(); const jadi = pasangSuara(!alam.jalan); S().alam = { ...(S().alam || {}), suara: jadi ? 1 : 0 }; save(); });
+  const tampak = () => { if (!mauSuara()) return; if (document.hidden) alam.matikan(); else if (hidup && alam.ctx) pasangSuara(true); };
+  document.addEventListener('visibilitychange', tampak);
+
   /* ---------- menyentuh latarnya: riak di kolam dan di lukisan cahaya ---------- */
   let riakLalu = 0, riakDi = [0, 0];
   el.addEventListener('pointerdown', e => {
     jari = { x: e.clientX, y: e.clientY }; if (main || e.target.closest('button,a,.dp-menu,.dp-obrol')) return;
-    const d = latar.dunia; if (d) { d.sentuh(e.clientX, e.clientY); d.sentuhLangit(e.clientX, e.clientY, 1); riakLalu = performance.now(); riakDi = [e.clientX, e.clientY]; } tutup();
+    const d = latar.dunia; if (d) { if (d.sentuh(e.clientX, e.clientY)) alam.tetes(geserBunyi(e.clientX)); d.sentuhLangit(e.clientX, e.clientY, 1); riakLalu = performance.now(); riakDi = [e.clientX, e.clientY]; } tutup();
   });
   const gerak = e => {
     if (main) return; const d = latar.dunia, t = performance.now(), jauh = Math.hypot(e.clientX - riakDi[0], e.clientY - riakDi[1]);
-    if (d && !pegang && !obrolan && (jari ? t - riakLalu > 130 && jauh > 26 : e.pointerType === 'mouse' && t - riakLalu > 420 && jauh > 90)) { riakLalu = t; riakDi = [e.clientX, e.clientY]; d.sentuhLangit(e.clientX, e.clientY, jari ? .6 : .22); if (jari) d.sentuh(e.clientX, e.clientY); }      // jari yang menyapu meninggalkan jejak riak
+    if (d && !pegang && !obrolan && (jari ? t - riakLalu > 130 && jauh > 26 : e.pointerType === 'mouse' && t - riakLalu > 420 && jauh > 90)) { riakLalu = t; riakDi = [e.clientX, e.clientY]; d.sentuhLangit(e.clientX, e.clientY, jari ? .6 : .22); if (jari && d.sentuh(e.clientX, e.clientY)) alam.tetes(geserBunyi(e.clientX), .6); }      // jari yang menyapu meninggalkan jejak riak
     if (!ulah) return; const x = e.clientX / innerWidth * 2 - 1, y = e.clientY / innerHeight * 2 - 1; ulah.lirik = { x: x * .8, y: -y * .6, t: ulah.t };
     if ((pegang && pegang.seret) || obrolan) return;       // selama salah satu dipegang, atau selagi mengobrol, kameranya diam
     if (e.pointerType === 'mouse') latar.dunia?.tengok(x * .45, y * .4); else if (jari) { latar.dunia?.tengok(Math.max(-1, Math.min(1, (jari.x - e.clientX) / 150)), Math.max(-1, Math.min(1, (e.clientY - jari.y) / 200))); clearTimeout(lirikT); }
@@ -223,7 +237,8 @@ export function mountDepan(app, awal = '') {
     destroy() {
       hidup = false; if (sapaan) sapaan.destroy(); if (main) { main.destroy(); main = null; } if (obrolan) { obrolan.destroy(); obrolan = null; } clearInterval(gantiAjak); cancelAnimationFrame(sendiri);
       removeEventListener('resize', lebar); removeEventListener('fromodyssey:latar-hilang', hilang); removeEventListener('pointermove', gerak); removeEventListener('pointerup', lepas); removeEventListener('pointercancel', lepas); removeEventListener('keydown', papan); clearTimeout(lirikT);
-      const d = latar.dunia; if (d) d.turunKe = 0; document.body.classList.remove('di-depan'); latar.dalam(); el.remove();
+      lepasPertama(); document.removeEventListener('visibilitychange', tampak); alam.matikan();
+      const d = latar.dunia; if (d) { d.turunKe = 0; d.padaPercik = null; } document.body.classList.remove('di-depan'); latar.dalam(); el.remove();
     },
   };
   el.__depan = api; if (awal === 'ngobrol') ngobrol();      // pulang dari halaman Ngobrol yang lengkap: obrolannya terbuka lagi

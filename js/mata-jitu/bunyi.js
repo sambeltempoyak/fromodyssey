@@ -1,5 +1,6 @@
 // bunyi.js — suara permainan, semuanya dihitung di tempat (tanpa berkas). Diam sampai nyalakan() dipanggil dari sentuhan.
 // Buah yang lebih tinggi berbunyi lebih tinggi, jadi satu lompatan menjadi satu lagu pendek. Nanti rekaman lapangan Berta bisa menggantikan petik() dan siul().
+import { alam } from './alam.js';      // 1.36: kalau suara rimbanya sudah menyala, permainan tidak menambah air terjun kedua
 const NADA = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24].map(s => 293.66 * 2 ** (s / 12));   // lima nada, dari D4
 
 export class Bunyi {
@@ -38,7 +39,7 @@ export class Bunyi {
     g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.42 * kuat, t + 0.03); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.7); s.connect(fl); fl.connect(g); g.connect(this.out); g.connect(this.gema); s.start(t); s.stop(t + 0.75); for (let i = 0; i < 4; i++) this._nada(620 + Math.random() * 700, t + 0.22 + i * 0.09 + Math.random() * 0.05, 0.07, 0.05 * kuat, { sampai: 1500 });
   }
   gemericik() {                                                                                    // air terjun di kejauhan: derau yang dilunakkan, berdesir pelan
-    if (this.arus) return; const c = this.ctx, n = c.sampleRate * 4, b = this.riuh = c.createBuffer(2, n, c.sampleRate); for (let ch = 0; ch < 2; ch++) { const d = b.getChannelData(ch); let a = 0; for (let i = 0; i < n; i++) { a = a * 0.86 + (Math.random() * 2 - 1) * 0.14; d[i] = a * 2.2; } for (let i = 0; i < 4000; i++) { const u = i / 4000; d[i] = d[i] * u + d[n - 4000 + i] * (1 - u); } }
+    if (this.arus || alam.jalan) return; const c = this.ctx, n = c.sampleRate * 4, b = this.riuh = c.createBuffer(2, n, c.sampleRate); for (let ch = 0; ch < 2; ch++) { const d = b.getChannelData(ch); let a = 0; for (let i = 0; i < n; i++) { a = a * 0.86 + (Math.random() * 2 - 1) * 0.14; d[i] = a * 2.2; } for (let i = 0; i < 4000; i++) { const u = i / 4000; d[i] = d[i] * u + d[n - 4000 + i] * (1 - u); } }
     const s = this.arus = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(), l = c.createOscillator(), lg = c.createGain(); s.buffer = b; s.loop = true; s.loopEnd = (n - 4000) / c.sampleRate; f.type = 'lowpass'; f.frequency.value = 1500; g.gain.setValueAtTime(0.0001, c.currentTime); g.gain.linearRampToValueAtTime(0.11, c.currentTime + 2.5); l.frequency.value = 0.13; lg.gain.value = 0.018; l.connect(lg); lg.connect(g.gain); s.connect(f); f.connect(g); g.connect(this.out); s.start(); l.start();
   }
   tuk() { if (!this.hidup) return; const t = this.kini; this._nada(250, t, 0.09, 0.22, { jenis: 'triangle', dari: 420 }); }
