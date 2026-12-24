@@ -1,0 +1,23 @@
+// Sapaan hari istimewa (js/sapaan-data.js): tanggalnya, dan adegannya bisa dihitung. node tests/sapaan.test.mjs
+import assert from 'node:assert/strict';
+import { SAPAAN, sapaanUntuk } from '../js/sapaan-data.js';
+import { Rig } from '../lib/ngunguk-cegu/rig.js';
+
+const di = (th, b, t, j = 12) => sapaanUntuk(new Date(th, b - 1, t, j))?.id || null;
+assert.equal(di(2026, 12, 24, 17), null); assert.equal(di(2026, 12, 24, 18), 'natal'); assert.equal(di(2026, 12, 25, 0), 'natal'); assert.equal(di(2026, 12, 26, 23), 'natal'); assert.equal(di(2026, 12, 27, 0), null);
+assert.equal(di(2027, 12, 25), 'natal'); assert.equal(di(2027, 6, 1), null);
+assert.equal(sapaanUntuk(new Date(2027, 5, 1), 'natal').id, 'natal'); assert.equal(sapaanUntuk(new Date(2026, 11, 25), 'entah'), null);
+// hari yang berpindah tiap tahun hanya berlaku di tahunnya
+const pindah = [{ id: 'nyepi', dari: '2027-03-08' }]; assert.equal(sapaanUntuk(new Date(2027, 2, 8), '', pindah).id, 'nyepi'); assert.equal(sapaanUntuk(new Date(2028, 2, 8), '', pindah), null); assert.equal(sapaanUntuk(new Date(2027, 2, 9), '', pindah), null);
+assert.equal(new Set(SAPAAN.map(s => s.id)).size, SAPAAN.length);
+
+for (const s of SAPAAN) {
+  assert.ok(s.nama && s.ucap.length && s.ucap.every(u => u.length < 34), s.id);
+  const m = await s.adegan(); for (const o of [{}, { singkat: true }, { tenang: true }]) {
+    const a = m.adegan({ rig: { ngunguk: new Rig('ngunguk'), cegu: new Rig('cegu') }, mutu: .5, ...o }); let segitiga = 0;
+    for (const [n, md] of a.aktor) for (const k of md.nodes) { segitiga += k.mesh.idx.length / 3; for (const d of ['pos', 'nrm', 'col']) assert.ok(k.mesh[d].every(Number.isFinite), `${s.id} ${n} ${k.name} ${d}`); }
+    assert.ok(segitiga < 90000, `${s.id}: ${segitiga} segitiga`); if (!o.tenang) assert.ok(a.ucapPada > 0 && a.ucapPada < 5 && a.usai < 10);
+    for (let t = 0; t < 10; t += 1 / 30) { const q = a.maju(t, 1 / 30); for (const n in q.letak) for (const k in q.letak[n]) assert.ok(Number.isFinite(q.letak[n][k]), `${n}.${k}`); }
+  }
+}
+console.log('sapaan: beres');

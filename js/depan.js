@@ -13,6 +13,7 @@ import { bukakan, dariMana } from './pintu.js';
 import { TEMUAN } from './duet.js';
 import { units } from './tema.js';
 import { terbuka, muatGambar } from './koleksi.js';
+import { sapa } from './sapaan.js';
 import { Rig } from '../lib/ngunguk-cegu/rig.js';
 
 const GIR = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v2.6M12 18.6v2.6M2.8 12h2.6M18.6 12h2.6M5.5 5.5l1.9 1.9M16.6 16.6l1.9 1.9M18.5 5.5l-1.9 1.9M7.4 16.6l-1.9 1.9"/><circle cx="12" cy="12" r="6.6"/></svg>';
@@ -68,13 +69,20 @@ export function mountDepan(app, awal = '') {
     }
   }
   latar.depan(isi); siapkan();
-  latar.nyalakan(p => { if (hidup) kabar.textContent = p < 1 ? `Menuju Mata Jitu ${Math.round(p * 100)}%` : ''; }).then(async d => {
-    kabar.textContent = ''; if (!hidup) return; if (!d) { tanpaBoneka(); return; }
+  // hari istimewa: Ngunguk & Cegu menyapa dulu selagi air terjunnya dimuat (js/sapaan.js). Kalau dunianya sudah siap (kembali dari halaman lain), tidak ada yang ditunggu.
+  const sapaan = latar.dunia || awal === 'ngobrol' ? null : sapa(el, { tenang });
+  latar.nyalakan(p => { if (!hidup) return; if (sapaan) sapaan.kemajuan(p); kabar.textContent = p < 1 ? `Menuju Mata Jitu ${Math.round(p * 100)}%` : ''; }).then(async d => {
+    kabar.textContent = ''; if (!hidup) return; if (!d) { if (sapaan) await sapaan.siap(); if (hidup) tanpaBoneka(); return; }
     const { Ulah } = await import('./mata-jitu/ulah.js'); if (!hidup) return;
     ulah = new Ulah(d, { ngunguk: new Rig('ngunguk', { reducedMotion: tenang }), cegu: new Rig('cegu', { reducedMotion: tenang }) }, { reduksi: tenang }); api.ulah = ulah; ulah.padaKabar = (w, apa, kuat) => { if (apa === 'pantul' || apa === 'duduk') riakBadan(w, kuat); seru(w, apa, kuat); }; lebar(); d.mode('beranda'); d.turunKe = 0; latar.depan(isi);
     // datang melompat dari Belajar atau Kerja (js/pintu.js): mereka keluar dulu lewat atas layar, baru tercebur di sini dari sisi itu
-    const dari = dariMana(), tiba = () => { if (!hidup) return; ulah.datang(dari); el.classList.add('siap'); if (!menu.hidden || obrolan) ulah.kumpul(obrolan ? dekatObrol() : dekatMenu()); };
-    if (dari) { d.dekatKe = d.dekat = 0; ulah.sembunyi.add('ngunguk'); ulah.sembunyi.add('cegu'); setTimeout(tiba, 430); } else tiba();      // kameranya sudah di tempat sebelum air terjunnya tampak
+    const dari = dariMana();
+    if (sapaan) {      // air terjunnya menunggu di belakang: beberapa gambar pertama saja, lalu diam supaya sapaannya tetap mulus
+      ulah.sembunyi.add('ngunguk'); ulah.sembunyi.add('cegu'); const diam = setTimeout(() => { if (hidup && !main) latar.isi = 'luar'; }, 500);
+      await sapaan.siap(); clearTimeout(diam); if (!hidup) return; if (!ulah) return; latar.depan(isi);
+    }
+    const tiba = () => { if (!hidup) return; ulah.datang(dari); el.classList.add('siap'); if (!menu.hidden || obrolan) ulah.kumpul(obrolan ? dekatObrol() : dekatMenu()); };
+    if (dari && !sapaan) { d.dekatKe = d.dekat = 0; ulah.sembunyi.add('ngunguk'); ulah.sembunyi.add('cegu'); setTimeout(tiba, 430); } else tiba();      // kameranya sudah di tempat sebelum air terjunnya tampak
   });
   const lebar = () => { if (ulah) { ulah.lebar = Math.max(.26, Math.min(.62, innerWidth / innerHeight * 1.05 - .1)); } ukurKapsul(); if (ulah) ulah.kotak = { l: 4, t: 4, r: innerWidth - 4, b: Math.min(innerHeight - 8, lantai + 15) }; };      // lantai kotaknya = bibir atas ajakan di bawah: mereka mendarat di situ, tidak pernah jatuh keluar layar
   // tanpa dunia 3D tidak ada permainan: kapsul Main dilepas, sisanya langsung tampil
@@ -213,7 +221,7 @@ export function mountDepan(app, awal = '') {
   const api = {
     ulah: null, memuat: false, buka, tutup, pilih, get main() { return main; }, get obrolan() { return obrolan; },
     destroy() {
-      hidup = false; if (main) { main.destroy(); main = null; } if (obrolan) { obrolan.destroy(); obrolan = null; } clearInterval(gantiAjak); cancelAnimationFrame(sendiri);
+      hidup = false; if (sapaan) sapaan.destroy(); if (main) { main.destroy(); main = null; } if (obrolan) { obrolan.destroy(); obrolan = null; } clearInterval(gantiAjak); cancelAnimationFrame(sendiri);
       removeEventListener('resize', lebar); removeEventListener('fromodyssey:latar-hilang', hilang); removeEventListener('pointermove', gerak); removeEventListener('pointerup', lepas); removeEventListener('pointercancel', lepas); removeEventListener('keydown', papan); clearTimeout(lirikT);
       const d = latar.dunia; if (d) d.turunKe = 0; document.body.classList.remove('di-depan'); latar.dalam(); el.remove();
     },

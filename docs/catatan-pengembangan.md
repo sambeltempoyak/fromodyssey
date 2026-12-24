@@ -5,6 +5,17 @@ Aplikasi untuk Berta: radar PhD berdana & hibah riset, jalur belajar antropologi
 Saudara dari Cornelieur (arsitektur sama: situs statis + robot harian + Apps Script + scout mingguan). Panduan rawat: README.md. Kontrak desain: docs/SPEC.md.
 
 
+## 1.35 · 24 Des 2026 — Claude Ejak: sapaan hari istimewa selagi air terjun dimuat; yang pertama Natal
+- **Kenapa** (permintaan Ejak): selagi menunggu Mata Jitu dimuat, Ngunguk & Cegu menyapa Berta di hari-hari istimewa.
+- **Natal** (24 Des mulai pukul 18.00 sampai 26 Des, menurut tanggal di perangkat Berta): pohon Natal tumbuh, kado dari Cegu bergoyang, tutupnya terbang, Ngunguk melompat keluar,
+  lalu keduanya berkata "Selamat Natal, Bertaa! Damai Kristus." Sesudah ucapannya selesai dan air terjunnya siap, layarnya memudar sendiri; ketuk = langsung masuk.
+  Kali kedua di hari yang sama langsung mulai dari kadonya terbuka.
+- **Mencobanya di luar harinya**: https://alberta.sokola.org/?sapaan=natal
+- **Berkas**: `js/sapaan-data.js` (hari dan ucapannya), `js/sapaan.js` (layarnya), `js/sapaan/natal.js` (adegannya), `js/sapaan/bahan.js` (bentuk-bentuk dari persamaan), `css/sapaan.css`,
+  dipasang di `js/depan.js`. Tidak ada gambar yang diunduh; di hari biasa adegannya tidak dimuat sama sekali. Tidak tampil kalau air terjunnya sudah siap (kembali dari halaman lain).
+- **Menambah hari**: satu baris di `SAPAAN` dan satu berkas adegan. Hari lain menunggu pilihan Ejak dari daftarnya; jangan menambah hari yang belum ia pilih.
+- Kunci penyimpanan baru: `fromodyssey.sapaan` (id dan tanggal terakhir tampil). Kunci dan isian lama tidak berubah. Uji baru `tests/sapaan.test.mjs`. Belum dicoba: HP sungguhan.
+
 ## 1.34 · 24 Des 2026 — Claude Ejak: Tangkap Ikan, ruang Koleksi, 50 ikan dan 50 buah yang terbuka seiring pelajaran
 - **Kenapa** (permintaan Ejak): permainan kedua di Mata Jitu, dan hadiah yang tumbuh dari belajar.
 - **Main bertanya lagi**: kapsul Main membuka tiga kapsul: Petik buah, Tangkap ikan, Kembali (`MAINAN` di `js/depan.js`).
