@@ -5,6 +5,11 @@ Aplikasi untuk Berta: radar PhD berdana & hibah riset, jalur belajar antropologi
 Saudara dari Cornelieur (arsitektur sama: situs statis + robot harian + Apps Script + scout mingguan). Panduan rawat: README.md. Kontrak desain: docs/SPEC.md.
 
 
+## 1.29.2 · 24 Des 2026 — Claude Ejak: pulau dan Kemah tidak buram lagi
+- **Galatnya:** lapisan gerak di `js/hidup.js` memakai `naturalWidth` dari `<img srcset sizes>`, padahal angka itu sudah dibagi kepadatan layar. Di HP pulaunya dilukis 240 piksel lalu
+  ditarik ke sekitar 1.200, di laptop Retina 662 dari 1.325. Sekarang lebarnya dibaca dari berkasnya sendiri, dan kanvas mengikuti piksel layar (paling banyak 2,7 kali).
+- **HP** mengambil gambar 1200 px (`sizes` dibetulkan di `js/pulau.js` dan `js/kerja.js`). Kalau lebih dari separuh bingkai terlambat, ketajamannya turun sendiri (`TAJAM`).
+
 ## 1.29.1 · 24 Des 2026 — Claude Ejak: dua perbaikan kecil sesudah 1.29
 - Rimba: Ngunguk & Cegu bicara bergantian, balonnya tidak lagi saling menutupi (`kata()` di `js/rumah.js`).
 - Papan kayu: garis setipis rambut di sambungan gambarnya hilang di layar rapat (`--sela` di `css/bingkai.css`).

@@ -7,6 +7,9 @@
 // Satu konteks WebGL untuk semuanya; hasilnya disalin ke kanvas 2D di tiap gambar, jadi tetap menempel saat halaman digulung.
 // Kalau WebGL tidak ada, gerak dikurangi, atau penghemat data menyala: gambarnya tetap tampil biasa. Berhenti saat tab tersembunyi
 // dan sesudah 45 detik tanpa sentuhan.
+//
+// Ketajaman (1.29.2): lebar asli berkas dibaca dari salinan tanpa srcset. Pada <img srcset sizes>, naturalWidth sudah dibagi kepadatannya
+// (di HP cuma 240), jadi jangan dipakai untuk ukuran kanvas. Kanvas mengikuti piksel layar sampai TAJAM[0] kali, dan turun sendiri kalau HP-nya kewalahan.
 import { kurangiGerak } from './badan.js';
 
 const VS = 'attribute vec2 a;varying vec2 u;void main(){u=a*.5+.5;u.y=1.-u.y;gl_Position=vec4(a,0.,1.);}';
@@ -26,9 +29,10 @@ void main(){
   c.rgb*=1.+sapu*(.10+.16*m.b);                                                        // cahaya matahari yang lewat
   gl_FragColor=c;
 }`;
-const JEDA = 1000 / 24, DIAM = 45e3, GESER = .0135;      // GESER: bagian lebar gambar, paling jauh, untuk benda paling depan
+const JEDA = 1000 / 24, DIAM = 45e3, TAJAM = [2.7, 1.8, 1.2], GESER = .0135;      // GESER: bagian lebar gambar, paling jauh, untuk benda paling depan
 
 let inti = null;       // { gl, kanvas, program } dipakai bersama selama aplikasi terbuka
+let mutu = 0;          // tingkat TAJAM yang dipakai; diingat sampai aplikasi ditutup
 function siapkanInti() {
   if (inti) return inti;
   const kanvas = document.createElement('canvas'), gl = kanvas.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: false, depth: false, stencil: false });
@@ -52,21 +56,22 @@ export function hidupkan(els, { tampak = () => true } = {}) {
   const diam = () => {};
   if (!els.length || kurangiGerak() || navigator.connection?.saveData) return diam;
   const I = siapkanInti(); if (!I) return diam;
-  const { gl } = I; let raf = 0, lalu = 0, sentuhan = performance.now(), habis = false, tx = 0, ty = 0, x = 0, y = 0; const jam = Math.random() * 40;
+  const { gl } = I; let raf = 0, lalu = 0, sentuhan = performance.now(), habis = false, tx = 0, ty = 0, x = 0, y = 0, lambat = 0; const jam = Math.random() * 40;
   const G = els.map(el => ({ el, img: el.querySelector('img'), kelihatan: false, siap: 0 }));
 
   async function siapkan(o) {
     o.siap = 1;
     try {
-      const d = await muat(new URL(`../assets/dunia/${o.el.dataset.gambar === 'kemah' ? '' : 'pulau/'}${o.el.dataset.gambar}-d.webp`, import.meta.url).href); await o.img.decode();
+      await o.img.decode();
+      const [g, d] = await Promise.all([o.img.currentSrc || o.img.src, new URL(`../assets/dunia/${o.el.dataset.gambar === 'kemah' ? '' : 'pulau/'}${o.el.dataset.gambar}-d.webp`, import.meta.url).href].map(muat));
       if (habis || gl.isContextLost()) return;
-      o.t1 = tekstur(gl, o.img); o.t2 = tekstur(gl, d); o.k = document.createElement('canvas'); o.k.setAttribute('aria-hidden', 'true'); o.c = o.k.getContext('2d');
+      o.lebar = g.naturalWidth; o.t1 = tekstur(gl, g); o.t2 = tekstur(gl, d); o.k = document.createElement('canvas'); o.k.setAttribute('aria-hidden', 'true'); o.c = o.k.getContext('2d');
       o.siap = 2; bangun();
     } catch (e) { o.siap = 3; }      // gambarnya tetap tampil sebagai gambar biasa
   }
   function gambar(o, waktu) {
     const w0 = o.el.offsetWidth, h0 = o.el.offsetHeight; if (!w0) return;
-    const s = Math.min(devicePixelRatio || 1, 1.6, o.img.naturalWidth / w0), w = Math.round(w0 * s), h = Math.round(h0 * s), r = o.el.getBoundingClientRect();
+    const s = Math.min(devicePixelRatio || 1, TAJAM[mutu], o.lebar / w0), w = Math.round(w0 * s), h = Math.round(h0 * s), r = o.el.getBoundingClientRect();
     if (o.k.width !== w || o.k.height !== h) { o.k.width = w; o.k.height = h; }
     if (I.kanvas.width < w || I.kanvas.height < h) { I.kanvas.width = Math.max(I.kanvas.width, w); I.kanvas.height = Math.max(I.kanvas.height, h); }
     const gx = jepit(x + (r.left + r.width / 2 - innerWidth / 2) / innerWidth * 1.3), gy = jepit(y + (r.top + r.height / 2 - innerHeight / 2) / innerHeight * .9);
@@ -82,7 +87,8 @@ export function hidupkan(els, { tampak = () => true } = {}) {
     if (gl.isContextLost()) { padam(); return; }
     if (now - lalu >= JEDA - 2) {
       const dt = Math.min(.1, (now - lalu) / 1000), k = 1 - Math.exp(-dt * 4); lalu = now; x += (tx - x) * k; y += (ty - y) * k;
-      for (const o of G) { if (!o.kelihatan || !tampak(o.el)) continue; if (o.siap === 0) siapkan(o); else if (o.siap === 2) gambar(o, jam + now / 1000); }
+      let n = 0; for (const o of G) { if (!o.kelihatan || !tampak(o.el)) continue; if (o.siap === 0) siapkan(o); else if (o.siap === 2) { gambar(o, jam + now / 1000); n++; } }
+      if (n && dt < .1) { lambat = lambat * .95 + (dt * 1000 > JEDA * 1.7 ? .05 : 0); if (lambat > .55 && mutu < TAJAM.length - 1) { mutu++; lambat = 0; } }      // lebih dari separuh bingkai terlambat
     }
     raf = requestAnimationFrame(putar);
   }
