@@ -3,7 +3,7 @@
 //     python3 -m http.server 8123 &            dari akar repo
 //     node scripts/dunia/kabut.cjs             menulis ulang bagian "kabut" di css/koleksi.css
 //
-// Ruangannya sendiri yang dipotret lalu dikecilkan sampai beberapa puluh piksel, jadi jalankan lagi kalau gambar rumah kaca atau akuariumnya berubah banyak.
+// Ruangannya sendiri, tanpa tanaman dan ikannya, yang dipotret lalu dikecilkan sampai beberapa puluh piksel, jadi jalankan lagi kalau gambar rumah kaca atau akuariumnya berubah banyak.
 const { chromium } = require('playwright'), fs = require('fs'), path = require('path');
 const CSS = path.join(__dirname, '..', '..', 'css', 'koleksi.css'), AWAL = '/* kabut: dibuat scripts/dunia/kabut.cjs */\n', AKHIR = '/* akhir kabut */\n';
 (async () => {
@@ -13,7 +13,7 @@ const CSS = path.join(__dirname, '..', '..', 'css', 'koleksi.css'), AWAL = '/* k
     await p.evaluate(async () => { const { S } = await import('/js/util.js'); for (let i = 0; i < 14; i++) S().lessons['kabut' + i] = { done: true }; location.hash = '#/koleksi'; }); await p.waitForSelector('.koleksi.hidup', { timeout: 20000 }); await p.waitForTimeout(6000);
     for (const tema of ['light', 'dark']) {
       await p.evaluate(t => { document.documentElement.dataset.theme = t; }, tema); await p.waitForTimeout(1200);
-      H[n + tema] = await p.evaluate(([a, c]) => { let s = document.querySelector('.kl-kanvas'); s.segar(); for (let f = 8; f >= 1; f /= 2) { const o = document.createElement('canvas'); o.width = a * f; o.height = c * f; const g = o.getContext('2d'); g.imageSmoothingQuality = 'high'; if (f === 1) g.filter = 'blur(1.3px)'; g.drawImage(s, 0, 0, o.width, o.height); if (f === 1) { g.globalCompositeOperation = 'destination-over'; g.filter = 'none'; g.drawImage(s, 0, 0, o.width, o.height); } s = o; } return s.toDataURL('image/webp', .8); }, [a, c]);
+      H[n + tema] = await p.evaluate(([a, c]) => { let s = document.querySelector('.kl-kanvas'); s.segar(true); for (let f = 8; f >= 1; f /= 2) { const o = document.createElement('canvas'); o.width = a * f; o.height = c * f; const g = o.getContext('2d'); g.imageSmoothingQuality = 'high'; if (f === 1) g.filter = 'blur(1.3px)'; g.drawImage(s, 0, 0, o.width, o.height); if (f === 1) { g.globalCompositeOperation = 'destination-over'; g.filter = 'none'; g.drawImage(s, 0, 0, o.width, o.height); } s = o; } return s.toDataURL('image/webp', .8); }, [a, c]);
     }
   }));
   await b.close(); const latar = d => `{background:#3C6B5A url(${d}) 0 0/100% 100%}\n`;

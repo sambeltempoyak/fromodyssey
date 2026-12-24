@@ -1,13 +1,14 @@
 // Ruang Koleksi (#/koleksi): rumah kaca untuk bibit di atas, akuarium panjang di bawah, dan papan di antaranya tempat Ngunguk & Cegu berdiri.
 // Isinya yang sudah terbuka (js/koleksi.js). Pintunya kapsul Koleksi di air terjun (js/depan.js); mereka melompat ke sini lewat js/pintu.js.
 //
-// Sejak 1.37 kedua ruang satu adegan di satu kanvas WebGL (js/kaca/), dan masing-masing digeser sendiri ke kiri dan ke kanan. Yang digeser
+// Kedua ruang satu adegan di satu kanvas WebGL (js/kaca/), dan masing-masing digeser sendiri ke kiri dan ke kanan. Yang digeser
 // sebenarnya wadah kosong di atas kanvasnya (.kl-gulir), jadi usapan jari, roda tetikus, papan ketik, dan pembaca layar jalan seperti biasa;
-// kanvasnya hanya membaca letaknya. Gambarnya dirender scripts/dunia/kaca.py, fotonya berlisensi bebas (scripts/koleksi/).
+// kanvasnya hanya membaca letaknya. Bendanya dilukis scripts/lukis/koleksi.mjs; ikan dan buahnya dilukis ulang dari foto berlisensi bebas
+// (scripts/koleksi/lukis.py). Foto aslinya ada di kartunya.
 //
 // Hematnya:
-//   - foto, daun, dan papan nama baru dimuat kalau tempatnya kurang dari 0,6 layar lagi, dan dibuang 4 detik sesudah jauh (Gudang di bawah)
-//   - foto dikecilkan dulu ke ukuran tampilnya; paling banyak enam diunduh bersamaan, dan memasukkannya ke kartu grafis
+//   - gambar, daun, dan nama baru dimuat kalau tempatnya kurang dari 0,6 layar lagi, dan dibuang 4 detik sesudah jauh (Gudang di bawah)
+//   - semuanya dikecilkan dulu ke ukuran tampilnya; paling banyak enam diunduh bersamaan, dan memasukkannya ke kartu grafis
 //     paling lama seperempat bingkai
 //   - 30 gambar per detik, penuh hanya selama digeser, 12 sesudah semenit tanpa sentuhan, berhenti sesudah lima menit, saat kartunya terbuka,
 //     dan saat tabnya tidak dilihat; ponsel yang tersendat mendapat gambar yang lebih kecil, bukan gerak yang patah-patah
@@ -17,18 +18,20 @@ import { DAFTAR, terbuka, ukuran, gambarKoleksi, STATUS } from './koleksi.js';
 import { kurangiGerak } from './badan.js';
 import { hinggap, KAKI, TINGGI } from './hinggap.js';
 import { pelukis } from './kaca/lukis.js';
-import { FOTO } from './kaca/peta.js';
-import { lukisRumah, lukisDek, letakPot, panjangMeja, banyakTunas, bentukDari, potDari, potDi, JARAK, TEPI } from './kaca/rumah.js';
+import { RUMAH, AIR, TANAMAN } from './kaca/peta.js';
+import { FOTO } from './kaca/foto.js';
+import { lukisRumah, lukisDek, letakPot, panjangMeja, banyakTunas, bentukDari, potDari, potDi, JARAK, TEPI, BIBIR, PUNCAK } from './kaca/rumah.js';
 import { susunAir, lukisAir, ikanDi, kejutkan, wilayahDi, acuan, geserUntuk } from './kaca/air.js';
 
-const aset = n => new URL('../assets/dunia/' + n, import.meta.url).href;
+const aset = n => new URL('../assets/dunia/' + n, import.meta.url).href, lukisan = (jenis, id) => new URL(`../assets/koleksi/lukis/${jenis}/${id}.webp`, import.meta.url).href;
 const jepit = (x, a, b) => Math.max(a, Math.min(b, x));
 
-/** Tata letak kedua ruang untuk layar w x h px. s = px per satuan di rumah kaca, sAir = di akuarium; sisanya letak garis-garisnya dari atas. */
-export function tata(w, h) {
-  const hp = w <= 820, H = Math.max(hp ? 600 : 580, h), boneka = Math.round(hp ? jepit(H * .108, 76, 96) : jepit(H * .140, 92, 134));
-  const yDek = Math.round(H * (hp ? .525 : .535)), dek = hp ? 54 : 50, yMeja = Math.round(yDek - boneka * TINGGI + 4), yAir = yDek + dek, hAir = H - yAir;
-  return { w, h: H, hp, boneka, yDek, dek, yMeja, yAtas: 0, s: Math.round(hp ? jepit(H * .122, 78, 150) : jepit(H * .152, 88, 156)), dinding: .82, gantung: .80, kanopi: hp ? .74 : .80, yAir, hAir, sAir: hAir / 3, ikan: hp ? jepit(hAir * .36, 86, 130) : jepit(hAir * .50, 108, 190) };
+/** Tata letak kedua ruang untuk layar w x h px; judul = sampai mana judulnya, dari atas. s = px per satuan di rumah kaca, sAir = di akuarium; sisanya letak garis-garisnya.
+ *  Dari atas: judul, tanaman (PUNCAK satuan), bibir meja dengan nama-namanya, papan gelap setinggi mereka berdua, papan tempat mereka berdiri, akuarium. */
+export function tata(w, h, judul) {
+  const hp = w <= 820, H = Math.max(hp ? 600 : 580, h), boneka = Math.round(hp ? jepit(H * .108, 76, 96) : jepit(H * .140, 92, 134)); judul = Math.max(judul || 0, hp ? (H <= 700 ? 100 : 118) : 104);      // laptop: tanamannya mulai di bawah dua tombol pulau di kiri atas
+  const yDek = Math.round(H * (hp ? .545 : .580)), dek = hp ? 52 : 46, bawah = yDek - Math.round(boneka * TINGGI), s = Math.round(jepit((bawah - judul) / (PUNCAK + BIBIR[1]), 70, hp ? 160 : 176)), yAir = yDek + dek, hAir = H - yAir;
+  return { w, h: H, hp, boneka, judul, yDek, dek, yMeja: Math.round(bawah - BIBIR[1] * s), s, yAir, hAir, sAir: hAir / 3, ikan: hp ? jepit(hAir * .36, 86, 130) : jepit(hAir * .50, 108, 190) };
 }
 const BERDIRI = { hp: { ngunguk: .60, cegu: .83 }, lebar: { ngunguk: .475, cegu: .565 } };      // bagian lebar papannya
 
@@ -50,7 +53,7 @@ class Gudang {
     this.unduh();
     this.siap.sort((a, b) => (this.isi.get(a[0]) || KOSONG).jauh - (this.isi.get(b[0]) || KOSONG).jauh);
     for (const t0 = performance.now(); this.siap.length && (semua || performance.now() - t0 < this.jatah);) { const [k, jadi] = this.siap.shift(), g = this.isi.get(k); if (g) { g.tx = jadi(); g.tx.sejak = jam; g.tahap = 2; } }
-    for (const [k, g] of this.isi) if (this.kini - g.butuh > 4000 && g.tahap !== 1) { this.L.hapus(g.tx); this.isi.delete(k); }
+    for (const [k, g] of this.isi) if (this.kini - g.butuh > 4000 && g.tahap !== 1) { this.L.hapus(g.tx); this.isi.delete(k); }      // yang sudah dihapus tidak punya .t lagi: benda() melewatinya
     return this.siap.length > 0;
   }
 }
@@ -73,19 +76,17 @@ function percik(L) {
   return Object.assign(L.tekstur(k), { sorot: [0, 0, 64, 64, 32, 32, 1], gelembung: [66, 2, 60, 60, 30, 30, 1] });
 }
 
-/** Papan nama di pot, dan nama ikan yang ditunjuk: tulisan di kanvas kecil. → { ...tekstur, lebar, tinggi } dalam px css */
-function papan(L, meja, teks, { px, maks, gelap }) {
-  const r = jepit((window.devicePixelRatio || 1) * 1.25, 2, 3), c = meja.getContext('2d'), huruf = () => { c.font = `700 ${px * r}px "Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif`; c.textAlign = 'center'; c.textBaseline = 'alphabetic'; }; huruf();
+/** Nama buah di bibir meja (tulisan krem saja), dan nama ikan yang ditunjuk (pil gelap). Digambar di kanvas kecil, serapat kanvas ruangannya. → { ...tekstur, lebar, tinggi } dalam px css */
+function tulisan(L, meja, teks, { px, maks, pil }) {
+  const r = L.rapat, c = meja.getContext('2d'), huruf = () => { c.font = `${pil ? 700 : 600} ${px * r}px "Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif`; c.textAlign = 'center'; c.textBaseline = 'alphabetic'; }; huruf();
   const lebar = t => c.measureText(t).width / r, kata = teks.split(' '); let baris = [teks];
   if (lebar(teks) > maks && kata.length > 1) { let j = Infinity; for (let i = 1; i < kata.length; i++) { const b = [kata.slice(0, i).join(' '), kata.slice(i).join(' ')], m = Math.max(...b.map(lebar)); if (m < j) { j = m; baris = b; } } }
-  const px2 = gelap ? 11 : 7, py = gelap ? 6 : 4, lj = px * 1.13, w = Math.ceil(Math.max(...baris.map(lebar)) + px2 * 2), h = Math.ceil(baris.length * lj + py * 2), jr = gelap ? h / 2 : 5;
-  meja.width = Math.ceil((w + 4) * r); meja.height = Math.ceil((h + 5) * r); huruf(); c.setTransform(r, 0, 0, r, 0, 0);
-  const kotak = (x, y, a, b, q) => { c.beginPath(); c.moveTo(x + q, y); c.arcTo(x + a, y, x + a, y + b, q); c.arcTo(x + a, y + b, x, y + b, q); c.arcTo(x, y + b, x, y, q); c.arcTo(x, y, x + a, y, q); c.closePath(); };
-  c.fillStyle = 'rgba(38,18,2,.42)'; kotak(2, 4, w, h, jr); c.fill();
-  c.fillStyle = gelap ? '#0F4744' : '#FAF7EA';
-  kotak(2, 2, w, h, jr); c.fill(); c.lineWidth = gelap ? 1.6 : 1; c.strokeStyle = gelap ? 'rgba(255,249,232,.55)' : 'rgba(110,68,24,.55)'; kotak(2.5, 2.5, w - 1, h - 1, jr - .5); c.stroke();
-  c.setTransform(1, 0, 0, 1, 0, 0); huruf(); c.fillStyle = gelap ? '#FFF9E8' : '#33200A'; baris.forEach((b, i) => c.fillText(b, (2 + w / 2) * r, (2 + py + (i + .80) * lj) * r));
-  return Object.assign(L.tekstur(meja), { lebar: w + 4, tinggi: h + 5 });
+  const px2 = pil ? 13 : 3, py = pil ? 7 : 2, lj = px * 1.14, w = Math.ceil(Math.max(...baris.map(lebar)) + px2 * 2), h = Math.ceil(baris.length * lj + py * 2), q = h / 2;
+  meja.width = Math.ceil((w + 4) * r); meja.height = Math.ceil((h + 5) * r); c.setTransform(r, 0, 0, r, 0, 0);
+  if (pil) { c.beginPath(); c.arc(2 + q, 2 + q, q, Math.PI / 2, Math.PI * 1.5); c.arc(2 + w - q, 2 + q, q, -Math.PI / 2, Math.PI / 2); c.closePath(); c.fillStyle = '#0D403E'; c.fill(); }
+  c.setTransform(1, 0, 0, 1, 0, 0); huruf(); const tulis = (warna, dy) => { c.fillStyle = warna; baris.forEach((b, i) => c.fillText(b, (2 + w / 2) * r, (2 + py + dy + (i + .80) * lj) * r)); };
+  if (!pil) { c.shadowColor = 'rgba(34,14,2,.85)'; c.shadowBlur = 2.4 * r; tulis('rgba(34,14,2,.9)', 1); c.shadowBlur = 0; c.shadowColor = 'transparent'; } tulis(pil ? '#FFF9E8' : '#FBF0D9', 0);
+  return Object.assign(L.tekstur(meja), { lebar: meja.width / r, tinggi: meja.height / r });
 }
 
 /** Letak geseran terakhir: halaman yang digambar ulang (progres dari perangkat lain) tidak meloncat kembali ke ujung. */
@@ -94,32 +95,31 @@ let cerita = null; const muatCerita = () => cerita ||= import('./koleksi-cerita.
 
 export function renderKoleksi(el, sub = [], { langit } = {}) {
   const st = S(), ikan = terbuka('ikan', st), buah = terbuka('buah', st), nI = DAFTAR.ikan.length, nB = DAFTAR.buah.length, belajar = ukuran(st), penuh = ikan.length === nI && buah.length === nB;
-  const ajakan = penuh ? 'Semuanya sudah terbuka. Lengkap!' : belajar < 3 ? 'Tiga yang pertama hadiah. Mulai pelajaran keempat, tiap pelajaran membuka satu ikan dan satu buah.' : 'Tiap pelajaran membuka satu ikan dan satu buah.';
+  const ajakan = penuh ? 'Semuanya sudah terbuka. Lengkap!' : belajar < 3 ? 'Tiga yang pertama hadiah. Mulai pelajaran keempat, tiap pelajaran membuka ikan dan buah baru.' : 'Tiap pelajaran membuka satu ikan dan satu buah.';
   const tombol = (jenis, x, i) => `<li><button type="button" tabindex="${i ? -1 : 0}" data-jenis="${jenis}" data-i="${i}" aria-label="${esc(x.nama)}"></button></li>`;
   el.innerHTML = `<div class="dunia koleksi">
   <canvas class="kl-kanvas" aria-hidden="true"></canvas>
   <header class="dn-kepala"><h1>Koleksi</h1><p>${esc(ajakan)}</p></header>
   <section class="kl-rumah" aria-labelledby="klBuah">
     <div class="kl-gulir" data-ruang="rumah"><ul class="kl-isi">${buah.map((x, i) => tombol('buah', x, i)).join('')}</ul></div>
-    <h2 id="klBuah" class="kl-papan">Ruang bibit <small>${buah.length} dari ${nB} buah</small></h2>
+    <h2 id="klBuah" class="kl-papan">Ruang bibit <small aria-label="${buah.length} dari ${nB} buah">${buah.length} / ${nB}</small></h2>
     <div class="kl-langkah kl-rak"><button type="button" data-langkah="-1" aria-label="Ke rak sebelumnya"></button><b aria-live="polite"></b><button type="button" data-langkah="1" aria-label="Ke rak berikutnya"></button></div>
   </section>
   <section class="kl-air" aria-labelledby="klIkan">
-    <div class="kl-lantai"><h2 id="klIkan">Akuarium <small>${ikan.length} dari ${nI} ikan</small></h2></div>
+    <div class="kl-lantai"><h2 id="klIkan">Akuarium <small aria-label="${ikan.length} dari ${nI} ikan">${ikan.length} / ${nI}</small></h2></div>
     <div class="kl-gulir" data-ruang="air"><ul class="kl-isi">${ikan.map((x, i) => tombol('ikan', x, i)).join('')}</ul></div>
-    <i class="kl-kaca" aria-hidden="true"></i>
     <div class="kl-langkah kl-wilayah"><button type="button" data-langkah="-1" aria-label="Ke wilayah sebelumnya"></button><b aria-live="polite"></b><button type="button" data-langkah="1" aria-label="Ke wilayah berikutnya"></button></div>
   </section></div>
   <dialog class="kl-kartu" aria-labelledby="klNama" data-claude-off></dialog>`;
 
   const ruang = $('.koleksi', el), kanvas = $('.kl-kanvas', el), gulir = { rumah: $('.kl-gulir[data-ruang=rumah]', el), air: $('.kl-gulir[data-ruang=air]', el) }, wadah = { rumah: $('.kl-isi', gulir.rumah), air: $('.kl-isi', gulir.air) };
   const pil = $('.kl-wilayah', el), pilRak = $('.kl-rak', el), kartu = $('.kl-kartu', el), diam = kurangiGerak() || !!(navigator.connection && navigator.connection.saveData), gelap = () => document.documentElement.dataset.theme === 'dark';
-  let mati = false, raf = 0, T = tata(ruang.clientWidth || innerWidth, ruang.clientHeight || innerHeight), KA = null, KR = null, wil = -1, rak = -1, L = null;
+  let mati = false, raf = 0, T = tata(innerWidth, innerHeight), KA = null, KR = null, wil = -1, rak = -1, L = null;
   try { L = pelukis(kanvas); } catch (e) { console.warn('koleksi', e); }
 
   /* ---------- letak ---------- */
   const susun = () => {
-    T = tata(ruang.clientWidth || innerWidth, ruang.clientHeight || innerHeight); const lama = { a: KA && KA.panjang > T.w ? gulir.air.scrollLeft / (KA.panjang - T.w) : null, r: KR ? gulir.rumah.scrollLeft / KR.s : null };
+    const R = ruang.getBoundingClientRect(), J = $('.dn-kepala', ruang).getBoundingClientRect(); T = tata(ruang.clientWidth || innerWidth, ruang.clientHeight || innerHeight, J.height ? J.bottom - R.top + 4 : undefined); const lama = { a: KA && KA.panjang > T.w ? gulir.air.scrollLeft / (KA.panjang - T.w) : null, r: KR ? gulir.rumah.scrollLeft / KR.s : null };
     for (const [k, v] of Object.entries({ meja: T.yMeja, dek: T.yDek, tebal: T.dek, air: T.yAir, satuan: T.s })) ruang.style.setProperty('--' + k, v + 'px');
     const tunas = L ? banyakTunas(buah.length, nB, T.w / T.s) : 0; KA = { ...susunAir(ikan, T), tunjuk: KA ? KA.tunjuk : null, riak: [] }; KR = { buah, tunas, tunjuk: KR ? KR.tunjuk : -1, angin: 0, s: T.s };
     wadah.rumah.style.width = Math.max(T.w, Math.round(panjangMeja(buah.length + tunas) * T.s)) + 'px'; wadah.air.style.width = Math.max(T.w, KA.panjang) + 'px';
@@ -140,28 +140,31 @@ export function renderKoleksi(el, sub = [], { langit } = {}) {
   };
 
   /* ---------- gambar yang dekat saja ---------- */
-  const meja = document.createElement('canvas'), LEBIH = .6, A = { rumah: null, percik: null, bentuk: {}, buah: {}, label: {} }, B = { air: null, percik: null, foto: {}, label: {} }; let G = null;
-  /** Foto diluruskan, dipotong pas, dan dikecilkan ke ukuran tampilnya sebelum masuk ke kartu grafis. */
-  const foto = (jenis, id, px) => async () => {
-    const b = await bitmap(gambarKoleksi(jenis, id)), F = FOTO[jenis][id], [x, y, w, h, m] = jenis === 'ikan' ? [F[3], F[4], F[5], F[6], F[2]] : [-F[0] / 2, -F[1] / 2, F[0], F[1], 0];
-    return () => { const k = Math.min(1, px / Math.max(w, h)), c = meja.getContext('2d'); meja.width = Math.max(2, Math.round(w * k)); meja.height = Math.max(2, Math.round(h * k)); c.imageSmoothingQuality = 'high'; c.setTransform(k, 0, 0, k, -x * k, -y * k); c.rotate(-m * Math.PI / 180); c.drawImage(b, -F[0] / 2, -F[1] / 2, F[0], F[1]); if (b.close) b.close(); return L.tekstur(meja); };
+  const meja = document.createElement('canvas'), pena = meja.getContext('2d', { willReadFrequently: true }), LEBIH = .6, A = { rumah: null, percik: null, bentuk: {}, buah: {}, label: {} }, B = { air: null, percik: null, foto: {}, label: {} }; let G = null;
+  /** Dikecilkan ke k kali ukuran berkasnya sebelum masuk ke kartu grafis: ingatannya hanya sebanyak yang tampak. w, h = ukuran berkasnya; teksturnya tetap mengingat itu, jadi petanya tidak berubah.
+   *  Dilukis di kanvas biasa (willReadFrequently: tidak lewat kartu grafis) dan dikirim per 160 baris. */
+  const susut = (b, w, h, k) => {
+    const W = Math.max(2, Math.round(w * k)), H = Math.max(2, Math.round(h * k)), POT = 160, T = H > POT * 1.5 ? L.lembaran(W, H, w, h) : null, potong = (y, t) => { meja.width = W; meja.height = t; pena.imageSmoothingQuality = 'high'; pena.drawImage(b, 0, -y, W, H); };
+    let t = T; if (T) for (let y = 0; y < H; y += POT) { potong(y, Math.min(POT, H - y)); L.tempel(T, meja, y); } else { potong(0, H); t = L.tekstur(meja, w, h); } if (b.close) b.close(); return t;
   };
-  const lembar = nama => async () => { const n = 'kaca/' + nama + '.webp', siap = bekal.get(n); bekal.delete(n); const b = await bitmap(aset(n), siap); return () => { const t = L.tekstur(b); if (b.close) b.close(); return t; }; };
+  /** Berapa kali ukuran berkasnya yang perlu, dibulatkan ke atas per seperdelapan: layar yang diputar atau dibesarkan meminta yang lebih tajam, geseran biasa tidak. */
+  const perlu8 = k => Math.min(1, Math.ceil(k * 8) / 8), minta = (nama, url, w, h, k, jauh) => { k = perlu8(k); return G.minta(nama + '@' + k, async () => { const n = nama + '.webp', siap = bekal.get(n); bekal.delete(n); const b = await bitmap(url, siap); return () => susut(b, w, h, k); }, jauh); };
+  const lembar = (nama, P, s, jauh = 0) => minta('kaca/' + nama, aset(`kaca/${nama}.webp`), P.w, P.h, s * tajam / (P.isi ? Object.values(P.isi)[0][6] : P.b[6]), jauh), foto = (jenis, id, l, jauh) => { const [w, h] = FOTO[jenis][id]; return minta(jenis + '/' + id, lukisan(jenis, id), w, h, l * tajam / Math.max(w, h), jauh); };
   const dekat = () => {
-    const camR = gulir.rumah.scrollLeft / T.s, camA = gulir.air.scrollLeft, w = T.w / T.s, tajam = rapat * 1.08;
-    A.rumah = G.minta('rumah', lembar('rumah')); B.air = G.minta('air', lembar('air')); A.bentuk = {}; A.buah = {}; A.label = {}; B.foto = {}; B.label = {};
+    const camR = gulir.rumah.scrollLeft / T.s, camA = gulir.air.scrollLeft, w = T.w / T.s;
+    A.rumah = lembar('rumah', RUMAH, T.s) || (A.rumah && A.rumah.t ? A.rumah : null); B.air = lembar('air', AIR, T.sAir) || (B.air && B.air.t ? B.air : null); A.bentuk = {}; A.buah = {}; B.foto = {}; const namaLama = [A.label, B.label], nama = (mana, id, kunci, muat, jauh) => { const l = namaLama[mana][id]; (mana ? B : A).label[id] = G.minta(kunci + '@' + rapat.toFixed(2), muat, jauh) || (l && l.t ? l : null); }; A.label = {}; B.label = {};      // kanvasnya berganti kerapatan: nama yang lama dipakai sampai yang baru siap
     const i0 = Math.max(0, Math.floor((camR - w * LEBIH - TEPI) / JARAK)), i1 = Math.min(buah.length - 1, Math.ceil((camR + w * (1 + LEBIH) - TEPI) / JARAK));
     for (let i = i0; i <= i1; i++) {
-      const x = buah[i], b = bentukDari(x.id), q = Math.abs(letakPot(i) - camR - w / 2) / w, jauh = Math.max(0, q - .5); A.bentuk[b] = G.minta('tn-' + b, lembar('tn-' + b), jauh); A.buah[x.id] = G.minta('buah/' + x.id, foto('buah', x.id, Math.round(T.s * .92 * tajam)), jauh + .01);
-      A.label[x.id] = G.minta('nama/' + x.id, async () => () => papan(L, meja, x.nama, { px: T.hp ? 12 : jepit(T.s * .108, 12, 15), maks: T.s * .74 }), jauh + .02);
+      const x = buah[i], b = bentukDari(x.id), q = Math.abs(letakPot(i) - camR - w / 2) / w, jauh = Math.max(0, q - .5); A.bentuk[b] = lembar('tn-' + b, TANAMAN[b], T.s, jauh); A.buah[x.id] = foto('buah', x.id, T.s * .84, jauh + .01);
+      nama(0, x.id, `nama/${x.id}/${T.s}`, async () => () => tulisan(L, meja, x.nama, { px: jepit(T.s * .108, 12, 14), maks: T.s * 1.02 }), jauh + .02);
     }
-    for (const f of KA.ikan) { if (f.x + f.R + f.l < camA - T.w * LEBIH || f.x - f.R - f.l > camA + T.w * (1 + LEBIH)) continue; B.foto[f.id] = G.minta('ikan/' + f.id, foto('ikan', f.id, Math.round(f.l * tajam)), Math.max(0, Math.abs(f.x - camA - T.w / 2) / T.w - .5) + .015); }
-    if (KA.tunjuk) { const x = ikan.find(f => f.id === KA.tunjuk); if (x) B.label[x.id] = G.minta('sebut/' + x.id, async () => () => papan(L, meja, x.nama, { px: 14, maks: 999, gelap: true })); }
+    for (const f of KA.ikan) { if (f.x + f.R + f.l < camA - T.w * LEBIH || f.x - f.R - f.l > camA + T.w * (1 + LEBIH)) continue; B.foto[f.id] = foto('ikan', f.id, f.l * (1 - .24 * f.d), Math.max(0, Math.abs(f.x - camA - T.w / 2) / T.w - .5) + .015); }
+    if (KA.tunjuk) { const x = ikan.find(f => f.id === KA.tunjuk); if (x) nama(1, x.id, 'sebut/' + x.id, async () => () => tulisan(L, meja, x.nama, { px: 14, maks: 999, pil: true })); }
   };
 
   /* ---------- jam dan lukisan ---------- */
-  const tuju = { rumah: null, air: null }, laju = { rumah: 0, air: 0 }; let jam = 40 + Math.random() * 300, lalu = 0, sentuhan = 0, ramai = 0, lajuGeser = 0, camLalu = 0, rapat = 1, mutu = 1, lambat = 0, hitung = 0, rafLalu = 0, perlu = false;
-  const ukurKanvas = () => { const batasPx = T.hp ? 1.3e6 : 2.0e6, maks = Math.min(window.devicePixelRatio || 1, Math.sqrt(batasPx / (T.w * T.h))); rapat = Math.max(.6, maks * mutu); L.ukur(T.w, T.h, rapat); };
+  const tuju = { rumah: null, air: null }, laju = { rumah: 0, air: 0 }; let jam = 40 + Math.random() * 300, lalu = 0, sentuhan = 0, ramai = 0, lajuGeser = 0, camLalu = 0, rapat = 1, tajam = 1, mutu = 1, lambat = 0, hitung = 0, rafLalu = 0, perlu = false;
+  const ukurKanvas = () => { const batasPx = T.hp ? 1.3e6 : 2.0e6, maks = Math.min(window.devicePixelRatio || 1, Math.sqrt(batasPx / (T.w * T.h))); rapat = Math.max(Math.min(maks, T.hp ? 1 : .75), maks * mutu); tajam = maks * 1.04; L.ukur(T.w, T.h, rapat); };
   const lukis = (now, paksa) => {
     const dt = lalu ? jepit((now - lalu) / 1000, 0, .1) : 0; lalu = now; if (!diam) jam += dt;
     for (const n of ['rumah', 'air']) {      // roda tetikus dan sisa lajunya sesudah dilepas
@@ -200,7 +203,7 @@ export function renderKoleksi(el, sub = [], { langit } = {}) {
     <p class="kl-cap"><b class="${x.endemik ? 'endemik' : ''}">${x.endemik ? 'Endemik Indonesia' : 'Asli Nusantara'}</b>${x.status ? `<span title="Daftar Merah IUCN">${esc(STATUS[x.status])}</span>` : ''}</p>
     <p class="kl-cat">${esc(x.cat)}</p><p class="kl-asal"><b>Rumahnya:</b> ${esc(x.asal)}</p>
     <div class="kl-cerita" aria-live="polite"></div>
-    <p class="kl-kredit">Foto: <a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.foto)}</a>, ${esc(x.lisensi)}. Latarnya dihapus.</p>
+    <p class="kl-kredit">Foto: <a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.foto)}</a>, ${esc(x.lisensi)}. Latarnya dihapus; di ruangannya ia tampil sebagai lukisan yang dihaluskan dari foto ini.</p>
     <div class="kl-aksi"><button type="button" class="btn emas kl-claude"><span aria-hidden="true">✦</span> Buka di Claude</button><button type="button" class="btn ghost kl-tutup">Tutup</button></div>`;
     $('.kl-tutup', kartu).onclick = () => kartu.close(); $$('.kl-geser', kartu).forEach(b => b.onclick = () => { const ke = +b.dataset.ke; buka(jenis, (i + ke + isi.length) % isi.length); const t = $(`.kl-geser[data-ke="${ke}"]`, kartu); if (t) t.focus(); });
     const wadahCerita = $('.kl-cerita', kartu); let c = null;
@@ -225,7 +228,7 @@ export function renderKoleksi(el, sub = [], { langit } = {}) {
   });
   let seret = null, baruDiseret = 0;
   for (const [nama, g] of Object.entries(gulir)) {
-    g.addEventListener('scroll', () => bangun(), { passive: true });
+    g.addEventListener('scroll', () => { if (L) bangun(); else tepi(); }, { passive: true });
     g.addEventListener('pointermove', e => { if (e.pointerType !== 'mouse') return; if (seret) return; const r = ruang.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top; if (nama === 'rumah') tunjuk('buah', potDi(T, g.scrollLeft / T.s, buah.length, x, y)); else tunjuk('ikan', ikanDi(T, g.scrollLeft, KA, x, y)); if (now() - sentuhan > 500) bangun(0); }, { passive: true });
     g.addEventListener('pointerleave', () => { if (!seret) { tunjuk('buah', -1); tunjuk('ikan', null); } });
     g.addEventListener('pointerdown', e => {
@@ -255,7 +258,8 @@ export function renderKoleksi(el, sub = [], { langit } = {}) {
   /* ---------- mulai ---------- */
   susun();
   if (L) { G = new Gudang(L, () => bangun(diam ? 0 : 700));      // cukup lama untuk tumbuhnya, juga kalau kartunya sedang terbuka dan adegannya berhenti
-    ukurKanvas(); A.percik = B.percik = percik(L); kanvas.segar = () => { if (!mati && !L.mati) lukis(performance.now()); }; kanvas.addEventListener('webglcontextlost', e => { e.preventDefault(); if (!mati) tanpaKaca(); }); }
+    ukurKanvas(); A.percik = B.percik = percik(L); kanvas.segar = kosong => { if (mati || L.mati) return; const r = KR, a = KA; if (kosong) { KR = { ...r, buah: [], tunas: 0 }; KA = { ...a, urut: [], hiasan: [] }; } lukis(performance.now()); KR = r; KA = a; };      // untuk scripts/dunia/kabut.cjs: ruangannya saja, tanpa isinya
+    kanvas.addEventListener('webglcontextlost', e => { e.preventDefault(); if (!mati) tanpaKaca(); }); }
   else tanpaKaca();
   if (ingat.n === ikan.length && ingat.rumah !== null) { gulir.rumah.scrollLeft = ingat.rumah * T.s; gulir.air.scrollLeft = ingat.air * Math.max(0, KA.panjang - T.w); }
   else { gulir.rumah.scrollLeft = letakPot(buah.length - 1) * T.s - T.w * (T.hp ? .58 : .62); const f = KA.ikan[ikan.length - 1]; if (f) gulir.air.scrollLeft = f.x - T.w * .5; }
@@ -264,8 +268,8 @@ export function renderKoleksi(el, sub = [], { langit } = {}) {
   /** Tanpa WebGL: ruangnya tetap ada dan tetap bisa digeser, sebagai gambar biasa yang dimuat malas. */
   function tanpaKaca() {
     ruang.classList.add('tanpa-gl'); L = null; cancelAnimationFrame(raf); raf = 0; susun();
-    $$('button', wadah.rumah).forEach((b, i) => { b.innerHTML = `<img class="kl-pot" src="${aset(`koleksi/bibit_${potDari(i)}.webp`)}" alt="" draggable="false" loading="lazy"><img class="kl-buah" src="${gambarKoleksi('buah', buah[i].id)}" alt="" draggable="false" loading="lazy"><span>${esc(buah[i].nama)}</span>`; });
-    $$('button', wadah.air).forEach((b, i) => { b.innerHTML = `<img src="${gambarKoleksi('ikan', ikan[i].id)}" alt="" draggable="false" loading="lazy">`; });
+    $$('button', wadah.rumah).forEach((b, i) => { b.innerHTML = `<img class="kl-pot" src="${aset(`koleksi/bibit_${potDari(i)}.webp`)}" alt="" draggable="false" loading="lazy"><img class="kl-buah" src="${lukisan('buah', buah[i].id)}" alt="" draggable="false" loading="lazy"><span>${esc(buah[i].nama)}</span>`; });
+    $$('button', wadah.air).forEach((b, i) => { b.innerHTML = `<img src="${lukisan('ikan', ikan[i].id)}" alt="" draggable="false" loading="lazy">`; });
   }
 
   const ukur = () => { if (mati) return; susun(); if (L) { ukurKanvas(); bangun(400); } berdiri('geser'); };

@@ -1,12 +1,14 @@
-/* Ruang Koleksi (js/ruang-koleksi.js). Sejak 1.37 satu adegan di satu kanvas: rumah kaca di atas, papan, akuarium di bawah. Di atas kanvasnya
-   hanya ada wadah kosong yang digeser (.kl-gulir) dan tulisannya. Letak garisnya (--meja, --dek, --tebal, --air) dihitung tata() di js/ruang-koleksi.js. */
+/* Ruang Koleksi (js/ruang-koleksi.js): satu adegan di satu kanvas, rumah kaca di atas, papan, akuarium di bawah. Di atas kanvasnya hanya ada wadah kosong
+   yang digeser (.kl-gulir) dan tulisannya. Letak garisnya (--meja, --dek, --tebal, --air) dihitung tata() di js/ruang-koleksi.js.
+   Tulisannya krem polos di bagian gambar yang memang gelap (dinding atas, papan di bawah meja, papan tempat mereka berdiri): tanpa kotak, supaya buah dan ikannya yang menonjol.
+   Yang berkotak hanya yang bisa ditekan, dengan toska (docs/SPEC.md, "Templat gradien"). */
 .koleksi{position:relative;height:100vh;height:100svh;min-height:600px;padding:0;overflow:hidden;touch-action:auto;cursor:auto}
 /* kabut: dibuat scripts/dunia/kabut.cjs */
-.koleksi{background:#3C6B5A url(data:image/webp;base64,UklGRvwDAABXRUJQVlA4WAoAAAAgAAAAPwAAJQAASUNDUMgBAAAAAAHIAAAAAAQwAABtbnRyUkdCIFhZWiAH4AABAAEAAAAAAABhY3NwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAA9tYAAQAAAADTLQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAlkZXNjAAAA8AAAACRyWFlaAAABFAAAABRnWFlaAAABKAAAABRiWFlaAAABPAAAABR3dHB0AAABUAAAABRyVFJDAAABZAAAAChnVFJDAAABZAAAAChiVFJDAAABZAAAAChjcHJ0AAABjAAAADxtbHVjAAAAAAAAAAEAAAAMZW5VUwAAAAgAAAAcAHMAUgBHAEJYWVogAAAAAAAAb6IAADj1AAADkFhZWiAAAAAAAABimQAAt4UAABjaWFlaIAAAAAAAACSgAAAPhAAAts9YWVogAAAAAAAA9tYAAQAAAADTLXBhcmEAAAAAAAQAAAACZmYAAPKnAAANWQAAE9AAAApbAAAAAAAAAABtbHVjAAAAAAAAAAEAAAAMZW5VUwAAACAAAAAcAEcAbwBvAGcAbABlACAASQBuAGMALgAgADIAMAAxADZWUDggDgIAAFAMAJ0BKkAAJgA+ZSqQRaQioZlclmRABkS0AE6ZxPfvmObJuYOM+qbb7892psAdyY78Ya+X/Vgd7LHoErMUk/KL6NFdTOsk+V5dsOT6Fc8JxSNds0kcKpBcnYr4CiLLA1XbqTR4mcoNlv4AAP6yOJUvdmzU8Nb6JvO/byMX+KfY0rN9n4L+F0Mohn3/whXyFfV6+v6AbiacIU56+XZQOCjmL7JwMrHhEsrZDqG03cQ07aDcWWpNEazzn64IgFuYvLxl89FDGg+sElq0xzuo9QSH96TbJBc7BYsy74gjJcjP+H0IqUdqq/zJ85htQgfJtMqm1JEze1jGtzCkfLzXvWKtUG1fUyu5c9bcCoRbEq5H8nvGIvOmPCOm/mPzzKloF2yNG8O5uDvW8tjmOQ774eCCqBG3ytl6li5FHVTjW6yMnIjdNflXYceUE4xVRhmfRmY1tt0h2tAJGfMsKKPMUGNwyvXj+e/1wf9VEGBeQoz7llbUBQNP9m9spyKYWMMEbyFYJSKiQXHTQXV536zhPptCU1vufE6+RhhGYvUL6FdQnijU8eSycHmRTS4pmE4BYU79nmyHrtbfDOIRgGTJq6EPvMko+Zor0KDK0NFRYihcUQZnSZn4yQeNNZaWvV0n1eKB/xRFv6IdrxrUjeiaqEH20Xqij7PP9+QFRm/VxvBiP2aNJM4FlU4cUW3AAAA=) 0 0/100% 100%}
-html[data-theme=dark] .koleksi{background:#12303A url(data:image/webp;base64,UklGRsIDAABXRUJQVlA4WAoAAAAgAAAAPwAAJQAASUNDUMgBAAAAAAHIAAAAAAQwAABtbnRyUkdCIFhZWiAH4AABAAEAAAAAAABhY3NwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAA9tYAAQAAAADTLQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAlkZXNjAAAA8AAAACRyWFlaAAABFAAAABRnWFlaAAABKAAAABRiWFlaAAABPAAAABR3dHB0AAABUAAAABRyVFJDAAABZAAAAChnVFJDAAABZAAAAChiVFJDAAABZAAAAChjcHJ0AAABjAAAADxtbHVjAAAAAAAAAAEAAAAMZW5VUwAAAAgAAAAcAHMAUgBHAEJYWVogAAAAAAAAb6IAADj1AAADkFhZWiAAAAAAAABimQAAt4UAABjaWFlaIAAAAAAAACSgAAAPhAAAts9YWVogAAAAAAAA9tYAAQAAAADTLXBhcmEAAAAAAAQAAAACZmYAAPKnAAANWQAAE9AAAApbAAAAAAAAAABtbHVjAAAAAAAAAAEAAAAMZW5VUwAAACAAAAAcAEcAbwBvAGcAbABlACAASQBuAGMALgAgADIAMAAxADZWUDgg1AEAAJALAJ0BKkAAJgA+bSySRaQioZlZJZhABsS0AJ0BDlXHmYJtf1wN9v7z4qm+AZ1ESz1rKCH2wwAb1FTVrm0KsLUVjX6RvaOkPLBhoStM5KXNGdf7Cl8olbcFKm6AFOi7paIn0g/IAP7zUQsinQ36cbmLXGQC6AZUax7ODi1pFJdAbHkJ/iaE3CL4MBxUpmipGJ9q17p5g/t7Afk+OrshQpSSIyO7EoaRLVUG2Y4nspLSTTxkqfn+YxMPaRP2Gu+l3uAtuA26Imx9m9XlDh0COx09lhwAXhRPWS/zZVVUcRojE+pGDkartxwQKRqNdum2GkEereN8raNfl+YTwFZiQsEzLOhrJZ8RQPtPHY3nIIvSJHqKOjvUsD7694KPBcucC7arRBNNYvXgDRUBQ5NdtHAQ8vSU8hwm9kG30yXQGpKRI9s1dTrDZ4/3YFlQ4E2+VfWaUllh3wepMP6aAuTcKIzAp5U/j0Oh+X4P38ssqjWraqTJagzXsSpU9b98Hkb56u8IEWjTkdPDJxAMCI3ZRcYirnI58PlkPUSOb4pk1WnA6GUxg5YwmBunYuD47h5p/nSHi1GWLN+sM5DGBtg5RwoKmk7jRYYaEmGG5pWbDfCmVGEwAA==) 0 0/100% 100%}
+.koleksi{background:#3C6B5A url(data:image/webp;base64,UklGRgQDAABXRUJQVlA4WAoAAAAgAAAAPwAAJQAASUNDUMgBAAAAAAHIAAAAAAQwAABtbnRyUkdCIFhZWiAH4AABAAEAAAAAAABhY3NwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAA9tYAAQAAAADTLQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAlkZXNjAAAA8AAAACRyWFlaAAABFAAAABRnWFlaAAABKAAAABRiWFlaAAABPAAAABR3dHB0AAABUAAAABRyVFJDAAABZAAAAChnVFJDAAABZAAAAChiVFJDAAABZAAAAChjcHJ0AAABjAAAADxtbHVjAAAAAAAAAAEAAAAMZW5VUwAAAAgAAAAcAHMAUgBHAEJYWVogAAAAAAAAb6IAADj1AAADkFhZWiAAAAAAAABimQAAt4UAABjaWFlaIAAAAAAAACSgAAAPhAAAts9YWVogAAAAAAAA9tYAAQAAAADTLXBhcmEAAAAAAAQAAAACZmYAAPKnAAANWQAAE9AAAApbAAAAAAAAAABtbHVjAAAAAAAAAAEAAAAMZW5VUwAAACAAAAAcAEcAbwBvAGcAbABlACAASQBuAGMALgAgADIAMAAxADZWUDggFgEAAHAHAJ0BKkAAJgA+bS6RRaQioZgKrgBABsSmqgiAE21j9BKd7v+UyuF6gK0TRTA7hCRicjtO5mWJZlvBNSeHP+6zGQQAAP52nLYd4z5tDvfdozRdKvv//IZm3krQPXCUvykxizSWmFnSs4PYatO2YYPudyXLKNL7803i9dupsZcRJuyoshJDdNAOfz7eKXDC2jzAqjtUdhBv0ZvHMp58xvxtGn3n3fVq4sYD3P4QYMpDuLlwO8EzybNsvyMCBrboHNCNKtCxco/odHmjehfTwJawSUemUQJXzuESfpr0X5NsX+0qfOU2RWQ7gDbvXdzgYxIz9bk2Yfem3jEWk8/KGBQp5fFFHXVILDNfASHVbchukDMwZpAA) 0 0/100% 100%}
+html[data-theme=dark] .koleksi{background:#12303A url(data:image/webp;base64,UklGRsgCAABXRUJQVlA4WAoAAAAgAAAAPwAAJQAASUNDUMgBAAAAAAHIAAAAAAQwAABtbnRyUkdCIFhZWiAH4AABAAEAAAAAAABhY3NwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAA9tYAAQAAAADTLQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAlkZXNjAAAA8AAAACRyWFlaAAABFAAAABRnWFlaAAABKAAAABRiWFlaAAABPAAAABR3dHB0AAABUAAAABRyVFJDAAABZAAAAChnVFJDAAABZAAAAChiVFJDAAABZAAAAChjcHJ0AAABjAAAADxtbHVjAAAAAAAAAAEAAAAMZW5VUwAAAAgAAAAcAHMAUgBHAEJYWVogAAAAAAAAb6IAADj1AAADkFhZWiAAAAAAAABimQAAt4UAABjaWFlaIAAAAAAAACSgAAAPhAAAts9YWVogAAAAAAAA9tYAAQAAAADTLXBhcmEAAAAAAAQAAAACZmYAAPKnAAANWQAAE9AAAApbAAAAAAAAAABtbHVjAAAAAAAAAAEAAAAMZW5VUwAAACAAAAAcAEcAbwBvAGcAbABlACAASQBuAGMALgAgADIAMAAxADZWUDgg2gAAAHAHAJ0BKkAAJgA+bSyQRaQnoZgMBqh4BsSxgGJ6v+z/4B6JcMT65d6YYVz+sk1mPh+evWbqOoH7qr7dQ1+uBo5zkITAAP75FsKjxqEVsO4EpejzNf5V2RpqD/8O3Gbla8yCov++ChUtCqsLOQBAX6On8uzc4lfHy4QGGBAEa6CBLBQIDmgtkrr/NcLxCIz7HjSi5zlJZXK6+yN/dwvutpAseBlUi3NYVtxTQXGOl0DlLqdrt/ztYngF+rAuK+V8uHJH88jYi+xtyiTk5g8OoF9E0MiMr/E0sAAA) 0 0/100% 100%}
 @media (max-width:820px){
-.koleksi{background:#3C6B5A url(data:image/webp;base64,UklGRl4EAABXRUJQVlA4WAoAAAAgAAAAIwAASQAASUNDUMgBAAAAAAHIAAAAAAQwAABtbnRyUkdCIFhZWiAH4AABAAEAAAAAAABhY3NwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAA9tYAAQAAAADTLQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAlkZXNjAAAA8AAAACRyWFlaAAABFAAAABRnWFlaAAABKAAAABRiWFlaAAABPAAAABR3dHB0AAABUAAAABRyVFJDAAABZAAAAChnVFJDAAABZAAAAChiVFJDAAABZAAAAChjcHJ0AAABjAAAADxtbHVjAAAAAAAAAAEAAAAMZW5VUwAAAAgAAAAcAHMAUgBHAEJYWVogAAAAAAAAb6IAADj1AAADkFhZWiAAAAAAAABimQAAt4UAABjaWFlaIAAAAAAAACSgAAAPhAAAts9YWVogAAAAAAAA9tYAAQAAAADTLXBhcmEAAAAAAAQAAAACZmYAAPKnAAANWQAAE9AAAApbAAAAAAAAAABtbHVjAAAAAAAAAAEAAAAMZW5VUwAAACAAAAAcAEcAbwBvAGcAbABlACAASQBuAGMALgAgADIAMAAxADZWUDggcAIAANAPAJ0BKiQASgA+YSiQRaQiohmcd1RABgSxAE6ZrSDaSUfhzB/sePB+j3zP8h6k9u7z5LeP78693teIwI0uxfsCHeaoyqIyOg0DQSWYN9yR3g8tskK8F218Gt5LIpDsjvLnqrzmzxpjkort93GADD4WVza2SKpm+bCVCSNP0xCNz9iiat7aAAD++iw1qo2jbNpiVXCpAZRo7q9ltgAyPhj7f+sXA8ZWUgBDJv+3hBuH1P0wnEoDA/XIjZjl8e2kT/lH9NmuoyDJVApflj5lO3A0IRIMP0Tt1wJYsGQ6f1uJJgZkva9yQDOQX++5WSV7bXSxdeGKdbknV/uSsVZRjyPsytf44Ftv/QuTp6j7ZAO1nYKaR38RKack+YxGpEJoKsJg9KHYENhRhqSpOP+owuTJAU2KVQDJX0o6uN5C2hGt+U6bPhdzMnx035WRsq/Z4DMlkByAHA5dzlWpQRcwZoaDPxfJgaLh5o9tYg9CRb4p/gf802IWzqO+QTAk+pHNdhniDl9VSoLGwtQuXsDtTVCRYJ2irNEv95q2mqpktq8syIsxyVdL0z4yyQkvQnJkCvo/dWQx3mVBZjw6iBqH/teY9RIEs/bm6hummFsbQK9m4CpXt6ZQChJSh1bwSyR5BGloG213aJJ50CPrmvvELxRBJuPxCdMKGKBRLQKCOy3KXywjKFsKzDu9/JjS2jGYWIfIC2S3wt20eLMmv+dp1WR1/NEWi9oqASfhthRsI7WVgBbVFfZZTlP7vmaFxiMEC39kdets8t4Nu/sAaLq9cyKzpMT4as+Xkf7/2BX1gew+h+qZviJ6Vv2cL0mMmAAAAA==) 0 0/100% 100%}
-html[data-theme=dark] .koleksi{background:#12303A url(data:image/webp;base64,UklGRiQEAABXRUJQVlA4WAoAAAAgAAAAIwAASQAASUNDUMgBAAAAAAHIAAAAAAQwAABtbnRyUkdCIFhZWiAH4AABAAEAAAAAAABhY3NwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAA9tYAAQAAAADTLQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAlkZXNjAAAA8AAAACRyWFlaAAABFAAAABRnWFlaAAABKAAAABRiWFlaAAABPAAAABR3dHB0AAABUAAAABRyVFJDAAABZAAAAChnVFJDAAABZAAAAChiVFJDAAABZAAAAChjcHJ0AAABjAAAADxtbHVjAAAAAAAAAAEAAAAMZW5VUwAAAAgAAAAcAHMAUgBHAEJYWVogAAAAAAAAb6IAADj1AAADkFhZWiAAAAAAAABimQAAt4UAABjaWFlaIAAAAAAAACSgAAAPhAAAts9YWVogAAAAAAAA9tYAAQAAAADTLXBhcmEAAAAAAAQAAAACZmYAAPKnAAANWQAAE9AAAApbAAAAAAAAAABtbHVjAAAAAAAAAAEAAAAMZW5VUwAAACAAAAAcAEcAbwBvAGcAbABlACAASQBuAGMALgAgADIAMAAxADZWUDggNgIAANANAJ0BKiQASgA+bSyTRiQiIaEs1VxwgA2JYgCdMtoCyYeE6+n/E7m/qN3A3PwAQZRF8h5BV/kLwGJukS7dZp++gyNZeLYBrPcPXleVdT6CTVhoGumvXXDV9uymWh0Bqxxvqg7YqxEDZoHZ83M5QN2zusQ+6D4AAP73gemenHAF6RJOv8ep8516PcGXrKTeNTll/b/gLjH7cWIMv7yfi2k4j3RJ/h4fJScmyJXMFaf6l2gAJzmdejrvy7i8f75VzMYAkdbldNoKSjqyfeRUnpZkysD6o5Nsa3VHJrnshlkV5TEZXQVtOH0GOAq4FQ40lIoLkRz55zvoBiMf+DbV3INy+N+N9oILy//jJvhs2cekOou3N3cu941lmbRVaZ1TfTOB/GD3MV9AOrqjJq/4Z2/6n+jVZKUzDgWtm2dmgqwun2wOOz1gMVdujkUt8nE3JGZ2Q64owK5+kHVJ03OOt7TVTDmf6qx0qzWm8WrkQOg28k1JI3TIHSUxiBYLbr3fBX/58/IQwjGsou5/AbHeHp9Y4OIkC4t9vZZsUzoYj/w+clqIVdUUCebU3HnNqO6RK7L/p9p4AqIDuinhDJRO9ksPCDvPbftP9aU3IHLj0OglUF77f2QiapTwl6PfA7SWGQm2Gd0WXcF/2021TDVUcJLjPV+4axj/Fvvp90Yv34uWP3+xqE40PvzN2Z+OVNXIey8ThOr1EuM8BZIaRQ0cL/5hZSdJIZBg/v/1GkeSv/DSTAEEAAAA) 0 0/100% 100%}
+.koleksi{background:#3C6B5A url(data:image/webp;base64,UklGRiQDAABXRUJQVlA4WAoAAAAgAAAAIwAASQAASUNDUMgBAAAAAAHIAAAAAAQwAABtbnRyUkdCIFhZWiAH4AABAAEAAAAAAABhY3NwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAA9tYAAQAAAADTLQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAlkZXNjAAAA8AAAACRyWFlaAAABFAAAABRnWFlaAAABKAAAABRiWFlaAAABPAAAABR3dHB0AAABUAAAABRyVFJDAAABZAAAAChnVFJDAAABZAAAAChiVFJDAAABZAAAAChjcHJ0AAABjAAAADxtbHVjAAAAAAAAAAEAAAAMZW5VUwAAAAgAAAAcAHMAUgBHAEJYWVogAAAAAAAAb6IAADj1AAADkFhZWiAAAAAAAABimQAAt4UAABjaWFlaIAAAAAAAACSgAAAPhAAAts9YWVogAAAAAAAA9tYAAQAAAADTLXBhcmEAAAAAAAQAAAACZmYAAPKnAAANWQAAE9AAAApbAAAAAAAAAABtbHVjAAAAAAAAAAEAAAAMZW5VUwAAACAAAAAcAEcAbwBvAGcAbABlACAASQBuAGMALgAgADIAMAAxADZWUDggNgEAAFAKAJ0BKiQASgA+YSiQRaQipZqsBzBYBgSxgFqOCcban+t/yTAG/v1ChvmrYfOMmOSkkV4BAYERvZLK3NeCfwYJj9+5DS4rVDl13Q92Mw7w57Vz3fSWo5/U58AA/uRYpqVdPOsMkPcpU7YTfytxgK9aF0NgwhfURo6i8ZL7ThvyohySoZvGWP8Cgo4pdjV1xmRmv0xYfHLmYjN/+jNR6YN/4/5nlYtKykQ44Hq0pI+gxFM+RpaJrz+ePMJmIeh9iSokOju7UNGzqXcSw5c/En/dVWOHo2Djyc1B9PMhUKUM4UuA7Oax4X2BjAFMH11RFu9h9Yy8rz9CHPDuX96EzVcG5X5aUf4g8VXvWOsGE0jbfmgw1es82ntakQXpDVCOaSyDX4gU1WuT7BsjgNUoHyAAO57AAAA=) 0 0/100% 100%}
+html[data-theme=dark] .koleksi{background:#12303A url(data:image/webp;base64,UklGRugCAABXRUJQVlA4WAoAAAAgAAAAIwAASQAASUNDUMgBAAAAAAHIAAAAAAQwAABtbnRyUkdCIFhZWiAH4AABAAEAAAAAAABhY3NwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAA9tYAAQAAAADTLQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAlkZXNjAAAA8AAAACRyWFlaAAABFAAAABRnWFlaAAABKAAAABRiWFlaAAABPAAAABR3dHB0AAABUAAAABRyVFJDAAABZAAAAChnVFJDAAABZAAAAChiVFJDAAABZAAAAChjcHJ0AAABjAAAADxtbHVjAAAAAAAAAAEAAAAMZW5VUwAAAAgAAAAcAHMAUgBHAEJYWVogAAAAAAAAb6IAADj1AAADkFhZWiAAAAAAAABimQAAt4UAABjaWFlaIAAAAAAAACSgAAAPhAAAts9YWVogAAAAAAAA9tYAAQAAAADTLXBhcmEAAAAAAAQAAAACZmYAAPKnAAANWQAAE9AAAApbAAAAAAAAAABtbHVjAAAAAAAAAAEAAAAMZW5VUwAAACAAAAAcAEcAbwBvAGcAbABlACAASQBuAGMALgAgADIAMAAxADZWUDgg+gAAANAJAJ0BKiQASgA+bSyTRiQioaExFgpIgA2JZS2ACgcAsXPQ1qp88WkWZYXnUoMOFkzokoCVWQm9z4X++4+Q5rJotiFFrL7Cgvk+V2SBwDNTbrkJ7DR0gAD++E7wFxLNeFYI7sd/+beRu//N1au0MAghr0voVW3JRpA3yK9ygf5/ZmYsNKNIaQ4JuSofemjcDqpaeqjbPiRUnbU4mWzCLSu/zc6RjFE6CHvO43mjA7JM14eFHGCyTo6yg6IiMZnKSEHk1c7tlcLllJ9Bz+AVQu9xOkIdaI7MabQUWkS5dwyxKe6i0JdJ8PSp869Fbw4168A9uZsQqzJ4AAA=) 0 0/100% 100%}
 }
 /* akhir kabut */
 html.koleksi-penuh .koleksi{background-image:none}      /* kanvasnya sudah menutupi semuanya: kabutnya dilepas dari ingatan */
@@ -14,10 +16,10 @@ html.koleksi-penuh .koleksi{background-image:none}      /* kanvasnya sudah menut
 .kl-kanvas{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .55s;pointer-events:none}
 .koleksi.hidup .kl-kanvas{opacity:1}
 html.koleksi-penuh #latar{visibility:hidden}      /* air terjunnya tertutup penuh oleh kanvas ini: jangan ikut disusun kartu grafis */
-.koleksi .dn-kepala{pointer-events:none;width:max-content;box-sizing:border-box;padding:9px 18px 11px;border-radius:18px;background:var(--g-dalam);box-shadow:0 0 0 1.5px var(--dalam-garis),0 10px 18px rgba(8,40,30,.30)}
-.koleksi .dn-kepala :is(h1,p){margin:0;color:#FFF9E8;text-shadow:none}
-.koleksi .dn-kepala h1{font-size:27px;line-height:1.1}
-.koleksi .dn-kepala p{margin-top:3px;font:600 14px/1.35 var(--sans)}
+.koleksi .dn-kepala{pointer-events:none;width:max-content;box-sizing:border-box;padding:0}
+.koleksi :is(.dn-kepala h1,.dn-kepala p,.kl-papan,.kl-lantai h2){color:var(--dalam-teks);text-shadow:0 1px 2px rgba(6,26,22,.75),0 0 14px rgba(6,26,22,.55)}
+.koleksi .dn-kepala h1{margin:0;font-size:27px;line-height:1.1}
+.koleksi .dn-kepala p{margin:3px 0 0;font:600 14px/1.35 var(--sans)}
 
 /* ---------- yang digeser ---------- */
 .kl-gulir{position:absolute;left:0;right:0;overflow:auto hidden;overscroll-behavior:contain;scrollbar-width:none;-webkit-overflow-scrolling:touch;cursor:grab;-webkit-user-select:none;user-select:none}
@@ -27,26 +29,21 @@ html.koleksi-penuh #latar{visibility:hidden}      /* air terjunnya tertutup penu
 .koleksi.diseret .kl-gulir,.koleksi.diseret .kl-gulir button{cursor:grabbing!important}
 .kl-isi{position:relative;height:100%;margin:0;padding:0;list-style:none}
 .kl-isi button{position:absolute;padding:0;border:0;border-radius:18px;background:none;cursor:pointer}
-.kl-gulir[data-ruang=rumah] button{top:calc(var(--meja) - var(--satuan)*1.62);height:calc(var(--satuan)*1.62 + 8px);width:calc(var(--satuan)*1.08)}
+.kl-gulir[data-ruang=rumah] button{top:calc(var(--meja) - var(--satuan)*1.45);height:calc(var(--satuan)*1.81);width:calc(var(--satuan)*1.13)}      /* tanamannya dan namanya di bibir meja */
 .kl-gulir[data-ruang=air] button{pointer-events:none}      /* ikannya bergerak: yang ditunjuk dihitung ikanDi(); tombolnya untuk papan ketik dan pembaca layar */
 .koleksi:not(.tanpa-gl) .kl-gulir[data-ruang=air] button:focus-visible{outline:none;box-shadow:none}
 .kl-gulir[data-ruang=rumah] button:focus-visible{outline:3px solid #FFF9E8;outline-offset:-6px;box-shadow:none}
 
-/* ---------- papan di antaranya, dan kedua judulnya ---------- */
-.kl-lantai{position:absolute;left:0;right:0;top:var(--dek);height:var(--tebal);display:flex;align-items:center;padding:0 24px;pointer-events:none}      /* papannya sendiri dilukis di kanvas: lukisDek() */
-.koleksi h2{display:flex;align-items:center;gap:10px;margin:0;font:600 21px/1.15 var(--serif);white-space:nowrap}
-.koleksi h2 small{padding:5px 11px 6px;border-radius:99px;color:inherit;font:700 13px/1 var(--sans)}
-.kl-lantai h2{color:#2C1804;text-shadow:0 1px 0 rgba(255,232,190,.55)}
-.kl-lantai h2 small{background:var(--g-dalam);color:var(--dalam-teks)}
-html[data-theme=dark] .kl-lantai h2{color:#FFEFCB;text-shadow:0 1px 3px rgba(24,10,0,.9)}
-.kl-papan{position:absolute;left:24px;bottom:calc(100% - var(--dek) + 12px);padding:7px 9px 8px 15px;border-radius:13px;background:var(--g-dalam);color:var(--dalam-teks);box-shadow:0 0 0 1.5px var(--dalam-garis),0 9px 14px rgba(30,16,2,.42);pointer-events:none}
-.koleksi .kl-papan small{background:rgba(255,249,232,.16)}
+/* ---------- kedua judulnya: di papan gelap di bawah meja, dan di papan tempat mereka berdiri. Papannya dilukis di kanvas ---------- */
+.kl-lantai{position:absolute;left:0;right:0;top:var(--dek);height:var(--tebal);display:flex;align-items:center;padding:0 24px;pointer-events:none}
+.koleksi h2{display:flex;align-items:baseline;gap:10px;margin:0;font:600 21px/1.15 var(--serif);white-space:nowrap}
+.koleksi h2 small{color:inherit;font:700 14px/1 var(--sans);font-variant-numeric:tabular-nums}
+.kl-papan{position:absolute;left:24px;bottom:calc(100% - var(--dek) + 14px);pointer-events:none}
 
 /* ---------- dua penunjuk jalan: rak ke berapa di rumah kaca, dan nama wilayahnya di papan akuarium. Tanaman dan airnya dibiarkan kosong ---------- */
-.kl-kaca{display:none}
 .kl-langkah{position:absolute;z-index:2;right:22px;display:flex;align-items:center;height:38px;border-radius:99px;background:var(--g-toska);color:var(--toska-teks);box-shadow:inset 0 2px 0 rgba(255,255,255,.20),0 3px 0 var(--toska-bibir),0 0 0 2px var(--dalam-garis)}
 .kl-wilayah{top:calc(var(--dek) + var(--tebal)/2 + 1px);translate:0 -50%}
-.kl-rak{bottom:calc(100% - var(--dek) + 13px)}
+.kl-rak{bottom:calc(100% - var(--dek) + 12px)}
 .kl-langkah[hidden]{display:none}
 .kl-langkah b{min-width:138px;text-align:center;font:700 15px/1 var(--sans);white-space:nowrap}
 .kl-langkah button{position:relative;width:46px;height:38px;padding:0;border:0;border-radius:99px;background:none;cursor:pointer}
@@ -61,7 +58,7 @@ html[data-theme=dark] .kl-lantai h2{color:#FFEFCB;text-shadow:0 1px 3px rgba(24,
 .kl-kartu::backdrop{background:rgba(4,30,30,.58)}
 .kl-kartu[open]{animation:kl-muncul .26s cubic-bezier(.3,1.5,.5,1)}
 .kl-foto{position:relative;display:grid;place-items:center;height:176px;border-radius:16px;overflow:hidden;background:var(--g-dalam)}      /* satu bingkai untuk buah dan ikan: yang berwarna hanya isinya */
-.kl-foto img{max-width:66%;max-height:150px;object-fit:contain;filter:drop-shadow(0 8px 7px rgba(10,50,40,.35))}
+/* di antara kedua panahnya */.kl-foto img{max-width:min(66%,calc(100% - 124px));max-height:150px;object-fit:contain;filter:drop-shadow(0 8px 7px rgba(10,50,40,.35))}
 .kl-geser{position:absolute;left:8px;top:50%;width:44px;height:44px;margin-top:-22px;padding:0;border:0;border-radius:50%;background:var(--g-toska);box-shadow:inset 0 2px 0 rgba(255,255,255,.20),0 3px 0 var(--toska-bibir),0 0 0 1.5px var(--dalam-garis);cursor:pointer}
 .kl-geser[data-ke="1"]{left:auto;right:8px}
 .kl-geser::before{content:'';position:absolute;left:50%;top:50%;width:10px;height:10px;margin:-6px 0 0 -3px;border:solid var(--toska-teks);border-width:0 0 4px 4px;border-radius:2px;transform:rotate(45deg)}
@@ -91,27 +88,28 @@ html[data-theme=dark] .kl-lantai h2{color:#FFEFCB;text-shadow:0 1px 3px rgba(24,
 @media (max-width:820px){
   .kl-rak{display:none}      /* di HP cukup diusap: raknya tertutup mereka berdua */
   .kl-lantai{padding:0 14px}
-  .kl-wilayah{right:12px;top:calc(var(--dek) + 13px);translate:none;height:36px}
-  .kl-langkah button{width:40px;height:36px}
+  .kl-wilayah{right:12px;top:calc(var(--dek) + var(--tebal)/2 + 4px);height:34px}
+  .kl-langkah button{width:40px;height:34px}
+  .kl-langkah button::after{inset:-7px -2px}
   .kl-langkah b{min-width:122px;font-size:14px}
-  .kl-lantai h2{flex-direction:column;align-items:flex-start;gap:3px;font-size:19px}
-  .koleksi h2 small{padding:4px 9px 5px;font-size:12.5px}
-  .koleksi .kl-papan{left:10px;bottom:calc(100% - var(--dek) + 7px);flex-direction:column;align-items:flex-start;gap:3px;padding:5px 8px 7px 10px;font-size:17.5px}
-  .koleksi .dn-kepala{position:absolute;left:50%;top:calc(80px + env(safe-area-inset-top));translate:-50% 0;max-width:calc(100vw - 20px);padding:6px 16px 9px}
+  .koleksi h2{font-size:19px;gap:8px}
+  .koleksi h2 small{font-size:13px}
+  .koleksi .kl-papan{left:14px;bottom:calc(100% - var(--dek) + 12px)}
+  .koleksi .dn-kepala{position:absolute;left:50%;top:calc(74px + env(safe-area-inset-top));translate:-50% 0;max-width:calc(100vw - 28px)}
   .koleksi .dn-kepala h1{font-size:22px}
   .koleksi .dn-kepala p{font-size:13.5px;text-wrap:balance}
 }
 @media (max-width:820px) and (max-height:820px){.kl-foto{height:146px}.kl-foto img{max-height:124px}}
-@media (max-width:820px) and (max-height:700px){.koleksi .dn-kepala{padding:5px 15px 7px}.koleksi .dn-kepala h1{font-size:19px}.koleksi .dn-kepala p{display:none}}      /* layar pendek: tanamannya lebih penting daripada ajakannya */
+@media (max-width:374px){.koleksi .dn-kepala p{font-size:12.5px}}      /* dua baris saja, supaya tanamannya tidak ikut mengecil */
+@media (max-width:820px) and (max-height:700px){.koleksi .dn-kepala h1{font-size:20px}.koleksi .dn-kepala p{display:none}}      /* layar pendek: tanamannya lebih penting daripada ajakannya */
 @media (max-width:374px){.kl-langkah b{min-width:112px;font-size:13px}.kl-langkah button{width:36px}}
 
-/* ---------- tanpa WebGL: gambar biasa ---------- */
-.tanpa-gl .kl-lantai{background:linear-gradient(rgba(255,232,186,.55),rgba(255,226,170,0) 7px),linear-gradient(transparent 74%,rgba(38,18,2,.42)),url(../assets/dunia/kayu.webp) 0 0/420px auto;box-shadow:0 -1px 0 rgba(70,40,12,.6),0 3px 0 #4B2C10,0 10px 18px rgba(2,30,44,.45)}
-.tanpa-gl .kl-kaca{display:block;position:absolute;left:0;right:0;top:var(--air);bottom:0;pointer-events:none;background:linear-gradient(105deg,rgba(255,255,255,.13) 0 6%,transparent 6.3% 8.4%,rgba(255,255,255,.07) 8.7% 11%,transparent 11.3%),linear-gradient(90deg,rgba(2,26,44,.34),transparent 5% 95%,rgba(2,26,44,.34));box-shadow:inset 0 -26px 34px -18px rgba(2,22,38,.55)}
-.tanpa-gl .kl-gulir[data-ruang=rumah] button{height:calc(var(--satuan)*1.62 + 40px)}
-.tanpa-gl .kl-pot{position:absolute;left:50%;bottom:38px;height:calc(var(--satuan)*1.32);translate:-50% 0}
-.tanpa-gl .kl-buah{position:absolute;left:50%;bottom:calc(var(--satuan)*.62 + 30px);width:56%;height:calc(var(--satuan)*.62);object-fit:contain;translate:-50% 0;filter:drop-shadow(0 4px 4px rgba(20,50,14,.5))}
-.tanpa-gl .kl-gulir[data-ruang=rumah] span{position:absolute;left:3px;right:3px;top:calc(100% - 36px);text-align:center;font:700 12.5px/1.15 var(--sans);color:#FFF9E8;text-shadow:0 1px 2px #2A1503}
+/* ---------- tanpa WebGL: gambar biasa, di ruang yang sama ---------- */
+.tanpa-gl::before{content:'';position:absolute;left:0;right:0;top:var(--meja);height:calc(var(--dek) - var(--meja));background:linear-gradient(#A6815F,#745136 6%,#5C3F2A) 0 0/100% calc(var(--satuan)*.365) no-repeat,linear-gradient(#0F1F1B,#24403A 60%,#1A302A)}
+.tanpa-gl .kl-lantai{background:linear-gradient(#A7825E,#7C5B40 12%,#5E412B 86%,#432D1D);box-shadow:0 8px 14px rgba(2,26,34,.45)}
+.tanpa-gl .kl-pot{position:absolute;left:50%;top:calc(var(--satuan)*-.183);width:calc(var(--satuan)*2);max-width:none;height:calc(var(--satuan)*1.667);translate:-50% 0}
+.tanpa-gl .kl-buah{position:absolute;left:50%;top:calc(var(--satuan)*.117);width:calc(var(--satuan)*.72);height:calc(var(--satuan)*.72);object-fit:contain;translate:-50% 0;filter:drop-shadow(0 4px 5px rgba(12,32,24,.6))}
+.tanpa-gl .kl-gulir[data-ruang=rumah] span{position:absolute;left:3px;right:3px;top:calc(var(--satuan)*1.525);height:calc(var(--satuan)*.29);display:grid;place-items:center;text-align:center;font:600 12px/1.12 var(--sans);color:#FBF0D9;text-shadow:0 1px 2px #22100A}
 .tanpa-gl .kl-gulir[data-ruang=air] button{pointer-events:auto}
 .tanpa-gl .kl-gulir[data-ruang=air] img{width:100%;height:100%;object-fit:contain}
 @media (prefers-reduced-motion:reduce){.kl-kanvas{transition:none}.kl-kartu[open]{animation:none}}

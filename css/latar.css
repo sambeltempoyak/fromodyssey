@@ -9,6 +9,7 @@ html.ada-latar body{background:none}
 #latar canvas{opacity:0;transition:opacity 1s}
 #latar.hidup canvas{opacity:1}
 #latar.jernih:not(.hidup) img{filter:blur(6px);transform:scale(1.04)}
+#latar.lepas{visibility:hidden}      /* 1.41: teksturnya sudah dikembalikan dan langit menutupinya: gambar diamnya tidak perlu dibuka juga */
 .lt-saring{position:absolute;inset:0;background:var(--saring);transition:opacity 1.1s}
 #latar.jernih .lt-saring{opacity:0}
 

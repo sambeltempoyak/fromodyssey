@@ -38,21 +38,22 @@ def baca(teks, jenis):
     return isi
 
 
-def bulatkan(a, id):
-    """Tepi yang terpotong lurus jadi lengkung, dengan bayangan tipis di sepanjang tepi barunya. a (RGBA) diubah di tempat."""
+def bulatkan(a, id, k=1):
+    """Tepi yang terpotong lurus jadi lengkung, dengan bayangan tipis di sepanjang tepi barunya. a (RGBA) diubah di tempat. k: berapa kali lebih besar daripada gambar 360 px-nya."""
     from PIL import Image, ImageDraw
     from scipy import ndimage as nd
     h, w = a.shape[:2]; m = Image.new('L', (w * 4, h * 4)); d = ImageDraw.Draw(m)
-    for cx, cy, ax, ay, vx, vy, dari, ke in BULAT[id]:
+    for cx, cy, ax, ay, vx, vy, dari, ke in ([v * k for v in q[:6]] + list(q[6:]) for q in BULAT[id]):
         T = np.radians(np.linspace(dari, ke, 90)); L = [(cx + ax * np.cos(t) + vx * np.sin(t), cy + ay * np.cos(t) + vy * np.sin(t)) for t in T]
         luar = [(x, y + 6 * vy) for x, y in (L[-1], L[0])] if ax > 0 else [(cx + 4 * (x - cx), cy + 4 * (y - cy)) for x, y in reversed(L)]
         d.polygon([(x * 4, y * 4) for x, y in L + luar], fill=255)
-    buang = np.asarray(m.resize((w, h), Image.BOX)) / 255.; dekat = np.exp(-nd.distance_transform_edt(buang < .5) / 7.)[..., None]; warna = a[..., :3].astype(float)
+    buang = np.asarray(m.resize((w, h), Image.BOX)) / 255.; dekat = np.exp(-nd.distance_transform_edt(buang < .5) / (7. * k))[..., None]; warna = a[..., :3].astype(float)
     warna = warna + (np.array(KULIT[id]) - warna) * np.minimum(1, dekat * 1.3) if id in KULIT else warna * (1 - .38 * dekat)
     a[..., :3] = warna.round(); a[..., 3] = (a[..., 3] * (1 - buang)).round()
 
 
-def pasang(x, folder):
+def olah(x, folder, sisi=SISI):
+    """Guntingan yang sudah menghadap kanan, dipangkas, dan dirapikan tepinya; sisi terpanjangnya paling besar `sisi` px → RGBA. Dipakai juga oleh lukis.py."""
     from PIL import Image, ImageOps
     from scipy import ndimage as nd
     im = Image.open(folder / f"{x['berkas']}.png").convert('RGBA')
@@ -60,13 +61,19 @@ def pasang(x, folder):
     if HAPUS.get(x['id']):
         a, b, c, d = HAPUS[x['id']]; w, h = im.size; im.paste((0, 0, 0, 0), (int(a * w), int(b * h), int(c * w), int(d * h)))
     alfa = np.asarray(im.getchannel('A')); ys, xs = np.where(alfa > 24); im = im.crop((xs.min(), ys.min(), xs.max() + 1, ys.max() + 1))
-    im.thumbnail((SISI, SISI), Image.LANCZOS)
+    asli = max(im.size); im.thumbnail((sisi, sisi), Image.LANCZOS)
     if max(im.size) < SISI * .7: f = SISI * .7 / max(im.size); im = im.resize((round(im.width * f), round(im.height * f)), Image.LANCZOS)
-    # warna di balik piksel yang tembus dibuat nol, lalu dipadatkan ke 256 warna (tepi lembutnya ikut)
-    a = np.array(im)
-    if x['id'] in PUCAT: c = a[..., :3].astype(float); jenuh = (c.max(-1) - c.min(-1)) / (c.max(-1) + 1); isi = nd.gaussian_filter(nd.binary_fill_holes(nd.binary_opening(jenuh > .45, iterations=4)).astype(float), 1.2); a[..., 3] = np.minimum(a[..., 3], isi * 255)
-    if x['id'] in BULAT: bulatkan(a, x['id'])
-    a[a[..., 3] < 6] = 0
+    a = np.array(im); k = max(im.size) / min(SISI, max(SISI * .7, asli))
+    if x['id'] in PUCAT: c = a[..., :3].astype(float); jenuh = (c.max(-1) - c.min(-1)) / (c.max(-1) + 1); isi = nd.gaussian_filter(nd.binary_fill_holes(nd.binary_opening(jenuh > .45, iterations=round(4 * k))).astype(float), 1.2 * k); a[..., 3] = np.minimum(a[..., 3], isi * 255)
+    if x['id'] in BULAT: bulatkan(a, x['id'], k)
+    a[a[..., 3] < 6] = 0      # warna di balik piksel yang tembus dibuat nol
+    return a
+
+
+def pasang(x, folder):
+    """Foto di kartu dan di permainannya: 360 px, dipadatkan ke 256 warna (tepi lembutnya ikut)."""
+    from PIL import Image
+    a = olah(x, folder)
     o = AKAR / 'assets/koleksi' / x['jenis'] / f"{x['id']}.png"; o.parent.mkdir(parents=True, exist_ok=True)
     Image.fromarray(a, 'RGBA').quantize(256, method=Image.Quantize.FASTOCTREE, dither=Image.Dither.FLOYDSTEINBERG).save(o, optimize=True)
     return o.stat().st_size

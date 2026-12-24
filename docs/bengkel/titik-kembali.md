@@ -18,4 +18,5 @@ push, lalu isi kolom "Dikembalikan?".
 | 2026-12-24 | komit `eb4867d` di `main` (tanpa cabang) | 1.33 | Main bertanya buah atau ikan, permainan Tangkap Ikan, ruang Koleksi, 50 ikan dan 50 buah yang terbuka seiring pelajaran | — (permintaan Ejak) | belum |
 | 2026-12-24 | komit `622b4f1` di `main` (tanpa cabang) | 1.34 | Sapaan hari istimewa di layar muat Mata Jitu, mulai dengan Natal | — (permintaan Ejak) | belum |
 | 2026-12-24 | komit `1d340ab` di `main` (tanpa cabang) | 1.36 | Koleksi: rumah kaca dan akuarium panjang yang bisa digeser, cerita dan sumber untuk 100 jenis, tombol Claude di tiap kartu | — (permintaan Ejak) | belum |
-| 2026-12-24 | komit `806b91b` di `main` (tanpa cabang) | 1.37.1 | Satu templat gradien untuk seluruh aplikasi, papan kayu dilukis ulang; sesudahnya rupa baru ruang Koleksi | — (permintaan Ejak) | belum |
+| 2026-12-24 | komit `806b91b` di `main` (tanpa cabang) | 1.37.1 | Satu templat gradien untuk seluruh aplikasi, papan kayu dilukis ulang | — (permintaan Ejak) | belum |
+| 2026-12-24 | komit `391c307` di `main` (tanpa cabang) | 1.40 | Rupa baru ruang Koleksi (latar tenang, gambar lukis), dan air terjun yang melepas teksturnya selama halaman lain terbuka | — (permintaan Ejak) | belum |

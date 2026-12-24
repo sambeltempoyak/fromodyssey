@@ -189,12 +189,28 @@ export class Dunia extends PlushScene {
     this.G.petak = this.buf(new Float32Array([-1, -1, 1, -1, 1, 1, -1, -1, 1, 1, -1, 1])); this.G.layar = { a: this.buf(new Float32Array([-1, -1, 3, -1, -1, 3])) }; { const v = [], x = .62, y = .55; for (const sx of [-1, 1]) for (const sy of [-1, 1]) { const a = sx, b = sx * (1 - x), c = sy, d = sy * (1 - y); v.push(a, c, b, c, b, d, a, c, b, d, a, d); } this.G.sudut = this.buf(new Float32Array(v)); } this.arahKam = [0, 0]; this.geserLangit = [0, 0]; this.kuatBingkai = 1; this.derau(); this.rakitRakit(); this.papanNama(); this.berkasSinar();
     canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); this.hilang = true; this.padaHilang?.(); });
   }
-  buf(d, t = this.gl.ARRAY_BUFFER) { const gl = this.gl, b = gl.createBuffer(); gl.bindBuffer(t, b); gl.bufferData(t, d, gl.STATIC_DRAW); return b; }
+  buf(d, t = this.gl.ARRAY_BUFFER) { const gl = this.gl, b = gl.createBuffer(); gl.bindBuffer(t, b); gl.bufferData(t, d, gl.STATIC_DRAW); if (d.byteLength > 2e5) gl.getError(); return b; }      // yang besar ditunggu diterima dulu (lihat kirim())
   tex(src, { mip = true, ulang = false, w, h } = {}) {
     const gl = this.gl, t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
     if (w) gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, src); else gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, src);
-    if (mip) { gl.generateMipmap(gl.TEXTURE_2D); const e = gl.getExtension('EXT_texture_filter_anisotropic'); if (e) gl.texParameterf(gl.TEXTURE_2D, e.TEXTURE_MAX_ANISOTROPY_EXT, 2); }
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, mip ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR); const q = ulang ? gl.REPEAT : gl.CLAMP_TO_EDGE; gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, q); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, q); return t;
+    this.saring(mip, ulang); return t;
+  }
+  saring(mip, ulang, aniso = 2) {
+    const gl = this.gl, T = gl.TEXTURE_2D; if (mip) { gl.generateMipmap(T); const e = gl.getExtension('EXT_texture_filter_anisotropic'); if (e) gl.texParameterf(T, e.TEXTURE_MAX_ANISOTROPY_EXT, aniso); }
+    gl.texParameteri(T, gl.TEXTURE_MIN_FILTER, mip ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR); gl.texParameteri(T, gl.TEXTURE_MAG_FILTER, gl.LINEAR); const q = ulang ? gl.REPEAT : gl.CLAMP_TO_EDGE; gl.texParameteri(T, gl.TEXTURE_WRAP_S, q); gl.texParameteri(T, gl.TEXTURE_WRAP_T, q);
+  }
+  /** Gambar besar dikirim ke kartu grafis sepotong demi sepotong (256 baris), bukan sekaligus: Chrome menyimpan penampung kirimannya selama halaman terbuka, sebesar potongan
+   *  terbesarnya (sampai 16 MB). jeda = ms di antara dua potong, supaya gerak yang sedang jalan tidak tersendat. → tekstur, atau null kalau dunianya sudah tidak ada */
+  async kirim(im, { mip = true, aniso = 2, jeda = 0 } = {}) {
+    const gl = this.gl, w = im.width, h = im.height, POT = 256, T = gl.TEXTURE_2D; if (h <= POT) return this.tex(im, { mip });
+    const t = gl.createTexture(), ikat = () => { gl.activeTexture(gl.TEXTURE0); gl.bindTexture(T, t); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); };
+    ikat(); gl.texImage2D(T, 0, gl.RGB, w, h, 0, gl.RGB, gl.UNSIGNED_BYTE, null);
+    for (let y = 0; y < h; y += POT) {
+      let p; try { p = await createImageBitmap(im, 0, y, w, Math.min(POT, h - y), { colorSpaceConversion: 'none', premultiplyAlpha: 'none' }); } catch (_) { gl.deleteTexture(t); return this.tex(im, { mip }); }      // peramban yang tidak bisa memotong: sekaligus saja
+      if (this.mati || gl.isContextLost()) { p.close(); return null; } ikat(); gl.texSubImage2D(T, 0, 0, y, gl.RGB, gl.UNSIGNED_BYTE, p); p.close(); gl.getError();      // menunggu potongannya diterima: kalau tidak, penampungnya ikut membesar
+      if (jeda) await new Promise(r => setTimeout(r, jeda));
+    }
+    if (this.mati || gl.isContextLost()) return null; ikat(); this.saring(mip, false, aniso); return t;
   }
   /** Satu gambar derau berulang 256²: RG lereng riak, B awan dan jaring kaustik, A helai. */
   derau() {
@@ -229,19 +245,15 @@ export class Dunia extends PlushScene {
     const geo = async () => { const r = await fetch(this.aset('mata-jitu-2.bin')); if (!r.ok) throw new Error('mata-jitu ' + r.status); let a = await r.arrayBuffer(); if (new Uint8Array(a, 0, 1)[0] === 31) a = await new Response(new Blob([a]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(); naik(); return a; };
     const kaki = fetch(this.aset('kaki.json')).then(r => r.json()).then(j => { naik(); return j; });
     const [g, titik, ...im] = await Promise.all([geo(), kaki, ...daftar.map(d => gambar(d[1]))]); if (this.mati) return; const t0 = performance.now(); this.urai(g); this.butiran(titik);
-    for (let i = 0; i < im.length; i++) { this.X[daftar[i][0]] = this.tex(im[i], { mip: i < 3 || i === 5 }); im[i].close?.(); if (performance.now() - t0 > 30) await new Promise(r => setTimeout(r)); if (this.mati) return; }
+    for (let i = 0; i < im.length; i++) { this.X[daftar[i][0]] = await this.kirim(im[i], { mip: i < 3 || i === 5 }); im[i].close?.(); if (performance.now() - t0 > 30) await new Promise(r => setTimeout(r)); if (this.mati) return; }
     this.siap = true;
   }
   /** HP memakai hutan, laptop memakai lukisan cahaya. Gambar hutannya baru diunduh kalau perlu. */
-  async latarHutan(ya) { this.hutan = ya; if (ya && this.siap && !this.X.hutan) { const im = await this.gambar('hutan.webp'); if (!this.mati && !this.X.hutan) this.X.hutan = this.tex(im, { mip: true }); im.close?.(); } }
-  /** Tukar satu tekstur dengan yang lebih rinci sesudah adegannya jalan: dikirim ke kartu grafis sepotong demi sepotong, satu potong per gambar, supaya geraknya tidak tersendat. */
+  async latarHutan(ya) { this.hutan = ya; if (ya && this.siap && !this.X.hutan) { const im = await this.gambar('hutan.webp'); if (!this.mati && !this.X.hutan) this.X.hutan = await this.kirim(im); im.close?.(); } }
+  /** Tukar satu tekstur dengan yang lebih rinci sesudah adegannya jalan, satu potong per gambar. */
   async rincikan(nama, berkas) {
-    const gl = this.gl, nanti = () => new Promise(r => setTimeout(r, 34)), im = await this.gambar(berkas), n = im.width, lebih = gl.getParameter(gl.MAX_TEXTURE_SIZE) < n; if (lebih || this.mati) { im.close?.(); return false; }
-    const POT = 256, t = gl.createTexture(), ikat = () => { gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); };
-    ikat(); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, n, n, 0, gl.RGB, gl.UNSIGNED_BYTE, null);
-    for (let y = 0; y < n; y += POT) { const p = await createImageBitmap(im, 0, y, n, POT, { colorSpaceConversion: 'none', premultiplyAlpha: 'none' }); if (this.mati || gl.isContextLost()) return false; ikat(); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, y, gl.RGB, gl.UNSIGNED_BYTE, p); p.close(); await nanti(); }
-    im.close?.(); if (this.mati || gl.isContextLost()) return false; ikat(); gl.generateMipmap(gl.TEXTURE_2D); const e = gl.getExtension('EXT_texture_filter_anisotropic'); if (e) gl.texParameterf(gl.TEXTURE_2D, e.TEXTURE_MAX_ANISOTROPY_EXT, 4);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    const gl = this.gl, im = await this.gambar(berkas); if (gl.getParameter(gl.MAX_TEXTURE_SIZE) < im.width || this.mati) { im.close?.(); return false; }
+    const t = await this.kirim(im, { aniso: 4, jeda: 34 }); im.close?.(); if (!t) return false; if (!this.siap) { gl.deleteTexture(t); return false; }      // dilepas di tengah jalan (js/latar.js: lepas)
     const lama = this.X[nama]; this.X[nama] = t; if (lama) gl.deleteTexture(lama); return true;
   }
   urai(ab) {                                                                                            // kebalikan t/export.py

@@ -197,10 +197,18 @@ The front page is the centre of the app. Ejak's rule for it: streamlined, but st
 - Since 1.37 the room is one scene on one WebGL canvas (`js/kaca/`): greenhouse on top (`rumah.js`), plank, aquarium below (`air.js`), drawn by `lukis.js`, which knows nothing about the
   collection. Each half scrolls sideways on its own. What scrolls is an empty native scroller above the canvas (`.kl-gulir`), so touch, wheel, keyboard and screen readers work as usual; the
   canvas only reads its position. The page itself never scrolls sideways.
+- **How the room must look** (Ejak, 24 Dec, since 1.41; his reference is the greenhouse in Plants vs. Zombies: calm, and the plants come first). What Berta looks at, the fruit and the fish, is the
+  brightest and most colourful thing on screen. Everything behind it is darker, paler and softer, and the further away the more so. One light, from the top left. Plain wood with long quiet grain; no
+  spots, no glare, no caustics on anything but the sand. One family of pots. Tall plants and stones stand behind the front half of the fish; only low things (`RENDAH`) may stand in front. Names are
+  plain cream text on the edge of the bench; only what can be pressed has a box, in toska. Titles stay readable because the wall behind them is dark (measured pairs in tests/contrast.mjs).
+- Nothing in the room is a photo or a render any more: walls, light, water and sand are computed on the graphics chip (`BIDANG` in js/kaca/lukis.js), bench, pots, leaves, stones and wood are drawn from code
+  (`scripts/lukis/koleksi.mjs`), and fish and fruit are painted versions of their photos (`scripts/koleksi/lukis.py`). The untouched photo is on the card, and the credit line says so.
 - The tank grows with the collection and runs west to east through six waters (`WILAYAH`). Fish are never crowded and never leave the water; tests/koleksi.test.mjs guards both at six screen sizes.
 - Budget: load a picture only when it is less than .6 screen away, drop it 4 s after it is needed no more (`Gudang` in js/ruang-koleksi.js); about 30 frames a second, full rate only while
   scrolling, none while a card is open, the tab is hidden, or after five idle minutes. A frame is never skipped while something still has to be drawn (`perlu`), however slow the device is.
-  The waterfall behind every inner page gives its drawing buffers back once it is fully covered (`latar.istirahat()`); the textures stay, so the first frame after returning is complete.
+  Every picture is shrunk to the size it is shown at before it goes to the graphics chip, in strips, on a plain 2D canvas. Names are drawn at the density of the canvas, so they stay sharp on a slow phone.
+  The waterfall behind every inner page gives its drawing buffers back once it is fully covered (`latar.istirahat()`), and since 1.41 its large textures too (`lepas()`, 1.5 s later on a phone, 6 s on a
+  laptop). `pulih()` puts them back when the way home is pressed; nothing is drawn until they are all there. The list must match `Dunia.muat()`: tests/latar.test.mjs guards it.
 - Reduced motion or data saver: a still picture, redrawn only when scrolled. No WebGL: plain lazy images (`tanpaKaca()`).
 - Every card has one paragraph with its source (`scripts/koleksi/cerita.py` writes `js/koleksi-cerita.js`, loaded with the first card). Only what the linked source says; where little is known
   the text says so; communities are named as the source names them. "✦ Buka di Claude" (`askSpecies()`) opens a new chat in her own Claude in one tap and always copies the text as well,

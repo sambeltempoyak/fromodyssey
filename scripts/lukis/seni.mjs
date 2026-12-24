@@ -27,7 +27,7 @@ export const HIJAU = { jauh: ['#234a3c', '#2f5d49', '#3d7058', '#5d8f74'], tenga
 export function daun(x, y, a, p, l, o = {}) {
   const { k = 0, w = HIJAU.tengah, rupa = 'bulat', tulang = 5, bayang = true, tepi = .55 } = o, N = 22, A = a * Math.PI / 180, K = k * Math.PI / 180, T = []; let X = x, Y = y;
   for (let i = 0; i <= N; i++) { const t = i / N, s = A + K * t * t, dx = Math.sin(s), dy = -Math.cos(s); T.push([X, Y, dx, dy, t]); X += dx * p / N; Y += dy * p / N; }
-  const L = { bulat: t => Math.pow(Math.sin(Math.PI * Math.pow(t, .80)), .82), lonjong: t => Math.pow(Math.sin(Math.PI * Math.pow(t, .72)), 1.02), pita: t => Math.min(1, t * 7 + .35) * Math.pow(1 - t, .62) * 1.05, hati: t => t < .02 ? .55 : Math.pow(1 - t, .74) * (1.02 + .34 * Math.sin(Math.PI * Math.min(1, t * 2.2))) }[rupa];
+  const L = { bulat: t => Math.pow(Math.sin(Math.PI * Math.pow(t, .80)), .82), lonjong: t => Math.pow(Math.sin(Math.PI * Math.pow(t, .72)), 1.02), pita: t => Math.min(1, t * 7 + .35) * Math.pow(1 - t, .62) * 1.05, hati: t => t < .02 ? .55 : Math.pow(1 - t, .74) * (1.02 + .34 * Math.sin(Math.PI * Math.min(1, t * 2.2))), ombak: t => Math.pow(Math.sin(Math.PI * Math.pow(t, .70)), .74) * (1 + .13 * Math.sin(t * 34)) }[rupa];
   const ki = T.map(([X, Y, dx, dy, t]) => [X + dy * l * L(t), Y - dx * l * L(t)]), ka = T.map(([X, Y, dx, dy, t]) => [X - dy * l * L(t), Y + dx * l * L(t)]), ujung = T[N];
   // sisi mana yang terkena cahaya dari kiri atas?
   const tg = T[N >> 1], kiri = (-tg[3] * -.5) , cahaya = (tg[3] * -.55 + -tg[2] * -.83);      // titik normal kiri (dy, -dx) dengan arah cahaya (-.55, -.83)
@@ -190,3 +190,45 @@ export const pita = (n, p, l, benih, w = HIJAU_AIR[0]) => { let s = ''; const U 
 /** Roset daun lebar (melati air). */
 export const roset = (n, p, l, benih, w = HIJAU_AIR[1]) => { let s = ''; for (let j = 0; j < 2; j++) for (let i = 0; i < n; i++) { const u = (i + .5) / n - .5; if ((Math.abs(u) > .25) === !j) s += daun(u * 12, 4, u * (j ? 96 : 150), p * (.75 + .3 * acak(i, benih)) * (j ? 1 : .86), l, { w, rupa: 'lonjong', tulang: j ? 4 : 0, k: u * 46, saring: 'bair', tepi: .25 }); } return s; };
 export const SARING_AIR = `<filter id="bair" x="-.5" y="-.3" width="2" height="1.6"><feDropShadow dx="1.5" dy="3" stdDeviation="4" flood-color="#04181e" flood-opacity=".38"/></filter>`;
+
+/** Dahan: batang bulat yang melengkung lewat P = [[x, y, jari-jari], …], terang di sisi yang menghadap kiri atas. W = [terang, tengah, gelap]. */
+export const KAYU_AIR = ['#8f7a60', '#665440', '#3a2f27'];
+export function dahan(P, W = KAYU_AIR, o = {}) {
+  const N = P.length, h = P.map((q, i) => { const a = P[Math.max(0, i - 1)], b = P[Math.min(N - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, n = [-(b[1] - a[1]) / l, (b[0] - a[0]) / l]; return n[0] * -.55 + n[1] * -.83 < 0 ? n.map(v => -v) : n; });      // h: arah sisi yang terang
+  const sisi = k => P.map((q, i) => [q[0] + h[i][0] * q[2] * k, q[1] + h[i][1] * q[2] * k]), pita = (a, b) => lengkung(sisi(a)) + 'L' + sisi(b).reverse().map(q => q.map(r2).join(',')).join('L') + 'Z', r = Math.max(...P.map(q => q[2])), luar = lengkung([...sisi(1), ...sisi(-1).reverse()], true), c = id('c');
+  if (o.datar) return `<path d="${luar}" fill="${o.datar}"/>`;
+  const [f, e] = kabur(r * .20, .6), serat = [-.55, -.1, .4].map((k, i) => `<path d="${lengkung(sisi(k + .12 * acak(i, r)))}" fill="none" stroke="${W[2]}" stroke-opacity=".34" stroke-width="${r2(r * .055)}"/>`).join('');
+  return `<g><defs>${e}<clipPath id="${c}"><path d="${luar}"/></clipPath></defs><path d="${luar}" fill="${W[1]}"/><g clip-path="url(#${c})"><path d="${pita(-.25, -1.3)}" fill="${W[2]}" fill-opacity=".85" filter="url(#${f})"/><path d="${pita(1.1, .35)}" fill="${W[0]}" fill-opacity=".85" filter="url(#${f})"/>${serat}</g><path d="${luar}" fill="none" stroke="#071c22" stroke-opacity=".28" stroke-width="1.3"/></g>`;
+}
+/** Kayu tenggelam: a = rebah bercabang, b = tunggul berakar. datar = siluet satu warna. */
+export const kayu = (jenis, o = {}) => (jenis === 'a' ? [
+  [[-86, -8, 17], [-128, -34, 11], [-172, -44, 7], [-206, -36, 3]], [[-24, -26, 15], [-46, -74, 10], [-42, -122, 6.5], [-60, -162, 2.5]], [[30, -36, 12], [96, -44, 8.5], [150, -60, 5.5], [186, -56, 2.5]], [[-156, 12, 23], [-92, -10, 25], [-10, -26, 21], [66, -54, 15], [122, -104, 8.5], [146, -146, 3]],
+] : [
+  [[10, -84, 12], [46, -116, 8], [60, -154, 3]], [[-8, -26, 22], [-58, -10, 14], [-112, 8, 6]], [[16, -26, 22], [70, -8, 13], [124, 10, 5]], [[2, 2, 36], [4, -30, 31], [4, -70, 27], [-6, -128, 25]],
+]).map(P => dahan(P, KAYU_AIR, o)).join('') + (jenis === 'b' && !o.datar ? '<ellipse cx="-7" cy="-128" rx="25" ry="8.5" fill="#a48d70"/><ellipse cx="-7" cy="-128" rx="17" ry="5.4" fill="none" stroke="#665440" stroke-opacity=".7" stroke-width="1.6"/><ellipse cx="-7" cy="-128" rx="9" ry="2.8" fill="none" stroke="#665440" stroke-opacity=".7" stroke-width="1.4"/>' : '');
+
+export const MERAH_AIR = ['#4b2f2b', '#6f443a', '#94634f', '#d0a98c'];
+/** Otelia: daun panjang bertepi ombak, tembus cahaya, dan sekuntum bunga putih. */
+export const otelia = (benih = 3) => { let s = ''; const w = ['#2b5e4c', '#437f5f', '#6fa877', '#b4dba6'], n = 8; for (let j = 0; j < 2; j++) for (let i = 0; i < n; i++) { const u = (i + .5) / n - .5; if ((Math.abs(u) > .25) === !j) s += daun(u * 16, 4, u * (j ? 84 : 128), 138 * (.82 + .34 * acak(i, benih)), 13.5, { w, rupa: 'ombak', tulang: 0, k: u * 60, saring: 'bair', tepi: .22 }); }
+  return `<path d="M3,0C10,-60 26,-110 22,-176" fill="none" stroke="#6fa877" stroke-width="2.2" stroke-linecap="round"/>${[-66, 0, 66].map(a => `<ellipse cx="22" cy="-183" rx="5.4" ry="8.6" fill="#f7f6e6" transform="rotate(${a} 22 -176)"/>`).join('')}<circle cx="22" cy="-177" r="3" fill="#ecc766"/>` + s; };
+/** Tumbuhan bertangkai: beberapa batang yang condong dengan daun berpasangan, makin ke pucuk makin kecil. */
+export const batangAir = (benih = 5, w = HIJAU_AIR[2]) => { let s = ''; for (const i of [0, 4, 1, 3, 2]) { const x = (i - 2) * 15 + 6 * (acak(i, benih + 4) - .5), p = 118 + 78 * acak(i, benih), k = (i - 2) * 17 + 12 * (acak(i, benih + 1) - .5), sela = 23 + 5 * acak(i, benih + 2), n = Math.floor(p / sela), awal = .20 + .10 * acak(i, benih + 3); let q = `<path d="M0,4Q${r2(k * .1)},${r2(-p * .55)} ${r2(k)},${r2(-p)}" fill="none" stroke="${campur(w[1], '#b7a06a', .3)}" stroke-width="3" stroke-linecap="round"/>`;
+  for (let j = 0; j < n; j++) { const v = awal + (1 - awal) * (j + .5) / n, X = k * (.2 * v * (1 - v) + v * v), Y = -p * v, l = (38 - 20 * v) * (.88 + .24 * acak(i * 9 + j, benih)), c = k * v * .35; for (const z of j % 2 ? [1, -1] : [-1, 1]) q += daun(X, Y, c + z * (72 - 34 * v), l, l * .25, { w, rupa: 'lonjong', tulang: 0, k: z * 20, bayang: false, tepi: .22 }); }
+  s += `<g transform="translate(${r2(x)},0)" filter="url(#bair)">${q}${daun(k, -p, k * .5, 19, 5, { w, rupa: 'lonjong', tulang: 0, bayang: false, tepi: .2 })}</g>`; } return s; };
+/** Pakis air: daun sempit yang melengkung keluar dari satu rimpang. */
+export const pakisAir = (benih = 7) => { let s = ''; const n = 11, w = ['#1f4d43', '#2f6a54', '#4e8f68', '#96c79a']; for (const i of [0, 10, 1, 9, 2, 8, 3, 7, 4, 6, 5]) { const u = i / (n - 1) - .5; s += daun(u * 34, 2, u * 118, 116 * (.78 + .34 * acak(i, benih)), 10.5, { w, rupa: 'lonjong', tulang: 5, k: u * 74, saring: 'bair', tepi: .25 }); } return s; };
+/** Serasah: daun cokelat yang rebah di pasir rawa. */
+export const serasah = (benih = 2) => { let s = ''; const W = [['#3a2919', '#573c22', '#7a5630', '#b08a58'], ['#41301d', '#66492a', '#8d693c', '#c39c66'], ['#33241a', '#4c3423', '#6c4a30', '#a07c56']]; for (let i = 0; i < 15; i++) { const x = -150 + 300 * (i + .5 * acak(i, benih)) / 14.5, y = -26 + 62 * acak(i, benih + 1); s += daun(x, y, 360 * acak(i, benih + 2), 40 + 26 * acak(i, benih + 3), 10 + 4 * acak(i, benih + 4), { w: W[i % 3], rupa: 'lonjong', tulang: 4, k: 40 * (acak(i, benih + 5) - .5), saring: 'bair', tepi: .35 }); } return `<g transform="scale(1,.42)">${s}</g>`; };
+/** Kerikil: beberapa batu kecil yang berserak. */
+export const kerikil = (benih, W, n = 6) => [...Array(n)].map((_, i) => { const l = 13 + 17 * acak(i, benih); return `<g transform="translate(${r2((i + .5 + .6 * (acak(i, benih + 1) - .5)) * 24 - n * 12)},${r2(9 * acak(i, benih + 2))})">${batu(l, l * .46, benih + i * 3, W, { kilau: .10 })}</g>`; }).join('');
+/** Siput Tylomelania: cangkang menara yang rebah, ulirnya makin ke ujung makin rapat. */
+export const siput = () => {
+  const [g, d] = grad([[0, '#a88a66'], [.42, '#6f5239'], [1, '#2f2018']], .2, 0, .45, 1), c = id('c'), badan = 'M9,-19C16,-15 16,-3 9,-1C-4,0 -22,-3.4 -41,-9.4C-24,-15.4 -4,-20.6 9,-19Z'; let s = '';
+  for (let i = 1; i < 8; i++) { const t = 1 - Math.pow(.76, i), x = 11 - 50 * t; s += `<path d="M${r2(x + 3)},-22C${r2(x - 4 * (1 - t))},-14 ${r2(x - 4 * (1 - t))},-8 ${r2(x - 1)},2" fill="none" stroke="#21150e" stroke-opacity=".62" stroke-width="${r2(1.5 - .8 * t)}"/><path d="M${r2(x + 4.4)},-22C${r2(x - 2.6 * (1 - t))},-14 ${r2(x - 2.6 * (1 - t))},-8 ${r2(x + .4)},2" fill="none" stroke="#d8bb91" stroke-opacity=".34" stroke-width="${r2(1.1 - .6 * t)}"/>`; }
+  return `<path d="M-14,0C-2,2.6 19,2 26,-2.4C25,-7.4 16,-8.6 6,-7Z" fill="#cdb483"/><path d="M21,-6L30,-10.4M19,-6.6L25.6,-12.6" stroke="#cdb483" stroke-width="1.1" stroke-linecap="round"/><defs>${d}<clipPath id="${c}"><path d="${badan}"/></clipPath></defs><path d="${badan}" fill="url(#${g})"/><g clip-path="url(#${c})">${s}</g><path d="${badan}" fill="none" stroke="#170e09" stroke-opacity=".45" stroke-width=".8"/>`;
+};
+/** Udang Caridina Matano: merah dengan bintik putih. */
+export const udang = () => { const [g, d] = grad([[0, '#d4604e'], [.55, '#a8322f'], [1, '#6d1d22']]); return `<defs>${d}</defs><path d="M20,-9C32,-15 42,-14 50,-9M20,-9C31,-18 40,-20 48,-19" fill="none" stroke="#d98a78" stroke-width=".8"/><path d="M-4,-3L-7,1M2,-3L0,1.4M8,-3L8,1.4M14,-4L16,1" stroke="#a8322f" stroke-width="1" stroke-linecap="round"/><path d="M23,-9C18,-15 6,-16.6 -5,-14C-15,-11.4 -21,-6 -26,-1L-34,-3.4L-31,1.6L-35,4.6L-25,4C-17,-1 -9,-3 0,-2.4C9,-2 18,-4 23,-9Z" fill="url(#${g})" stroke="#4b1216" stroke-opacity=".4" stroke-width=".7"/>${[[12, -10], [4, -11.4], [-5, -10], [-13, -6.4], [8, -6.6], [-20, -2]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.25" fill="#fff3e6"/>`).join('')}<circle cx="18.6" cy="-9.6" r="1.1" fill="#1a0a0a"/>`; };
+
+/** Tunas: buah yang belum terbuka. Dua helai lembaga dan dua daun pertama. */
+export const tunas = () => { const { tengah: T, dekat: D } = HIJAU; return batang(0, 6, 2, -52, 4.6, ['#7fa56a', '#4d7350']) + daun(2, -50, -34, 84, 21, { w: T, k: -18, tulang: 4 }) + daun(2, -50, 38, 78, 20, { w: T, k: 20, tulang: 4 }) + daun(1, -26, -78, 42, 13, { w: D, k: -14, tulang: 0 }) + daun(1, -26, 80, 40, 13, { w: D, k: 14, tulang: 0 }); };

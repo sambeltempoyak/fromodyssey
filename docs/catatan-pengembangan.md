@@ -5,6 +5,26 @@ Aplikasi untuk Berta: radar PhD berdana & hibah riset, jalur belajar antropologi
 Saudara dari Cornelieur (arsitektur sama: situs statis + robot harian + Apps Script + scout mingguan). Panduan rawat: README.md. Kontrak desain: docs/SPEC.md.
 
 
+## 1.41 · 24 Des 2026 — Claude Ejak: rupa baru ruang Koleksi; air terjun tidak lagi memenuhi ingatan HP
+- **Kenapa** (permintaan Ejak): rupa 1.37 "seems like an old ps1 game with low texture and bad ray tracing", terlalu terang, kayunya jelek, daun dan latarnya mengalihkan mata dari buahnya; rujukannya
+  rumah kaca di Plants vs. Zombies. Dan: apakah ingatan yang dipakainya berat untuk HP, bisakah diringankan.
+- **Aturan rupanya** (lengkapnya di `docs/SPEC.md`): yang paling terang dan paling berwarna hanya buah dan ikannya. Latarnya lebih gelap, lebih pudar, dan lebih buram, makin jauh makin tenang. Satu arah
+  cahaya, dari kiri atas. Kayu polos berserat panjang, satu keluarga pot, namanya tulisan krem di bibir meja. Yang berkotak hanya yang bisa ditekan (toska). Kuncinya kontras: kalau semuanya
+  menonjol, tidak ada yang menonjol (Nielsen Norman Group, "Visual Hierarchy in UX").
+- **Tidak ada lagi gambar render atau foto di ruangannya.** Dinding, cahaya, air, dan pasir dihitung kartu grafis (`BIDANG` di `js/kaca/lukis.js`); meja, pot, daun, batu, dan kayu dilukis dari kode
+  (`scripts/lukis/koleksi.mjs`); ikan dan buahnya dilukis ulang dari fotonya (`scripts/koleksi/lukis.py`, `assets/koleksi/lukis/`). Foto aslinya tetap di kartu, dan kreditnya menyebut pengolahan itu.
+- Ikannya berenang lebih pelan dan lebih panjang luncurannya; batu dan tumbuhan yang tinggi berdiri di belakang separuh ikannya. Isi keenam airnya, cerita, tombol Claude, dan cara menggesernya tidak berubah.
+- **Ingatannya.** Yang berat ternyata bukan Koleksi, melainkan air terjun yang tetap dimuat di belakang setiap halaman. Sekarang tekstur besarnya dikembalikan ke kartu grafis sesaat sesudah halaman lain
+  menutupinya (`lepas()` di `js/latar.js`; HP 1,5 detik, laptop 6 detik) dan dipasang lagi begitu tombol pulangnya disentuh (`pulih()`). Berlaku untuk Belajar, Kerja, dan semua ruangnya. Gambar besar
+  dikirim ke kartu grafis per 256 baris (`kirim()` di `js/mata-jitu/dunia.js`), sebab Chrome menyimpan penampung kirimannya sebesar potongan terbesarnya.
+- **Diukur berdampingan dengan 1.39** (peramban uji dengan kartu grafis tiruan, 50 ikan dan 50 buah terbuka, datang dari air terjun). Gambar yang dipegang kartu grafis di Koleksi: HP 75 menjadi 10 MB,
+  laptop 195 menjadi 10 MB. Seluruh halaman (proses halaman + proses grafis, tiga kali tiap versi di HP, dua kali di laptop): HP 285 menjadi 235 MB, laptop 446 menjadi 285 MB; halaman kosong di
+  peramban yang sama 45 MB. Unduhannya: gambar ruangannya 1 MB menjadi 0,6 MB, seratus ikan dan buahnya 2,2 MB menjadi 0,9 MB. Belum diukur di HP sungguhan.
+- HP yang tersendat: kanvasnya mengecil paling jauh sampai 1 piksel per px css, dan nama-namanya digambar serapat kanvasnya, jadi tetap tajam.
+- Uji baru: `tests/latar.test.mjs` (daftar tekstur yang dilepas harus sama dengan yang dimuat). `tests/koleksi.test.mjs` dan `tests/contrast.mjs` disesuaikan. Skrip render lama (`scripts/dunia/kaca.py`,
+  `atlas.py`) dihapus; masih ada di komit `391c307` (1.40), titik kembali untuk versi ini.
+- Id, kunci penyimpanan, dan data Berta tidak berubah.
+
 ## 1.40 · 24 Des 2026 — Claude Ejak: Mata Jitu yang lebih terasa tersembunyi: bayangan daun yang bergerak, cahaya sian pantulan kolam, berkas cahaya baru, dan suara rimba dari kode
 - **Kenapa** (permintaan Ejak, dengan tangkapan layar bercoret): air terjunnya terasa seperti tempat rahasia; berkas cahayanya terlalu terang dan kurang hidup. Semuanya dari persamaan, tanpa berkas baru yang diunduh.
 - **Bayangan daun yang bergerak, tajam** (`rimbun()`, `ranting()`, `helai()` di `UM`, `js/mata-jitu/dunia.js`): tiap titik digeser searah matahari sampai setinggi tajuk, jadi bayangannya jatuh miring dan

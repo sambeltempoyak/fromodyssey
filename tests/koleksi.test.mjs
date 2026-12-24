@@ -5,10 +5,12 @@ import { IKAN, BUAH } from '../js/koleksi-data.js';
 import { MODAL, DAFTAR, STATUS, ukuran, berapa, terbuka } from '../js/koleksi.js';
 import { MUAT, lengkung, irama, berikutnya, urutanCari } from '../js/mata-jitu/tangkap-ikan.js';
 import { CERITA } from '../js/koleksi-cerita.js';
-import { RUMAH, AIR, TANAMAN, FOTO } from '../js/kaca/peta.js';
+import { RUMAH, AIR, TANAMAN } from '../js/kaca/peta.js';
+import { FOTO } from '../js/kaca/foto.js';
 import { WILAYAH, susunAir, renang, wilayahDi, acuan, geserUntuk } from '../js/kaca/air.js';
-import { bentukDari, potDari, potDi, letakPot, panjangMeja, banyakTunas } from '../js/kaca/rumah.js';
+import { bentukDari, potDari, potDi, letakPot, panjangMeja, banyakTunas, BIBIR, PUNCAK } from '../js/kaca/rumah.js';
 import { tata } from '../js/ruang-koleksi.js';
+import { TINGGI } from '../js/hinggap.js';
 
 const akar = new URL('..', import.meta.url);
 // daftarnya: 50 dan 50, id unik, gambarnya ada, kreditnya lengkap dan boleh diubah
@@ -51,14 +53,25 @@ const webp = n => { const b = readFileSync(new URL(`assets/dunia/kaca/${n}.webp`
 for (const [n, P, isi] of [['rumah', RUMAH, Object.values(RUMAH.isi)], ['air', AIR, Object.values(AIR.isi)], ...Object.entries(TANAMAN).map(([b, P]) => ['tn-' + b, P, [P.b, P.d]])]) {
   assert.deepEqual(webp(n), [P.w, P.h], n); assert.ok(P.w <= 2048 && P.h <= 2048, n); for (const [x, y, w, h, , , px] of isi) assert.ok(x >= 0 && y >= 0 && x + w <= P.w && y + h <= P.h && px > 0, n);
 }
-for (const j of ['ikan', 'buah']) assert.deepEqual(Object.keys(FOTO[j]).sort(), DAFTAR[j].map(x => x.id).sort());
+// yang tampil di ruangannya lukisan dari foto itu: satu berkas kecil per jenis, seukuran petanya
+const ukuranWebp = n => { const b = readFileSync(new URL(n, akar)); assert.equal(b.toString('latin1', 12, 16), 'VP8X', n); return [b.readUIntLE(24, 3) + 1, b.readUIntLE(27, 3) + 1, b.length]; };
+for (const j of ['ikan', 'buah']) {
+  assert.deepEqual(Object.keys(FOTO[j]).sort(), DAFTAR[j].map(x => x.id).sort()); assert.equal(readdirSync(new URL(`assets/koleksi/lukis/${j}/`, akar)).length, 50, j);
+  for (const [id, [w, h]] of Object.entries(FOTO[j])) { const [a, b, berat] = ukuranWebp(`assets/koleksi/lukis/${j}/${id}.webp`); assert.deepEqual([a, b], [w, h], id); assert.ok(Math.max(w, h) <= 324 && berat < 30e3, `${id}: ${w} x ${h}, ${berat}`); }
+}
 assert.ok(BUAH.every(x => TANAMAN[bentukDari(x.id)])); assert.ok([0, 1, 2, 3, 4, 5, 49].every(i => RUMAH.isi['pot_' + potDari(i)]));
 // tiap ikan punya tepat satu wilayah, dan hiasannya ada gambarnya
-assert.deepEqual(WILAYAH.flatMap(w => w.ikan).sort(), IKAN.map(x => x.id).sort()); assert.ok(WILAYAH.every(w => w.hias.flat().every(g => AIR.isi[g]) && w.air.flat().every(v => v >= 0 && v <= 1)));
+assert.deepEqual(WILAYAH.flatMap(w => w.ikan).sort(), IKAN.map(x => x.id).sort()); assert.ok(WILAYAH.every(w => [...w.dekat, ...w.tengah, ...w.jauh, 'siput', 'udang'].every(g => AIR.isi[g]) && w.warna.length === 6 && [...w.warna, ...w.malam].flat().every(v => v >= 0 && v <= 1)));
+// latarnya lebih gelap daripada cahaya siang di dalamnya, dan malamnya lebih gelap daripada siangnya
+{ const terang = c => .2126 * c[0] + .7152 * c[1] + .0722 * c[2]; for (const w of WILAYAH) { assert.ok(terang(w.warna[0]) < .70 && terang(w.warna[1]) < .50 && terang(w.warna[2]) < .32, `${w.id} terlalu terang`); w.warna.forEach((c, k) => assert.ok(terang(w.malam[k]) < terang(c), w.id)); } }
 
 // akuariumnya memanjang mengikuti isinya: tidak pernah penuh sesak, dan ikannya selalu di dalam air
 for (const [w, h] of [[360, 640], [390, 780], [820, 1180], [1280, 760], [1366, 650], [1920, 1080]]) for (const n of [3, 10, 25, 50]) {
   const T = tata(w, h), K = susunAir(IKAN.slice(0, n), T), di = `${n} ikan di ${w} x ${h}`; assert.equal(K.ikan.length, n); assert.ok(K.panjang >= w, di); assert.deepEqual(susunAir(IKAN.slice(0, n), T), K, 'ajek');
+  // urutannya dari atas ke bawah: judul, tanaman, bibir meja dengan namanya, mereka berdua, papan, air. Tidak ada yang saling menutupi
+  assert.ok(T.yMeja - PUNCAK * T.s >= T.judul - 1 || T.s === 70, `tanamannya menutupi judul, ${di}`); assert.ok(T.yMeja + BIBIR[1] * T.s <= T.yDek - T.boneka * TINGGI + 1.5, `nama buahnya tertutup boneka, ${di}`); assert.ok(T.s >= 70 && T.hAir >= 200, di);
+  // yang tinggi (batu, kayu, tumbuhan) berdiri di belakang ikan yang paling depan; hanya yang rendah boleh di depannya
+  assert.ok(K.hiasan.every(o => AIR.isi[o.g] && (o.d >= .3 || /kerikil|serasah|siput|udang/.test(o.g))), di);
   assert.ok(K.wilayah.every((z, k) => k ? z.x0 === K.wilayah[k - 1].x1 : z.x0 === 0)); for (const f of K.ikan) assert.ok(K.wilayah[wilayahDi(K, f.x)].ikan.includes(f.id), `${f.id} salah wilayah, ${di}`);
   // panah wilayahnya: tiap wilayah bisa dituju di semua ukuran layar, juga yang paling ujung
   const m = K.panjang - w; if (m >= 2) { K.wilayah.forEach((z, k) => { const s = geserUntuk((z.x0 + z.x1) / 2, m, w); assert.ok(s >= -.001 && s <= m + .001, di); assert.equal(wilayahDi(K, acuan(Math.round(s), m, w)), k, `${z.nama} tidak terpilih, ${di}`); });
@@ -68,5 +81,5 @@ for (const [w, h] of [[360, 640], [390, 780], [820, 1180], [1280, 760], [1366, 6
 }
 // mejanya: tunas mengisi sisa layar, dan pot yang diketuk adalah pot yang tampak
 assert.equal(banyakTunas(50, 50, 11), 0); assert.ok(banyakTunas(3, 50, 11) >= 6 && 3 + banyakTunas(3, 50, 11) >= 9); assert.equal(banyakTunas(48, 50, 11), 2);
-{ const T = tata(1280, 760); for (const i of [0, 7, 49]) { const cam = letakPot(i) - 5; assert.equal(potDi(T, cam, 50, 5 * T.s, T.yMeja - 40), i); assert.equal(potDi(T, cam, 50, 5 * T.s, T.yMeja + 60), -1); assert.equal(potDi(T, cam, i, 5 * T.s, T.yMeja - 40), -1); } assert.ok(panjangMeja(50) > letakPot(49)); }
+{ const T = tata(1280, 760); for (const i of [0, 7, 49]) { const cam = letakPot(i) - 5; assert.equal(potDi(T, cam, 50, 5 * T.s, T.yMeja - 40), i); assert.equal(potDi(T, cam, 50, 5 * T.s, T.yMeja + BIBIR[1] * T.s * .6), i); assert.equal(potDi(T, cam, 50, 5 * T.s, T.yMeja + 80), -1); assert.equal(potDi(T, cam, i, 5 * T.s, T.yMeja - 40), -1); } assert.ok(panjangMeja(50) > letakPot(49)); }
 console.log('koleksi: ok');

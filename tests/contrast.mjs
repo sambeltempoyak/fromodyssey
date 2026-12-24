@@ -20,4 +20,6 @@ for (const t of ['siang', 'malam']) {
 }
 // kayu yang dilukis (scripts/lukis/kayu.mjs): titik paling terang di bawah tulisannya, diukur dari berkas gambarnya
 for (const [a, b, k] of [['kayu-teks', '#8D6441', 'nama di papan'], ['kayu-teks-2', '#8D6441', 'baris kedua di papan']]) uji('siang', a, b, k);
+// ruang Koleksi (js/kaca/): titik paling terang di bawah tulisannya (persentil ke-98), diukur dari potret ruangannya di ponsel dan laptop. Kalau dinding atau kayunya diterangkan, ukur lagi
+for (const [t, a, b, k] of [['siang', 'dalam-teks', '#5B7160', 'judul Koleksi di dinding'], ['malam', 'dalam-teks', '#335253', 'judul Koleksi di dinding'], ['siang', 'dalam-teks', '#274139', 'Ruang bibit di papan gelap'], ['siang', 'dalam-teks', '#72523A', 'Akuarium di papannya'], ['siang', '#FBF0D9', '#745136', 'nama buah di bibir meja']]) uji(t, a, b, k);
 console.log(gagal ? `${gagal} pasangan kurang dari 4.5` : 'semua pasangan 4.5 atau lebih'); process.exit(gagal ? 1 : 0);
