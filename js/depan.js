@@ -13,6 +13,7 @@ import { bukakan, dariMana } from './pintu.js';
 import { TEMUAN } from './duet.js';
 import { units } from './tema.js';
 import { terbuka, muatGambar } from './koleksi.js';
+import { siapkanKoleksi } from './ruang-koleksi.js';
 import { sapa } from './sapaan.js';
 import { Rig } from '../lib/ngunguk-cegu/rig.js';
 
@@ -165,7 +166,7 @@ export function mountDepan(app, awal = '') {
     if (ke === 'buah') return tangkapBuah();
     if (ke === 'ikan') return tangkapIkan();
     if (ke === 'ngobrol') return ngobrol();
-    el.classList.add('berangkat'); bukakan(ke, { ulah });
+    if (ke === 'koleksi') siapkanKoleksi(); el.classList.add('berangkat'); bukakan(ke, { ulah });
   }
 
   /* ---------- menyentuh latarnya: riak di kolam dan di lukisan cahaya ---------- */

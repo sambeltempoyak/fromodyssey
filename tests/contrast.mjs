@@ -26,4 +26,7 @@ for (const [name, t] of Object.entries(L)) {
 }
 // papan kayu, tombol emas, kertas krem: warnanya sama di kedua tema
 for (const [f, b, n] of [['#3A2109', '#C18A4A', 'nama di papan'], ['#4E2E0D', '#D09A5A', 'baris kedua di papan'], ['#FFF9E8', '#0F4744', 'nama di tombol pulau'], ['#3A2109', '#FFC93C', 'tombol pulau yang dibidik boneka'], ['#3A2109', '#F2AE2E', 'tombol emas'], ['#3A4A3C', '#FFF9E8', 'isi level'], ['#FFF3D0', '#3A2109', 'hitungan di papan pulau'], ['#F4FFDD', '#35590F', 'pulau tuntas']]) uji(f, b, n);
+// ruang Koleksi (css/koleksi.css): kedua judulnya, penunjuk jalannya, dan kartunya. Warna papannya diukur dari tangkap layar, di titik yang paling dekat dengan tulisannya
+for (const [f, b, n] of [['#2C1804', '#B27E32', 'Akuarium di papan, siang'], ['#FFEFCB', '#76572B', 'Akuarium di papan, malam'], ['#2C1804', '#F3E2B8', 'Ruang bibit di papannya'], ['#FFFDEE', '#3F6A1E', 'hitungan buah'], ['#FFF9E8', '#35591B', 'rak ke berapa'], ['#FFF9E8', '#0F4744', 'nama wilayah'], ['#FFF9E8', '#164A42', 'kepala halamannya'],
+  ['#17312E', '#FFF9E8', 'cerita di kartu'], ['#41574F', '#FFF9E8', 'nama latin dan sumbernya'], ['#4A5A50', '#FFF9E8', 'kredit foto'], ['#0B5A56', '#FFF9E8', 'tautan di kartu'], ['#3A2F12', '#E6E1C6', 'cap status'], ['#33200A', '#EADFBE', 'tombol Tutup'], ['#33200A', '#F1DFB4', 'papan nama di pot']]) uji(f, b, 'koleksi: ' + n);
 process.exit(fail ? 1 : 0);

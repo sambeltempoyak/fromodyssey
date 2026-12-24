@@ -1,4 +1,4 @@
-# claude-bridge 1.1.0
+# claude-bridge 1.2.0
 
 A small, app-agnostic library that lets a person take any part of a web app to **their own Claude** with the
 context already written. Built for fromodyssey (Berta's app, 11 Dec 2026); meant to be copied into Ejak's other apps
@@ -70,6 +70,7 @@ links, why they fit, one opening line"). Always include a "don't invent names, d
    });
    bridge.attach();                       // once, lazily (requestIdleCallback + dynamic import) so the app never depends on it
    bridge.open(context, { intent: 'x' }); // explicit buttons
+   bridge.open(context, { intent: 'x', go: true }); // one tap: copies the brief and opens Claude at once (call it inside the click)
    bridge.renderSettings(el);             // a settings card: door (browser / desktop app), project link, menu on/off
    ```
 3. **Providers**: one per meaningful part (a card, a tracked item, a document, a lesson). The innermost matching
@@ -107,6 +108,7 @@ into the book. Point the person's own Claude system (custom instructions or thei
 `js/perjalanan-format.js`, `js/perjalanan.js`, `js/perjalanan-ui.js`, `docs/claude/buku-perjalanan.md`.
 
 ## Versions
+- 1.2.0 · 24 Dec 2026 · `open(…, { go: true })`: one tap opens Claude, and the sheet starts in its "opened" state with the paste-it-yourself fallback.
 - 1.1.0 · 11 Dec 2026 · `cfg.sections` (always-on sections in every brief), `onSend` documented; journey-book pattern above.
 - 1.0.0 · 11 Dec 2026 · first version, written for fromodyssey 1.9 (Claude Ejak). Canonical copy: this folder in
   `sambeltempoyak/fromodyssey`. Copies elsewhere should say which version they are and not drift; change here first.

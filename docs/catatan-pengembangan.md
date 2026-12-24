@@ -5,6 +5,33 @@ Aplikasi untuk Berta: radar PhD berdana & hibah riset, jalur belajar antropologi
 Saudara dari Cornelieur (arsitektur sama: situs statis + robot harian + Apps Script + scout mingguan). Panduan rawat: README.md. Kontrak desain: docs/SPEC.md.
 
 
+## 1.37 · 24 Des 2026 — Claude Ejak: rumah kaca dan akuarium panjang di Koleksi; cerita, sumber, dan tombol Claude untuk 100 jenis
+- **Kenapa** (permintaan Ejak): kalau semuanya sudah terbuka akuariumnya tidak boleh sesak, bibitnya tampak di rumah kaca, air, daun, dan cahayanya bergerak tanpa memakan
+  memori; dan tiap ikan serta buah punya satu paragraf fakta, tautan sumbernya, dan satu tombol yang membukanya di Claude Berta sendiri.
+- **Akuariumnya memanjang** (`js/kaca/air.js`), bisa digeser ke kiri dan ke kanan, dari barat ke timur Nusantara: Rawa gambut, Sungai Jawa, Mata air Sulawesi, Danau Poso, Danau
+  Malili, Danau Papua. Warna air, batu, kayu, dan tumbuhannya berganti per wilayah (`WILAYAH`), panjangnya mengikuti banyaknya ikan yang terbuka, dan ikan tidak pernah berdesakan
+  (dijaga uji di enam ukuran layar). Bilah di papan menyebut wilayahnya; panahnya melompat ke wilayah sebelah.
+- **Rumah kaca** (`js/kaca/rumah.js`): dinding lengkung kaca, hutan di luarnya, satu meja panjang; tiap buah di tanaman yang bentuknya mendekati aslinya (sepuluh bentuk, `bentukDari`),
+  yang belum terbuka = tunas. Malam: lentera menyala, air meredup, plankton berpendar.
+- **Satu kanvas WebGL untuk kedua ruang** (`js/kaca/lukis.js`): goyang daun, kibas ekor, jaring cahaya, dan berkas sinar dihitung kartu grafis dari satu jam. Yang digeser wadah kosong di
+  atas kanvasnya, jadi usapan, roda tetikus, papan ketik, dan pembaca layar jalan seperti biasa.
+- **Hematnya**: gambar baru dimuat kalau tempatnya kurang dari 0,6 layar lagi, dan dibuang empat detik sesudah jauh. Sekitar 30 gambar per detik, penuh hanya selama digeser, berhenti
+  saat kartu terbuka, tab tersembunyi, atau lima menit tanpa sentuhan. Air terjun di belakang halaman lain sekarang mengembalikan bingkai gambarnya ke kartu grafis
+  (`latar.istirahat()`, dipanggil `js/langit.js`); ini berlaku di semua halaman dalam, bukan hanya Koleksi.
+- **Memori, diukur berdampingan dengan 1.35.1** (peramban uji dengan kartu grafis tiruan, 50 ikan dan 50 buah terbuka, datang dari air terjun; proses halaman + proses grafis): laptop sekitar
+  460 menjadi 320 MB, HP sekitar 270 menjadi 225 MB. Kalau halamannya dibuka langsung tanpa lewat air terjun: laptop 172 menjadi 150 MB, HP kira-kira sama (127 dan 128 sampai 140). Ruang yang lama membengkak
+  seiring isinya; yang ini sama saja dengan 10 atau 50 yang terbuka.
+- **Ceritanya** (`scripts/koleksi/cerita.py` → `js/koleksi-cerita.js`, dimuat hanya saat sebuah kartu dibuka): isinya hanya dari sumber yang ditautkan; yang sedikit diketahui dikatakan sedikit;
+  masyarakat yang memakai atau menamai sebuah jenis disebut dengan nama yang dipakai sumbernya.
+- **"✦ Buka di Claude"** di tiap kartu (`askSpecies()` di `js/claude.js`): satu ketukan membuka obrolan baru di akun Claude Berta dengan nama, cerita, sumber, dan tautan balik ke kartunya
+  (`#/koleksi/ikan/<id>`, `#/koleksi/buah/<id>`). Teksnya sekaligus tersalin, sebab cara mengisi kolom chat lewat alamat tidak dijamin Claude: kalau kosong, tinggal tempel. Tidak perlu MCP.
+- `lib/claude-bridge/` naik ke **1.2.0**: `open(ctx, { go: true })` = langsung membuka Claude tanpa lembar pilihan. Tetap app-agnostic; salinan di aplikasi lain boleh menyusul kapan saja.
+- Kurangi gerak atau hemat data: gambar diam yang dilukis ulang hanya kalau digeser. Tanpa WebGL: daftar gambar biasa (`tanpaKaca()`).
+- Gambarnya dirender `scripts/dunia/kaca.py`, dirakit `atlas.py` (menulis `js/kaca/peta.js`), gambar buram pembukanya `kabut.cjs`. `assets/dunia/koleksi/dasar.webp` dan `tunas.webp` (1.34)
+  tidak dipakai lagi dan dihapus.
+- Id ikan dan buah, kunci penyimpanan, dan isian lama tidak berubah. Uji: `tests/koleksi.test.mjs` diperluas, 14 pasang warna baru di `tests/contrast.mjs`. Belum dicoba: HP sungguhan, dan
+  pengisian otomatis kolom chat di akun Claude yang sungguhan.
+
 ## 1.36 · 24 Des 2026 — Claude Ejak: 68 sapaan hari istimewa pilihan Ejak, musim buah, ulang tahun Berta
 - **Hari-harinya** (61 hari yang dicentang Ejak di daftar, 24 Des 2026): semuanya di `js/sapaan-data.js`. Yang tidak dicentang (Gramsci, Audre Lorde, Kenaikan, Sumpah Pemuda) tidak dipasang.
 - **Satu panggung untuk semuanya** (`js/sapaan/panggung.js`): lempeng rumput, satu benda di tengah, Cegu masuk dari kanan dan Ngunguk dari kiri, lalu mengucapkan. Bendanya

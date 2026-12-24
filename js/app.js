@@ -78,7 +78,7 @@ function route() {
       case 'depan': scene = mountDepan(app, bukaDiDepan); break;
       case 'home': renderHome(app); break;
       case 'kerja': scene = renderKerja(app); break;
-      case 'koleksi': scene = renderKoleksi(app); break;
+      case 'koleksi': scene = renderKoleksi(app, sub, { langit }); break;
       case 'radar': renderRadar(app, sub); break;
       case 'learn': scene = renderLearn(app, sub[0]); break;
       case 'peta': renderPeta(app); break;

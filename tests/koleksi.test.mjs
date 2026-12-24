@@ -4,6 +4,11 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { IKAN, BUAH } from '../js/koleksi-data.js';
 import { MODAL, DAFTAR, STATUS, ukuran, berapa, terbuka } from '../js/koleksi.js';
 import { MUAT, lengkung, irama, berikutnya, urutanCari } from '../js/mata-jitu/tangkap-ikan.js';
+import { CERITA } from '../js/koleksi-cerita.js';
+import { RUMAH, AIR, TANAMAN, FOTO } from '../js/kaca/peta.js';
+import { WILAYAH, susunAir, renang, wilayahDi, acuan, geserUntuk } from '../js/kaca/air.js';
+import { bentukDari, potDari, potDi, letakPot, panjangMeja, banyakTunas } from '../js/kaca/rumah.js';
+import { tata } from '../js/ruang-koleksi.js';
 
 const akar = new URL('..', import.meta.url);
 // daftarnya: 50 dan 50, id unik, gambarnya ada, kreditnya lengkap dan boleh diubah
@@ -34,4 +39,34 @@ for (let n = 0; n <= MUAT; n++) { const a = irama(n); assert.ok(a.lama >= 1.5 &&
 assert.equal(berikutnya(['a', 'b'], 'a', 9, [], () => .99), 'a'); assert.equal(berikutnya(['a', 'b'], 'a', 0, [], () => .99), 'b'); assert.equal(berikutnya(['a'], 'a', 0, [], () => .99), 'a');
 const semua = 'abcdefghijklmno'.split(''); for (let k = 0; k < 40; k++) { const u = urutanCari(semua, { a: 1, b: 2 }); assert.equal(u.length, MUAT); assert.ok(!u.includes('a') && !u.includes('b')); }
 for (let k = 0; k < 40; k++) { const u = urutanCari(['x', 'y', 'z'], {}); assert.equal(u.length, MUAT); assert.ok(u.every((v, n) => !n || v !== u[n - 1])); }
+// ceritanya: satu paragraf untuk tiap ikan dan buah, dengan sumber yang bisa dibuka
+assert.deepEqual(Object.keys(CERITA).sort(), [...IKAN, ...BUAH].map(x => x.id).sort());
+for (const [id, [isi, ...sumber]] of Object.entries(CERITA)) {
+  const kata = isi.split(/\s+/).length; assert.ok(kata >= 30 && kata <= 95, `${id}: ${kata} kata`); assert.ok(!/[—<>]/.test(isi), id); assert.match(isi, /[.!?”]$/, id);
+  assert.ok(sumber.length === 2 || sumber.length === 4, id); for (let k = 0; k < sumber.length; k += 2) { assert.ok(sumber[k].length > 2, id); assert.match(sumber[k + 1], /^https:\/\/[^\s"<>]+$/, id); }
+}
+
+// gambar rumah kaca dan akuarium: berkasnya seukuran petanya, dan tiap potongan ada di dalamnya
+const webp = n => { const b = readFileSync(new URL(`assets/dunia/kaca/${n}.webp`, akar)); assert.equal(b.toString('latin1', 12, 16), 'VP8X', n); return [b.readUIntLE(24, 3) + 1, b.readUIntLE(27, 3) + 1]; };
+for (const [n, P, isi] of [['rumah', RUMAH, Object.values(RUMAH.isi)], ['air', AIR, Object.values(AIR.isi)], ...Object.entries(TANAMAN).map(([b, P]) => ['tn-' + b, P, [P.b, P.d]])]) {
+  assert.deepEqual(webp(n), [P.w, P.h], n); assert.ok(P.w <= 2048 && P.h <= 2048, n); for (const [x, y, w, h, , , px] of isi) assert.ok(x >= 0 && y >= 0 && x + w <= P.w && y + h <= P.h && px > 0, n);
+}
+for (const j of ['ikan', 'buah']) assert.deepEqual(Object.keys(FOTO[j]).sort(), DAFTAR[j].map(x => x.id).sort());
+assert.ok(BUAH.every(x => TANAMAN[bentukDari(x.id)])); assert.ok([0, 1, 2, 3, 4, 5, 49].every(i => RUMAH.isi['pot_' + potDari(i)]));
+// tiap ikan punya tepat satu wilayah, dan hiasannya ada gambarnya
+assert.deepEqual(WILAYAH.flatMap(w => w.ikan).sort(), IKAN.map(x => x.id).sort()); assert.ok(WILAYAH.every(w => w.hias.flat().every(g => AIR.isi[g]) && w.air.flat().every(v => v >= 0 && v <= 1)));
+
+// akuariumnya memanjang mengikuti isinya: tidak pernah penuh sesak, dan ikannya selalu di dalam air
+for (const [w, h] of [[360, 640], [390, 780], [820, 1180], [1280, 760], [1366, 650], [1920, 1080]]) for (const n of [3, 10, 25, 50]) {
+  const T = tata(w, h), K = susunAir(IKAN.slice(0, n), T), di = `${n} ikan di ${w} x ${h}`; assert.equal(K.ikan.length, n); assert.ok(K.panjang >= w, di); assert.deepEqual(susunAir(IKAN.slice(0, n), T), K, 'ajek');
+  assert.ok(K.wilayah.every((z, k) => k ? z.x0 === K.wilayah[k - 1].x1 : z.x0 === 0)); for (const f of K.ikan) assert.ok(K.wilayah[wilayahDi(K, f.x)].ikan.includes(f.id), `${f.id} salah wilayah, ${di}`);
+  // panah wilayahnya: tiap wilayah bisa dituju di semua ukuran layar, juga yang paling ujung
+  const m = K.panjang - w; if (m >= 2) { K.wilayah.forEach((z, k) => { const s = geserUntuk((z.x0 + z.x1) / 2, m, w); assert.ok(s >= -.001 && s <= m + .001, di); assert.equal(wilayahDi(K, acuan(Math.round(s), m, w)), k, `${z.nama} tidak terpilih, ${di}`); });
+    assert.equal(acuan(0, m, w), 0); assert.ok(Math.abs(acuan(m, m, w) - K.panjang) < .001); let lalu = -1; for (let s = 0; s <= m; s += m / 40) { const a = acuan(s, m, w); assert.ok(a > lalu, di); lalu = a; } }
+  for (let x = 0; x <= K.panjang - w; x += w / 4) { const tampak = K.ikan.filter(f => f.x > x && f.x < x + w).length; assert.ok(tampak <= Math.ceil(w / T.ikan) + 2, `${tampak} ikan sekaligus, ${di}`); }
+  for (const f of K.ikan) for (let t = 0; t < 60; t += .37) { const p = renang(f, t); assert.ok(p.y - f.h / 2 > T.yAir - 2 && p.y + f.h / 2 < T.yAir + T.hAir, `${f.id} keluar dari air, ${di}`); assert.ok(Math.abs(p.x - f.x) <= f.R * 1.01 && Math.abs(p.hadap) <= 1 && p.laju >= 0 && p.laju < 400, f.id); }
+}
+// mejanya: tunas mengisi sisa layar, dan pot yang diketuk adalah pot yang tampak
+assert.equal(banyakTunas(50, 50, 11), 0); assert.ok(banyakTunas(3, 50, 11) >= 6 && 3 + banyakTunas(3, 50, 11) >= 9); assert.equal(banyakTunas(48, 50, 11), 2);
+{ const T = tata(1280, 760); for (const i of [0, 7, 49]) { const cam = letakPot(i) - 5; assert.equal(potDi(T, cam, 50, 5 * T.s, T.yMeja - 40), i); assert.equal(potDi(T, cam, 50, 5 * T.s, T.yMeja + 60), -1); assert.equal(potDi(T, cam, i, 5 * T.s, T.yMeja - 40), -1); } assert.ok(panjangMeja(50) > letakPot(49)); }
 console.log('koleksi: ok');

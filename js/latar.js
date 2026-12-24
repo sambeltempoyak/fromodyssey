@@ -6,7 +6,7 @@
 //
 //   latar.nyalakan(maju) → Promise<Dunia|null>   memuat dunianya sekali; null = perangkat ini hanya mendapat gambarnya
 //   latar.depan(isi)     halaman depan: isi(dt) → { poses, places } dipanggil tiap gambar; 'luar' = yang lain yang menggambar (permainan)
-//   latar.dalam()        halaman lain · latar.salinan() → salinan diam untuk "foto" halaman lama (js/pindah.js)
+//   latar.dalam()        halaman lain · latar.istirahat() sesudah tertutup penuh · latar.salinan() → salinan diam untuk "foto" halaman lama (js/pindah.js)
 import { buildGraph } from '../lib/ngunguk-cegu/geo.js';
 import { CHARACTERS, sizeScale } from '../lib/ngunguk-cegu/characters.js';
 import { kurangiGerak } from './badan.js';
@@ -52,6 +52,9 @@ class Latar {
     this.diDepan = false; if (this.isi === 'luar') this.isi = null; this.el.classList.remove('jernih'); const d = this.dunia; if (d) { d.mode('beranda'); d.dekatKe = 1; d.tengok(0, 0); }
     this.sentuhan = performance.now(); clearTimeout(this.hematT); this.hematT = setTimeout(() => { this.isi = null; this.pasangMutu(); this.bangun(); }, 1600); this.bangun();      // halus dulu selama halamannya masuk
   }
+  /** Sudah tertutup halaman lain (js/langit.js): berhenti menggambar, dan bingkai gambarnya dikembalikan ke kartu grafis (tepinya dihaluskan, jadi di laptop besarnya sampai 90 MB).
+   *  Teksturnya tetap ada, jadi gambar pertama sesudah pulang langsung utuh: ukurannya dipasang lagi oleh draw(). */
+  istirahat() { if (this.diDepan) return; this.isi = 'luar'; if (this.dunia) this.kanvas.width = this.kanvas.height = 1; }
   pasangMutu() { const d = this.dunia; if (!d) return; d.hemat = !this.diDepan; d.maxDpr = this.diDepan ? (hp() ? 2 : 1.75) * this.mutu : hp() ? 1 : .8; d.pantulan = this.mutu > .5; this.sekali = true; }
 
   /** Laptop: dibuka dengan tekstur 2K, lalu ditukar diam-diam dengan 4K sesudah adegannya jalan. HP tetap 2K: di layarnya bedanya tidak tampak, memorinya empat kali lipat. */
