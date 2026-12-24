@@ -51,7 +51,7 @@ export async function bukakan(sisi, { ulah, latar }) {
   const naik = ws => { for (const w of ws) { me.letak[w] = awal(w); me.ikut[w] = { w: me.c, hadap: 0 }; ulah.sembunyi.add(w); } p.nyalakan(me.ikut); for (const w of ws) { const a = p.aktor[w]; a.b.style.transform = tr(me.letak[w]); a.k.style.transform = ''; } };
   try {
     if (sisi === 'main') {
-      naik(['ngunguk']); pakai('ngunguk', 'girang'); ulah.R.cegu.setState('happy'); const loncat = async (nama, ms, o) => { const q = ulah.titik(nama); await lompat(p, 'ngunguk', { x: jepit(q.x, me.c * .3, innerWidth - me.c * .3), y: q.y, s: Math.min(1, me.letak.ngunguk.s * 1.14) }, ms, o); if (kini === me) ulah.cebur(nama, 1); };
+      naik(['ngunguk']); pakai('ngunguk', 'girang'); ulah.R.cegu.setState('happy'); const loncat = async (nama, ms, o) => { const q = ulah.titik(nama); await lompat(p, 'ngunguk', { x: jepit(q.x, me.c * .3, innerWidth - me.c * .3), y: q.y, s: Math.min(1, me.letak.ngunguk.s * 1.14) }, ms, o); if (me.mati) throw 0; ulah.cebur(nama, 1); };
       await loncat('depanKiri', 400, { tinggi: me.c * .5 }); await loncat('depanKanan', 460, { tinggi: me.c * .85, putar: 1 }); await loncat('rakit', 380, { tinggi: me.c * .5 }); if (kini !== me) return;
       const L = tepiKiri(), a = me.letak.ngunguk; await gerak(p, 'ngunguk', 150, u => ({ ...a, sx: 1 + .16 * Math.sin(Math.PI * u * .5), sy: 1 - .2 * Math.sin(Math.PI * u * .5) }));
       me.engsel = { x: L + me.c * .16, y: innerHeight * .56 }; await lompat(p, 'ngunguk', { ...me.engsel, s: .9 }, 480, { tinggi: me.c * .7, remas: .05 }); pakai('ngunguk', 'gelayut');
@@ -62,7 +62,8 @@ export async function bukakan(sisi, { ulah, latar }) {
       if (kini !== me) return; ulah.cebur('rakit', .4); pakai('cegu', ''); pakai('ngunguk', ''); p.aktor.cegu.rig.fidget('nod'); await tunggu(420);
     }
     if (kini !== me) return; me.siap = true; location.hash = ke;
-  } catch (e) { console.warn('pintu', e); batal(me); location.hash = ke; }
+  } catch (e) { if (me.mati) return; console.warn('pintu', e); batal(me);      // sudah pindah ke halaman lain di tengah adegan: jangan ditarik balik
+    location.hash = ke; }
 }
 const tepiKiri = () => hp() ? 0 : 236;                            // lebar menu samping (css/style.css)
 

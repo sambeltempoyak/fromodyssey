@@ -5,6 +5,11 @@ Aplikasi untuk Berta: radar PhD berdana & hibah riset, jalur belajar antropologi
 Saudara dari Cornelieur (arsitektur sama: situs statis + robot harian + Apps Script + scout mingguan). Panduan rawat: README.md. Kontrak desain: docs/SPEC.md.
 
 
+## 1.25 · 24 Des 2026 — Claude Ejak: langit gradasi, riak ikut terasering
+- **Latar miniatur** (permintaan Ejak): hutannya diganti gradasi dari kode, hijau tua → toska → sian → oranye (`langit` di `js/mata-jitu/dunia.js`), bergeser pelan. Bingkai daun dan `hutan.webp` dihapus; gambar diam `sampul*.webp` dibuat ulang.
+- **Riak air:** dulu jaraknya dihitung mendatar saja, jadi cincinnya menembus ke kolam di atas dan di bawahnya. Sekarang tiap riak menyimpan tinggi kolamnya (`CY`), tinggal di kolam itu, dan mereda di bibir batu kapur. Pantulan dari bibirnya tidak disimulasikan.
+- **Perbaikan:** pindah ke halaman lain di tengah adegan pintu kadang ditarik balik ke Belajar atau Meja kerja (`js/pintu.js`).
+
 ## 1.24 · 24 Des 2026 — Claude Ejak: air terjun Mata Jitu jadi halaman depan
 - **Halaman depan** (permintaan Ejak): `#/depan`, `js/depan.js`, `css/latar.css`. Miniatur air terjun 3D di tengah hutan sian ke toska tua; Ngunguk & Cegu bermain di sekitarnya (`js/mata-jitu/ulah.js`). Ketuk salah satu: pilih **Main** atau **Kerja**, atau tangkap buah dulu (`js/mata-jitu/tangkap.js`, tanpa skor, waktu, atau nyawa; suara hanya kalau dipilih). Setelan = tombol gir kecil. Alamat kosong dan ikon di layar utama sekarang membuka halaman ini; tautan ke halaman lain tetap langsung.
 - **Pintu** (`js/pintu.js`): Main = Ngunguk melompat girang, meloncat ke kiri, lalu mengayunkan halamannya terbuka. Kerja = Cegu menurunkan Ngunguk pelan-pelan, lalu menarik halamannya dari atas dengan sulur. Kembali ke air terjun lewat tombol bulat di judul, nama aplikasi di menu samping, atau tombol kembali. Kurangi gerak dan "Langsung" = memudar singkat.

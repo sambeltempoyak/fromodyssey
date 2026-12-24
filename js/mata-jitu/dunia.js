@@ -17,26 +17,22 @@ vec3 ke(vec3 c){return pow(max(c,0.),vec3(1./2.2));}vec3 dari(vec3 c){return pow
 vec3 udara(vec3 c,vec3 w){float d=length(eye-w)-JAUH;float f=clamp(d*.24,0.,.26);c=mix(c,vec3(.40,.68,.66),f);      // udara lembap: yang jauh memucat
 float m=exp(-dot((w-vec3(-.02,-.22,-.24))*vec3(2.6,3.4,4.),(w-vec3(-.02,-.22,-.24))*vec3(2.6,3.4,4.)));return mix(c,vec3(.74,.85,.85),m*.17);}`;
 const S = {
-  // hutan di balik miniatur: empat lapis dari hutan.webp (jauh, tengah, dekat, bingkai), makin jauh makin muda (sian), makin dekat makin toska tua
+  // langit di balik miniatur: gradasi dari kode, atas ke bawah hijau tua → toska → sian → oranye; dicampur dalam cahaya linear supaya sian ke oranye tidak jadi abu-abu
   langit: [`attribute vec2 a;varying vec2 v;void main(){v=a;gl_Position=vec4(a,.9999,1.);}`,
-    `varying vec2 v;uniform sampler2D N,H;uniform float t,asp;uniform vec2 geser;
-float lapis(vec2 q,vec2 o){q.x=abs(mod(q.x+1.,2.)-1.);q=clamp(q,vec2(.004,.008),vec2(.996,.992));return texture2D(H,(q+o)*.5).r;}
-void main(){float h=v.y*.5+.5;vec2 u=vec2(.5+v.x*min(asp*.27,max(asp*.27,.24)),1.-h);
-vec3 sian=vec3(.66,.97,.95),muda=vec3(.36,.78,.78),tua=vec3(.030,.170,.172);
-vec2 pc=(v-vec2(-.05,.42))*vec2(min(asp,1.)*1.1,1.);float inti=exp(-dot(pc,pc)*1.15);
-vec3 c=mix(tua,muda,smoothstep(-.05,.62,h));c=mix(c,sian,clamp(inti*1.05,0.,1.)*smoothstep(.1,.6,h));
-float kabut=texture2D(N,vec2(v.x*asp*.10+t*.0045,h*.22-t*.0012)).b;
-float a=lapis(u+geser*.05+vec2(0.,.02),vec2(0.,0.)),g=smoothstep(.07,.24,a);a=max(a,.37);c=mix(c,mix(vec3(.10,.42,.43),vec3(.42,.80,.77),smoothstep(.2,.85,a)*.75+inti*.30)*(.55+.55*h),g*.86);
-c=mix(c,sian*(.55+.5*h),clamp(kabut*1.1-.18,0.,1.)*smoothstep(.95,.25,h)*.40);
-a=lapis(u+geser*.11+vec2(sin(t*.23+h*3.)*.0010,0.),vec2(1.,0.));g=smoothstep(.07,.24,a);a=max(a,.37);c=mix(c,mix(vec3(.035,.225,.225),vec3(.16,.52,.48),smoothstep(.22,.85,a))*(.55+.60*h)+inti*vec3(.05,.12,.11),g*.93);
-c=mix(c,vec3(.22,.58,.57),clamp(kabut-.25,0.,1.)*(1.-h)*.45);
-float sn=texture2D(N,vec2((v.x*asp+v.y*.55)*.17+t*.004,.31)).b*texture2D(N,vec2((v.x*asp+v.y*.5)*.41-t*.006,.7)).b;c+=vec3(.42,.52,.40)*smoothstep(.12,.48,sn)*smoothstep(.15,.95,h)*(.25+inti)*.34;
-a=lapis(u+geser*.20+vec2(sin(t*.31+h*4.)*.0022,sin(t*.4+v.x*3.)*.0012),vec2(0.,1.));g=smoothstep(.07,.24,a);a=max(a,.37);c=mix(c,mix(vec3(.010,.085,.088),vec3(.045,.255,.235),smoothstep(.22,.85,a))*(.6+.55*h),g*.97);
-c*=mix(.62,1.,smoothstep(0.,.35,h))*(1.-.22*smoothstep(.5,1.5,length(v*vec2(.9,.8))));gl_FragColor=vec4(c,1.);}`],
-  // daun besar yang kabur di sudut layar, di depan segalanya
-  bingkai: [`attribute vec2 a;varying vec2 v;void main(){v=a;gl_Position=vec4(a,0.,1.);}`,
-    `varying vec2 v;uniform sampler2D H;uniform float t,asp,kuat;uniform vec2 geser;void main(){vec2 s=sign(v),d=(1.-abs(v))*vec2(max(asp*.34,.45),asp<1.?1.2:.75);vec2 q=vec2(s.x>0.?1.-d.x:d.x,s.y>0.?d.y:1.-d.y)+geser*vec2(.10,.08)*vec2(1.,1.)+vec2(sin(t*.7+s.x)*.004,sin(t*.9+s.y*2.)*.005);q=clamp(q,vec2(.004,.008),vec2(.996,.992));
-float a=texture2D(H,(q+1.)*.5).r,g=smoothstep(.03,.30,a)*kuat;gl_FragColor=vec4(mix(vec3(.008,.07,.072),vec3(.03,.20,.185),smoothstep(.3,.75,a))*g,g);}`],
+    `varying vec2 v;uniform sampler2D N;uniform float t,asp;
+vec3 lin(vec3 c){return c*c;}
+void main(){float x=v.x*min(asp,1.8),k=texture2D(N,vec2(x*.055+t*.0016,v.y*.05-t*.0011)).b-.5;
+float h=v.y*.5+.5+x*.045+sin(x*1.7+t*.11)*.018+k*.07;
+float l=smoothstep(.6,1.4,asp);                              // di HP langit yang terlihat hanya di atas pohon: siannya naik ke sana
+vec3 c=lin(vec3(.93,.52,.25));
+c=mix(c,lin(vec3(1.,.80,.55)),smoothstep(0.,mix(.17,.28,l),h));
+c=mix(c,lin(vec3(.80,.95,.84)),smoothstep(.22,mix(.46,.42,l),h));
+c=mix(c,lin(vec3(.36,.84,.86)),smoothstep(mix(.50,.36,l),mix(.74,.56,l),h));
+c=mix(c,lin(vec3(.07,.50,.47)),smoothstep(mix(.76,.54,l),mix(.92,.80,l),h));
+c=mix(c,lin(vec3(.025,.19,.13)),smoothstep(mix(.88,.74,l),1.02,h));
+vec2 pc=(v-vec2(-.05,.30))*vec2(min(asp,1.6)*.9,1.25);c+=lin(vec3(.42,.62,.56))*exp(-dot(pc,pc)*2.2)*.55;
+float r=fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453);
+gl_FragColor=vec4(sqrt(c)+(r-.5)/160.,1.);}`],
   padat: [`attribute vec4 p;attribute vec2 u;uniform mat4 VP;uniform float t,ayun;varying vec2 vu;varying vec3 w;
 void main(){w=p.xyz;float a=max(p.w,0.);a=a*a*ayun;w.x+=a*(sin(t*1.15+w.x*4.+w.z*5.)*.017+sin(t*2.9+w.x*19.+w.y*15.)*.0035);w.z+=a*sin(t*.9+w.x*6.)*.009;w.y+=a*sin(t*2.3+w.z*21.+w.x*9.)*.0025;vu=u;gl_Position=VP*vec4(w,1.);}`,
     `varying vec2 vu;varying vec3 w;uniform sampler2D T;uniform float klip;${NOISE}UMUM
@@ -55,14 +51,15 @@ c=udara(c,w);
 #endif
 gl_FragColor=vec4(ke(c),1.);}`],
   air: [`attribute vec4 p;uniform mat4 VP;varying vec3 w;varying float k;void main(){w=p.xyz;k=floor(p.w*32767./64.+.5);gl_Position=VP*vec4(w,1.);}`,
-    `varying vec3 w;varying float k;uniform sampler2D T,A,K,R;uniform vec2 res;uniform vec4 C[6];uniform vec4 bayang;uniform float pantul,mendung;${NOISE}UMUM
+    `varying vec3 w;varying float k;uniform sampler2D T,A,K,R;uniform vec2 res;uniform vec4 C[6];uniform float CY[6];uniform vec4 bayang;uniform float pantul,mendung;${NOISE}UMUM
 vec2 lereng(vec2 q){return texture2D(N,q).rg*2.-1.;}
 void main(){vec2 m=(w.xz+vec2(.962,.922))/1.92;vec4 a=texture2D(A,m);float kaki=clamp(texture2D(K,m).r*1.9,0.,1.);vec2 f=a.rg*2.-1.;float dlm=a.b;vec3 v=normalize(eye-w);
 float laju=mix(1.,2.6,1.-kaki);f*=laju;
 float p0=fract(t*.22),p1=fract(p0+.5),b=abs(p0*2.-1.);vec2 q=w.xz*3.1;                                               // dua fase arus saling menutupi, jadi tidak pernah kelihatan melompat
 vec2 s=mix(lereng(q-f*p0*.34),lereng(q-f*p1*.34+.37),b);s+=.6*mix(lereng(q*2.7-f*p0*.8+.11),lereng(q*2.7-f*p1*.8+.71),b);s+=.35*lereng(q*1.3+vec2(t*.021,-t*.017));
 float bergolak=1.+2.4*pow(1.-kaki,2.);s*=.42*bergolak;float jarak=length(eye-w);
-float busa=0.;for(int i=0;i<6;i++){vec4 c=C[i];float u=t-c.z;if(u>0.&&u<3.2){vec2 d=w.xz-c.xy;float r=length(d)+1e-4,x=r-u*.19;float g=exp(-x*x*900.)*exp(-u*1.25)*c.w;s+=d/r*sin(x*105.)*g*2.6;busa+=g*g*.35*step(u,.7);}}
+float busa=0.,bibir=1.-smoothstep(.03,.22,dlm);                                                                          // riak hanya di kolam tempat ia lahir (setinggi permukaannya), mereda di bibir batu dan berdecak di sana
+for(int i=0;i<6;i++){vec4 c=C[i];float u=t-c.z;if(u>0.&&u<3.2&&abs(w.y-CY[i])<.03){vec2 d=w.xz-c.xy;float r=length(d)+1e-4,x=r-u*.19;float g=exp(-x*x*900.)*exp(-u*1.25)*c.w;s+=d/r*sin(x*105.)*g*2.6*(1.-bibir*.9);busa+=g*g*.35*step(u,.7)+g*bibir*.55*smoothstep(.1,.5,u);}}
 float dalam=smoothstep(0.,.7,dlm);vec2 bias=s*.0125*(.25+dalam);vec3 dasar=dari(texture2D(T,(w.xz+bias+.92)/1.84).rgb);
 vec2 cq=(w.xz+bias*2.)*2.6;float ks=min(texture2D(N,cq+vec2(t*.023,t*.016)).b,texture2D(N,cq*1.17+vec2(-t*.019,t*.022)+.43).b);
 float terang=smoothstep(.12,.45,dot(dasar,vec3(.33)));                                                              // kaustik hanya di dasar yang kena matahari
@@ -106,7 +103,7 @@ export { AIR, LV, JANGKAR, SKALA };
 export class Dunia extends PlushScene {
   constructor(canvas, { aset, kecil = false, reduksi = false, ...o } = {}) {
     super(canvas, { maxDpr: 2, ...o }); const gl = this.gl; this.aset = aset; this.kecil = kecil; this.reduksi = reduksi; this.waktu = 0; this.lalu = 0; this.siap = false; this.P = {}; this.G = {}; this.X = {};
-    this.jauh = 3.4; this.cam = { yaw: 0, pitch: TILT, dist: 4, ke: [0, 0, 0] }; this.m = 0; this.mKe = 0; this.dekat = 0; this.dekatKe = 0; this.tenang = 0; this.goyang = { x: 0, y: 0, tx: 0, ty: 0 }; this.C = new Float32Array(24).fill(-9); this.iC = 0; this.B = new Float32Array(16).fill(-9); this.iB = 0; this.BY = new Float32Array(4).fill(AIR); this.bayang = [0, JANGKAR[2], .12, 0];
+    this.jauh = 3.4; this.cam = { yaw: 0, pitch: TILT, dist: 4, ke: [0, 0, 0] }; this.m = 0; this.mKe = 0; this.dekat = 0; this.dekatKe = 0; this.tenang = 0; this.goyang = { x: 0, y: 0, tx: 0, ty: 0 }; this.C = new Float32Array(24).fill(-9); this.CY = new Float32Array(6).fill(AIR); this.iC = 0; this.B = new Float32Array(16).fill(-9); this.iB = 0; this.BY = new Float32Array(4).fill(AIR); this.bayang = [0, JANGKAR[2], .12, 0];
     this.fr = { W: 333, T: 720, U: 63, TANAH: 96 }; this.pantulan = true; this.hitung = 0;
     if (!this.u32 || gl.getParameter(gl.MAX_TEXTURE_IMAGE_UNITS) < 6) throw new Error('GPU terlalu sederhana');
     const hp = gl.getShaderPrecisionFormat(gl.FRAGMENT_SHADER, gl.HIGH_FLOAT)?.precision > 0 ? 'highp' : 'mediump', v3 = a => `vec3(${a.map(x => x.toFixed(4))})`;
@@ -116,8 +113,8 @@ export class Dunia extends PlushScene {
       gl.linkProgram(pr); if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) throw new Error(nama + ': ' + gl.getProgramInfoLog(pr));
       const u = {}, at = {}; for (let i = 0; i < gl.getProgramParameter(pr, gl.ACTIVE_UNIFORMS); i++) { const n = gl.getActiveUniform(pr, i).name; u[n.replace('[0]', '')] = gl.getUniformLocation(pr, n); } for (let i = 0; i < gl.getProgramParameter(pr, gl.ACTIVE_ATTRIBUTES); i++) { const n = gl.getActiveAttrib(pr, i).name; at[n] = gl.getAttribLocation(pr, n); } return this.P[nama] = { pr, u, at };
     };
-    this.prog_('langit'); this.prog_('bingkai'); this.prog_('tanah', '', 'padat'); this.prog_('daun', '#define DAUN\n', 'padat'); this.prog_('pantul', '#define PANTUL\n', 'padat'); for (const n of ['air', 'jatuh', 'butir', 'sinar', 'papan', 'noda']) this.prog_(n);
-    this.G.petak = this.buf(new Float32Array([-1, -1, 1, -1, 1, 1, -1, -1, 1, 1, -1, 1])); this.G.layar = { a: this.buf(new Float32Array([-1, -1, 3, -1, -1, 3])) }; { const v = [], x = .62, y = .55; for (const sx of [-1, 1]) for (const sy of [-1, 1]) { const a = sx, b = sx * (1 - x), c = sy, d = sy * (1 - y); v.push(a, c, b, c, b, d, a, c, b, d, a, d); } this.G.sudut = this.buf(new Float32Array(v)); } this.arahKam = [0, 0]; this.kuatBingkai = 1; this.derau(); this.rakitRakit(); this.papanNama(); this.berkasSinar();
+    this.prog_('langit'); this.prog_('tanah', '', 'padat'); this.prog_('daun', '#define DAUN\n', 'padat'); this.prog_('pantul', '#define PANTUL\n', 'padat'); for (const n of ['air', 'jatuh', 'butir', 'sinar', 'papan', 'noda']) this.prog_(n);
+    this.G.petak = this.buf(new Float32Array([-1, -1, 1, -1, 1, 1, -1, -1, 1, 1, -1, 1])); this.G.layar = { a: this.buf(new Float32Array([-1, -1, 3, -1, -1, 3])) }; this.derau(); this.rakitRakit(); this.papanNama(); this.berkasSinar();
     canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); this.hilang = true; this.padaHilang?.(); });
   }
   buf(d, t = this.gl.ARRAY_BUFFER) { const gl = this.gl, b = gl.createBuffer(); gl.bindBuffer(t, b); gl.bufferData(t, d, gl.STATIC_DRAW); return b; }
@@ -154,7 +151,7 @@ export class Dunia extends PlushScene {
   berkasSinar() { const v = []; for (const [x, z, l] of [[-.30, -.10, .85], [.22, .18, .6]]) { const A = [x - .55, .95, z], B = [x - .55 + l, .95, z], C = [x + l, -.42, z + .25], D = [x, -.42, z + .25]; for (const [p, u, w] of [[A, 0, 0], [B, 1, 0], [C, 1, 1], [A, 0, 0], [C, 1, 1], [D, 0, 1]]) v.push(...p, u, w); } this.G.sinar = { p: this.buf(new Float32Array(v)), n: v.length / 5 }; }
 
   async muat(maju = () => {}) {
-    const k = this.kecil ? '-kecil' : '', daftar = [['tanah', `tanah${k}.webp`], ['daun', `daun${k}.webp`], ['atas', 'atas.webp'], ['air', 'air.png'], ['kaki', 'kaki.png'], ['hutan', 'hutan.webp']]; let n = 0; const total = daftar.length + 2, naik = () => maju(++n / total);
+    const k = this.kecil ? '-kecil' : '', daftar = [['tanah', `tanah${k}.webp`], ['daun', `daun${k}.webp`], ['atas', 'atas.webp'], ['air', 'air.png'], ['kaki', 'kaki.png']]; let n = 0; const total = daftar.length + 2, naik = () => maju(++n / total);
     const gambar = async f => { const r = await fetch(this.aset(f)); if (!r.ok) throw new Error(f + ' ' + r.status); const b = await r.blob(); naik(); try { return await createImageBitmap(b, { colorSpaceConversion: 'none', premultiplyAlpha: 'none' }); } catch (_) { const im = new Image(); im.src = URL.createObjectURL(b); await im.decode(); return im; } };
     const geo = async () => { const r = await fetch(this.aset('mata-jitu.bin')); if (!r.ok) throw new Error('mata-jitu ' + r.status); let a = await r.arrayBuffer(); if (new Uint8Array(a, 0, 1)[0] === 31) a = await new Response(new Blob([a]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(); naik(); return a; };
     const kaki = fetch(this.aset('kaki.json')).then(r => r.json()).then(j => { naik(); return j; });
@@ -187,19 +184,19 @@ export class Dunia extends PlushScene {
     this.dekat += (this.dekatKe - this.dekat) * (1 - Math.exp(-dt * 3.2)); if (Math.abs(this.dekatKe - this.dekat) < .0005) this.dekat = this.dekatKe; const dk = this.dekat; const m = this.m, e = m * m * (3 - 2 * m), asp = this.canvas.width / this.canvas.height, tn = Math.tan(FOV / 2), Hm = f.T * SKALA, A = this.sumbu(0, TILT), na = (f.T / 2 - f.TANAH) * SKALA, ker = JANGKAR.map((v, i) => v + A.u[i] * na);
     this.main_ = { ...A, k: SKALA, O: JANGKAR }; const Hb = lerp(Math.max(2.25, 1.22 / asp), Math.max(1.12, .70 / asp), dk), diam = (this.reduksi ? 0 : 1) * (1 - .8 * dk), yb = -.16 + Math.sin(this.waktu * .11) * .13 * diam + g.x * .55 * (1 - .6 * dk), pb = .30 + Math.sin(this.waktu * .083) * .025 * diam + g.y * .22;
     const yaw = lerp(yb, 0, e), pitch = lerp(pb, TILT, e), H = lerp(Hb, Hm, e), D = H / 2 / tn, kb = [lerp(0, JANGKAR[0], dk), lerp(lerp(-.20, -.27, clamp((1 - asp) * 1.6)), -.27 - .11 * clamp((1 - asp) * 2), dk), lerp(.16, .62, dk)], ke = kb.map((v, i) => lerp(v, ker[i], e)), S = this.sumbu(yaw, pitch), eye = ke.map((v, i) => v + S.b[i] * D);
-    const n = Math.max(.3, D - 2.2), fr = D + 3, V = new Float32Array([S.r[0], S.u[0], S.b[0], 0, S.r[1], S.u[1], S.b[1], 0, S.r[2], S.u[2], S.b[2], 0, -dot(S.r, eye), -dot(S.u, eye), -dot(S.b, eye), 1]), P = new Float32Array(16); P[0] = 1 / tn / asp; P[5] = 1 / tn; P[10] = (fr + n) / (n - fr); P[11] = -1; P[14] = 2 * fr * n / (n - fr); this.S = S; this.mata = eye; this.D = D; this.arahKam = [yaw, pitch - .3]; this.kuatBingkai = (1 - e) * (1 - dk * .6); this.VP = mul(P, V);
+    const n = Math.max(.3, D - 2.2), fr = D + 3, V = new Float32Array([S.r[0], S.u[0], S.b[0], 0, S.r[1], S.u[1], S.b[1], 0, S.r[2], S.u[2], S.b[2], 0, -dot(S.r, eye), -dot(S.u, eye), -dot(S.b, eye), 1]), P = new Float32Array(16); P[0] = 1 / tn / asp; P[5] = 1 / tn; P[10] = (fr + n) / (n - fr); P[11] = -1; P[14] = 2 * fr * n / (n - fr); this.S = S; this.mata = eye; this.D = D; this.VP = mul(P, V);
   }
   /** Titik panggung (satuan permainan; y dari permukaan air) → dunia. */
   keDunia(x, y = 0) { const A = this.main_ || { ...this.sumbu(0, TILT), k: SKALA, O: JANGKAR }, a = (x - this.fr.W / 2) * A.k, b = y * A.k; return [0, 1, 2].map(i => A.O[i] + A.r[i] * a + A.u[i] * b); }
-  cipratan(x, kuat = 1) { const [a, , c] = this.keDunia(x), i = this.iC++ % 6; this.C.set([a, c, this.waktu, kuat], i * 4); if (kuat > .45) this.semprot(a, AIR, c, kuat); }
+  cipratan(x, kuat = 1) { const [a, , c] = this.keDunia(x), i = this.iC++ % 6; this.CY[i] = AIR; this.C.set([a, c, this.waktu, kuat], i * 4); if (kuat > .45) this.semprot(a, AIR, c, kuat); }
   semprot(x, y, z, kuat) { const i = this.iB++ % 4; this.BY[i] = y; this.B.set([x, z, clamp(kuat), this.waktu], i * 4); }
   /** Riak (dan percik kalau kuat) di titik dunia mana pun. */
-  percik(x, y, z, kuat = 1) { this.C.set([x, z, this.waktu, kuat], (this.iC++ % 6) * 4); if (kuat > .45) this.semprot(x, y, z, kuat); }
+  percik(x, y, z, kuat = 1) { const i = this.iC++ % 6; this.CY[i] = y; this.C.set([x, z, this.waktu, kuat], i * 4); if (kuat > .45) this.semprot(x, y, z, kuat); }
   /** Titik dunia -> piksel di layar (relatif ke kanvas), dan berapa piksel satu satuan dunia di situ. */
   proyeksi(p) { const V = this.VP, k = this.canvas, w = k.clientWidth, h = k.clientHeight; if (!V) return null; const c = [0, 1, 3].map(i => V[i] * p[0] + V[4 + i] * p[1] + V[8 + i] * p[2] + V[12 + i]); return { x: (c[0] / c[2] * .5 + .5) * w, y: (.5 - c[1] / c[2] * .5) * h, px: h / 2 / Math.tan(FOV / 2) / c[2] }; }
 
   /** Sentuhan di layar → riak di kolam depan. */
-  sentuh(cx, cy) { if (!this.mata) return; const r = this.canvas.getBoundingClientRect(), tn = Math.tan(FOV / 2), x = ((cx - r.left) / r.width * 2 - 1) * tn * r.width / r.height, y = (1 - (cy - r.top) / r.height * 2) * tn, S = this.S, d = [0, 1, 2].map(i => S.r[i] * x + S.u[i] * y - S.b[i]); for (let k = 5; k > 0; k--) { const u = (LV[k] - this.mata[1]) / d[1], px = this.mata[0] + d[0] * u, pz = this.mata[2] + d[2] * u; if (u > 0 && (k === 5 ? pz > .5 && pz < .92 : k === 4 ? pz > .2 && pz <= .6 : k === 3 ? pz > -.15 && pz < .4 : false) && Math.abs(px) < .6) { this.C.set([px, pz, this.waktu, .8], (this.iC++ % 6) * 4); return; } } }
+  sentuh(cx, cy) { if (!this.mata) return; const r = this.canvas.getBoundingClientRect(), tn = Math.tan(FOV / 2), x = ((cx - r.left) / r.width * 2 - 1) * tn * r.width / r.height, y = (1 - (cy - r.top) / r.height * 2) * tn, S = this.S, d = [0, 1, 2].map(i => S.r[i] * x + S.u[i] * y - S.b[i]); for (let k = 5; k > 0; k--) { const u = (LV[k] - this.mata[1]) / d[1], px = this.mata[0] + d[0] * u, pz = this.mata[2] + d[2] * u; if (u > 0 && (k === 5 ? pz > .5 && pz < .92 : k === 4 ? pz > .2 && pz <= .6 : k === 3 ? pz > -.15 && pz < .4 : false) && Math.abs(px) < .6) { const i = this.iC++ % 6; this.CY[i] = LV[k]; this.C.set([px, pz, this.waktu, .8], i * 4); return; } } }
   tengok(x, y) { this.goyang.tx = x; this.goyang.ty = y; }
 
   /* ---------- menggambar ---------- */
@@ -227,8 +224,8 @@ export class Dunia extends PlushScene {
     if (this.siap && this.pantulan && !this.hemat && (this.hitung % 2 || this.m !== this.mKe || this.dekat !== this.dekatKe)) this.gambarPantulan(w, h, VP, poses, places);
     gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, w, h); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); if (!this.siap) return;
     const ay = this.reduksi ? .25 : 1; this.padat('tanah', 'tanah', VP, 0); this.padat('daun', 'daun', VP, ay);
-    let p = this.pakai('air', VP), G = this.G.kolam; this.ikat(p, 'T', this.X.atas); this.ikat(p, 'A', this.X.air); this.ikat(p, 'K', this.X.kaki); this.ikat(p, 'N', this.X.N); this.ikat(p, 'R', this.rt ? this.rt.t : this.X.N); gl.uniform2f(p.u.res, w, h); gl.uniform4fv(p.u.C, this.C); gl.uniform4fv(p.u.bayang, this.bayang); gl.uniform1f(p.u.pantul, this.rt && this.pantulan && !this.hemat ? 1 : 0); this.atr(p, [['p', G.p, 4, gl.SHORT, true]]); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, G.i); gl.drawElements(gl.TRIANGLES, G.n, gl.UNSIGNED_INT, 0);
-    p = this.pakai('langit'); this.ikat(p, 'N', this.X.N); this.ikat(p, 'H', this.X.hutan); gl.uniform1f(p.u.asp, w / h); gl.uniform2f(p.u.geser, -this.arahKam[0], this.arahKam[1]); this.atr(p, [['a', this.G.layar.a, 2, gl.FLOAT, false]]); gl.depthFunc(gl.LEQUAL); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.depthFunc(gl.LESS);
+    let p = this.pakai('air', VP), G = this.G.kolam; this.ikat(p, 'T', this.X.atas); this.ikat(p, 'A', this.X.air); this.ikat(p, 'K', this.X.kaki); this.ikat(p, 'N', this.X.N); this.ikat(p, 'R', this.rt ? this.rt.t : this.X.N); gl.uniform2f(p.u.res, w, h); gl.uniform4fv(p.u.C, this.C); gl.uniform1fv(p.u.CY, this.CY); gl.uniform4fv(p.u.bayang, this.bayang); gl.uniform1f(p.u.pantul, this.rt && this.pantulan && !this.hemat ? 1 : 0); this.atr(p, [['p', G.p, 4, gl.SHORT, true]]); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, G.i); gl.drawElements(gl.TRIANGLES, G.n, gl.UNSIGNED_INT, 0);
+    p = this.pakai('langit'); this.ikat(p, 'N', this.X.N); gl.uniform1f(p.u.asp, w / h); this.atr(p, [['a', this.G.layar.a, 2, gl.FLOAT, false]]); gl.depthFunc(gl.LEQUAL); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.depthFunc(gl.LESS);
     p = this.pakai('papan', VP); this.ikat(p, 'T', this.X.papan); this.atr(p, [['p', this.G.papan.p, 3, gl.FLOAT, false, 20, 0], ['u', this.G.papan.p, 2, gl.FLOAT, false, 20, 12]]); gl.drawArrays(gl.TRIANGLES, 0, 6);
     if (alam) this.diDunia(VP, poses, places);
     gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false);
@@ -236,7 +233,6 @@ export class Dunia extends PlushScene {
     p = this.pakai('jatuh', VP); G = this.G.jatuh; this.ikat(p, 'N', this.X.N); this.atr(p, [['p', G.p, 3, gl.SHORT, true, 8, 0], ['n', G.nr, 4, gl.UNSIGNED_BYTE, true, 4, 0]]); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, G.i); for (let i = 0; i < 2; i++) { gl.uniform1f(p.u.lapis, i); gl.drawElements(gl.TRIANGLES, G.n, gl.UNSIGNED_INT, 0); }
     this.butir_('butir', VP); p = this.pakai('sinar', VP); this.ikat(p, 'N', this.X.N); this.atr(p, [['p', this.G.sinar.p, 3, gl.FLOAT, false, 20, 0], ['u', this.G.sinar.p, 2, gl.FLOAT, false, 20, 12]]); gl.drawArrays(gl.TRIANGLES, 0, this.G.sinar.n);
     gl.disable(gl.BLEND); gl.depthMask(true); if (!alam && this.actors.length && places.cegu) { gl.clear(gl.DEPTH_BUFFER_BIT); this.boneka(VP, poses, places); } gl.enable(gl.BLEND); gl.depthMask(false); this.butir_('cipratan', VP);
-    if (this.kuatBingkai > .01) { p = this.pakai('bingkai'); this.ikat(p, 'H', this.X.hutan); gl.uniform1f(p.u.asp, w / h); gl.uniform1f(p.u.kuat, this.kuatBingkai); gl.uniform2f(p.u.geser, -this.arahKam[0], this.arahKam[1]); gl.disable(gl.DEPTH_TEST); this.atr(p, [['a', this.G.sudut, 2, gl.FLOAT, false]]); gl.drawArrays(gl.TRIANGLES, 0, 24); gl.enable(gl.DEPTH_TEST); }
     gl.disable(gl.BLEND); gl.depthMask(true);
   }
   butir_(nama, VP) { const gl = this.gl, G = this.G[nama], p = this.pakai('butir', VP); gl.uniform3fv(p.u.kanan, this.S.r); gl.uniform3fv(p.u.atas, this.S.u); gl.uniform4fv(p.u.B, this.B); gl.uniform1fv(p.u.BY, this.BY); this.atr(p, [['o', G.p, 4, gl.FLOAT, false, 40, 0], ['c', G.p, 2, gl.FLOAT, false, 40, 16], ['s', G.p, 4, gl.FLOAT, false, 40, 24]]); gl.drawArrays(gl.TRIANGLES, 0, G.n); }
