@@ -13,7 +13,7 @@ import { kurangiGerak } from './badan.js';
 
 export const aset = n => new URL('../assets/mata-jitu/' + n, import.meta.url).href;
 const hp = () => Math.min(innerWidth, innerHeight) <= 820;
-const ponsel = matchMedia('(max-width: 820px), (max-height: 500px)');      // HP: hutan di balik miniatur; laptop: lukisan cahaya
+const ponsel = matchMedia('(max-width: 820px), (max-height: 500px)');      // HP: lukisan cahaya di balik hutan; laptop: lukisan cahaya saja
 const hemat = () => !!(navigator.connection && navigator.connection.saveData) || (navigator.deviceMemory || 8) <= 3;
 const DIAM = 25e3, KOSONG = {};
 
