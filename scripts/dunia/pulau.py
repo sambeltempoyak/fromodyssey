@@ -6,7 +6,7 @@ import kit
 from bagian import _I2
 from kit import _IKO
 KEC = dict(warna=('#2F6E22', '#A2CF3E'))
-bahan_tanah = lambda: bahan('tanah', kasar=.9, bintik=.12, sb=50., bump=.3, sbump=60.)
+bahan_tanah = lambda: bahan('tanah')
 def lengkung(P, n=60):
     """garis halus (Catmull-Rom) lewat titik-titik jejak"""
     P = np.asarray(P, float); Q = np.vstack([2 * P[0] - P[1], P, 2 * P[-1] - P[-2]]); o = []
@@ -14,11 +14,11 @@ def lengkung(P, n=60):
         a, b, c, d = Q[i - 1], Q[i], Q[i + 1], Q[i + 2]
         for t in np.linspace(0, 1, n // (len(P) - 1), endpoint=False): o.append(.5 * ((2 * b) + (-a + c) * t + (2 * a - 5 * b + 4 * c - d) * t ** 2 + (-a + 3 * b - 3 * c + d) * t ** 3))
     return np.array(o + [P[-1]])
-def dasar(h, kolam, jejak, N=250, sisi=3, rumput_=12000, batu_=40, alas_=True, warna=None, topeng=None, **k):
+def dasar(h, kolam, jejak, N=360, sisi=3, rumput_=21000, batu_=40, alas_=True, warna=None, topeng=None, **k):
     J = lengkung(UV(jejak)); p = Petak(h, kolam, jalan=J, lebar_jalan=.115, N=N, **k); p.bangun(bahan_tanah(), bahan('air', 'air'), warna); alas(p); batu_sisi(p, s=sisi)
     if rumput_: rumput(p, rumput_, topeng=topeng)
     if batu_: tebar_batu(p, batu_, s=sisi + 1)
-    return p
+    dandani(p, topeng, 2600 if rumput_ else 0); return p
 rata = lambda a=.05, b=.30, s=1, g=.05: (lambda x, y: a + b * sm(-.1, 1.15, (-x + y) / 2 ** .5) + g * fbm(x * 1.7, y * 1.7, 0., s) + .012 * fbm(x * 6, y * 6, 0., s + 1))
 el = lambda u, v, a, b, rot=0., s=0, g=.16: sd_elips(*uv(u, v), a, b, rot, g, s)
 bh = lambda u, v, r, k=.8: buih_di(*uv(u, v), r, k)
@@ -33,7 +33,7 @@ def akar():
         a = -math.pi / 4 - 1.25 + i * .31; r = np.linspace(.10, q.uniform(.38, .66), 14); X = x + np.cos(a + .35 * np.sin(r * 6 + i)) * r; Y = y + np.sin(a + .35 * np.sin(r * 6 + i)) * r; Z = p.tinggi(X, Y) + .014 * np.sin(np.linspace(0, 9, 14) + i) - np.linspace(-.022, .030, 14) + .016; m.tambah(*tabung(np.column_stack([X, Y, Z]), np.linspace(.036, .006, 14), 8, hexa('#94704A'), .16, i))
     m.jadi('akar', bahan('kulit')); pohon(p, *uv(.95, .42), .84, .034, 5, (.02, 0), 5, .30, **KEC); pohon(p, *uv(-.78, .55), .74, .030, 7, (-.03, 0), 5, .28, **KEC)
     bongkah([(*uv(.42, .24), p.z(*uv(.42, .24)) + .03, (.12, .10, .11), .3, 3, .7), (*uv(.98, .02), .12, (.10, .12, .11), .4, 8, .7), (*uv(.38, -.36), .06, (.08, .07, .07), 2., 9, .5), (*uv(-1.12, -.22), .02, (.09, .09, .09), 1., 12, .6)])
-    pk = pakis(); rumpun(p, [(*uv(-.95, .28), .18), (*uv(-.50, .30), .15), (*uv(.42, .50), .16), (*uv(.98, -.22), .15), (*uv(-.42, -.62), .14), (*uv(.16, -.92), .13), (*uv(-.82, -.42), .12)], pk); lebar(p, [(*uv(-.62, .82), .22), (*uv(.36, .92), .22), (*uv(-1.08, .10), .12)]); semak(p, [(*uv(.68, .78), .12), (*uv(-.30, 1.0), .11), (*uv(.22, .40), .07)]); jamur(p, [(*uv(-.30, .30), .06), (*uv(-.24, .24), .045), (*uv(-.36, .24), .038), (*uv(.18, .22), .05)]); bunga(p, [uv(-.50, -.48), uv(-.42, -.40), uv(-.02, -.24), uv(.10, -.20), uv(-.80, -.10), uv(.20, -.78)])
+    pk = pakis(); rumpun(p, [(*uv(-.95, .28), .18), (*uv(-.50, .30), .15), (*uv(.42, .50), .16), (*uv(.98, -.22), .15), (*uv(-.42, -.62), .14), (*uv(.16, -.92), .13), (*uv(-.82, -.42), .12)], pk); lebar(p, [(*uv(-.62, .82), .22), (*uv(.36, .92), .22), (*uv(-1.08, .10), .12)]); semak(p, [(*uv(.68, .78), .12), (*uv(-.30, 1.0), .11), (*uv(.22, .40), .07)]); jamur(p, [(*uv(-.62, .16), .06), (*uv(-.56, .10), .045), (*uv(-.68, .10), .038), (*uv(.30, -.04), .045)]); bunga(p, [uv(-.50, -.48), uv(-.42, -.40), uv(-.02, -.24), uv(.10, -.20), uv(-.80, -.10), uv(.20, -.78)])
     return p, J
 def silsilah():
     J = [(-1.0, -.06), (-.60, -.40), (-.12, -.36), (.30, -.62), (.72, -.34), (1.0, -.02)]
@@ -62,7 +62,7 @@ def nusantara():
         d = np.full(np.shape(x), 9.)
         for a, b, r in C: q = np.hypot(np.asarray(x) - a, np.asarray(y) - b); d = np.minimum(d, q - r * (1 + .10 * np.sin(np.arctan2(np.asarray(y) - b, np.asarray(x) - a) * 3 + a * 9)))
         return d
-    laut = dict(sd=lambda x, y: -(pul(x, y) - .0) + .035 * fbm(x * 5, y * 5, 0., 3), L=.0, D=.22, w=.36, bibir=.0, landai=.10, Dw=.24); p = dasar(lambda x, y: .055 + .05 * sm(0, .2, -pul(x, y)) + .01 * fbm(x * 6, y * 6), [laut], J, rumput_=5200, batu_=26, topeng=lambda x, y: sm(.06, .13, -pul(x, y)), kapur=.10)
+    laut = dict(sd=lambda x, y: -(pul(x, y) - .0) + .035 * fbm(x * 5, y * 5, 0., 3), L=.0, D=.22, w=.36, bibir=.0, landai=.10, Dw=.24); p = dasar(lambda x, y: .055 + .05 * sm(0, .2, -pul(x, y)) + .01 * fbm(x * 6, y * 6), [laut], J, rumput_=9000, batu_=26, topeng=lambda x, y: sm(.06, .13, -pul(x, y)), kapur=.10)
     for (u, v), T_, s, mr in (((-.46, .54), .62, 2, (-.10, .04)), ((-.30, .44), .50, 4, (.10, -.02)), ((.44, .62), .74, 6, (.12, .02)), ((.30, .54), .56, 8, (-.10, -.02)), ((.56, .48), .46, 9, (.10, -.06)), ((-1.02, .10), .50, 11, (-.06, .02))): palem(p, *uv(u, v), T_, s, .34, 12, mr)
     perahu((*uv(.62, -.02), .0), AZ - .35, .52); perahu((*uv(-.16, -.86), .0), AZ + .5, .44, '#1E7F86'); bongkah([(*uv(.12, .30), .0, (.10, .08, .10), .4, 41, .5), (*uv(-.86, -.50), -.02, (.08, .07, .08), 1.2, 43, .4), (*uv(1.04, .30), -.01, (.09, .08, .12), 2.2, 45, .5), (*uv(-.02, .82), .0, (.12, .10, .16), .8, 47, .6)]); semak(p, [(*uv(-.56, .42), .07), (*uv(.24, .72), .08), (*uv(.02, .10), .05)]); rumpun(p, [(*uv(.42, .38), .12), (*uv(-.98, -.08), .10)], pakis()); bunga(p, [uv(-.50, -.18), uv(.40, -.18), uv(-.92, .06)], '#F2557A'); return p, J
 def reruntuhan():
@@ -91,7 +91,7 @@ def planet():
     k1 = dict(sd=sd_sungai(UV([(.02, 1.4), (.0, .70), (.05, .20), (-.02, -.20), (.02, -.80), (.0, -1.4)]), [.09, .09, .09, .10, .13, .17], .035, 14), L=.0, D=.14, landai=.13)
     gersang = lambda x, y: sm(-.02, .12, -((x + y) / 2 ** .5) - .10)                                                       # kiri: kebun sawit di tanah terbuka; kanan: hutan
     def w(x, y, z, nz): c = P_.warna_baku(x, y, z, nz); g = gersang(x, y)[..., None]; b = mix(hexa('#B98148'), hexa('#D8A765'), sm(-.4, .4, fbm(x * 6, y * 6, 0., 3))[..., None]); ada = np.minimum(1, sm(.02, .10, k1['sd'](x, y)))[..., None]; return np.where(nz[..., None] < -1, c, mix(c, b, g * ada * .92))
-    jx = lengkung(UV(J)); P_ = Petak(rata(.07, .16, 15), [k1], jalan=jx, lebar_jalan=.115); P_.bangun(bahan_tanah(), bahan('air', 'air'), w); p = P_; alas(p); batu_sisi(p, s=15); rumput(p, 9000, topeng=lambda x, y: 1 - .93 * gersang(x, y)); tebar_batu(p, 34, s=15)
+    jx = lengkung(UV(J)); P_ = Petak(rata(.07, .16, 15), [k1], jalan=jx, lebar_jalan=.115); P_.gersang = lambda x, y: gersang(x, y) * .9; P_.bangun(bahan_tanah(), bahan('air', 'air'), w); p = P_; alas(p); batu_sisi(p, s=15); hijau = lambda x, y: 1 - .93 * gersang(x, y); rumput(p, 16000, topeng=hijau); tebar_batu(p, 34, s=15); dandani(p, hijau)
     for i, (u, v) in enumerate([(-.94, .34), (-.62, .30), (-.32, .26), (-.80, .64), (-.48, .62), (-.24, .60), (-.42, .94)]): palem(p, *uv(u, v), .34 + .05 * (i % 3), 20 + i, .26, 14, (.0, .0), ('#2F6A28', '#7FB43C'))
     pohon(p, *uv(.40, .52), 1.22, .052, 4, (.02, 0), 7, .42, banir=1.8, tegak=.55); pohon(p, *uv(.84, .40), 1.0, .042, 6, (.02, 0), 6, .36); pohon(p, *uv(.36, .98), .92, .036, 9, (0, 0), 5, .32, **KEC); pohon(p, *uv(1.10, .12), .66, .026, 11, (.02, 0), 4, .24, **KEC); rumpun(p, [(*uv(.30, .12), .15), (*uv(.60, .06), .13), (*uv(.98, -.28), .14), (*uv(.40, -.80), .14), (*uv(.72, -.56), .13)], pakis()); lebar(p, [(*uv(.64, .74), .22), (*uv(.26, .30), .13)]); semak(p, [(*uv(.62, .22), .08), (*uv(.98, .62), .10)]); bunga(p, [uv(.44, -.28), uv(.34, -.62), uv(.78, -.40), uv(.56, -.08)], '#F26B4E'); m = M()
     for i, (u, v) in enumerate([(-.72, .02), (-.44, -.02), (-.86, -.36)]): x, y = uv(u, v); z = p.z(x, y); m.tambah(*tabung([(x, y, z - .02), (x, y, z + .07)], [.050, .044], 14, hexa('#8A6238'), .1, i)); m.tambah(*tabung([(x, y, z + .069), (x, y, z + .072)], [.043, .043], 14, hexa('#D9B27A')))
@@ -133,7 +133,7 @@ def bunyi():
     J = [(-1.0, -.02), (-.60, -.38), (-.16, -.62), (.32, -.66), (.74, -.42), (1.0, -.06)]
     tebing = lambda x, y: sm(.30, .46, (-x + y) / 2 ** .5 + .05 * np.sin((x + y) * 5))
     k0 = dict(sd=el(.10, .80, .22, .17, .8, 2), L=.60, D=.10, landai=.10); k1 = dict(sd=el(.08, .10, .32, .24, -.78, 3), L=.06, D=.17, landai=.14); k2 = dict(sd=sd_sungai(UV([(.20, -.06), (.34, -.34), (.30, -.70), (.46, -1.3)]), [.09, .09, .10, .14], .03, 5), L=-.01, D=.12, landai=.12); k1['buih'] = [bh(.08, .28, .20, 1.)]; k2['buih'] = [bh(.24, -.14, .09, .6)]
-    p = dasar(lambda x, y: .08 + .56 * tebing(x, y) + .05 * fbm(x * 2.2, y * 2.2, 0., 21) + .015 * fbm(x * 7, y * 7), [k0, k1, k2], J, sisi=21, N=280); terjun2(p, uv(.10, .68), uv(.08, .30), .60, .06, (.24, .32), 2); bongkah([(*uv(-.24, .40), .28, (.16, .12, .22), .3, 61, .6), (*uv(.42, .42), .26, (.17, .13, .22), .9, 63, .6), (*uv(-.52, .42), .24, (.15, .12, .20), 1.4, 65, .7), (*uv(.72, .42), .22, (.16, .13, .20), 2.4, 67, .7), (*uv(-.26, .16), .06, (.09, .08, .08), 1., 69, .4), (*uv(.44, .14), .06, (.10, .08, .08), 2., 71, .4), (*uv(-.84, .40), .20, (.13, .12, .17), .4, 73, .7), (*uv(.98, .36), .18, (.12, .11, .16), .4, 75, .7)])
+    p = dasar(lambda x, y: .08 + .56 * tebing(x, y) + .05 * fbm(x * 2.2, y * 2.2, 0., 21) + .015 * fbm(x * 7, y * 7), [k0, k1, k2], J, sisi=21, N=380); terjun2(p, uv(.10, .68), uv(.08, .30), .60, .06, (.24, .32), 2); bongkah([(*uv(-.24, .40), .28, (.16, .12, .22), .3, 61, .6), (*uv(.42, .42), .26, (.17, .13, .22), .9, 63, .6), (*uv(-.52, .42), .24, (.15, .12, .20), 1.4, 65, .7), (*uv(.72, .42), .22, (.16, .13, .20), 2.4, 67, .7), (*uv(-.26, .16), .06, (.09, .08, .08), 1., 69, .4), (*uv(.44, .14), .06, (.10, .08, .08), 2., 71, .4), (*uv(-.84, .40), .20, (.13, .12, .17), .4, 73, .7), (*uv(.98, .36), .18, (.12, .11, .16), .4, 75, .7)])
     perekam(p, *uv(-.52, -.06), AZ + .9); m = M(); a, b = uv(.62, .0), uv(.96, .10); za, zb = p.z(*a), p.z(*b); tiang(m, (*a, za - .03), (*a, za + .40), .014, KAYU2); tiang(m, (*b, zb - .03), (*b, zb + .40), .014, KAYU2); lonceng_bambu(m, (*a, za + .39), (*b, zb + .39), 6); m.jadi('lonceng', bahan('bambu')); pohon(p, *uv(-.50, .80), .72, .036, 4, (-.02, 0), 5, .32); pohon(p, *uv(.62, .80), .76, .038, 6, (.02, 0), 5, .33); pohon(p, *uv(-1.02, .30), .74, .030, 9, (-.02, 0), 4, .26, **KEC); rumpun(p, [(*uv(-.20, .62), .15), (*uv(.40, .62), .15), (*uv(-.72, .14), .14), (*uv(.60, -.16), .12), (*uv(-.50, -.72), .13), (*uv(.70, -.78), .12), (*uv(-.92, -.36), .11)], pakis()); lebar(p, [(*uv(.10, 1.10), .16), (*uv(-.36, .22), .11)]); bunga(p, [uv(-.36, -.40), uv(.02, -.36), uv(.58, -.60), uv(-.80, -.16)], '#C79BFF'); return p, J
 def tema():
     J = [(-1.0, -.02), (-.62, -.36), (-.18, -.48), (.26, -.62), (.66, -.40), (1.0, -.02)]

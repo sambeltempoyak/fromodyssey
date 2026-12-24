@@ -19,9 +19,9 @@ def tenda(p_, rz, k=1., warna='#2F8F86'):
 def bangun():
     J = lengkung(UV([(-1.42, -.10), (-1.02, -.34), (-.44, -.30), (.10, -.52), (.62, -.42), (1.10, -.22), (1.46, -.06)]), 90); c1 = lengkung(UV([(-.44, -.30), (-.36, .10), (-.10, .36)]), 24); J = np.vstack([J, J[::-1], c1]) if False else J
     k1 = dict(sd=sd_sungai(UV([(-1.9, -.86), (-1.05, -.92), (-.50, -1.06), (-.20, -1.8)]), [.12, .14, .17, .20], .05, 6), L=-.03, D=.17, landai=.16); h = lambda x, y: .06 + .22 * sm(.35, 1.5, (-x + y) / 2 ** .5) + .045 * fbm(x * 1.5, y * 1.5, 0., 31) + .012 * fbm(x * 6, y * 6, 0., 32)
-    p = Petak(h, [k1], R=1.30, sudut=.30, N=310, jalan=J, lebar_jalan=.12, dasar=-.40); lingkar = lambda x, y: np.hypot(x - uv(-.14, -.06)[0], y - uv(-.14, -.06)[1])
+    p = Petak(h, [k1], R=1.30, sudut=.30, N=440, jalan=J, lebar_jalan=.12, dasar=-.40); lingkar = lambda x, y: np.hypot(x - uv(-.14, -.06)[0], y - uv(-.14, -.06)[1])
     dj = p.dekat_jalan; p.dekat_jalan = lambda x, y: np.minimum(dj(x, y), np.maximum(0, lingkar(x, y) - .20))                         # tanah terinjak di sekitar unggun
-    p.bangun(bahan_tanah(), bahan('air', 'air')); alas(p, .18); batu_sisi(p, 46, s=9, uk=(.06, .12)); rumput(p, 19000, jalan=.10); tebar_batu(p, 60, s=9)
+    p.bangun(bahan_tanah(), bahan('air', 'air')); alas(p, .18); batu_sisi(p, 46, s=9, uk=(.06, .12)); rumput(p, 33000, jalan=.10); tebar_batu(p, 60, s=9); dandani(p, None, 3400)
     with tempat('peluang'): x, y = uv(-1.08, .10); papan((x, y, p.z(x, y)), AZ + .16, .66, .42, .26, 2)
     with tempat('peta'): x, y = uv(.56, -.02); meja_peta((x, y, p.z(x, y)), AZ - .18)
     a, b = uv(-.62, .62), uv(.30, .66); za, zb = p.z(*a), p.z(*b); pohon(p, *a, 1.10, .048, 4, (-.03, .0), 7, .40, banir=1.5, tegak=.64); pohon(p, *b, 1.22, .054, 6, (.02, .0), 7, .43, banir=1.5, tegak=.64)

@@ -156,7 +156,10 @@ Two worlds: **Main** (play: `learn`, `home`) and **Kerja** (serious work: `kerja
 - `#/learn/buku` (notebook) and `#/learn/tema` (themes) are their own pages, reached from the buttons on the map's left edge.
 - `#/kerja` is the camp: board = Peluang, map table = Peta, hammock = Baca, chest = Berkas, positions in `POS`. Next steps, best matches and today's reading stand beside it.
 - Pictures are ray-traced once (`scripts/dunia/`) and come with a data map (`*-d.webp`: sway, water, depth). `js/hidup.js` moves leaves and water with one shared WebGL context;
-  without WebGL, with reduced motion, or off screen they are plain images.
+  without WebGL, with reduced motion, or off screen they are plain images. Canvas size comes from the file's own width, never from `naturalWidth` of the `srcset` image (that number is
+  divided by the screen density; it once shrank the phone's islands to 240 px). Three sizes per island: 720 (data saver, 2G), 1200 (phones), 1600 (dense laptops).
+- Fireflies (js/kunang.js, since 1.30): at most six, only on the island nearest the middle of the screen, drawn by the same shader, so trees hide them and leaves near them light up.
+  They fade out before the animation rests and never appear with reduced motion.
 - `js/langit.js` paints the sky behind every inner page with the shader of the front page (`js/mata-jitu/seni.js`) at quarter size, 20 fps, and rests while she reads. The 3D waterfall
   itself runs only on the front page.
 

@@ -12,7 +12,9 @@ def balok(uk, r=.15, n=5, warna=KAYU, serat=.0, s=0):
     for sb, P in ((1, (a, b, o)), (-1, (b, a, -o)), (1, (o, a, b)), (-1, (-o, b, a)), (1, (b, o, a)), (-1, (a, -o, b))):
         p = np.stack(P, -1).reshape(-1, 3) * h; q = np.clip(p, -(h - R), h - R); d = p - q; l = np.linalg.norm(d, axis=1, keepdims=True); V.append(q + np.where(l > 1e-9, d / (l + 1e-12), 0) * R); f.append(kisi(n + 1, n + 1)[:, ::-1] + k); k += (n + 1) ** 2
     V = np.concatenate(V); W = np.tile(np.asarray(warna, float), (len(V), 1))
-    if serat: j = int(np.argmax(h)); W = W * (1 + serat * fbm(V[:, (j + 1) % 3] * 60, V[:, (j + 2) % 3] * 60, V[:, j] * 5, s))[:, None]
+    j = int(np.argmax(h))
+    if serat: W = W * (1 + serat * fbm(V[:, (j + 1) % 3] * 60, V[:, (j + 2) % 3] * 60, V[:, j] * 5, s))[:, None]
+    W = np.column_stack([W[:, :3], V[:, j] + s * 1.7, V[:, (j + 1) % 3] + s * .31, V[:, (j + 2) % 3], np.ones(len(V))])      # arah serat untuk rupa.py
     return V, f, W
 def T(p, rz=0., rx=0., ry=0., sk=1.): return matriks([p], sk, rz, rx, ry)
 def pasang(m, b, p, rz=0., rx=0., ry=0., sk=1.): m.sebar(b, T(p, rz, rx, ry, sk))

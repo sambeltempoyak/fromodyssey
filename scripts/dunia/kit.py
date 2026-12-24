@@ -2,6 +2,7 @@
 Satuan: petak 2 x 2 satuan, x kanan, y menjauh, z atas. Warna ditulis sRGB lalu dilinearkan."""
 import bpy, math, numpy as np
 from mathutils import Vector, Matrix
+from rupa import S, RUPA
 
 import os
 BENANG = int(os.environ.get('BENANG', 0))
@@ -38,24 +39,25 @@ def hexa(h):
     h = h.lstrip('#'); return lin([int(h[i:i + 2], 16) / 255 for i in (0, 2, 4)])
 
 # ---------- penyusun mesh ----------
+def tujuh(c): return c if c.shape[1] == 7 else np.column_stack([c[:, :3], np.zeros((len(c), 4))])
 class M:
-    """Tampungan titik, muka, warna titik; digabung jadi satu objek."""
+    """Tampungan titik, muka, warna titik; digabung jadi satu objek. Kolom warna: r, g, b, lalu empat angka 'urat' untuk rupa.py (boleh tidak ada)."""
     def __init__(s): s.v, s.f, s.c, s.n = [], [], [], 0
     def tambah(s, v, f, c):
         v = np.asarray(v, float).reshape(-1, 3); c = np.asarray(c, float)
         if c.ndim == 1: c = np.tile(c, (len(v), 1))
         for q in f: s.f.append(np.asarray(q, np.int64) + s.n)
-        s.v.append(v); s.c.append(c[:, :3]); s.n += len(v)
+        s.v.append(v); s.c.append(tujuh(c)); s.n += len(v)
     def sebar(s, dasar, mats, warna=None):
         """dasar = (v, f, c); mats = (n,4,4); warna = (n,3) pengali"""
         v, f, c = dasar; v = np.asarray(v, float); n = len(mats)
         if not n: return
         V = np.einsum('nij,kj->nki', mats[:, :3, :3], v) + mats[:, None, :3, 3]
-        C = np.broadcast_to(np.asarray(c, float)[None], (n, len(v), 3))
-        if warna is not None: C = C * np.asarray(warna)[:, None, :]
+        c = np.asarray(c, float); c = tujuh(c if c.ndim > 1 else np.tile(c, (len(v), 1))); C = np.broadcast_to(c[None], (n, len(v), 7))
+        if warna is not None: C = np.concatenate([C[..., :3] * np.asarray(warna)[:, None, :], C[..., 3:]], -1)
         for q in f:
             q = np.asarray(q, np.int64); s.f.append((q[None] + (np.arange(n) * len(v))[:, None, None] + s.n).reshape(-1, q.shape[1]))
-        s.v.append(V.reshape(-1, 3)); s.c.append(C.reshape(-1, 3)); s.n += n * len(v)
+        s.v.append(V.reshape(-1, 3)); s.c.append(C.reshape(-1, 7)); s.n += n * len(v)
     def jadi(s, nama, mat, halus=True):
         me = bpy.data.meshes.new(nama); v = np.concatenate(s.v); me.vertices.add(len(v)); me.vertices.foreach_set('co', v.astype(np.float32).ravel())
         per = {}
@@ -67,7 +69,8 @@ class M:
         try: me.polygons.foreach_set('loop_total', np.concatenate(total).astype(np.int32))
         except Exception: pass
         me.update(calc_edges=True); me.validate()
-        a = me.color_attributes.new('warna', 'FLOAT_COLOR', 'POINT'); c = np.concatenate(s.c); a.data.foreach_set('color', np.column_stack([c, np.ones(len(c))]).astype(np.float32).ravel())
+        a = me.color_attributes.new('warna', 'FLOAT_COLOR', 'POINT'); c = np.concatenate(s.c); a.data.foreach_set('color', np.column_stack([c[:, :3], np.ones(len(c))]).astype(np.float32).ravel())
+        if np.any(c[:, 3:]): u = me.color_attributes.new('urat', 'FLOAT_COLOR', 'POINT'); u.data.foreach_set('color', c[:, 3:].astype(np.float32).ravel())
         me.polygons.foreach_set('use_smooth', np.full(len(me.polygons), halus)); me.materials.append(mat)
         o = bpy.data.objects.new(nama, me); bpy.context.scene.collection.objects.link(o); return o
 
@@ -106,6 +109,7 @@ def tabung(P, r, k=10, warna=(.4, .3, .2), kasar=0., s=0, akar=0., ujung=True, w
     if kasar: d = fbm(V[..., 0] * 14, V[..., 1] * 14, V[..., 2] * 5, s) * kasar * R; V = V + (V - P[:, None]) / (R[..., None] + 1e-9) * d[..., None]
     f = [kisi(n, k, True)[:, ::-1]]; V = V.reshape(-1, 3); W = np.tile(np.asarray(warna, float), (len(V), 1))
     if wfun is not None: W = W * wfun(np.repeat(u[:, 0], k), np.tile(th, n))[:, None]
+    pj = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=1))]); W = np.column_stack([W[:, :3], (np.cos(th)[None] * R).ravel() + s * .73, (np.sin(th)[None] * R).ravel() + s * .39, np.repeat(pj, k) + s * 1.1, np.ones(n * k)])
     if ujung: V = np.vstack([V, P[-1:], P[:1]]); W = np.vstack([W, W[-1:], W[:1]]); m = len(V); a = (n - 1) * k + np.arange(k); f.append(np.column_stack([a, np.full(k, m - 2), np.roll(a, -1)])[:, ::-1]); a = np.arange(k); f.append(np.column_stack([a, np.full(k, m - 1), np.roll(a, -1)]))
     return V, f, W
 
@@ -134,7 +138,7 @@ def helai(L=1., W=.34, n=6, lipat=.28, lengkung=.35, puncak=.42, warna=('#2F6B1E
     """satu daun menghadap +y, tulang di x=0, melipat dan melengkung ke bawah"""
     t = np.linspace(0, 1, n + 1); w = W * np.sin(np.pi * t ** (math.log(.5) / math.log(puncak))) ** .8; w[0] = W * .05; w[-1] = 0; y = L * t * (1 - .12 * lengkung * t); z = -L * lengkung * t ** 2.2 + L * .10 * t
     v = np.concatenate([np.column_stack([-w, y, z + w * lipat]), np.column_stack([0 * w, y, z]), np.column_stack([w, y, z + w * lipat])]); k = n + 1; f = [np.array([[i, i + 1, k + i + 1, k + i] for i in range(n)] + [[k + i, k + i + 1, 2 * k + i + 1, 2 * k + i] for i in range(n)])[:, ::-1]]
-    a, b = hexa(warna[0]), hexa(warna[1]); g = np.concatenate([.35 + .65 * t, .15 + .55 * t, .35 + .65 * t])[:, None]; c = mix(a, b, g); return v, f, c
+    a, b = hexa(warna[0]), hexa(warna[1]); g = np.concatenate([.35 + .65 * t, .15 + .55 * t, .35 + .65 * t])[:, None]; c = np.column_stack([mix(a, b, g), np.repeat([-1., 0., 1.], k), np.tile(t, 3), np.ones(3 * k), np.zeros(3 * k)]); return v, f, c
 def pakis(L=1., pasang=15, W=.30, lengkung=.75, warna=('#24591B', '#7DBB34'), jatuh=.25, lebar=.026):
     """satu pelepah: tulang melengkung dengan anak daun berpasangan (paku-pakuan, palem)"""
     m = M(); a, b = hexa(warna[0]), hexa(warna[1]); t = np.linspace(0, 1, pasang + 3); P = np.column_stack([0 * t, L * (t - .18 * lengkung * t ** 2), L * (.62 * t - lengkung * .98 * t ** 2)]); T = np.gradient(P, axis=0); T /= np.linalg.norm(T, axis=1, keepdims=True)
@@ -152,8 +156,11 @@ def roset(satu, n=10, rebah=(.1, .7), skala=(.75, 1.1), s=1):
 
 # ---------- bahan ----------
 _mat = {}
+# rupa tiap bahan (rupa.py); yang tidak tertulis memakai bintik dan bump biasa. Ditulis di sini supaya tidak tergantung siapa yang memanggil lebih dulu.
+SIFAT = {'kulit': dict(rupa='kulit', kilap=.2), 'batu': dict(rupa='batu', kilap=.3), 'bata': dict(rupa='bata', kilap=.15), 'tanah': dict(rupa='tanah', kilap=.2), 'kayu': dict(rupa='alas', kilap=.4), 'kayu-benda': dict(rupa='serat', kilap=.35), 'daun': dict(rupa='daun'), 'daun-gugur': dict(rupa='daun', ayun=0.), 'kain': dict(rupa='kain'), 'bambu': dict(bintik=.12, sb=60., kasar=.42, kilap=.5), 'cat': dict(bintik=.09, sb=40., kasar=.45, kilap=.4, bump=.12, sbump=60.), 'jamur': dict(bintik=.08, sb=50.), 'kertas': dict(kasar=.9, kilap=.1, bintik=.05, sb=90.)}
 def bahan(nama, jenis='padat', **o):
     if nama in _mat: return _mat[nama]
+    o = {**o, **SIFAT.get(nama, {})}
     m = bpy.data.materials.new(nama); m.use_nodes = True; nt = m.node_tree; N, Lk = nt.nodes, nt.links; N.clear(); out = N.new('ShaderNodeOutputMaterial'); out.name = 'OUT'
     def nd(t, **k):
         x = N.new(t)
@@ -165,13 +172,20 @@ def bahan(nama, jenis='padat', **o):
     if o.get('bintik', .0):
         nz = nd('ShaderNodeTexNoise', Scale=o.get('sb', 38.), Detail=5.); Lk.new(tc.outputs['Object'], nz.inputs['Vector']); mr = nd('ShaderNodeMapRange'); mr.inputs['From Min'].default_value = .3; mr.inputs['From Max'].default_value = .7; mr.inputs['To Min'].default_value = 1 - o['bintik']; mr.inputs['To Max'].default_value = 1 + o['bintik']; Lk.new(nz.outputs['Fac'], mr.inputs['Value'])
         vm = nd('ShaderNodeVectorMath', _operation='SCALE'); Lk.new(warna, vm.inputs[0]); Lk.new(mr.outputs['Result'], vm.inputs['Scale']); warna = vm.outputs['Vector']
+    arah = None
+    if o.get('rupa'):
+        q = S(nt); at = nd('ShaderNodeAttribute', _attribute_name='urat'); gm = nd('ShaderNodeNewGeometry'); warna, tg, (kuat, jrk), ks = RUPA[o['rupa']](q, warna, tc.outputs['Object'], q.pecah(gm.outputs['Normal'])[2], (at.outputs['Vector'], at.outputs['Alpha'])); bp = nd('ShaderNodeBump', Strength=kuat, Distance=jrk); Lk.new(tg, bp.inputs['Height']); arah = bp.outputs['Normal']
+        if ks is not None: o['kasar'] = ks
     if jenis == 'padat':
         b = nd('ShaderNodeBsdfPrincipled', Roughness=o.get('kasar', .8)); b.inputs['Specular IOR Level'].default_value = o.get('kilap', .25); Lk.new(warna, b.inputs['Base Color'])
-        if o.get('bump'):
+        if arah: Lk.new(arah, b.inputs['Normal'])
+        elif o.get('bump'):
             n2 = nd('ShaderNodeTexNoise', Scale=o.get('sbump', 30.), Detail=6.); Lk.new(tc.outputs['Object'], n2.inputs['Vector']); bp = nd('ShaderNodeBump', Strength=o['bump'], Distance=.02); Lk.new(n2.outputs['Fac'], bp.inputs['Height']); Lk.new(bp.outputs['Normal'], b.inputs['Normal'])
         s = b.outputs[0]
     elif jenis == 'daun':
-        d = nd('ShaderNodeBsdfPrincipled', Roughness=.5); d.inputs['Specular IOR Level'].default_value = .35; Lk.new(warna, d.inputs['Base Color']); tr = nd('ShaderNodeBsdfTranslucent'); vm = nd('ShaderNodeVectorMath', _operation='MULTIPLY'); Lk.new(warna, vm.inputs[0]); vm.inputs[1].default_value = o.get('tembus', (1.25, 1.35, .45)); Lk.new(vm.outputs['Vector'], tr.inputs['Color'])
+        d = nd('ShaderNodeBsdfPrincipled', Roughness=.5); d.inputs['Specular IOR Level'].default_value = .35; Lk.new(warna, d.inputs['Base Color']); tr = nd('ShaderNodeBsdfTranslucent')
+        if arah: Lk.new(arah, d.inputs['Normal'])
+        vm = nd('ShaderNodeVectorMath', _operation='MULTIPLY'); Lk.new(warna, vm.inputs[0]); vm.inputs[1].default_value = o.get('tembus', (1.25, 1.35, .45)); Lk.new(vm.outputs['Vector'], tr.inputs['Color'])
         mx = nd('ShaderNodeMixShader', Fac=o.get('t', .42)); Lk.new(d.outputs[0], mx.inputs[1]); Lk.new(tr.outputs[0], mx.inputs[2]); s = mx.outputs[0]
     elif jenis == 'air':
         # warna titik = R: dalam 0..1, G: buih 0..1. Serapan menurut kedalaman, pantulan menurut Fresnel; tanpa pembiasan supaya bersih dari bintik.
@@ -183,6 +197,10 @@ def bahan(nama, jenis='padat', **o):
         lp = nd('ShaderNodeLightPath'); t2 = nd('ShaderNodeBsdfTransparent'); Lk.new(cr.outputs[0], t2.inputs[0]); d = nd('ShaderNodeMixShader'); Lk.new(lp.outputs['Is Shadow Ray'], d.inputs[0]); Lk.new(c.outputs[0], d.inputs[1]); Lk.new(t2.outputs[0], d.inputs[2]); s = d.outputs[0]
     elif jenis == 'cahaya':
         e = nd('ShaderNodeEmission', Strength=o.get('kuat', 6.)); Lk.new(warna, e.inputs[0]); s = e.outputs[0]
+    if o.get('rupa') and jenis in ('padat', 'daun'):
+        ds = nd('ShaderNodeBsdfDiffuse'); Lk.new(kol.outputs['Color'], ds.inputs[0]); biasa = ds.outputs[0]
+        if jenis == 'daun': t2 = nd('ShaderNodeBsdfTranslucent'); v2 = nd('ShaderNodeVectorMath', _operation='MULTIPLY'); Lk.new(kol.outputs['Color'], v2.inputs[0]); v2.inputs[1].default_value = o.get('tembus', (1.25, 1.35, .45)); Lk.new(v2.outputs['Vector'], t2.inputs['Color']); mb = nd('ShaderNodeMixShader', Fac=o.get('t', .42)); Lk.new(biasa, mb.inputs[1]); Lk.new(t2.outputs[0], mb.inputs[2]); biasa = mb.outputs[0]
+        lp = nd('ShaderNodeLightPath'); mk = nd('ShaderNodeMixShader'); Lk.new(lp.outputs['Is Camera Ray'], mk.inputs[0]); Lk.new(biasa, mk.inputs[1]); Lk.new(s, mk.inputs[2]); s = mk.outputs[0]
     Lk.new(s, out.inputs[0]); m['utama'] = s.node.name
     # penanda untuk gambar data: R jauh, G air, B daun
     cd = nd('ShaderNodeCameraData'); mr = nd('ShaderNodeMapRange'); mr.name = 'JAUH'; Lk.new(cd.outputs['View Z Depth'], mr.inputs['Value']); cc = nd('ShaderNodeCombineColor'); Lk.new(mr.outputs[0], cc.inputs[0]); cc.inputs[1].default_value = o.get('air', 1. if jenis == 'air' else 0.); cc.inputs[2].default_value = o.get('ayun', 1. if jenis == 'daun' else 0.)
@@ -190,10 +208,10 @@ def bahan(nama, jenis='padat', **o):
 
 # ---------- adegan ----------
 def mulai(benang=0):
-    bpy.ops.wm.read_factory_settings(use_empty=True); _mat.clear(); sc = bpy.context.scene; sc.render.engine = 'CYCLES'; c = sc.cycles; c.device = 'CPU'; c.use_adaptive_sampling = True; c.adaptive_threshold = .03; c.use_denoising = True; c.max_bounces = 7; c.diffuse_bounces = 3; c.transparent_max_bounces = 16; c.sample_clamp_indirect = 4; sc.render.film_transparent = True; sc.render.threads_mode = 'FIXED' if BENANG else 'AUTO'; sc.render.threads = BENANG or 4
+    bpy.ops.wm.read_factory_settings(use_empty=True); _mat.clear(); sc = bpy.context.scene; sc.render.engine = 'CYCLES'; c = sc.cycles; c.device = 'CPU'; c.pixel_filter_type = 'BLACKMAN_HARRIS'; c.filter_width = 1.2; c.use_adaptive_sampling = True; c.adaptive_threshold = .03; c.use_denoising = True; c.max_bounces = 7; c.diffuse_bounces = 3; c.transparent_max_bounces = 16; c.sample_clamp_indirect = 4; sc.render.film_transparent = True; sc.render.threads_mode = 'FIXED' if BENANG else 'AUTO'; sc.render.threads = BENANG or 4
     sc.view_settings.view_transform = 'Khronos PBR Neutral'; sc.view_settings.exposure = .20; sc.render.image_settings.file_format = 'PNG'; sc.render.image_settings.color_mode = 'RGBA'; return sc
 def cahaya(kuat=5.4, langit=1.05, arah=(-.20, -.66, .80), warna=(1., .92, .76), biru=('#E4FBF6', '#8ADAD2', '#8C9A7A')):
-    sc = bpy.context.scene; l = bpy.data.lights.new('matahari', 'SUN'); l.energy = kuat; l.angle = math.radians(4.5); l.color = warna; o = bpy.data.objects.new('matahari', l); o.rotation_euler = Vector(arah).to_track_quat('Z', 'Y').to_euler(); sc.collection.objects.link(o)
+    sc = bpy.context.scene; l = bpy.data.lights.new('matahari', 'SUN'); l.energy = kuat; l.angle = math.radians(2.8); l.color = warna; o = bpy.data.objects.new('matahari', l); o.rotation_euler = Vector(arah).to_track_quat('Z', 'Y').to_euler(); sc.collection.objects.link(o)
     w = bpy.data.worlds.new('langit'); sc.world = w; w.use_nodes = True; nt = w.node_tree; N, L = nt.nodes, nt.links; N.clear(); out = N.new('ShaderNodeOutputWorld'); bg = N.new('ShaderNodeBackground'); bg.inputs['Strength'].default_value = langit; tc = N.new('ShaderNodeTexCoord'); sp = N.new('ShaderNodeSeparateXYZ'); mr = N.new('ShaderNodeMapRange'); mr.inputs['From Min'].default_value = -1; cr = N.new('ShaderNodeValToRGB'); e = cr.color_ramp.elements; e[0].position = .15; e[0].color = (*hexa(biru[2]), 1); e[1].position = 1; e[1].color = (*hexa(biru[0]), 1); x = e.new(.52); x.color = (*hexa(biru[1]), 1)
     L.new(tc.outputs['Generated'], sp.inputs[0]); L.new(sp.outputs['Z'], mr.inputs['Value']); L.new(mr.outputs[0], cr.inputs[0]); L.new(cr.outputs[0], bg.inputs[0]); L.new(bg.outputs[0], out.inputs[0])
 def kamera(lebar=3.1, W=1200, H=1080, az=45., el=31., ke=(0, 0, .28), jauh=9.):

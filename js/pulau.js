@@ -15,6 +15,9 @@ import { hidupkan } from './hidup.js';
 const aset = n => new URL('../assets/dunia/' + n, import.meta.url).href;
 const jepit = (x, a, b) => Math.max(a, Math.min(b, x));
 
+/** Selebar apa pulau tampil, untuk memilih berkas yang pas: HP dan laptop biasa 1200 px, laptop Retina 1600 px, penghemat data atau sinyal lemah 720 px. */
+const UKURAN = () => { const n = navigator.connection; return n && (n.saveData || /2g/.test(n.effectiveType || '')) ? '240px' : '(max-width: 820px) min(108vw, 620px), (max-width: 1180px) 56vw, min(46vw, 107vh)'; };
+
 let terakhir = null;       // pelajaran yang terakhir dipilih, supaya kembali dari pelajaran tetap di pulau yang sama
 let tadi = null;           // yang sudah selesai saat peta terakhir digambar; yang baru dirayakan
 
@@ -31,7 +34,7 @@ export function bukaDunia(el, o) {
   const inti = semua.filter(x => !x.u.claude), nSelesai = inti.filter(x => o.selesai(x.l.id)).length, tenang = kurangiGerak();
   const beres = new Set(semua.filter(x => o.selesai(x.l.id)).map(x => x.l.id)), baru = tadi ? [...beres].filter(id => !tadi.has(id)) : []; tadi = beres;
 
-  const dekat = Math.max(0, U.findIndex(u => u.lessons.some(l => l.id === (cari.has(terakhir) ? terakhir : o.kini))));      // yang di sekitarnya dimuat lebih dulu; HP memakai gambar kecil (720 px)
+  const dekat = Math.max(0, U.findIndex(u => u.lessons.some(l => l.id === (cari.has(terakhir) ? terakhir : o.kini))));      // yang di sekitarnya dimuat lebih dulu
 
   /* ---------- gambar ---------- */
   const keadaan = l => o.selesai(l.id) ? 'done' : l.id === o.kini ? 'open kini' : o.terbuka(l) ? 'open' : 'locked';
@@ -44,7 +47,7 @@ export function bukaDunia(el, o) {
   const pulau = (u, i) => {
     const p = PULAU[u.id] || 'tema', n = u.lessons.length, nd = u.lessons.filter(l => o.selesai(l.id)).length;
     return `<section class="trail-unit pulau${u.claude ? ' is-claude' : ''}${nd === n ? ' tuntas' : ''}" data-unit="${esc(u.id)}" data-i="${i}" aria-labelledby="pl-${i}" style="--batu:${Math.min(16.5, 108 / n).toFixed(1)}">
-      <div class="pl-gambar" data-gambar="${p}"><img src="${aset(`pulau/${p}.webp`)}" srcset="${aset(`pulau/${p}-k.webp`)} 720w, ${aset(`pulau/${p}.webp`)} 1200w" sizes="(max-width: 820px) min(108vw, 620px), 46vw" alt="" width="1200" height="1320" loading="${Math.abs(i - dekat) < 2 ? 'eager' : 'lazy'}" decoding="async" draggable="false"></div>
+      <div class="pl-gambar" data-gambar="${p}"><img src="${aset(`pulau/${p}.webp`)}" srcset="${[['-k', 720], ['', 1200], ['-b', 1600]].map(([x, w]) => aset(`pulau/${p}${x}.webp`) + ` ${w}w`).join(', ')}" sizes="${UKURAN()}" alt="" width="1200" height="1320" loading="${Math.abs(i - dekat) < 2 ? 'eager' : 'lazy'}" decoding="async" draggable="false"></div>
       <h2 class="pl-papan" id="pl-${i}"><span>${esc(u.title)}</span><small>${nd === n ? '✓ ' : ''}${nd}/${n}<span class="sr-only"> pelajaran selesai</span></small></h2>
       <ol class="nodes">${u.lessons.map((l, k) => node(l, k, n, JEJAK[p])).join('')}</ol>
       <img class="pl-loncat" src="${aset(`ikon/loncat_${'abc'[i % 3]}.webp`)}" alt="" draggable="false">
@@ -150,7 +153,7 @@ export function bukaDunia(el, o) {
     scrollTo(0, Math.min(Math.max(y + P[iAwal].getBoundingClientRect().top - 76, y + k.bottom - innerHeight + 168), y + g.top + g.height * (innerHeight < 720 ? .4 : .15) - 70));
   }
   if (batuBaru && batuKini && !tenang && batuKini.parentNode !== batuBaru.parentNode) setTimeout(() => { if (dunia.isConnected) { pilih(o.kini); geser(U.indexOf(cari.get(o.kini).u)); } }, 2100);
-  const ubahUkuran = () => atur(); addEventListener('resize', ubahUkuran); const padam = hidupkan($$('.pl-gambar', laut), { tampak: e => { if (!laptop.matches) return true; const q = e.closest('.pulau'); return q.style.visibility !== 'hidden'; } });
+  const ubahUkuran = () => atur(); addEventListener('resize', ubahUkuran); const padam = hidupkan($$('.pl-gambar', laut), { kunang: true, tampak: e => { if (!laptop.matches) return true; const q = e.closest('.pulau'); return q.style.visibility !== 'hidden'; } });
 
   return {
     ke(id) { const i = U.findIndex(u => u.id === id); if (i >= 0) { pilih(usul(i)); geser(i); } },
