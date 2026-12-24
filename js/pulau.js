@@ -44,7 +44,7 @@ export function bukaDunia(el, o) {
   const pulau = (u, i) => {
     const p = PULAU[u.id] || 'tema', n = u.lessons.length, nd = u.lessons.filter(l => o.selesai(l.id)).length;
     return `<section class="trail-unit pulau${u.claude ? ' is-claude' : ''}${nd === n ? ' tuntas' : ''}" data-unit="${esc(u.id)}" data-i="${i}" aria-labelledby="pl-${i}" style="--batu:${Math.min(16.5, 108 / n).toFixed(1)}">
-      <div class="pl-gambar" data-gambar="${p}"><img src="${aset(`pulau/${p}.webp`)}" srcset="${aset(`pulau/${p}-k.webp`)} 720w, ${aset(`pulau/${p}.webp`)} 1200w" sizes="(max-width: 820px) 240px, 46vw" alt="" width="1200" height="1320" loading="${Math.abs(i - dekat) < 2 ? 'eager' : 'lazy'}" decoding="async" draggable="false"></div>
+      <div class="pl-gambar" data-gambar="${p}"><img src="${aset(`pulau/${p}.webp`)}" srcset="${aset(`pulau/${p}-k.webp`)} 720w, ${aset(`pulau/${p}.webp`)} 1200w" sizes="(max-width: 820px) min(108vw, 620px), 46vw" alt="" width="1200" height="1320" loading="${Math.abs(i - dekat) < 2 ? 'eager' : 'lazy'}" decoding="async" draggable="false"></div>
       <h2 class="pl-papan" id="pl-${i}"><span>${esc(u.title)}</span><small>${nd === n ? '✓ ' : ''}${nd}/${n}<span class="sr-only"> pelajaran selesai</span></small></h2>
       <ol class="nodes">${u.lessons.map((l, k) => node(l, k, n, JEJAK[p])).join('')}</ol>
       <img class="pl-loncat" src="${aset(`ikon/loncat_${'abc'[i % 3]}.webp`)}" alt="" draggable="false">
