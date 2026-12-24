@@ -124,7 +124,7 @@ def loncat_b(): p = Rata(.24, .20, s_=6); rumpun(p, [(0, .02, .16)], pakis()); r
 @ikon
 def loncat_c(): p = Rata(.27, .20, s_=9); bongkah([(.02, .02, .05, (.10, .09, .08), .3, 3, .7)]); bunga(p, [uv(.12, -.06), uv(-.12, -.04)], '#FFD45A', .05); return .36, .02
 def papan_nama(out, sp):
-    """papan kayu untuk nama tempat, dilihat lurus dari depan; dipotong tiga lewat border-image"""
+    """papan kayu untuk nama tempat (dipakai sampai 1.37; sejak 1.39 papannya dilukis: scripts/lukis/kayu.mjs)"""
     sc = mulai(); kit.benih(4); cahaya(arah=(-.35, -.75, .62), kuat=4.6); m = M(); W, H = 2.6, .46; q = np.random.default_rng(3)
     for i, (h, w) in enumerate(((.235, '#B97F42'), (.225, '#C98F50'))): v, f, c = balok((W * (1. if i else .985), .07, h), .22, 40, hexa(w)); g = .5 + .5 * np.sin(v[:, 2] * 95 + 3.2 * fbm(v[:, 0] * 1.4, v[:, 2] * 9, 0., 6 + i) * 2.4 + 1.3 * fbm(v[:, 0] * 7, v[:, 2] * 50, 0., 7)); c = c * (.80 + .30 * g)[:, None]; x = np.abs(v[:, 0]) / (W / 2); c = c * (1 - .22 * sm(.95, 1., x))[:, None]; v = v + np.column_stack([0 * x, 0 * x, .006 * fbm(v[:, 0] * 5, 0., i, 9)]); m.tambah(v + [0, 0, (-.115 if i == 0 else .115)], f, c)
     m.jadi('papan', bahan('kayu', kasar=.55, kilap=.35, bintik=.10, sb=24., bump=.12)); n = M()
@@ -132,7 +132,7 @@ def papan_nama(out, sp):
         for sz in (-1, 1): n.tambah(_I2[0] * [.022, .014, .022] + [sx * (W / 2 - .10), -.038, sz * .115], [_I2[1]], hexa('#5A5A50'))
     n.jadi('paku', bahan('cat', kasar=.35, kilap=.6)); c = bpy.data.cameras.new('k'); c.type = 'ORTHO'; c.ortho_scale = W * 1.02; o = bpy.data.objects.new('k', c); o.location = (0, -6, .0); o.rotation_euler = (math.pi / 2, 0, 0); sc.collection.objects.link(o); sc.camera = o; sc.render.resolution_x, sc.render.resolution_y = 1100, 220; potret(f'{out}/papan', sp, False)
 def papan_besar(out, sp):
-    """dinding papan yang bisa diulang ke bawah: latar papan pengumuman di Peluang dan peti di Berkas"""
+    """dinding papan (dipakai sampai 1.37; sejak 1.39 dilukis: scripts/lukis/kayu.mjs)"""
     sc = mulai(); kit.benih(4); cahaya(arah=(-.35, -.75, .62), kuat=4.6); W, H, N = 2.4, .288, 5; m = M(); warna = ('#A8703A', '#B97F42', '#AD763C', '#C08748', '#B27A3F')
     for i in range(-1, N + 1):
         k = i % N; v, f, c = balok((W * 1.2, .07, H - .012), .20, 60, hexa(warna[k])); g = .5 + .5 * np.sin(v[:, 2] * 80 + 3.4 * fbm(v[:, 0] * 1.2 + k * 3, v[:, 2] * 8, 0., 21 + k) * 2.4 + 1.3 * fbm(v[:, 0] * 6, v[:, 2] * 46, 0., 27 + k)); c = c * (.78 + .32 * g)[:, None]; v = v + np.column_stack([0 * v[:, 0], .004 * fbm(v[:, 0] * 3, 0., k, 9), 0 * v[:, 0]])

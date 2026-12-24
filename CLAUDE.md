@@ -31,6 +31,7 @@ Selain itu ada robot harian dan scout mingguan yang menulis ke `data/`. Jadi isi
 - Kalau `apps-script/Code.gs` atau `Ingatan.gs` berubah, Ejak harus menempel dan deploy ulang di akun Google-nya. Beri tahu di catatan pengembangan.
 - Naikkan versi di `js/config.js` kalau aplikasinya berubah.
 - `lib/claude-bridge/` pustaka bersama (sumber utamanya di sini, disalin ke aplikasi lain milik Ejak). Jangan diubah untuk keperluan fromodyssey saja; yang khusus fromodyssey ada di `js/claude.js`. Kalau memang harus diubah: tetap app-agnostic, naikkan versinya di README-nya, catat di catatan pengembangan.
+- **Satu templat gradien untuk seluruh aplikasi** (aturan tetap dari Ejak): empat tingkat di `css/theme.css`: emas (yang ditekan dulu, sekali per layar), toska (kamu di sini / ke mana), dalam (tulisan di atas gambar), kertas (yang dibaca). Jangan membuat gradien atau warna tombol baru per halaman. Aturannya di `docs/SPEC.md`, "Templat gradien"; dijaga `tests/templat.test.mjs`.
 - `tema/` hanya untuk tema Belajar publik (repo ini publik). Daftarkan di `tema/index.json`. Jangan mengganti id tema atau id pelajaran yang sudah ada.
 
 ## Pesan dari aplikasi ("Bawa ke Claude")
@@ -39,5 +40,5 @@ Berta bisa mengirim bagian mana pun dari aplikasi ke Claude-nya (tombol ✦ atau
 ## Setelah mengedit
 - Claude Berta: tulis juga jurnal sesi (`docs/bengkel/jurnal/`).
 - Tambah entri di atas `docs/catatan-pengembangan.md`: tanggal, siapa (Claude Ejak / Claude Berta), apa yang berubah.
-- Jalankan uji yang relevan: `node tests/analyze.test.mjs` · `node tests/kanvas.test.mjs` · `node tests/pindah.test.mjs` · `node tests/pulau.test.mjs` · `node tests/sandung.test.mjs` · `node tests/peta.test.mjs` · `node tests/classify.test.mjs` · `node tests/tema.test.mjs` · `node tests/perjalanan.test.mjs` · `node tests/sync-merge.test.mjs` · `node tests/ingatan.test.mjs` · `node tests/debat.test.mjs` · `node tests/obrol.test.mjs` · `node tests/hinggap.test.mjs` · `node tests/koleksi.test.mjs` · `node tests/sapaan.test.mjs`.
+- Jalankan uji yang relevan: `node tests/analyze.test.mjs` · `node tests/kanvas.test.mjs` · `node tests/pindah.test.mjs` · `node tests/pulau.test.mjs` · `node tests/sandung.test.mjs` · `node tests/peta.test.mjs` · `node tests/classify.test.mjs` · `node tests/tema.test.mjs` · `node tests/perjalanan.test.mjs` · `node tests/sync-merge.test.mjs` · `node tests/ingatan.test.mjs` · `node tests/debat.test.mjs` · `node tests/obrol.test.mjs` · `node tests/hinggap.test.mjs` · `node tests/koleksi.test.mjs` · `node tests/sapaan.test.mjs` · `node tests/templat.test.mjs`. Kalau warna berubah: `node tests/contrast.mjs`.
 - Setelah push: tunggu centang hijau di Actions, lalu cek versi di Aku → Tentang.

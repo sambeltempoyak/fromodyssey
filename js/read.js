@@ -303,7 +303,7 @@ function discover(el) {
   const o = last?.opts || { oa: false, from: '', sort: 'relevance_score:desc' };
   el.innerHTML = `
     <div class="card">
-      <form class="searchbar" id="sf"><input type="search" id="sq" placeholder="Topik, penulis, atau judul" value="${esc(last?.q || '')}"><button class="btn">Cari</button></form>
+      <form class="searchbar" id="sf"><input type="search" id="sq" placeholder="Topik, penulis, atau judul" value="${esc(last?.q || '')}"><button class="btn emas">Cari</button></form>
       <div class="row geser" style="margin-top:10px">${TOPICS.map((t, i) => `<button class="chip" data-t="${i}">${esc(t[0])}</button>`).join('')}</div>
       ${custom.length ? `<div class="row geser" style="margin-top:8px"><small class="muted">Kata kunciku:</small>${custom.map(k => `<button class="chip" data-k="${esc(k)}">${esc(k)}</button>`).join('')}</div>` : ''}
       <details class="bc-saring"${o.oa || o.from || o.sort !== 'relevance_score:desc' ? ' open' : ''}><summary>Saringan</summary>
@@ -367,7 +367,7 @@ async function today_(el) {
         <h2 style="margin-top:2px"><a href="#/read/paper/${encodeURIComponent(p.key)}" style="text-decoration:none">${esc(p.title)}</a></h2>
         <p class="muted">${esc(shortAuthors(p.authors))} · <i>${esc(p.journal)}</i> ${esc(p.year)}${p.topic ? ` · dipilih dari minat: <i>${esc(String(p.topic).replace(/"/g, '').slice(0, 50))}</i>` : ''}</p>
         ${tl.length ? `<div class="digest"><ul>${tl.map(s => `<li>${annotate(s)}</li>`).join('')}</ul></div>` : ''}
-        <div class="row" style="margin-top:14px"><a class="btn" href="#/read/paper/${encodeURIComponent(p.key)}">Buka ringkasan</a><button class="btn ghost" data-save>${isSaved(p.key) ? '✓ Tersimpan' : '+ Simpan'}</button><button class="btn soft" id="other">Ganti bacaan</button></div></div>`;
+        <div class="row" style="margin-top:14px"><a class="btn emas" href="#/read/paper/${encodeURIComponent(p.key)}">Buka ringkasan</a><button class="btn ghost" data-save>${isSaved(p.key) ? '✓ Tersimpan' : '+ Simpan'}</button><button class="btn soft" id="other">Ganti bacaan</button></div></div>`;
       $('[data-save]', el).onclick = e => { savePaper(p); e.target.textContent = '✓ Tersimpan'; };
       $('#other', el).onclick = () => { offset++; show(); };
     } catch (e) { el.innerHTML = `<div class="notice dew">Belum bisa mengambil bacaan (${esc(e.message)}). Coba lagi nanti ya.</div>`; }

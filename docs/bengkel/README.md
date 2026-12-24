@@ -139,7 +139,8 @@ bukan ke sini.
 
 ## 9. Uji dan terbit (tanpa merepotkan Berta)
 - Sebelum push: `for f in js/*.js; do node --check "$f"; done` dan uji di `CLAUDE.md` yang relevan, serta
-  `node tests/contrast.mjs` kalau warna berubah.
+  `node tests/contrast.mjs` dan `node tests/templat.test.mjs` kalau warna berubah. Berta boleh mengganti warna apa saja: ganti di
+  keempat tingkat templatnya (`css/theme.css`), jangan per halaman, supaya seluruh aplikasi ikut dan susunannya tetap jelas.
 - Perubahan yang terlihat: sajikan folder (`python3 -m http.server`), buka di peramban tanpa kepala lebar 390 px dan
   1280 px, lihat tangkapan layarnya: tanpa galat halaman, tanpa geser ke samping. Server Drive tiruan:
   `node tests/fake-drive.mjs 8787`.

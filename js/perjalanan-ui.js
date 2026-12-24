@@ -38,7 +38,7 @@ function drawStatus(el) {
     box.innerHTML = `<h2>📔 Bukunya</h2>
       <p class="muted" style="margin-top:0">Berkas <b>${esc(BOOK_NAME)}</b> di Drive (<i>99 Sistem/perjalanan</i>). Ditulis ulang otomatis saat progresmu tersinkron.</p>
       <p style="margin:6px 0 12px">Terakhir ditulis: <b>${esc(when(st.at))}</b></p>
-      <div class="row"><button class="btn" id="pjWrite" type="button">Tulis sekarang</button><button class="btn ghost" id="pjLook" type="button">Lihat isinya</button>${st.url ? `<a class="btn ghost" href="${esc(st.url)}" target="_blank" rel="noopener">Buka di Drive ↗</a>` : ''}</div>
+      <div class="row"><button class="btn emas" id="pjWrite" type="button">Tulis sekarang</button><button class="btn ghost" id="pjLook" type="button">Lihat isinya</button>${st.url ? `<a class="btn ghost" href="${esc(st.url)}" target="_blank" rel="noopener">Buka di Drive ↗</a>` : ''}</div>
       <small class="muted" id="pjMsg" role="status"></small>`;
     $('#pjWrite', box).onclick = async e => {
       const b = e.currentTarget; b.disabled = true; $('#pjMsg', box).textContent = 'Menulis…';

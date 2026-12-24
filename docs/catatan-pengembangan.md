@@ -5,7 +5,7 @@ Aplikasi untuk Berta: radar PhD berdana & hibah riset, jalur belajar antropologi
 Saudara dari Cornelieur (arsitektur sama: situs statis + robot harian + Apps Script + scout mingguan). Panduan rawat: README.md. Kontrak desain: docs/SPEC.md.
 
 
-## 1.38 · 24 Des 2026 — Claude Ejak: Mata Jitu yang lebih terasa tersembunyi: bayangan daun yang bergerak, cahaya sian pantulan kolam, berkas cahaya baru, dan suara rimba dari kode
+## 1.40 · 24 Des 2026 — Claude Ejak: Mata Jitu yang lebih terasa tersembunyi: bayangan daun yang bergerak, cahaya sian pantulan kolam, berkas cahaya baru, dan suara rimba dari kode
 - **Kenapa** (permintaan Ejak, dengan tangkapan layar bercoret): air terjunnya terasa seperti tempat rahasia; berkas cahayanya terlalu terang dan kurang hidup. Semuanya dari persamaan, tanpa berkas baru yang diunduh.
 - **Bayangan daun yang bergerak, tajam** (`rimbun()`, `ranting()`, `helai()` di `UM`, `js/mata-jitu/dunia.js`): tiap titik digeser searah matahari sampai setinggi tajuk, jadi bayangannya jatuh miring dan
   patah di tiap undakan. Bentuknya helai daun dari persamaan (empat lapis petak, tiap petak satu ranting berdaun tiga, bergoyang sendiri), bukan derau: percobaan pertama memakai derau yang lembut dan Ejak
@@ -24,9 +24,21 @@ Saudara dari Cornelieur (arsitektur sama: situs statis + robot harian + Apps Scr
   kalau tersendat, `d.teduh = 0` atau `d.sian = 0` mematikan masing-masing).
 - `sw.js`: `js/mata-jitu/alam.js` masuk daftar. Contoh gambar, film, dan suara: folder proyek `fromodyssey-ui/1.36/ (dibuat waktu versinya masih bernama 1.36)`.
 
-**Tambahan sesudah masukan Ejak (bayangannya masih seperti noda, dan jangan merusak Ngunguk, Cegu, dan air terjun):** bayangan pohon sekarang berupa dahan yang masuk dari kiri dengan ranting dan rumpun daun di sepanjangnya, hanya di sisi kiri (`d.bay.batas`, koordinat x dunia), dan **tidak lagi jatuh ke boneka** (`d.bay.boneka = 0`; lebih ringan juga). Semua bisa diatur lewat `d.bay` (ranting, tepi, ukuran, lebat, jauh, angin), kabut lewat `d.kab` (x, y, pekat, lebar, laju), berkas lewat `d.sinarLaju`, `d.sinarKuat`, `d.berkasLaju`. Dua gagasan baru yang **mati bawaan**: pelangi tipis di kabut (`d.pelangi`) dan tepi yang lebih gelap (`d.tepiGelap`). Nilai bawaannya masih pilihan Claude; Ejak sedang memilih lewat penampil percobaan, sesudah itu angkanya dipanggang di sini. Digabung dengan 1.37.1 (Koleksi).
+**Tambahan sesudah masukan Ejak (bayangannya masih seperti noda, dan jangan merusak Ngunguk, Cegu, dan air terjun):** bayangan pohon sekarang berupa dahan yang masuk dari kiri dengan ranting dan rumpun daun di sepanjangnya, hanya di sisi kiri (`d.bay.batas`, koordinat x dunia), dan **tidak lagi jatuh ke boneka** (`d.bay.boneka = 0`; lebih ringan juga). Semua bisa diatur lewat `d.bay` (ranting, tepi, ukuran, lebat, jauh, angin), kabut lewat `d.kab` (x, y, pekat, lebar, laju), berkas lewat `d.sinarLaju`, `d.sinarKuat`, `d.berkasLaju`. Dua gagasan baru yang **mati bawaan**: pelangi tipis di kabut (`d.pelangi`) dan tepi yang lebih gelap (`d.tepiGelap`). Nilai bawaannya masih pilihan Claude; Ejak sedang memilih lewat penampil percobaan, sesudah itu angkanya dipanggang di sini. Digabung dengan 1.37.1 (Koleksi) dan 1.39 (templat gradien); nomornya jadi 1.40 karena 1.39 terbit lebih dulu.
 
-Tombol suara memakai templat gradasi bersama: tingkat 3 `--g-dalam` (di atas gambar), dan tingkat 2 `--g-toska` saat suara menyala; nilai cadangannya ditulis langsung karena variabelnya ditambahkan di perubahan lain. Bayangan dahan kini searah jatuhnya cahaya (kiri bawah ke kanan atas), mengikuti cahaya di lukisan miniaturnya.
+Tombol suara memakai templat gradasi bersama: tingkat 3 `--g-dalam` (di atas gambar), dan tingkat 2 `--g-toska` saat suara menyala; sama dengan tombol setelan di kanan. Bayangan dahan kini searah jatuhnya cahaya (kiri bawah ke kanan atas), mengikuti cahaya di lukisan miniaturnya.
+
+## 1.39 · 24 Des 2026 — Claude Ejak: satu templat gradien untuk seluruh aplikasi; papan kayu dilukis ulang
+- **Kenapa** (permintaan Ejak, sudah beberapa kali): "use the same gradient color template all over the apps to make the ui have a clear structure and hierarchy". Sebelumnya tiap halaman punya
+  gradien sendiri: hijau daun di Belajar, biru air di Kerja, emas di mana-mana, krem yang berbeda-beda. Warna tidak memberi tahu apa yang penting.
+- **Empat tingkat** di `css/theme.css`, sudut dan arah cahayanya sama. Tingkatnya yang menentukan warna, bukan halamannya: **emas** = yang ditekan dulu, sekali per layar · **toska** = kamu di sini
+  dan ke mana kamu bisa pergi (kapsul, tab terbuka, panah, tombol biasa, kemajuan) · **dalam** = tulisan di atas gambar (papan hitungan, penunjuk, tombol ikon) · **kertas** = yang dibaca
+  (kartu, dialog, balon, tombol tenang). Tabel lengkap dan pengecualiannya: `docs/SPEC.md`, "Templat gradien".
+- Dipakai di semua halaman: Mata Jitu dan obrolannya, Belajar, pelajaran, Kerja dan ruang-ruangnya, Peta, Aku, Koleksi, kedua permainan, balon Ngunguk dan Cegu, lembar "Bawa ke Claude"; siang dan malam.
+  Keping kecil di Peluang (jenis, pelamar, kecocokan) tidak punya warna sendiri-sendiri lagi: satu rupa, artinya di kata-katanya. Yang tetap di luar templat hanya gambar dan sapaan hari istimewa.
+- **Papan nama dan dinding kayu** dilukis ulang (`scripts/lukis/kayu.mjs`): kenari gelap dengan huruf krem, serat panjang yang tenang, tajam di layar padat. Yang lama buram dan berbercak.
+- **Dijaga uji**: `tests/templat.test.mjs` (baru) gagal kalau ada gradien UI baru di luar templat; `tests/contrast.mjs` sekarang membaca warnanya langsung dari CSS, siang dan malam, minimal 4,5:1.
+- Nomor 1.38 dilewati karena dipakai pekerjaan Mata Jitu yang belum terbit. Data, id, dan kunci penyimpanan tidak berubah. Titik kembali: komit `806b91b` (1.37.1).
 
 ## 1.37.1 · 24 Des 2026 — Claude Ejak: lima buah yang terpotong lurus dibulatkan
 - Bambangan, kecapi, kasturi, lobi-lobi, dan pandan Beguin tampak seperti teriris, karena foto aslinya habis di tepi itu. Sekarang tepinya lengkung (`BULAT` di `scripts/koleksi/pasang.py`).
