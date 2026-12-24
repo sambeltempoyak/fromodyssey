@@ -158,9 +158,9 @@ export class Dunia extends PlushScene {
 
   async gambar(f) { const r = await fetch(this.aset(f)); if (!r.ok) throw new Error(f + ' ' + r.status); const b = await r.blob(); try { return await createImageBitmap(b, { colorSpaceConversion: 'none', premultiplyAlpha: 'none' }); } catch (_) { const im = new Image(); im.src = URL.createObjectURL(b); await im.decode(); return im; } }
   async muat(maju = () => {}) {
-    const k = this.kecil ? '-kecil' : '', daftar = [['tanah', `tanah${k}.webp`], ['daun', `daun${k}.webp`], ['atas', 'atas.webp'], ['air', 'air.png'], ['kaki', 'kaki.png']]; if (this.hutan) daftar.push(['hutan', 'hutan.webp']); let n = 0; const total = daftar.length + 2, naik = () => maju(++n / total);
+    const k = this.kecil ? '-1k' : '-2k', daftar = [['tanah', `tanah${k}.webp`], ['daun', `daun${k}.webp`], ['atas', 'atas.webp'], ['air', 'air.png'], ['kaki', 'kaki.png']]; if (this.hutan) daftar.push(['hutan', 'hutan.webp']); let n = 0; const total = daftar.length + 2, naik = () => maju(++n / total);
     const gambar = async f => { const im = await this.gambar(f); naik(); return im; };
-    const geo = async () => { const r = await fetch(this.aset('mata-jitu.bin')); if (!r.ok) throw new Error('mata-jitu ' + r.status); let a = await r.arrayBuffer(); if (new Uint8Array(a, 0, 1)[0] === 31) a = await new Response(new Blob([a]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(); naik(); return a; };
+    const geo = async () => { const r = await fetch(this.aset('mata-jitu-2.bin')); if (!r.ok) throw new Error('mata-jitu ' + r.status); let a = await r.arrayBuffer(); if (new Uint8Array(a, 0, 1)[0] === 31) a = await new Response(new Blob([a]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(); naik(); return a; };
     const kaki = fetch(this.aset('kaki.json')).then(r => r.json()).then(j => { naik(); return j; });
     const [g, titik, ...im] = await Promise.all([geo(), kaki, ...daftar.map(d => gambar(d[1]))]); if (this.mati) return; const t0 = performance.now(); this.urai(g); this.butiran(titik);
     for (let i = 0; i < im.length; i++) { this.X[daftar[i][0]] = this.tex(im[i], { mip: i < 3 || i === 5 }); im[i].close?.(); if (performance.now() - t0 > 30) await new Promise(r => setTimeout(r)); if (this.mati) return; }

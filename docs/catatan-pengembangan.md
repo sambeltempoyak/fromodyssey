@@ -5,6 +5,12 @@ Aplikasi untuk Berta: radar PhD berdana & hibah riset, jalur belajar antropologi
 Saudara dari Cornelieur (arsitektur sama: situs statis + robot harian + Apps Script + scout mingguan). Panduan rawat: README.md. Kontrak desain: docs/SPEC.md.
 
 
+## 1.27 · 24 Des 2026 — Claude Ejak: tekstur 4K untuk laptop, lembar tekstur dipadatkan
+- **Lembar tekstur (UV) ditata ulang:** daun dulu hanya mengisi 2% gambarnya, sekarang 36%; tanah 19% jadi 41%. Dengan ukuran unduhan yang sama (2K) daunnya sekitar empat kali lebih rinci.
+- **4K dibanding 8K** (permintaan Ejak): cahaya ray tracing dipanggang di 8192 px, lalu diperkecil. 8K 13 MB dan sekitar 680 MB memori grafis, 4K 5 MB dan sekitar 170 MB; di layar laptop hanya 0,6% titik yang bedanya terlihat. Dipakai: 4K.
+- **Cara muat** (`pertajam()` di `js/latar.js`, `rincikan()` di `dunia.js`): semua layar dibuka dengan 2K (`-2k`), laptop lalu menukar ke 4K (`-4k`) sepotong demi sepotong. HP tetap 2K, HP hemat data 1K (`-1k`).
+- Nama berkas baru, `mata-jitu-2.bin` dan `tanah/daun-*.webp`: bentuk dan teksturnya harus sepasang, jadi jangan dicampur dengan berkas lama di cache.
+
 ## 1.26 · 24 Des 2026 — Claude Ejak: hutan di HP, lukisan cahaya di laptop
 - **Latar miniatur** (permintaan Ejak): di HP (lebar ≤ 820 px atau tinggi ≤ 500 px) hutan 1.24 kembali. Di laptop latarnya lukisan cahaya yang mengalir, seluruhnya dari kode: hijau, toska, sian, dengan satu cahaya jingga-kuning kecil yang melintas. `hutan.webp` hanya diunduh HP.
 - **`js/mata-jitu/seni.js`** baru: shader lukisannya, plus kelas `Seni` supaya halaman lain bisa memakainya tanpa memuat dunia 3D. Gagasan dari paper-design/shaders (Apache 2.0) dan alexharri.com/blog/webgl-gradients, kodenya ditulis sendiri.

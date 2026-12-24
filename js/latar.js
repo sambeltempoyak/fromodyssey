@@ -40,19 +40,28 @@ class Latar {
       catch (e) { console.warn('latar: tanpa WebGL', e); return null; }
       d.latarHutan(ponsel.matches); ponsel.addEventListener('change', () => d.latarHutan(ponsel.matches).then(() => { this.sekali = true; this.bangun(); }).catch(e => console.warn('hutan', e)));
       d.padaHilang = () => { this.padam(); };
-      await d.muat(maju); await d.latarHutan(d.hutan).catch(() => {}); document.fonts && document.fonts.ready.then(() => d.papanNama()); this.dunia = d; this.pasangMutu(); this.sekali = true; this.bangun();
+      await d.muat(maju); await d.latarHutan(d.hutan).catch(() => {}); document.fonts && document.fonts.ready.then(() => d.papanNama()); this.dunia = d; this.pasangMutu(); this.sekali = true; this.bangun(); this.pertajam();
       return d;
     })().catch(e => { console.warn('latar', e); this.janji = null; return null; });
   }
   /** Kartu grafisnya mengambil kembali kanvas ini: gambar diamnya yang tampil, aplikasi tetap jalan. */
   padam() { this.dunia = null; this.el.classList.remove('hidup'); dispatchEvent(new Event('fromodyssey:latar-hilang')); }
 
-  depan(isi) { clearTimeout(this.hematT); this.diDepan = true; this.isi = isi; this.el.classList.add('jernih'); this.pasangMutu(); this.lalu = 0; this.bangun(); }
+  depan(isi) { clearTimeout(this.hematT); this.diDepan = true; this.isi = isi; this.el.classList.add('jernih'); this.pasangMutu(); this.lalu = 0; this.bangun(); this.pertajam(); }
   dalam() {
     this.diDepan = false; if (this.isi === 'luar') this.isi = null; this.el.classList.remove('jernih'); const d = this.dunia; if (d) { d.mode('beranda'); d.dekatKe = 1; d.tengok(0, 0); }
     this.sentuhan = performance.now(); clearTimeout(this.hematT); this.hematT = setTimeout(() => { this.isi = null; this.pasangMutu(); this.bangun(); }, 1600); this.bangun();      // halus dulu selama halamannya masuk
   }
   pasangMutu() { const d = this.dunia; if (!d) return; d.hemat = !this.diDepan; d.maxDpr = this.diDepan ? (hp() ? 2 : 1.75) * this.mutu : hp() ? 1 : .8; d.pantulan = this.mutu > .5; this.sekali = true; }
+
+  /** Laptop: dibuka dengan tekstur 2K, lalu ditukar diam-diam dengan 4K sesudah adegannya jalan. HP tetap 2K: di layarnya bedanya tidak tampak, memorinya empat kali lipat. */
+  pertajam() {
+    const d = this.dunia; if (!d || !this.diDepan || ponsel.matches || hemat() || this.tajam === d || this.tajamT) return;
+    this.tajamT = setTimeout(async () => {
+      this.tajamT = 0; if (d !== this.dunia || !this.diDepan || /2g|3g/.test(navigator.connection?.effectiveType || '')) return; this.tajam = d;
+      try { for (const n of ['tanah', 'daun']) await d.rincikan(n, n + '-4k.webp'); this.sekali = true; this.bangun(); } catch (e) { console.warn('tekstur 4K', e); }
+    }, 1500);
+  }
 
   bangun() { if (!this.raf && this.dunia && !document.hidden) this.raf = requestAnimationFrame(this.putar); }
   putar(now) {
