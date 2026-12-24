@@ -1,6 +1,6 @@
 // Sapaan hari istimewa (js/sapaan-data.js): tanggalnya, dan adegannya bisa dihitung. node tests/sapaan.test.mjs
 import assert from 'node:assert/strict';
-import { SAPAAN, sapaanUntuk } from '../js/sapaan-data.js';
+import { SAPAAN, sapaanUntuk, kalimatSapaan } from '../js/sapaan-data.js';
 import { Rig } from '../lib/ngunguk-cegu/rig.js';
 
 const di = (th, b, t, j = 12) => sapaanUntuk(new Date(th, b - 1, t, j))?.id || null;
@@ -11,8 +11,21 @@ assert.equal(sapaanUntuk(new Date(2027, 5, 1), 'natal').id, 'natal'); assert.equ
 const pindah = [{ id: 'nyepi', dari: '2027-03-08' }]; assert.equal(sapaanUntuk(new Date(2027, 2, 8), '', pindah).id, 'nyepi'); assert.equal(sapaanUntuk(new Date(2028, 2, 8), '', pindah), null); assert.equal(sapaanUntuk(new Date(2027, 2, 9), '', pindah), null);
 assert.equal(new Set(SAPAAN.map(s => s.id)).size, SAPAAN.length);
 
+// kalimatnya dari ingatan bersama (Google Sheets); yang kosong di sana memakai bawaannya
+const natal = SAPAAN.find(s => s.id === 'natal');
+assert.deepEqual(kalimatSapaan(natal, null), { ucap: natal.ucap, seru: natal.seru });
+assert.deepEqual(kalimatSapaan(natal, { ngunguk: { 'greet.pagi': ['Pagi'] }, cegu: {} }).ucap, natal.ucap);
+assert.deepEqual(kalimatSapaan(natal, { ngunguk: { 'sapaan.natal': [' Halo! ', '', 'Dua'], 'sapaan.natal.seru': ['Wek!'] }, cegu: { 'sapaan.natal': ['Cegu'] } }), { ucap: ['Halo!', 'Dua'], seru: { ngunguk: 'Wek!', cegu: 'Hm?' } });
+assert.deepEqual(kalimatSapaan(natal, { cegu: { 'sapaan.natal': ['Dari Cegu'] } }).ucap, ['Dari Cegu']);
+assert.equal(kalimatSapaan(natal, { ngunguk: { 'sapaan.natal': ['a', 'b', 'c', 'd'] } }).ucap.length, 3);
+assert.equal(kalimatSapaan(natal, { ngunguk: { 'sapaan.natal': 'bukan daftar' } }).ucap, natal.ucap);
+// tinta gelembungnya terbaca di atas setiap ronanya (WCAG AA 4,5:1)
+const terang = h => { const [r, g, b] = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255).map(v => v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4); return .2126 * r + .7152 * g + .0722 * b; };
+const kontras = (a, b) => { const [x, y] = [terang(a), terang(b)].sort((p, q) => q - p); return (x + .05) / (y + .05); };
+for (const s of SAPAAN) for (const t of s.tinta) for (const r of s.rona) assert.ok(kontras(t, r) >= 4.5, `${s.id}: ${t} di atas ${r} = ${kontras(t, r).toFixed(2)}`);
+
 for (const s of SAPAAN) {
-  assert.ok(s.nama && s.ucap.length && s.ucap.every(u => u.length < 34), s.id);
+  assert.ok(s.nama && s.ucap.length && s.ucap.every(u => u.length < 34) && s.rona.length === 4 && s.tinta.length === 2, s.id);
   const m = await s.adegan(); for (const o of [{}, { singkat: true }, { tenang: true }]) {
     const a = m.adegan({ rig: { ngunguk: new Rig('ngunguk'), cegu: new Rig('cegu') }, mutu: .5, ...o }); let segitiga = 0;
     for (const [n, md] of a.aktor) for (const k of md.nodes) { segitiga += k.mesh.idx.length / 3; for (const d of ['pos', 'nrm', 'col']) assert.ok(k.mesh[d].every(Number.isFinite), `${s.id} ${n} ${k.name} ${d}`); }

@@ -5,6 +5,14 @@ Aplikasi untuk Berta: radar PhD berdana & hibah riset, jalur belajar antropologi
 Saudara dari Cornelieur (arsitektur sama: situs statis + robot harian + Apps Script + scout mingguan). Panduan rawat: README.md. Kontrak desain: docs/SPEC.md.
 
 
+## 1.35.1 · 24 Des 2026 — Claude Ejak: kalimat sapaan masuk ingatan bersama; gelembungnya berwarna rona adegan
+- **Kalimat sapaan di Google Sheets** (permintaan Ejak): tab `Dialog Ngunguk` dan `Dialog Cegu`, "Kapan" = `sapaan.natal` (ucapannya, satu baris sheet = satu baris di gelembung,
+  paling banyak tiga) dan `sapaan.natal.seru` (seruan kecil masing-masing). Yang tampil baris di Dialog Ngunguk; kalau kosong, baris di Dialog Cegu; kalau keduanya kosong, bawaan di
+  `js/sapaan-data.js`. Server tidak berubah (v6 memang meneruskan semua kunci). Sapaannya membaca salinan yang disimpan `js/ingatan.js` di perangkat, jadi perubahan di sheet
+  tampil pada pembukaan berikutnya sesudah aplikasinya sempat menyegarkan dialog.
+- **Gelembung ucapan** tidak putih lagi: warnanya rona adegannya (`rona` dan `tinta` per hari di `js/sapaan-data.js`; Natal = merah, beri, hijau cemara, toska) yang mengalir pelan,
+  dengan tepi keemasan. Bentuknya satu potongan (`clip-path` dihitung `bentuk()` di `js/sapaan.js`), kedua ekornya menunjuk ke Ngunguk dan Cegu. Kontras tintanya dijaga uji.
+
 ## 1.35 · 24 Des 2026 — Claude Ejak: sapaan hari istimewa selagi air terjun dimuat; yang pertama Natal
 - **Kenapa** (permintaan Ejak): selagi menunggu Mata Jitu dimuat, Ngunguk & Cegu menyapa Berta di hari-hari istimewa.
 - **Natal** (24 Des mulai pukul 18.00 sampai 26 Des, menurut tanggal di perangkat Berta): pohon Natal tumbuh, kado dari Cegu bergoyang, tutupnya terbang, Ngunguk melompat keluar,

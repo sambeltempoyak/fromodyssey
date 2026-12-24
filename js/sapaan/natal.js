@@ -80,7 +80,7 @@ function bertopi(m) {
   m.nodes.push({ ...g.nodes[0], parent: 'body' }); return m;
 }
 
-export function adegan({ rig, tenang = false, singkat = false, mutu = .8 }) {
+export function adegan({ rig, tenang = false, singkat = false, mutu = .8, seru = {} }) {
   const { m: mPohon, lampu } = pohon(), N = rig.ngunguk, C = rig.cegu, skala = sizeScale('ngunguk'), tanda = new Set(), pada = (t, k, w, f) => { if (t >= w && !tanda.has(k)) { tanda.add(k); f(); } };
   const kertas = []; let t0 = singkat ? BUKA - .75 : 0;
   for (const r of [N, C]) { r.autoFidget = false; r.setState('idle'); }
@@ -129,7 +129,7 @@ export function adegan({ rig, tenang = false, singkat = false, mutu = .8 }) {
     /** Diketuk sebelum air terjunnya siap: mereka melonjak. */
     sentuh(w) { (w === 'cegu' ? C : N).poke(.6); },
     ucap(baris) { N.setState('happy'); C.setState('happy'); N.say(baris.join(' ')); C.say(baris.join(' ')); setTimeout(() => { if (!tenang) { N.fidget('cheer'); C.fidget('earflap'); } }, 250); },
-    seru: tenang ? [] : [[2.0 - t0, 'kado', 'Hihi!'], [2.55 - t0, 'cegu', 'Hm?']], titikSeru: { kado: [KADO[0] - .1, 1.45, KADO[2]], cegu: [CEGU[0], 1.95, CEGU[1]] },
+    seru: tenang ? [] : [[2.0 - t0, 'kado', seru.ngunguk || 'Hihi!'], [2.55 - t0, 'cegu', seru.cegu || 'Hm?']], titikSeru: { kado: [KADO[0] - .1, 1.45, KADO[2]], cegu: [CEGU[0], 1.95, CEGU[1]] },
   };
 }
 /** Tutupnya: terlempar ke atas, berputar, lalu rebah bersandar di depan kanan kado. */
