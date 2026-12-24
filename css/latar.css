@@ -21,6 +21,13 @@ body.di-depan{overflow:hidden}
 .dp-nama{position:absolute;left:0;right:0;top:calc(18px + env(safe-area-inset-top));margin:0;text-align:center;pointer-events:none;font:600 clamp(30px,8.6vmin,44px)/1 var(--serif);letter-spacing:-.02em;color:#FFFDF4;text-shadow:0 1px 2px rgba(4,38,38,.7),0 0 26px rgba(4,46,46,.75);transition:opacity .4s}
 .dp-setelan{position:absolute;z-index:3;right:calc(12px + env(safe-area-inset-right));top:calc(12px + env(safe-area-inset-top));width:44px;height:44px;display:grid;place-items:center;border-radius:50%;background:var(--g-dalam);box-shadow:0 0 0 1.5px var(--dalam-garis);color:var(--dalam-teks);transition:opacity .4s}
 .dp-setelan svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+/* 1.40: tombol suara air terjun dan rimba, di kiri atas */
+.dp-suara{position:absolute;z-index:3;left:calc(12px + env(safe-area-inset-left));top:calc(12px + env(safe-area-inset-top));width:44px;height:44px;display:grid;place-items:center;padding:0;border-radius:50%;background:var(--g-dalam);border:0;box-shadow:0 0 0 1.5px var(--dalam-garis);color:var(--dalam-teks);cursor:pointer;transition:opacity .4s,filter .2s}
+.dp-suara svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.dp-suara:hover{filter:brightness(1.15)}
+.dp-suara[aria-pressed=true]{background:var(--g-toska)}
+.dp-suara[aria-pressed=true] .dp-tiada,.dp-suara[aria-pressed=false] .dp-ada{display:none}
+.tanpa-boneka .dp-suara{display:none}
 .dp-sentuh{position:absolute;left:0;top:0;padding:0;border:0;background:none;border-radius:40%;cursor:grab;touch-action:none;-webkit-tap-highlight-color:transparent}
 .membawa .dp-sentuh{cursor:grabbing}
 .depan :focus-visible{outline:3px solid #FFFDF4;outline-offset:2px;box-shadow:0 0 0 6px var(--toska-gelap)}
@@ -45,7 +52,7 @@ body.di-depan{overflow:hidden}
 @media (hover:hover){.dp-kapsul:hover{filter:brightness(1.14)}.dp-kapsul:hover img{transform:scale(1.14) rotate(-7deg)}}
 .berangkat .dp-menu{opacity:0;transition:opacity .28s}
 .berangkat .dp-kapsul{pointer-events:none}
-.bermain :is(.dp-nama,.dp-setelan),.berangkat :is(.dp-nama,.dp-setelan){opacity:0;pointer-events:none}
+.bermain :is(.dp-nama,.dp-setelan,.dp-suara),.berangkat :is(.dp-nama,.dp-setelan,.dp-suara){opacity:0;pointer-events:none}
 .bermain :is(.dp-sentuh,.dp-seru){display:none}
 @media (max-width:380px){.dp-kapsul{height:46px;padding-right:16px}.dp-kapsul img{width:48px;height:48px}.dp-kapsul b{font-size:16.5px}}
 @media (max-height:560px){.dp-ajak{bottom:12px}}
@@ -95,7 +102,7 @@ body.di-depan{overflow:hidden}
 .menunggu .ob-kirim{opacity:.55}
 .ob-kunci{width:46px;height:46px}
 .ob-kunci[aria-pressed=true]{background:var(--g-toska);box-shadow:0 0 0 2.5px var(--dalam-teks)}
-.mengobrol :is(.dp-nama,.dp-setelan){opacity:0;pointer-events:none}
+.mengobrol :is(.dp-nama,.dp-setelan,.dp-suara){opacity:0;pointer-events:none}
 @media (min-width:821px){.ob-pesan{font-size:15.5px}.ob-atas{padding-top:14px}.ob-form{padding-bottom:18px}}
 
 /* ---------- 1.33: melompat dari pulau ke pulau (js/pintu.js). Langitnya diam di bawah; air terjunnya bergeser di atasnya dengan tepi yang memudar ---------- */

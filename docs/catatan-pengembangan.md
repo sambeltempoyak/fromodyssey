@@ -5,6 +5,29 @@ Aplikasi untuk Berta: radar PhD berdana & hibah riset, jalur belajar antropologi
 Saudara dari Cornelieur (arsitektur sama: situs statis + robot harian + Apps Script + scout mingguan). Panduan rawat: README.md. Kontrak desain: docs/SPEC.md.
 
 
+## 1.40 · 24 Des 2026 — Claude Ejak: Mata Jitu yang lebih terasa tersembunyi: bayangan daun yang bergerak, cahaya sian pantulan kolam, berkas cahaya baru, dan suara rimba dari kode
+- **Kenapa** (permintaan Ejak, dengan tangkapan layar bercoret): air terjunnya terasa seperti tempat rahasia; berkas cahayanya terlalu terang dan kurang hidup. Semuanya dari persamaan, tanpa berkas baru yang diunduh.
+- **Bayangan daun yang bergerak, tajam** (`rimbun()`, `ranting()`, `helai()` di `UM`, `js/mata-jitu/dunia.js`): tiap titik digeser searah matahari sampai setinggi tajuk, jadi bayangannya jatuh miring dan
+  patah di tiap undakan. Bentuknya helai daun dari persamaan (empat lapis petak, tiap petak satu ranting berdaun tiga, bergoyang sendiri), bukan derau: percobaan pertama memakai derau yang lembut dan Ejak
+  menyebutnya "noda", jadi jangan dikembalikan ke sana. Satu bacaan derau hanya menentukan di mana daunnya lebat (lebih lebat di kiri depan, sesuai coretan Ejak). Dipakai tanah, daun (lebih lemah),
+  air (dasarnya meneduh dan kilaunya hilang di tempat teduh), dan boneka (tiga lapis). Alas kayu dan kaca depan tidak ikut.
+- **Cahaya sian dari kolam** (kanan bawah ke kiri atas): di pohon dan batu, arah permukaannya diambil dari turunan (`OES_standard_derivatives`; tanpa ekstensi itu cahayanya rata) dan beriak
+  seperti jaring cahaya (`jaring()`); makin tinggi dari air makin lemah. Di Ngunguk, Cegu, dan rakit: lapisan kedua di atas gambar pustaka (shader `kain`, `lapisKain()`, `kain_()`), dicampur
+  (ONE, SRC_ALPHA): rgb menambah sian di tepi kanan bawah, alfa meneduhkan. `lib/ngunguk-cegu/` tidak diubah; lapisan itu hanya memakai `_drawItems()` dan letak atributnya.
+- **Berkas cahaya** (shader `sinar`): beberapa berkas ramping yang bergeser, bernapas, dan berkedip waktu daun lewat; sebagian menggantikan warna di bawahnya, jadi air terjun yang putih tidak terbakar. Ini putaran kedua sesudah 1.32.
+- **Suara** (`js/mata-jitu/alam.js`, baru; tombol pengeras suara di kiri atas Mata Jitu, `.dp-suara`): air terjun lima lapis (gemuruh tipis, badan, desis, gemericik undakan, gelembung) yang naik turun
+  sendiri dan menebal saat kamera mendekat (kapsul terbuka); jari di air = gelembung; yang tercebur = ceburan dari sisi layarnya. Penghuni: jangkrik, tonggeret, kodok, kicau, tekukur, ungko (pagi),
+  tokek (senja dan malam), menurut jam di perangkat Berta. **Diam sampai Berta menekan tombolnya**; pilihannya diingat (isian baru `alam.suara` di keadaan aplikasi; kunci penyimpanan tidak berubah), dan
+  di kunjungan berikutnya suaranya mulai pada sentuhan pertama (peramban melarang lebih awal). Mati saat pindah halaman atau tab disembunyikan. Di dalam permainan, `bunyi.js` tidak menambah air terjun kedua.
+- **Diuji**: Chromium tanpa kepala (HP 390 px dan laptop 1280 px, gerak dikurangi, permainan Petik buah; `gl.getError()` = 0). Suaranya dirender luring (`OfflineAudioContext`, `rakit()` + `jadwal()`) dan
+  diukur: air sekitar -27 dB RMS, puncak 0,24; saat dekat dan tercebur puncak 0,58, tidak terpotong. **Belum didengar telinga manusia, dan belum dicoba di HP sungguhan** (kecepatan gambar di HP lama perlu dilihat:
+  kalau tersendat, `d.teduh = 0` atau `d.sian = 0` mematikan masing-masing).
+- `sw.js`: `js/mata-jitu/alam.js` masuk daftar. Contoh gambar, film, dan suara: folder proyek `fromodyssey-ui/1.36/ (dibuat waktu versinya masih bernama 1.36)`.
+
+**Tambahan sesudah masukan Ejak (bayangannya masih seperti noda, dan jangan merusak Ngunguk, Cegu, dan air terjun):** bayangan pohon sekarang berupa dahan yang masuk dari kiri dengan ranting dan rumpun daun di sepanjangnya, hanya di sisi kiri (`d.bay.batas`, koordinat x dunia), dan **tidak lagi jatuh ke boneka** (`d.bay.boneka = 0`; lebih ringan juga). Semua bisa diatur lewat `d.bay` (ranting, tepi, ukuran, lebat, jauh, angin), kabut lewat `d.kab` (x, y, pekat, lebar, laju), berkas lewat `d.sinarLaju`, `d.sinarKuat`, `d.berkasLaju`. Dua gagasan baru yang **mati bawaan**: pelangi tipis di kabut (`d.pelangi`) dan tepi yang lebih gelap (`d.tepiGelap`). **Nilai bawaannya sekarang pilihan Ejak** dari penampil percobaan (24 Des 2026): bayangan tanpa dahan, daun besar (ukuran 1,6), tepi lembut 0,13, lapisan jauh penuh, batas x -0,243, gelap 1,16, angin 0,58; berkas 3,44× dan terang 1,288, garis emas 3,52×; kabut pekat 0,162, laju 4,08×, di x 0,256 y -0,206, lebar 1,31; pelangi 0,743, tepi gelap 0,47, sian 0,675. Jadi pelangi dan tepi gelap kini menyala. Digabung dengan 1.37.1 (Koleksi) dan 1.39 (templat gradien); nomornya jadi 1.40 karena 1.39 terbit lebih dulu.
+
+Tombol suara memakai templat gradasi bersama: tingkat 3 `--g-dalam` (di atas gambar), dan tingkat 2 `--g-toska` saat suara menyala; sama dengan tombol setelan di kanan. Bayangan dahan kini searah jatuhnya cahaya (kiri bawah ke kanan atas), mengikuti cahaya di lukisan miniaturnya.
+
 ## 1.39 · 24 Des 2026 — Claude Ejak: satu templat gradien untuk seluruh aplikasi; papan kayu dilukis ulang
 - **Kenapa** (permintaan Ejak, sudah beberapa kali): "use the same gradient color template all over the apps to make the ui have a clear structure and hierarchy". Sebelumnya tiap halaman punya
   gradien sendiri: hijau daun di Belajar, biru air di Kerja, emas di mana-mana, krem yang berbeda-beda. Warna tidak memberi tahu apa yang penting.
