@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-17",
+  "updated": "2026-12-24",
   "count": 15,
   "items": [
     {
@@ -11,7 +11,7 @@
       "location": "Exeter, Inggris",
       "first_seen": "2026-11-26",
       "applicant": "individu",
-      "checked": "2026-12-17",
+      "checked": "2026-12-24",
       "id": "scout-exeter-hass-intl-2027",
       "title": "Exeter HASS International Student PhD Studentship (masuk September 2027)",
       "link": "https://www.exeter.ac.uk/study/funding/award/?id=6031",
@@ -54,7 +54,7 @@
       "source": "scout mingguan",
       "published": null,
       "first_seen": "2026-12-03",
-      "checked": "2026-12-17",
+      "checked": "2026-12-24",
       "intl": true,
       "applicant": "individu",
       "id": "scout-manchester-amp-2027",
@@ -84,7 +84,7 @@
       "location": "Exeter, Inggris",
       "first_seen": "2026-11-26",
       "applicant": "individu",
-      "checked": "2026-12-17",
+      "checked": "2026-12-24",
       "id": "scout-exeter-swdtp-socanth-2027",
       "title": "ESRC SWDTP Studentship, jalur Social Anthropology (Exeter), masuk September 2027",
       "link": "https://www.exeter.ac.uk/study/funding/award/?id=6001",
@@ -100,10 +100,34 @@
       ]
     },
     {
+      "id": "scout-senss-goldsmiths-uea-sea-2027",
+      "title": "SENSS Collaborative PhD: aktivisme pemuda dan belajar antargenerasi di Asia Tenggara (Goldsmiths/UEA)",
+      "org": "Goldsmiths, University of London / UEA UNESCO Chair, jalur ESRC SENSS",
+      "link": "https://www.gold.ac.uk/fees-funding/scholarships/senss-collaborative-studentship/",
+      "source": "scout mingguan",
+      "type": "phd",
+      "summary": "Studentship PhD berdana penuh untuk satu proyek kolaboratif tentang bagaimana pemuda, pelajar, dan orang dewasa saling belajar dan membangun solidaritas aktivis demi perubahan pendidikan di Asia Tenggara, dengan etnografi multi-situs. Terbuka untuk pelamar Home dan internasional. Menanggung biaya kuliah, stipend GBP 21.805 plus London Weighting GBP 2.000 per tahun, selama 3,5-4,5 tahun.",
+      "published": null,
+      "deadline": "2027-02-08",
+      "intl": true,
+      "location": "London / Norwich, Inggris (proyek tentang Asia Tenggara)",
+      "first_seen": "2026-12-24",
+      "amount": "biaya kuliah + GBP 23.805 per tahun (stipend + London Weighting), 3,5-4,5 tahun",
+      "applicant": "individu",
+      "why": "Etnografi multi-situs tentang belajar dan pendidikan di Asia Tenggara dengan dana penuh untuk pelamar internasional, dekat dengan kerja Berta di pendidikan adat.",
+      "steps": [
+        "Baca ketentuan lengkap proyek di laman SENSS (senss.ac.uk, collaborative project 4) dan pastikan kelayakan",
+        "Hubungi calon pembimbing utama di Goldsmiths (Dr Chris Millora) sebelum melamar",
+        "Siapkan proposal riset, CV, transkrip, dan bukti bahasa Inggris",
+        "Kirim lewat HEIApply sebelum 8 Februari 2027 pukul 12.00 (tanpa perpanjangan)"
+      ],
+      "checked": "2026-12-24"
+    },
+    {
       "source": "scout mingguan",
       "published": null,
       "first_seen": "2026-12-17",
-      "checked": "2026-12-17",
+      "checked": "2026-12-24",
       "intl": true,
       "applicant": "individu",
       "id": "scout-ucl-res-2027",
@@ -126,7 +150,7 @@
       "source": "scout mingguan",
       "published": null,
       "first_seen": "2026-12-17",
-      "checked": "2026-12-17",
+      "checked": "2026-12-24",
       "intl": true,
       "applicant": "individu",
       "id": "scout-edinburgh-edc-sps-2027",
@@ -192,7 +216,7 @@
         "Kirim sebelum 7 Januari 2027",
         "Bahasa Inggris: level higher, IELTS 7.5 (tiap bagian 7.0); waiver bisa diminta untuk gelar di Australia yang selesai maksimal dua tahun akademik sebelum mulai."
       ],
-      "checked": "2026-12-17"
+      "checked": "2026-12-24"
     },
     {
       "id": "scout-minaret-uzh-dc7",
@@ -217,7 +241,7 @@
         "Buat pernyataan mobilitas: tidak tinggal/bekerja/studi di Swiss lebih dari 12 bulan dalam 3 tahun terakhir",
         "Kirim sebelum 31 Januari 2027"
       ],
-      "checked": "2026-12-17"
+      "checked": "2026-12-24"
     },
     {
       "id": "scout-fulbright-phd-2027",
@@ -242,7 +266,7 @@
         "Ambil tes bahasa Inggris yang masih berlaku (kurang dari 2 tahun)",
         "Bahasa Inggris: wajib skor berumur kurang dari 2 tahun saat mendaftar (IELTS 7.0 / iBT 90 / Duolingo 135, tergantung bidang); tidak ada pembebasan yang tertulis, jadi cek tanggal tes lama dan ulang bila perlu."
       ],
-      "checked": "2026-12-17"
+      "checked": "2026-12-24"
     },
     {
       "id": "scout-anu-hdr-ronde-2",
@@ -265,9 +289,9 @@
         "Daftar admisi HDR dan pilih 'Australia: ANU - Other Scholarship'",
         "Pastikan semua dokumen dan laporan referee masuk sebelum 15 April 2027 (cek tenggat di sekolah tujuan)",
         "Bahasa Inggris: HDR umumnya IELTS 6.5 (tiap bagian 6.0); gelar ANU kemungkinan bisa dipakai, konfirmasi ke Graduate Research Office.",
-        "Cek laman resmi: per 10 Des 2026 laman tidak mencantumkan tanggal tutup Ronde 2 (stipend 2027: AUD 40.475/tahun)."
+        "Cek laman resmi: per 24 Des 2026 ronde internasional 1 sudah tutup (31 Agustus 2026), ronde 2 tanpa formulir terpisah dan tanpa tanggal tutup tertulis; tanyakan ke sekolah tujuan."
       ],
-      "checked": "2026-12-17"
+      "checked": "2026-12-24"
     },
     {
       "id": "scout-wadsworth-2027",
@@ -276,9 +300,9 @@
       "org": "Wenner-Gren Foundation",
       "source": "ditemukan scout mingguan",
       "type": "phd",
-      "summary": "Fellowship Wenner-Gren untuk studi doktor antropologi, maksimal USD 20.000 untuk satu tahun per pengajuan. Panduan menyebut pelamar harus sedang menempuh doktor antropologi dan diharapkan kembali ke negara asal; surat sponsor harus masuk sekitar 1 Maret.",
+      "summary": "Fellowship Wenner-Gren untuk studi doktor antropologi, maksimal USD 20.000 untuk satu tahun per pengajuan. Panduan menyebut pelamar harus sedang menempuh doktor antropologi dan diharapkan kembali ke negara asal; laman hanya menyebut surat dukungan sponsor sekitar 1 Maret (tenggat aplikasi: cek).",
       "published": null,
-      "deadline": "2027-03-01",
+      "deadline": null,
       "intl": true,
       "location": "Global (kampus tuan rumah di mana saja)",
       "first_seen": "2026-11-15",
@@ -289,9 +313,9 @@
         "Tanyakan Wenner-Gren: apakah pelamar yang admisinya masih diproses boleh melamar (cek)",
         "Ajukan admisi doktor di kampus tujuan",
         "Minta sponsor kampus tuan rumah dan sponsor di Indonesia",
-        "Pastikan surat sponsor terkirim sekitar 1 Maret 2027"
+        "Pastikan surat sponsor terkirim sekitar 1 Maret 2027; tenggat aplikasi tidak tertulis jelas di laman, cek laman resmi"
       ],
-      "checked": "2026-12-17"
+      "checked": "2026-12-24"
     },
     {
       "id": "scout-lpdp-putaran-berikut",
@@ -316,29 +340,6 @@
         "Bahasa Inggris (panduan 2026): IELTS 7.0 untuk doktor luar negeri umum, sertifikat maksimal 2 tahun; gelar luar negeri tidak membebaskan, tetapi LoA unconditional membebaskan."
       ],
       "checked": "2026-12-03"
-    },
-    {
-      "source": "scout mingguan",
-      "published": null,
-      "first_seen": "2026-12-03",
-      "checked": "2026-12-17",
-      "intl": true,
-      "applicant": "individu",
-      "id": "scout-daad-doctoral",
-      "title": "DAAD Research Grants: program doktor di Jerman",
-      "org": "DAAD",
-      "link": "https://www2.daad.de/deutschland/stipendium/datenbank/en/21148-scholarship-database/?detail=57135739",
-      "type": "phd",
-      "location": "Jerman",
-      "deadline": null,
-      "amount": "EUR 1.300 per bulan + dana riset EUR 460/tahun dan tunjangan lain",
-      "summary": "Beasiswa doktor di Jerman hingga 4 tahun untuk lulusan S2, umumnya lulus tidak lebih dari 6 tahun. Perlu konfirmasi pembimbing di Jerman. Tenggat untuk Indonesia tidak tertulis di teks yang terbaca (cek).",
-      "why": "Beasiswa yang bisa dibawa sendiri dan membuka jalur antropologi di Jerman.",
-      "steps": [
-        "Cari pembimbing antropologi di Jerman",
-        "Cek tenggat untuk Indonesia di portal DAAD",
-        "Siapkan proposal (maks. 10 halaman), CV, surat motivasi, ijazah, dan rekomendasi"
-      ]
     },
     {
       "id": "scout-dana-nusantara-langsung",
