@@ -23,7 +23,7 @@
 @keyframes sp-ucap{from{opacity:0;transform:translateY(14px) scale(.7)}}
 @keyframes sp-baris{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 .sp-muat{position:absolute;left:0;right:0;bottom:calc(18px + env(safe-area-inset-bottom));margin:0;text-align:center;pointer-events:none}
-.sp-muat span{display:inline-block;padding:7px 15px;border-radius:999px;background:rgba(5,36,38,.72);color:#EAF6F2;font:600 14px/1.3 var(--sans);font-variant-numeric:tabular-nums}
+.sp-muat span{display:inline-block;padding:7px 15px;border-radius:999px;background:var(--g-dalam);box-shadow:0 0 0 1.5px var(--dalam-garis);color:var(--dalam-teks);font:600 14px/1.3 var(--sans);font-variant-numeric:tabular-nums}
 .menyapa .dp-nama{z-index:6}
 .menyapa .dp-setelan{z-index:6}
 .menyapa :is(.dp-ajak,.dp-kabar){visibility:hidden}

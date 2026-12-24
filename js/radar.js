@@ -374,7 +374,7 @@ async function detail(el, id) {
       <section class="card"><p style="margin-top:0"><b>Langkah berikutnya:</b> ${esc(a.nextStep)}</p>
         <div class="row">
           <button class="btn claude-btn" id="dClaude" type="button">✦ Tindak lanjuti di Claude</button>
-          <button class="btn" id="dTrack">${tracked ? '✓ Ada di Pelacak' : 'Lacak + checklist'}</button>
+          <button class="btn emas" id="dTrack">${tracked ? '✓ Ada di Pelacak' : 'Lacak + checklist'}</button>
           ${fl ? '' : '<button class="btn ghost" id="dFlag">Bukan untukku</button>'}
           <button class="btn ghost" id="dMd">📖 Baca sebagai Markdown</button>
           ${o.link ? `<a class="btn ghost" href="${esc(o.link)}" target="_blank" rel="noopener">Buka laman aslinya ↗</a>` : ''}
@@ -426,7 +426,7 @@ async function digest(el) {
       <div class="triage">
         <button class="btn ghost" data-t="skip">Bukan untukku</button>
         <button class="btn soft" data-t="later">Nanti</button>
-        <button class="btn" data-t="saved">⭐ Lacak</button>
+        <button class="btn emas" data-t="saved">⭐ Lacak</button>
       </div>
       <p class="muted small" style="text-align:center;margin-top:10px">Tombol: <span class="kbd">←</span> lewati · <span class="kbd">↓</span> nanti · <span class="kbd">→</span> lacak</p>
     </div>`;

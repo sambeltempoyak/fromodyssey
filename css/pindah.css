@@ -2,7 +2,7 @@
 
 /* ---------- pindah halaman ---------- */
 /* foto halaman lama: di atas halaman baru, di bawah boneka dan menu */
-.pd-lama{position:fixed;z-index:26;overflow:hidden;background:var(--g-pool),var(--paper);will-change:transform;transform-origin:50% 100%;box-shadow:0 0 34px rgba(18,40,32,.28);touch-action:manipulation}
+.pd-lama{position:fixed;z-index:26;overflow:hidden;background:var(--paper);will-change:transform;transform-origin:50% 100%;box-shadow:0 0 34px rgba(18,40,32,.28);touch-action:manipulation}
 @media (min-width:821px){body.ada-foto .lesson-foot{z-index:25}}
 .pindah{position:fixed;inset:0;z-index:31;pointer-events:none;overflow:hidden;visibility:hidden}
 .pindah.on{visibility:visible}
@@ -31,12 +31,12 @@ body.pindah-ngunguk :is(.asisten,.rm-kawan,.as-kawan)[data-who=ngunguk] *,body.p
 @keyframes sd-seru{0%{opacity:0;transform:translateX(-10px) scale(.7)}18%{opacity:1;transform:translateX(2px) scale(1.06)}70%{opacity:1;transform:none}100%{opacity:0;transform:translateX(6px)}}
 
 /* ---------- jatuhkan boneka di menu ---------- */
-.pd-label{position:fixed;left:50%;top:calc(16px + env(safe-area-inset-top));transform:translateX(-50%);z-index:45;max-width:calc(100vw - 32px);padding:9px 16px;border-radius:999px;background:#17403B;color:#fff;
+.pd-label{position:fixed;left:50%;top:calc(16px + env(safe-area-inset-top));transform:translateX(-50%);z-index:45;max-width:calc(100vw - 32px);padding:9px 16px;border-radius:999px;background:var(--g-dalam);color:var(--dalam-teks);
   font:600 14px/1.3 var(--sans);text-align:center;box-shadow:var(--shadow);pointer-events:none}
 
 /* ---------- naik level ---------- */
 .naik{position:fixed;inset:0;z-index:30;display:grid;place-items:center;padding:140px 20px 90px;background:rgba(16,30,24,.38);animation:naik-latar .25s both}
-.naik-kartu{width:min(320px,100%);padding:20px 20px 18px;text-align:center;border-radius:var(--leaf);background:var(--card);color:var(--ink);border:1px solid var(--line);box-shadow:0 18px 50px rgba(10,30,24,.35);animation:naik-kartu .42s cubic-bezier(.3,1.5,.5,1) both}
+.naik-kartu{width:min(320px,100%);padding:20px 20px 18px;text-align:center;border-radius:26px;background:var(--g-kertas);color:var(--kertas-teks);box-shadow:inset 0 0 0 2px var(--kertas-garis),0 7px 0 var(--kertas-bibir),0 22px 50px rgba(10,30,24,.38);animation:naik-kartu .42s cubic-bezier(.3,1.5,.5,1) both}
 .naik-kartu small{display:block;font:700 26px/1 var(--hand);color:var(--link)}
 .naik-kartu b{display:block;font:600 44px/1.15 var(--serif);color:var(--head)}
 .naik-kartu p{margin:4px 0 14px;color:var(--muted);font-size:14.5px}

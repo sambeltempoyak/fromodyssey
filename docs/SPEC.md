@@ -34,13 +34,29 @@ Tokens (light): `--rimba:#1E2A22` (ink) · `--lumut:#46502A` · `--zaitun:#6B6E4
 text OK) · `--toska-tua:#17524E` · `--kolam:#7FC4B8` · `--buih:#DDF0EA` · `--kapur:#F2EEE2` (page) · `--kartu:#FBF9F2`
 · `--batu:#B6B4A1` · `--garis:#DDD8C6` · `--tanah:#8A6B43` · `--oker:#A97C24` · `--rafflesia:#C9563A` (accent/bad)
 · `--muted:#5B6452`. Keep the template's generic token names too (`--ink`, `--muted`, `--line`, `--card`, `--paper`,
-`--good`, `--warn`, `--bad`, `--indigo`→ toska, `--g-deep`, `--g-warm`, `--g-main`, `--r`, `--shadow`, fonts) mapped
-onto these so older CSS keeps working. Night theme: deep forest (`#101812` page, `#18231C` card, text `#E6EBDD`,
+`--good`, `--warn`, `--bad`, `--indigo`→ toska, `--g-main`, `--r`, `--shadow`, fonts) mapped
+onto these so older CSS keeps working. Gradients: see "Templat gradien" below, nothing else. Night theme: deep forest (`#101812` page, `#18231C` card, text `#E6EBDD`,
 primary `#6FC7BA`).
 Fonts (Google Fonts): headings + reader serif **Newsreader**; interface **Plus Jakarta Sans**; hand-written accents
 (animal speech bubbles, margin notes) **Caveat**; mono JetBrains Mono.
 Shape: cards 16 px radius, organic feel (soft "leaf" corner `border-radius:18px 18px 18px 6px` allowed on highlights),
 thin limestone-terrace divider motif (stacked 1px lines) instead of heavy borders.
+
+### Templat gradien (one gradient template for the whole app — standing rule from Ejak, since 1.39)
+Four levels, defined once in `css/theme.css`, all at 135deg with the light from the top left. **The level decides the colour, never the page.**
+
+| Level | Token | Use it for | Text on it |
+|---|---|---|---|
+| 1 emas | `--g-emas` (#FFE08A, #FFC24A 48%, #F59B3D) | the ONE thing to press first; once per screen or dialog; never decoration | `--emas-teks` |
+| 2 toska | `--g-toska` (#0F5A4B, #146B66 50%, #1C7E7B) | where you are and where you can go: menu capsules, open tab, arrows, normal buttons, progress | `--toska-teks` |
+| 3 dalam | `--g-dalam` (#0A2E2E, #0F4744 60%, #17605A) | what sits on top of a picture: signs, counters, notes, icon buttons | `--dalam-teks`, accent `--toska-terang` |
+| 4 kertas | `--g-kertas` (#FFFEF8, #F5F0DC; night #24332A, #1A261E) | what you read: cards, dialogs, bubbles, quiet buttons | `--kertas-teks`, `--kertas-tautan`, `--kertas-redup` |
+
+- Buttons: `.btn` = toska, `.btn.ghost/.soft/.dew/.danger` = kertas, `.btn.emas` = emas (automatic for the main button of a dialog). Never write a gradient in a page's own CSS or in JavaScript.
+- State colours (`--good`, `--warn`, `--bad`) stay flat, for text and small dots only. A chip has one look; its words carry the meaning, not a colour of its own.
+- Exempt because they are pictures, not UI: sky, wood, islands, grass, shadows, masks, ruled paper; and the special-day greeting (`css/sapaan.css`), where the colours follow the scene.
+- Wooden signs are one painted walnut with cream lettering (`scripts/lukis/kayu.mjs` → `assets/dunia/papan.webp`, `kayu.webp`; `--kayu-teks`).
+- Guarded by `tests/templat.test.mjs` (fails on any new UI gradient) and `tests/contrast.mjs` (reads the tokens straight from the CSS).
 
 ## Navigation (index.html is already written; ids/data-nav are fixed)
 `#/depan` the waterfall (front page and hub; `#/depan/ngobrol` opens it with the chat) · `#/home` Rimba (parked since 1.32: opens the waterfall) · `#/radar[/tab]` Peluang · `#/radar/item/<id>` · `#/learn` Belajar · `#/lesson/<id>` ·
@@ -162,7 +178,7 @@ The front page is the centre of the app. Ejak's rule for it: streamlined, but st
 - One tap on a plushie: it jumps and exclaims. Double tap (380 ms): both gather on the raft and ask; the menu opens. Drag: it follows the finger; a fast release throws it, it bounces
   inside the screen box (`ulah.kotak`; the floor is the top edge of the hint at the bottom, so they never fall out) and hops home. Keyboard and screen readers: Enter on either opens the menu, Esc closes.
 - The menu is four gradient capsules, `( symbol text )`, circling the pair on a rounded path (one turn in 46 s, paused under the pointer or keyboard focus, still with reduced motion):
-  **Main** (fruit catching, starts at once), **Belajar**, **Kerja**, **Ngobrol**. Source: `KAPSUL` in js/depan.js; colours in css/latar.css; symbols rendered by `scripts/dunia/ikon.py`.
+  **Main** (fruit catching, starts at once), **Belajar**, **Kerja**, **Ngobrol**. Source: `KAPSUL` in js/depan.js; colours from the gradient template (toska); symbols rendered by `scripts/dunia/ikon.py`.
   Without WebGL: three capsules (no Main) circle the middle of the still picture. Nothing else on the page is a button except the gear.
 - **Ngobrol** is a chat floating over the waterfall (`js/obrol.js`): hers on the right, theirs on the left above their heads, scrollable, with a close button; the camera lowers so the
   raft sits just above the text box. Who answers is a choice: **Bot** (`js/obrol-bot.js`: memorised lines from `lines.js` chosen by keyword, no AI, no network; what she writes to it is

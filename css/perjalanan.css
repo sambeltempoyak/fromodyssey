@@ -22,4 +22,4 @@
 .pj-jejak{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:4px}
 .pj-jejak li{display:grid;grid-template-columns:26px 1fr auto;gap:8px;align-items:baseline;padding:6px 0;border-bottom:1px dashed var(--line);color:var(--ink)}
 .pj-jejak small{white-space:nowrap}
-.pj-link-card{background:var(--g-pool);color:var(--ink)}
+.pj-link-card{background:var(--g-kertas);color:var(--kertas-teks)}

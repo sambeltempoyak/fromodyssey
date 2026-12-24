@@ -7,13 +7,7 @@
 .rd-filters { display: flex; flex-wrap: wrap; gap: 6px; margin: 2px 0 6px; }
 .rd-filters .chip { min-height: 44px; padding: 6px 14px; font-size: 14px; }
 .rd-chips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
-.chip.t-phd { background: var(--buih); border-color: var(--kolam); color: var(--toska-tua); }
-.chip.t-grant { background: var(--good-bg, #E4EDD9); border-color: var(--good-line, #C6D7B4); color: var(--good); }
-.chip.t-fellowship { background: var(--warn-bg, #F5EAD2); border-color: var(--warn-line, #E6D2A6); color: var(--warn); }
-.chip.t-course { background: var(--paper); }
-.chip.a-lembaga { background: var(--kapur); border-color: var(--tanah); color: var(--rimba); }
-.chip.a-individu { background: var(--card); border-color: var(--zaitun); color: var(--rimba); }
-.chip.a-keduanya { background: var(--card); border-color: var(--toska); color: var(--toska-tua); }
+/* jenis dan pelamar: satu rupa chip saja, bedanya sudah dikatakan ikon dan tulisannya */
 .chip.water { color: var(--rimba); }
 
 /* kalimat "Nyambung dengan" */
@@ -23,14 +17,12 @@
 
 /* "Mulai dari sini": papan kayu dengan kertas-kertas yang disematkan */
 main .card.starthere { display: grid; gap: 22px; margin: 6px 0 24px; padding: 20px 20px 28px; border: 0; border-radius: 20px;
-  background: #B27A3F url(../assets/dunia/kayu.webp) 50% 0/900px auto; box-shadow: inset 0 0 0 9px #8A5A2B, inset 0 0 0 11px #5C3815, inset 0 14px 18px rgba(50, 25, 0, .45), 0 8px 0 #5C3815, 0 20px 24px rgba(60, 35, 10, .30); }
+  background: #74502F url(../assets/dunia/kayu.webp) 50% 0/900px auto; box-shadow: inset 0 0 0 9px #7B573B, inset 0 0 0 11px #40270F, inset 0 14px 18px rgba(30, 15, 0, .45), 0 8px 0 #543823, 0 20px 24px rgba(60, 35, 10, .30); }
 html[data-theme=dark] main .card.starthere { background-blend-mode: multiply; background-color: #8C7A66; }
-.starthere > .eyebrow { justify-self: center; margin: 0; padding: 7px 20px 8px; border-radius: 4px; background: #FFF9E8; color: #3A2109; font: 700 25px/1 var(--hand); letter-spacing: 0; text-transform: none; box-shadow: 0 5px 8px rgba(40, 20, 0, .35); }
-.sh-item { position: relative; display: block; padding: 30px 16px 16px; border-radius: 3px; background: var(--kotak); color: var(--ink); text-decoration: none; box-shadow: 0 9px 13px rgba(40, 20, 0, .38); transform: rotate(-.8deg); transition: transform .18s cubic-bezier(.3, 1.6, .5, 1); }
+.starthere > .eyebrow { justify-self: center; margin: 0; padding: 7px 20px 8px; border-radius: 4px; background: var(--g-kertas); color: var(--kertas-teks); font: 700 25px/1 var(--hand); letter-spacing: 0; text-transform: none; box-shadow: 0 5px 8px rgba(40, 20, 0, .35); }
+.sh-item { position: relative; display: block; padding: 30px 16px 16px; border-radius: 3px; background: var(--g-kertas); color: var(--kertas-teks); text-decoration: none; box-shadow: 0 9px 13px rgba(40, 20, 0, .38); transform: rotate(-.8deg); transition: transform .18s cubic-bezier(.3, 1.6, .5, 1); }
 .sh-item:nth-child(odd) { transform: rotate(.9deg); }
-.sh-item::before { content: ''; position: absolute; z-index: 1; left: 50%; top: 8px; width: 17px; height: 17px; margin-left: -9px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #FFB199 0 12%, #E2542F 34%, #A52F14 100%); box-shadow: 2px 6px 5px rgba(40, 20, 0, .38); }
-.sh-item:nth-child(3)::before { background: radial-gradient(circle at 35% 30%, #BFF3EC 0 12%, #2C9C90 34%, #14615A 100%); }
-.sh-item:nth-child(4)::before { background: radial-gradient(circle at 35% 30%, #FFF1B8 0 12%, #F0B429 34%, #A87310 100%); }
+.sh-item::before { content: ''; position: absolute; z-index: 1; left: 50%; top: 8px; width: 17px; height: 17px; margin-left: -9px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #BFF3EC 0 12%, #2C9C90 34%, #14615A 100%); box-shadow: 2px 6px 5px rgba(40, 20, 0, .38); }
 .sh-item b { display: block; color: var(--head); font: 600 18px/1.28 var(--serif); }
 .sh-n { position: absolute; left: 12px; top: 9px; font: 700 20px/1 var(--hand); color: var(--muted); }
 @media (hover: hover) { .sh-item:hover { transform: translateY(-6px) rotate(0); z-index: 2; } .sh-item:hover b { text-decoration: underline; text-underline-offset: 3px; } }
@@ -87,8 +79,6 @@ html[data-theme=dark] main .card.starthere { background-blend-mode: multiply; ba
 .radar .verdict .v-text { font-size: 15px; }
 .radar .quote { font-size: 13px; margin-top: 2px; }
 
-html[data-theme=dark] .chip.a-lembaga, html[data-theme=dark] .chip.a-individu, html[data-theme=dark] .chip.a-keduanya, html[data-theme=dark] .chip.t-course { background: var(--card); color: var(--ink); }
-html[data-theme=dark] .chip.t-phd { background: var(--card); color: var(--kolam); }
 html[data-theme=dark] .why-line { color: var(--ink); }
 html[data-theme=dark] .route-guide { background: var(--card); }
 html[data-theme=dark] .chip.water { color: var(--ink); }

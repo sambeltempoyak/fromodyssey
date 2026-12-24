@@ -5,6 +5,18 @@ Aplikasi untuk Berta: radar PhD berdana & hibah riset, jalur belajar antropologi
 Saudara dari Cornelieur (arsitektur sama: situs statis + robot harian + Apps Script + scout mingguan). Panduan rawat: README.md. Kontrak desain: docs/SPEC.md.
 
 
+## 1.39 · 24 Des 2026 — Claude Ejak: satu templat gradien untuk seluruh aplikasi; papan kayu dilukis ulang
+- **Kenapa** (permintaan Ejak, sudah beberapa kali): "use the same gradient color template all over the apps to make the ui have a clear structure and hierarchy". Sebelumnya tiap halaman punya
+  gradien sendiri: hijau daun di Belajar, biru air di Kerja, emas di mana-mana, krem yang berbeda-beda. Warna tidak memberi tahu apa yang penting.
+- **Empat tingkat** di `css/theme.css`, sudut dan arah cahayanya sama. Tingkatnya yang menentukan warna, bukan halamannya: **emas** = yang ditekan dulu, sekali per layar · **toska** = kamu di sini
+  dan ke mana kamu bisa pergi (kapsul, tab terbuka, panah, tombol biasa, kemajuan) · **dalam** = tulisan di atas gambar (papan hitungan, penunjuk, tombol ikon) · **kertas** = yang dibaca
+  (kartu, dialog, balon, tombol tenang). Tabel lengkap dan pengecualiannya: `docs/SPEC.md`, "Templat gradien".
+- Dipakai di semua halaman: Mata Jitu dan obrolannya, Belajar, pelajaran, Kerja dan ruang-ruangnya, Peta, Aku, Koleksi, kedua permainan, balon Ngunguk dan Cegu, lembar "Bawa ke Claude"; siang dan malam.
+  Keping kecil di Peluang (jenis, pelamar, kecocokan) tidak punya warna sendiri-sendiri lagi: satu rupa, artinya di kata-katanya. Yang tetap di luar templat hanya gambar dan sapaan hari istimewa.
+- **Papan nama dan dinding kayu** dilukis ulang (`scripts/lukis/kayu.mjs`): kenari gelap dengan huruf krem, serat panjang yang tenang, tajam di layar padat. Yang lama buram dan berbercak.
+- **Dijaga uji**: `tests/templat.test.mjs` (baru) gagal kalau ada gradien UI baru di luar templat; `tests/contrast.mjs` sekarang membaca warnanya langsung dari CSS, siang dan malam, minimal 4,5:1.
+- Nomor 1.38 dilewati karena dipakai pekerjaan Mata Jitu yang belum terbit. Data, id, dan kunci penyimpanan tidak berubah. Titik kembali: komit `806b91b` (1.37.1).
+
 ## 1.37.1 · 24 Des 2026 — Claude Ejak: lima buah yang terpotong lurus dibulatkan
 - Bambangan, kecapi, kasturi, lobi-lobi, dan pandan Beguin tampak seperti teriris, karena foto aslinya habis di tepi itu. Sekarang tepinya lengkung (`BULAT` di `scripts/koleksi/pasang.py`).
   Berlaku di rumah kaca, kartu, dan permainan petik buah. Ukuran gambarnya sama, id dan data tidak berubah.

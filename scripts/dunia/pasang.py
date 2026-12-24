@@ -33,12 +33,10 @@ for n in IKON + BATU:
     if (mau and n not in mau) or not f.exists(): continue
     im = rapikan(Image.open(f))
     total += simpan(im, out / 'ikon' / f'{n}.webp', 86)
-for n in ('papan', 'rumput'):
-    f = src / 'ikon' / f'{n}.png'
-    if (mau and n not in mau) or not f.exists(): continue
-    im = rapikan(Image.open(f)); b = im.getchannel('A').point(lambda v: 255 if v > 20 else 0).getbbox(); im = im.crop(b if n == 'papan' else (0, b[1], im.width, b[3])); print(n, im.size); total += simpan(im, out / f'{n}.webp', 84)
-f = src / 'ikon' / 'kayu.png'
-if (not mau or 'kayu' in mau) and f.exists(): a = Image.open(f).convert('RGBA'); im = Image.new('RGBA', a.size, '#6B4318'); im.alpha_composite(a); im = im.convert('RGB'); print('kayu', im.size); im.save(out / 'kayu.webp', 'WEBP', quality=78, method=6); total += (out / 'kayu.webp').stat().st_size
+# papan nama dan dinding papan tidak dipasang dari sini lagi: sejak 1.39 dilukis oleh scripts/lukis/kayu.mjs
+f = src / 'ikon' / 'rumput.png'
+if (not mau or 'rumput' in mau) and f.exists():
+    im = rapikan(Image.open(f)); b = im.getchannel('A').point(lambda v: 255 if v > 20 else 0).getbbox(); im = im.crop((0, b[1], im.width, b[3])); print('rumput', im.size); total += simpan(im, out / 'rumput.webp', 84)
 if (not mau or 'kemah' in mau) and (src / 'kemah.png').exists():
     im = rapikan(Image.open(src / 'kemah.png')); total += simpan(tajam(im), out / 'kemah.webp', 78); total += simpan(tajam(im, 1200), out / 'kemah-k.webp', 78); d = Image.open(src / 'kemah-data.png').convert('RGB'); total += simpan(d.resize((800, round(800 * d.height / d.width)), Image.LANCZOS), out / 'kemah-d.webp', 72)
     for n in 'peluang peta baca berkas'.split():

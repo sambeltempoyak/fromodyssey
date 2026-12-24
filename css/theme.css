@@ -29,28 +29,18 @@
   --field:#FFFEFA;              /* inputs */
   --primary:var(--toska);
   --primary-strong:var(--toska-tua);
-  --on-primary:#FFFFFF;
+  --on-primary:#FFFDF4;         /* tulisan di atas --g-toska: krem di kedua tema */
   --link:#1D6A63;
   --good:#3E6A33; --good-bg:#E4EDD9; --good-line:#C6D7B4;
   --warn:#8A5A12; --warn-bg:#F5EAD2; --warn-line:#E6D2A6;
   --bad:#A8432B;  --bad-bg:#F6E3DB; --bad-line:#EBC4B6;
-  --deep:#1B2A21;               /* pesan singkat di bawah, kartu gelap */
-  --deep-2:#17524E;
-  --on-deep:#ECEFE4;
-  --on-deep-muted:#BFCBBE;
   --focus:rgba(34,117,110,.28);
 
   /* ---- template names kept so older CSS keeps working ---- */
   --forest:var(--head);
   --indigo:var(--toska);
   --sage:var(--zaitun); --sky:var(--kolam); --blush:#E9C3B3; --mint:var(--buih); --cream:var(--kapur);
-  --rain:#C9D9CF; --vapor:var(--garis); --dew:#EEE6D0; --water:var(--buih);
-
-  /* gradients (were in the old skin file) */
-  --g-main:linear-gradient(135deg,#22756E 0%,#46502A 100%);
-  --g-warm:linear-gradient(135deg,#EEE6D0 0%,#E6EEDF 52%,#DDF0EA 100%);
-  --g-deep:linear-gradient(165deg,#1B2A21 0%,#17403B 100%);
-  --g-pool:linear-gradient(180deg,#DDF0EA 0%,#F2EEE2 100%);
+  --rain:#C9D9CF; --vapor:var(--garis); --dew:#EAE0C6; --water:var(--buih);
 
   /* shape */
   --r:16px; --r-sm:10px; --leaf:18px 18px 18px 6px;
@@ -73,19 +63,39 @@ html[data-theme=dark]{
 
   --head:#EEF2E6;
   --field:#121C16;
-  --on-primary:#0E1A15;
   --link:#7FD0C3;
   --good:#A6CF92; --good-bg:#1D2E1E; --good-line:#33502F;
   --warn:#E8BE6E; --warn-bg:#2E2716; --warn-line:#544521;
   --bad:#F39A80;  --bad-bg:#33201A; --bad-line:#5A3427;
-  --deep:#0B120D; --deep-2:#123430;
-  --on-deep:#E6EBDD; --on-deep-muted:#A9B6A5;
   --focus:rgba(111,199,186,.32);
 
   --blush:#4A2E26; --rain:#A9B6A5; --dew:#252A1D; --water:#16302C;
-  --g-main:linear-gradient(135deg,#6FC7BA 0%,#B8C48A 100%);
-  --g-warm:linear-gradient(135deg,#252A1D 0%,#1B2A22 52%,#16302C 100%);
-  --g-deep:linear-gradient(165deg,#0B120D 0%,#10302C 100%);
-  --g-pool:linear-gradient(180deg,#14302B 0%,#101812 100%);
   --shadow:0 1px 2px rgba(0,0,0,.35),0 8px 24px rgba(0,0,0,.28);
+}
+
+/* ---------- TEMPLAT GRADIEN: satu untuk seluruh aplikasi (aturan tetap Ejak, 24 Des 2026) ----------
+   Semuanya 135deg, cahaya dari kiri atas. TINGKATNYA yang menentukan warna, bukan halamannya:
+     1 emas     yang ditekan dulu. Sekali per layar atau per dialog, tidak pernah jadi hiasan
+     2 toska    kamu di sini, dan ke mana kamu bisa pergi: kapsul menu, tab terbuka, panah, tombol biasa, kemajuan
+     3 dalam    tulisan di atas gambar: nama, hitungan, catatan, tombol ikon
+     4 kertas   yang dibaca: kartu, dialog, gelembung kata, tombol yang menunggu
+   Gambar (langit, kayu, pulau, bayangan) dan sapaan hari istimewa bukan UI, jadi bebas.
+   Gradien UI lain tidak boleh ditulis di mana pun: tests/templat.test.mjs menjaganya. Contoh pemakaian: docs/SPEC.md, "Templat gradien". */
+:root{
+  --g-emas:linear-gradient(135deg,#FFE08A,#FFC24A 48%,#F59B3D);  --emas-teks:#3A2109;  --emas-bibir:#B8690F;
+  --g-toska:linear-gradient(135deg,#0F5A4B,#146B66 50%,#1C7E7B); --toska-teks:#FFFDF4; --toska-bibir:#0A3432;
+  --g-dalam:linear-gradient(135deg,#0A2E2E,#0F4744 60%,#17605A); --dalam-teks:#FFF9E8; --dalam-garis:rgba(255,249,232,.30);
+  --toska-terang:#9BE3D5;       /* tanda kecil di atas "dalam": cincin level, titik */
+  --g-main:var(--g-toska);      /* nama lama, masih dibaca lib/claude-bridge */
+}
+/* kertas satu-satunya yang ikut tema gelap. Di atas air terjun dan di dalam permainan ia selalu siang, karena gambarnya juga selalu siang */
+:root,.depan,.tk{
+  --kertas-a:#FFFEF8; --kertas-t:#FAF7EA; --kertas-b:#F5F0DC;
+  --g-kertas:linear-gradient(135deg,var(--kertas-a),var(--kertas-b));
+  --kertas-teks:#1E2A22; --kertas-tautan:#1D6A63; --kertas-redup:#5B6452; --kertas-garis:#E3D8B6; --kertas-bibir:#D9C795;
+}
+html[data-theme=dark]{
+  --kertas-a:#24332A; --kertas-t:#1F2C24; --kertas-b:#1A261E;
+  --g-kertas:linear-gradient(135deg,var(--kertas-a),var(--kertas-b));
+  --kertas-teks:#E6EBDD; --kertas-tautan:#7FD0C3; --kertas-redup:#A5B19C; --kertas-garis:#35493E; --kertas-bibir:#35493E;
 }

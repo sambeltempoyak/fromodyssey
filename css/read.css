@@ -4,11 +4,11 @@
 mark.term{cursor:pointer}
 mark.term:focus-visible{outline:2px solid var(--toska,#22756E);outline-offset:1px}
 .gloss-tip{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));max-width:520px;margin:0 auto;z-index:80;
-  background:var(--rimba,#1E2A22);color:#F2EEE2;border-radius:16px 16px 16px 6px;padding:12px 40px 12px 16px;box-shadow:0 8px 28px rgba(0,0,0,.28);
+  background:var(--g-dalam);color:var(--dalam-teks);border-radius:16px 16px 16px 6px;padding:12px 40px 12px 16px;box-shadow:0 8px 28px rgba(0,0,0,.28);
   display:none;flex-direction:column;gap:3px;font-size:14.5px;line-height:1.45}
 .gloss-tip.on{display:flex}
-.gloss-tip b{font-family:var(--serif);font-size:15.5px;color:#DDF0EA}
-.gloss-x{position:absolute;top:2px;right:2px;width:44px;height:44px;border:0;background:transparent;color:#F2EEE2;font-size:22px;cursor:pointer}
+.gloss-tip b{font-family:var(--serif);font-size:15.5px;color:var(--toska-terang)}
+.gloss-x{position:absolute;top:2px;right:2px;width:44px;height:44px;border:0;background:transparent;color:var(--dalam-teks);font-size:22px;cursor:pointer}
 .kt{margin:0;display:grid;gap:2px}
 .kt dt{font-weight:650;margin-top:8px;color:var(--ink,#1E2A22)}
 .kt dd{margin:0;color:var(--muted,#5B6452);font-size:14.5px}
@@ -28,6 +28,6 @@ mark.term:focus-visible{outline:2px solid var(--toska,#22756E);outline-offset:1p
 .bc-saring[open]>summary::after{margin-top:4px;transform:rotate(-135deg)}
 
 /* 1.29: hasil pencarian dan perpustakaan jadi kartu katalog, dua kolom di laptop */
-main :is(#results,#libList) .paper{margin:0 0 14px;padding:16px 18px 14px;border:2px solid var(--kotak-tepi);border-bottom-width:5px;border-radius:18px;background:var(--kotak)}
+main :is(#results,#libList) .paper{margin:0 0 14px;padding:16px 18px 14px;border:2px solid var(--kertas-garis);border-bottom:5px solid var(--kertas-bibir);border-radius:18px;background:var(--g-kertas) border-box}
 main #results:has(.paper){padding:0;border:0;background:none}
 @media (min-width:1000px){main #results:has(.paper),main #libList:has(.paper){display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:stretch}main #results>:not(.paper),main #libList>:not(.paper){grid-column:1/-1}main :is(#results,#libList) .paper{margin:0}}

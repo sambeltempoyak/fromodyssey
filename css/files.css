@@ -31,14 +31,14 @@
 .ak-privacy{margin-bottom:12px;font-size:14px;line-height:1.5}
 .ak-check{display:flex;gap:8px;align-items:center;font-weight:500;min-height:44px}
 .ak-prog{height:8px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:8px}
-.ak-prog i{display:block;height:100%;width:0;background:var(--indigo);transition:width .25s}
+.ak-prog i{display:block;height:100%;width:0;background:var(--g-toska);transition:width .25s}
 .ak-manual{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}
 .ak-manual summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600}
 .ak-gbtn{margin:8px 0}
 
 /* 1.29: berkas sebagai isi peti: petak-petak, dan tempat menaruhnya sebuah kotak kayu terbuka */
-main .dropzone{border:0;border-radius:20px;padding:34px 26px;background:var(--kotak);box-shadow:inset 0 0 0 11px #A8703A,inset 0 0 0 13px #5C3815,inset 0 22px 18px 6px rgba(60,30,5,.16),0 7px 0 #5C3815}
-main .dropzone.hover{background:var(--water);box-shadow:inset 0 0 0 11px var(--daun-b),inset 0 0 0 13px var(--daun-bibir),0 7px 0 var(--daun-bibir)}
-main .filecard{margin:0;border:2px solid var(--kotak-tepi);border-bottom-width:5px;border-radius:18px;background:var(--kotak);box-shadow:none}
+main .dropzone{border:0;border-radius:20px;padding:34px 26px;background:var(--g-kertas);color:var(--kertas-teks);box-shadow:inset 0 0 0 11px #7B573B,inset 0 0 0 13px #40270F,inset 0 22px 18px 6px rgba(60,30,5,.16),0 7px 0 #543823}
+main .dropzone.hover{background:var(--water);box-shadow:inset 0 0 0 11px #1C7E7B,inset 0 0 0 13px var(--toska-bibir),0 7px 0 var(--toska-bibir)}
+main .filecard{margin:0;border:2px solid var(--kertas-garis);border-bottom:5px solid var(--kertas-bibir);border-radius:18px;background:var(--g-kertas) border-box;box-shadow:none}
 .fc-ico{border-radius:14px;background:var(--lempeng);box-shadow:inset 0 0 0 2px var(--kotak-tepi)}
 #fList:has(.filecard){display:grid;grid-template-columns:repeat(auto-fill,minmax(min(420px,100%),1fr));gap:12px}

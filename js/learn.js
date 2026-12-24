@@ -128,7 +128,7 @@ function renderTema(el) {
   <p class="lede">Bentuknya sama dengan pulau lain: pelajaran pendek, soal, refleksi, bacaan. Kemajuanmu di tiap tema tersimpan seperti biasa, juga kalau temanya diperbarui.</p>
   <a class="back" href="#/learn">← Kepulauan</a>
   <div class="tm-langkah">
-    <section class="card"><b class="tm-no" aria-hidden="true">1</b><h2>Minta Claude-mu</h2><p>Ceritakan yang sedang kamu kejar, misalnya satu lamaran PhD. Claude menyusun pelajarannya.</p><button class="btn claude-btn big" id="temaMinta" type="button">✦ Minta Claude membuat tema</button></section>
+    <section class="card"><b class="tm-no" aria-hidden="true">1</b><h2>Minta Claude-mu</h2><p>Ceritakan yang sedang kamu kejar, misalnya satu lamaran PhD. Claude menyusun pelajarannya.</p><button class="btn claude-btn big emas" id="temaMinta" type="button">✦ Minta Claude membuat tema</button></section>
     <section class="card"><b class="tm-no" aria-hidden="true">2</b><h2>Tempel hasilnya</h2><p>Salin jawabannya ke sini. Kalau Drive tersambung, Claude bisa menaruhnya sendiri dan pulaunya muncul di peta.</p><button class="btn ghost big" id="temaTempel" type="button">＋ Tempel tema dari Claude</button></section>
   </div>
   ${themes.length ? `<h2 class="tm-judul">Tema yang sudah terpasang</h2><div class="tm-daftar">${themes.map(t => { const n = t.lessons.filter(l => isDone(l.id)).length; return `
@@ -269,7 +269,7 @@ export async function renderLesson(el, id) {
     <div class="lesson-top"><a href="#/learn" title="Keluar dari pelajaran" aria-label="Keluar dari pelajaran">✕</a><div class="progress" role="progressbar" aria-label="Kemajuan pelajaran"><i id="lp" style="width:0%"></i></div><span class="muted" id="lcount"></span></div>
     <div class="lesson-title muted">${esc(lesson.title)}${saved ? ` <span class="resume-note">· lanjut dari langkah ${saved.pos + 1} <button class="linkish" id="restartBtn" type="button">mulai dari awal</button></span>` : ''}</div>
     <div id="stepBox"></div>
-    <div class="lesson-foot"><button class="btn ghost" id="skipBtn" type="button">Lewati</button><button class="btn big" id="mainBtn" type="button">Lanjut</button></div>
+    <div class="lesson-foot"><button class="btn ghost" id="skipBtn" type="button">Lewati</button><button class="btn big emas" id="mainBtn" type="button">Lanjut</button></div>
     <div class="lesson-bar" aria-hidden="true"></div>
   </div>`;
   const box = $('#stepBox', el), main = $('#mainBtn', el), skip = $('#skipBtn', el);

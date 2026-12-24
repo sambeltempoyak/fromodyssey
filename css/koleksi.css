@@ -14,7 +14,7 @@ html.koleksi-penuh .koleksi{background-image:none}      /* kanvasnya sudah menut
 .kl-kanvas{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .55s;pointer-events:none}
 .koleksi.hidup .kl-kanvas{opacity:1}
 html.koleksi-penuh #latar{visibility:hidden}      /* air terjunnya tertutup penuh oleh kanvas ini: jangan ikut disusun kartu grafis */
-.koleksi .dn-kepala{pointer-events:none;width:max-content;box-sizing:border-box;padding:9px 18px 11px;border-radius:18px;background:rgba(13,62,56,.90);box-shadow:0 0 0 2px rgba(255,249,232,.40),0 10px 18px rgba(8,40,30,.30)}
+.koleksi .dn-kepala{pointer-events:none;width:max-content;box-sizing:border-box;padding:9px 18px 11px;border-radius:18px;background:var(--g-dalam);box-shadow:0 0 0 1.5px var(--dalam-garis),0 10px 18px rgba(8,40,30,.30)}
 .koleksi .dn-kepala :is(h1,p){margin:0;color:#FFF9E8;text-shadow:none}
 .koleksi .dn-kepala h1{font-size:27px;line-height:1.1}
 .koleksi .dn-kepala p{margin-top:3px;font:600 14px/1.35 var(--sans)}
@@ -35,18 +35,18 @@ html.koleksi-penuh #latar{visibility:hidden}      /* air terjunnya tertutup penu
 /* ---------- papan di antaranya, dan kedua judulnya ---------- */
 .kl-lantai{position:absolute;left:0;right:0;top:var(--dek);height:var(--tebal);display:flex;align-items:center;padding:0 24px;pointer-events:none}      /* papannya sendiri dilukis di kanvas: lukisDek() */
 .koleksi h2{display:flex;align-items:center;gap:10px;margin:0;font:600 21px/1.15 var(--serif);white-space:nowrap}
-.koleksi h2 small{padding:5px 11px 6px;border-radius:99px;font:700 13px/1 var(--sans)}
+.koleksi h2 small{padding:5px 11px 6px;border-radius:99px;color:inherit;font:700 13px/1 var(--sans)}
 .kl-lantai h2{color:#2C1804;text-shadow:0 1px 0 rgba(255,232,190,.55)}
-.kl-lantai h2 small{background:#0F4744;color:#FFF9E8}
+.kl-lantai h2 small{background:var(--g-dalam);color:var(--dalam-teks)}
 html[data-theme=dark] .kl-lantai h2{color:#FFEFCB;text-shadow:0 1px 3px rgba(24,10,0,.9)}
-.kl-papan{position:absolute;left:24px;bottom:calc(100% - var(--dek) + 12px);padding:7px 9px 8px 15px;border-radius:13px;background:linear-gradient(#FFFBEA,#F3E2B8);color:#2C1804;box-shadow:0 3px 0 #A8773A,0 9px 14px rgba(30,16,2,.42);pointer-events:none}
-.koleksi .kl-papan small{background:#3F6A1E;color:#FFFDEE}
+.kl-papan{position:absolute;left:24px;bottom:calc(100% - var(--dek) + 12px);padding:7px 9px 8px 15px;border-radius:13px;background:var(--g-dalam);color:var(--dalam-teks);box-shadow:0 0 0 1.5px var(--dalam-garis),0 9px 14px rgba(30,16,2,.42);pointer-events:none}
+.koleksi .kl-papan small{background:rgba(255,249,232,.16)}
 
 /* ---------- dua penunjuk jalan: rak ke berapa di rumah kaca, dan nama wilayahnya di papan akuarium. Tanaman dan airnya dibiarkan kosong ---------- */
 .kl-kaca{display:none}
-.kl-langkah{position:absolute;z-index:2;right:22px;display:flex;align-items:center;height:38px;border-radius:99px;background:#0F4744;color:#FFF9E8;box-shadow:0 0 0 2px rgba(255,249,232,.50),0 3px 0 2px rgba(60,32,8,.45)}
+.kl-langkah{position:absolute;z-index:2;right:22px;display:flex;align-items:center;height:38px;border-radius:99px;background:var(--g-toska);color:var(--toska-teks);box-shadow:inset 0 2px 0 rgba(255,255,255,.20),0 3px 0 var(--toska-bibir),0 0 0 2px var(--dalam-garis)}
 .kl-wilayah{top:calc(var(--dek) + var(--tebal)/2 + 1px);translate:0 -50%}
-.kl-rak{bottom:calc(100% - var(--dek) + 13px);background:#35591B}
+.kl-rak{bottom:calc(100% - var(--dek) + 13px)}
 .kl-langkah[hidden]{display:none}
 .kl-langkah b{min-width:138px;text-align:center;font:700 15px/1 var(--sans);white-space:nowrap}
 .kl-langkah button{position:relative;width:46px;height:38px;padding:0;border:0;border-radius:99px;background:none;cursor:pointer}
@@ -57,33 +57,30 @@ html[data-theme=dark] .kl-lantai h2{color:#FFEFCB;text-shadow:0 1px 3px rgba(24,
 @media (hover:hover){.kl-langkah button:not(:disabled):hover{background:rgba(255,249,232,.16)}}
 
 /* ---------- kartu ---------- */
-.kl-kartu{box-sizing:border-box;width:min(94vw,430px);max-height:min(90vh,860px);overflow:auto;overscroll-behavior:contain;padding:14px 20px 18px;border:0;border-radius:24px;background:#FFF9E8;color:#17312E;box-shadow:0 7px 0 #C89B52,0 24px 60px rgba(0,0,0,.45);font:500 15.5px/1.55 var(--sans)}
+.kl-kartu{box-sizing:border-box;width:min(94vw,430px);max-height:min(90vh,860px);overflow:auto;overscroll-behavior:contain;padding:14px 20px 18px;border:0;border-radius:24px;background:var(--g-kertas) var(--kertas-t);color:var(--kertas-teks);box-shadow:0 7px 0 var(--kertas-bibir),0 24px 60px rgba(0,0,0,.45);font:500 15.5px/1.55 var(--sans)}
 .kl-kartu::backdrop{background:rgba(4,30,30,.58)}
 .kl-kartu[open]{animation:kl-muncul .26s cubic-bezier(.3,1.5,.5,1)}
-.kl-foto{position:relative;display:grid;place-items:center;height:176px;border-radius:16px;overflow:hidden;background:radial-gradient(120% 90% at 30% 0,rgba(255,255,255,.75),transparent 60%),linear-gradient(#BDF3EC,#4DBFC4 70%,#2E97A6)}
-.kl-foto[data-jenis=buah]{background:radial-gradient(120% 90% at 30% 0,rgba(255,255,255,.7),transparent 60%),linear-gradient(#F3F6C9,#B7D873 75%,#8DB84C)}
+.kl-foto{position:relative;display:grid;place-items:center;height:176px;border-radius:16px;overflow:hidden;background:var(--g-dalam)}      /* satu bingkai untuk buah dan ikan: yang berwarna hanya isinya */
 .kl-foto img{max-width:66%;max-height:150px;object-fit:contain;filter:drop-shadow(0 8px 7px rgba(10,50,40,.35))}
-.kl-geser{position:absolute;left:8px;top:50%;width:44px;height:44px;margin-top:-22px;padding:0;border:0;border-radius:50%;background:rgba(255,249,232,.94);box-shadow:0 3px 0 rgba(120,80,30,.45);cursor:pointer}
+.kl-geser{position:absolute;left:8px;top:50%;width:44px;height:44px;margin-top:-22px;padding:0;border:0;border-radius:50%;background:var(--g-toska);box-shadow:inset 0 2px 0 rgba(255,255,255,.20),0 3px 0 var(--toska-bibir),0 0 0 1.5px var(--dalam-garis);cursor:pointer}
 .kl-geser[data-ke="1"]{left:auto;right:8px}
-.kl-geser::before{content:'';position:absolute;left:50%;top:50%;width:10px;height:10px;margin:-6px 0 0 -3px;border:solid #5E3A17;border-width:0 0 4px 4px;border-radius:2px;transform:rotate(45deg)}
+.kl-geser::before{content:'';position:absolute;left:50%;top:50%;width:10px;height:10px;margin:-6px 0 0 -3px;border:solid var(--toska-teks);border-width:0 0 4px 4px;border-radius:2px;transform:rotate(45deg)}
 .kl-geser[data-ke="1"]::before{margin-left:-9px;transform:rotate(225deg)}
-.kl-kartu h2{display:block;margin:13px 0 0;font:600 25px/1.15 var(--serif);white-space:normal;color:#17312E;outline:none}
+.kl-kartu h2{display:block;margin:13px 0 0;font:600 25px/1.15 var(--serif);white-space:normal;color:var(--head);outline:none}
 .kl-kartu p{margin:9px 0 0}
-.kl-kartu .kl-latin{margin-top:2px;color:#41574F}
+.kl-kartu .kl-latin{margin-top:2px;color:var(--kertas-redup)}
 .kl-cap{display:flex;flex-wrap:wrap;gap:7px}
-.kl-cap>*{padding:5px 11px 6px;border-radius:99px;background:#E6E1C6;color:#3A2F12;font:700 13px/1 var(--sans)}
-.kl-cap .endemik{background:#0F4744;color:#FFF9E8}
-.kl-kartu .kl-cat{font:500 17px/1.4 var(--serif);color:#23413B}
-.kl-kartu .kl-asal{font-size:14.5px;color:#33493F}
-.kl-cerita{min-height:120px;margin-top:11px;padding-top:2px;border-top:2px dotted #DCC896}
-.kl-kartu .kl-sumber{font-size:14px;line-height:1.45;color:#41574F}
-.kl-kartu a{color:#0B5A56;text-underline-offset:2px;overflow-wrap:anywhere}
-.kl-aksi{position:sticky;bottom:-18px;display:flex;gap:10px;margin:12px -20px -18px;padding:12px 20px 20px;background:linear-gradient(rgba(255,249,232,0),#FFF9E8 13px)}
-.kl-kartu .btn{flex:1;min-height:48px;margin:0;padding:0 14px;border:0;border-radius:14px;font:700 16px/1.1 var(--sans);cursor:pointer}
-.kl-kartu .kl-claude{flex:1.7;background:#0F4744;color:#FFF9E8;box-shadow:0 4px 0 #072E2C}
-.kl-kartu .kl-tutup{background:#EADFBE;color:#33200A;box-shadow:0 4px 0 #C8AE74}
-.kl-kartu .btn:active{transform:translateY(3px);box-shadow:none}
-.kl-kartu .kl-kredit{margin-top:11px;font-size:13px;line-height:1.4;color:#4A5A50;overflow-wrap:anywhere}
+.kl-cap>*{padding:5px 11px 6px;border-radius:99px;background:var(--dew);color:var(--kertas-teks);font:700 13px/1 var(--sans)}
+.kl-cap .endemik{background:var(--g-toska);color:var(--toska-teks)}
+.kl-kartu .kl-cat{font:500 17px/1.4 var(--serif);color:var(--head)}
+.kl-kartu .kl-asal{font-size:14.5px;color:var(--kertas-redup)}
+.kl-cerita{min-height:120px;margin-top:11px;padding-top:2px;border-top:2px dotted var(--kertas-bibir)}
+.kl-kartu .kl-sumber{font-size:14px;line-height:1.45;color:var(--kertas-redup)}
+.kl-kartu a{color:var(--kertas-tautan);text-underline-offset:2px;overflow-wrap:anywhere}
+.kl-aksi{position:sticky;bottom:-18px;display:flex;gap:10px;margin:12px -20px -18px;padding:12px 20px 20px;background:var(--kertas-b);box-shadow:0 -10px 12px -8px var(--kertas-bibir)}
+.kl-kartu .btn{flex:1;min-height:48px;margin:0;padding:0 14px;border-radius:14px;font:700 16px/1.1 var(--sans);cursor:pointer}
+.kl-kartu .kl-claude{flex:1.7}
+.kl-kartu .kl-kredit{margin-top:11px;font-size:13px;line-height:1.4;color:var(--kertas-redup);overflow-wrap:anywhere}
 @keyframes kl-muncul{from{transform:translateY(24px) scale(.95);opacity:0}}
 
 /* ---------- laptop ---------- */

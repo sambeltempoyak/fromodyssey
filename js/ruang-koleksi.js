@@ -82,7 +82,7 @@ function papan(L, meja, teks, { px, maks, gelap }) {
   meja.width = Math.ceil((w + 4) * r); meja.height = Math.ceil((h + 5) * r); huruf(); c.setTransform(r, 0, 0, r, 0, 0);
   const kotak = (x, y, a, b, q) => { c.beginPath(); c.moveTo(x + q, y); c.arcTo(x + a, y, x + a, y + b, q); c.arcTo(x + a, y + b, x, y + b, q); c.arcTo(x, y + b, x, y, q); c.arcTo(x, y, x + a, y, q); c.closePath(); };
   c.fillStyle = 'rgba(38,18,2,.42)'; kotak(2, 4, w, h, jr); c.fill();
-  if (gelap) c.fillStyle = '#0F4744'; else { const g = c.createLinearGradient(0, 2, 0, h); g.addColorStop(0, '#FFFBEA'); g.addColorStop(1, '#F1DFB4'); c.fillStyle = g; }
+  c.fillStyle = gelap ? '#0F4744' : '#FAF7EA';
   kotak(2, 2, w, h, jr); c.fill(); c.lineWidth = gelap ? 1.6 : 1; c.strokeStyle = gelap ? 'rgba(255,249,232,.55)' : 'rgba(110,68,24,.55)'; kotak(2.5, 2.5, w - 1, h - 1, jr - .5); c.stroke();
   c.setTransform(1, 0, 0, 1, 0, 0); huruf(); c.fillStyle = gelap ? '#FFF9E8' : '#33200A'; baris.forEach((b, i) => c.fillText(b, (2 + w / 2) * r, (2 + py + (i + .80) * lj) * r));
   return Object.assign(L.tekstur(meja), { lebar: w + 4, tinggi: h + 5 });
@@ -201,7 +201,7 @@ export function renderKoleksi(el, sub = [], { langit } = {}) {
     <p class="kl-cat">${esc(x.cat)}</p><p class="kl-asal"><b>Rumahnya:</b> ${esc(x.asal)}</p>
     <div class="kl-cerita" aria-live="polite"></div>
     <p class="kl-kredit">Foto: <a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.foto)}</a>, ${esc(x.lisensi)}. Latarnya dihapus.</p>
-    <div class="kl-aksi"><button type="button" class="btn kl-claude"><span aria-hidden="true">✦</span> Buka di Claude</button><button type="button" class="btn kl-tutup">Tutup</button></div>`;
+    <div class="kl-aksi"><button type="button" class="btn emas kl-claude"><span aria-hidden="true">✦</span> Buka di Claude</button><button type="button" class="btn ghost kl-tutup">Tutup</button></div>`;
     $('.kl-tutup', kartu).onclick = () => kartu.close(); $$('.kl-geser', kartu).forEach(b => b.onclick = () => { const ke = +b.dataset.ke; buka(jenis, (i + ke + isi.length) % isi.length); const t = $(`.kl-geser[data-ke="${ke}"]`, kartu); if (t) t.focus(); });
     const wadahCerita = $('.kl-cerita', kartu); let c = null;
     muatCerita().then(C => { c = C[x.id]; if (!c || !wadahCerita.isConnected) return; const [teks, ...s] = c; wadahCerita.innerHTML = `<p>${esc(teks)}</p><p class="kl-sumber"><b>Sumber:</b> ${[0, 2].filter(k => s[k]).map(k => `<a href="${esc(s[k + 1])}" target="_blank" rel="noopener">${esc(s[k])}</a>`).join(' · ')}</p>`; }).catch(() => { if (wadahCerita.isConnected) wadahCerita.innerHTML = '<p>Ceritanya belum bisa dimuat. Coba buka lagi sebentar lagi.</p>'; });
