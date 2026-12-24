@@ -1,6 +1,6 @@
 // Tema Belajar buatan Claude: menyimpan, memuat, dan menggabungkannya dengan kurikulum bawaan.
 // Tiga jalan masuk, satu format (js/tema-format.js):
-//   1. Tempel   — Berta menyalin blok ```json``` dari Claude ke Belajar → "Tempel tema dari Claude".
+//   1. Tempel   — Berta menyalin blok ```json``` dari Claude ke Belajar → Tema → "Tempel tema dari Claude".
 //   2. Drive    — Claude-nya membuat berkas baru di Drive "99 Sistem/tema/<id>.json"; aplikasi mengambilnya saat Belajar dibuka.
 //   3. Repo     — Claude Code menaruh tema/<id>.json + tema/index.json di repo (publik); dimuat sebagai berkas statis.
 // Tema yang dipasang (1, 2) tersimpan di state `S().tema` (ikut cadangan dan sinkron progress.json ke Drive).

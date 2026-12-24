@@ -34,7 +34,7 @@ catatan baru di folder `catatan` di sebelahnya. Rinciannya: [buku-perjalanan.md]
 | Hasil | Cara masuk ke aplikasi |
 |---|---|
 | Langkah berikutnya untuk satu lamaran | Akhiri jawaban dengan bagian **Untuk Pelacak fromodyssey**: 3–8 baris, masing-masing diawali `- ` dan kata kerja. Berta menempelnya di kartu Pelacak (＋ Tempel langkah dari Claude); aplikasi hanya membaca baris di bawah judul itu. |
-| Tema Belajar baru | Satu blok ```` ```json ```` berformat `fromodyssey-tema` (lihat [tema-belajar.md](tema-belajar.md)). Berta menempelnya di Belajar → Tempel tema dari Claude. Bisa juga berkas baru di Drive `99 Sistem/tema/<id>.json`, atau (Claude Code, tema publik) `tema/<id>.json` di repo. |
+| Tema Belajar baru | Satu blok ```` ```json ```` berformat `fromodyssey-tema` (lihat [tema-belajar.md](tema-belajar.md)). Berta menempelnya di Belajar → Tema → Tempel tema dari Claude. Bisa juga berkas baru di Drive `99 Sistem/tema/<id>.json`, atau (Claude Code, tema publik) `tema/<id>.json` di repo. |
 | Draf dokumen | Artefak/dokumen Claude → muncul di Kanvas setelah daftar artefak diperbarui. |
 | Keputusan, kemajuan, rencana | Catatan baru di Drive `99 Sistem/perjalanan/catatan/` (atau blok **Untuk Buku Perjalanan fromodyssey** yang Berta tempel) → masuk Buku Perjalanan, jadi obrolan berikutnya tahu. |
 

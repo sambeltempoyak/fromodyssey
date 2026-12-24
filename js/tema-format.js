@@ -245,7 +245,7 @@ Aturan:
 - Memperbaiki tema yang sudah ada: id tema dan id pelajaran JANGAN diganti (kemajuan Berta tersimpan per id); naikkan "rev".`;
 
 export const TEMA_DELIVERY = [
-  'Kirim temanya utuh dalam SATU blok kode ```json``` di jawabanmu. Aku akan menyalinnya ke fromodyssey → Belajar → “Tempel tema dari Claude”; aplikasinya memeriksa format dan memberi tahu kalau ada yang salah.',
+  'Kirim temanya utuh dalam SATU blok kode ```json``` di jawabanmu. Aku akan menyalinnya ke fromodyssey → Belajar → Tema → “Tempel tema dari Claude”; aplikasinya memeriksa format dan memberi tahu kalau ada yang salah.',
   'Kalau kamu bisa membuat berkas di Google Drive-ku dan menemukan folder “tema” di dalam “99 Sistem” milik fromodyssey (ada BACA-AKU.md di dalamnya), simpan juga sebagai berkas baru “<id>.json” di sana: aplikasinya mengambil sendiri. Jangan menimpa atau menghapus berkas lain.',
   'Kalau kamu bekerja di repo sambeltempoyak/fromodyssey (Claude Code) dan aku setuju temanya terbuka untuk umum: simpan sebagai tema/<id>.json, tambahkan nama berkasnya ke tema/index.json, ikuti CLAUDE.md. Repo itu publik, jadi jangan memasukkan hal pribadi atau strategi lamaranku.',
   `Panduan lengkap (dengan contoh dan cara mengecek): ${TEMA_GUIDE_URL}`,

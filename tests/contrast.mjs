@@ -14,11 +14,16 @@ for (const [name, t] of Object.entries(T)) {
 }
 // fixed colours: white on the active nav (#22756E) and on the dark toska bits, both themes
 for (const [f, b] of [['#FFFFFF', '#22756E'], ['#FFFFFF', '#17524E'], ['#ECEFE4', '#17403B'], ['#1B2A21', '#EEE6D0']]) { const r = cr(f, b); if (r < 4.5) fail++; console.log(`${r < 4.5 ? 'FAIL' : ' ok '} ${r.toFixed(2).padStart(5)}  ${f} on ${b}`); }
-// 1.24: tulisan langsung di atas lembar tembus pandang (css/latar.css): adegan hitam atau putih → saringan → lembar, di tiap perhentian saringannya
-const LEMBAR = 0.74, campur = (a, b, k) => a.map((v, i) => v * (1 - k) + b[i] * k), heks = c => '#' + c.map(v => Math.round(v).toString(16).padStart(2, '0')).join('');
+// 1.29 (css/bingkai.css): tulisan di atas lempeng tanah dan kartunya, papan kayu, dan tombol tebal (diukur di warna paling dekat dengan tulisannya)
 const L = {
-  light: { lembar: [242, 238, 226], saring: [[16, 92, 90, .50], [226, 168, 108, .44], [255, 205, 150, .74]], teks: { ink: '#1E2A22', head: '#1A3A2E', muted: '#434B3B', link: '#0F4B46', tanah: '#583F1F', good: '#294C21', warn: '#603B05', bad: '#7A2A17' } },
-  dark: { lembar: [16, 24, 18], saring: [[8, 46, 46, .74], [88, 58, 32, .62], [150, 98, 56, .62]], teks: { ink: '#E6EBDD', head: '#EEF2E6', muted: '#A5B19C', link: '#7FD0C3', tanah: '#CBA77B', good: '#A6CF92', warn: '#E8BE6E', bad: '#F39A80' } },
+  light: { alas: { lempeng: '#FAF4E3', kotak: '#FFFEF8' }, teks: { ink: '#1E2A22', head: '#1A3A2E', muted: '#5B6452', link: '#1D6A63', good: '#3E6A33', warn: '#8A5A12', bad: '#A8432B' }, tombol: [['#1C2F08', '#7DB52E'], ['#FFFFFF', '#267F76']] },
+  dark: { alas: { lempeng: '#17221B', kotak: '#1D2A21' }, teks: { ink: '#E6EBDD', head: '#EEF2E6', muted: '#A5B19C', link: '#7FD0C3', good: '#A6CF92', warn: '#E8BE6E', bad: '#F39A80' }, tombol: [['#0F1B04', '#5F9326'], ['#0E1A15', '#58B1A4']] },
 };
-for (const [name, t] of Object.entries(L)) for (const [f, w] of Object.entries(t.teks)) { let min = 99; for (const adegan of [0, 255]) for (const [r, g, b, k] of t.saring) min = Math.min(min, cr(w, heks(campur(campur([adegan, adegan, adegan], [r, g, b], k), t.lembar, LEMBAR)))); if (min < 4.5) fail++; console.log(`${min < 4.5 ? 'FAIL' : ' ok '} ${min.toFixed(2).padStart(5)}  ${name} ${f} di atas lembar air terjun`); }
+const uji = (f, b, nama) => { const r = cr(f, b); if (r < 4.5) fail++; console.log(`${r < 4.5 ? 'FAIL' : ' ok '} ${r.toFixed(2).padStart(5)}  ${nama}`); };
+for (const [name, t] of Object.entries(L)) {
+  for (const [a, w] of Object.entries(t.alas)) for (const [f, c] of Object.entries(t.teks)) uji(c, w, `${name} ${f} di atas ${a}`);
+  for (const [f, b] of t.tombol) uji(f, b, `${name} tombol ${f} di atas ${b}`);
+}
+// papan kayu, tombol emas, kertas krem: warnanya sama di kedua tema
+for (const [f, b, n] of [['#3A2109', '#C18A4A', 'nama di papan'], ['#4E2E0D', '#D09A5A', 'baris kedua di papan'], ['#FFF6DC', '#3A2109', 'ruang yang sedang dibuka di dok'], ['#3A2109', '#F2AE2E', 'tombol emas'], ['#3A4A3C', '#FFF9E8', 'isi level'], ['#FFF3D0', '#3A2109', 'hitungan di papan pulau'], ['#F4FFDD', '#35590F', 'pulau tuntas']]) uji(f, b, n);
 process.exit(fail ? 1 : 0);

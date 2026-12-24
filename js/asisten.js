@@ -184,6 +184,7 @@ class Asisten {
   /* sapaan dan kiat halaman: hanya yang pertama tiap kali aplikasi dibuka, dan tidak pernah menyela pelajaran */
   offer(kind, extra = {}) {
     if (this.offered || this.open || this.el.classList.contains('coach')) return;
+    if (kind === 'page' && phone() && document.querySelector('#app>.dunia')) return;         // di HP balonnya akan menutupi kartu pelajaran; ketuk dia kalau mau bertanya
     if (this.el.classList.contains('away')) { this.greeted = false; return; }                 // masih di halaman depan: menyapanya nanti, di halaman pertama
     if (document.body.classList.contains('sedang-pindah')) { clearTimeout(this.offerT); this.offerT = setTimeout(() => this.offer(kind, extra), 900); return; }
     this.offered = true; this.speak(kind, extra, true);
@@ -283,7 +284,7 @@ class Asisten {
       step();
     });
   }
-  armAutoClose() { clearTimeout(this.closeT); this.closeT = setTimeout(() => { if (this.el.matches(':hover') || this.el.contains(document.activeElement)) return this.armAutoClose(); this.close(); }, this.unasked ? 15000 : 60000); }
+  armAutoClose() { clearTimeout(this.closeT); this.closeT = setTimeout(() => { if (this.el.matches(':hover') || this.el.contains(document.activeElement)) return this.armAutoClose(); this.close(); }, this.unasked ? (phone() ? 8000 : 15000) : 60000); }
   close() {
     clearTimeout(this.closeT); this.showId++; if (this.typeDone) this.typeDone(); this.open = false;
     this.$('.as-bubble').hidden = true;

@@ -17,7 +17,6 @@ import { PlushView } from '../lib/ngunguk-cegu/gl.js';
 import { Rig } from '../lib/ngunguk-cegu/rig.js';
 import { kurangiGerak, tepiLayar } from './badan.js';
 import { tempat, mejaDari } from './ruang.js';
-import { latar } from './latar.js';
 
 /* ================= ke mana? (murni; diuji di tests/pindah.test.mjs) ================= */
 /** null = tidak perlu diantar (halaman yang sama, atau hanya ganti bagian di dalamnya). arah = ke mana halaman lama pergi: -1 kiri, 1 kanan. */
@@ -196,21 +195,23 @@ export function foto(dari, ke) {
   if (!r || usap || document.hidden || caraPindah() === 'langsung' || kurangiGerak() || document.body.classList.contains('reading') || !Element.prototype.animate) return null;
   const q = potret(); return q && new Perjalanan(r, q.A, q.lama, minta);
 }
-/** Foto mati halaman yang sedang tampil, lengkap dengan air terjun di belakangnya: { A: bidangnya, lama: elemennya }. */
+let salinLangit = null;
+/** js/app.js menitipkan salinan langitnya ke sini, supaya berkas ini tetap bisa dimuat tanpa layar (tests/pindah.test.mjs). */
+export const titipLangit = f => { salinLangit = f; };
+/** Foto mati halaman yang sedang tampil, lengkap dengan langit di belakangnya: { A: bidangnya, lama: elemennya }. */
 export function potret() {
   const app = document.getElementById('app'); if (!app || !app.firstElementChild) return null;
-  const sb = document.getElementById('sidebar'), kiri = sb ? sb.getBoundingClientRect().right : 0, W = document.documentElement.clientWidth;
-  const A = { l: Math.max(0, kiri), t: 0, h: innerHeight }; A.w = W - A.l;
+  const A = { l: 0, t: 0, w: document.documentElement.clientWidth, h: innerHeight };
   // foto = salinan mati dari #app, digeser setinggi gulirannya
   const lama = document.createElement('div'), isi = app.cloneNode(true), y = skrol.y, q = app.getBoundingClientRect();
   lama.className = 'pd-lama'; lama.setAttribute('aria-hidden', 'true'); isi.removeAttribute('id'); isi.inert = true;
   salin(app, isi);
-  isi.querySelectorAll('.asisten,script,iframe,video,audio').forEach(n => n.remove());
+  isi.querySelectorAll('#langit,.asisten,script,iframe,video,audio').forEach(n => n.remove());
   isi.querySelectorAll('[id]').forEach(n => { if (n.id !== 'scene') n.removeAttribute('id'); });
   isi.querySelectorAll('img').forEach(n => { n.decoding = 'sync'; n.loading = 'eager'; });
   Object.assign(isi.style, { position: 'absolute', left: q.left - A.l + 'px', top: -y + 'px', width: q.width + 'px', margin: 0 });
   Object.assign(lama.style, { left: A.l + 'px', top: 0, width: A.w + 'px', height: A.h + 'px' });
-  const air = latar.salinan(); air.style.left = -A.l + 'px'; lama.append(air, isi); return { A, lama };
+  if (salinLangit) lama.append(salinLangit()); lama.append(isi); return { A, lama };
 }
 
 // cloneNode tidak membawa isi kanvas dan ketikan
@@ -337,8 +338,8 @@ const usai = () => { dipegang = null; jejak = []; bidik(null); document.body.cla
 const sudahDi = a => { const ke = tempat(a.getAttribute('href')), di = tempat(location.hash); return ke.page === di.page && !di.dalam; };
 function tautan(x, y) {
   let dekat = null, jarak = 1e9;
-  for (const a of document.querySelectorAll('#tabbar a, #sidebar nav a, #app .ruangan a, #app a.pintu')) {
-    const r = a.getBoundingClientRect(), [atas, bawah] = a.closest('.ruangan') ? [8, 8] : a.matches('.pintu') ? [0, 0] : [16, 40];      // menu bawah boleh meleset sampai tepi layar
+  for (const a of document.querySelectorAll('#tabbar a, #hud a, #app a.pintu')) {
+    const r = a.getBoundingClientRect(), [atas, bawah] = a.matches('.pintu') ? [0, 0] : a.closest('#hud') ? [8, 8] : [20, 40];      // dok boleh meleset sampai tepi layar
     if (!r.width || y < r.top - atas || y > r.bottom + bawah || x < r.left - 4 || x > r.right + 4) continue;
     const d = Math.hypot(x - (r.left + r.right) / 2, y - (r.top + r.bottom) / 2); if (d < jarak) { jarak = d; dekat = a; }
   }
@@ -346,7 +347,7 @@ function tautan(x, y) {
 }
 function bidik(a) {
   if (a === incar) return; if (incar) incar.classList.remove('pd-incar'); incar = a; if (!a) { if (label && label.dataset.tab) { label.remove(); label = null; } return; }
-  a.classList.add('pd-incar'); const nama = a.dataset.nama || [...a.childNodes].filter(n => n.nodeType === 3).map(n => n.textContent).join('').trim();
+  a.classList.add('pd-incar'); const nama = a.dataset.nama || (a.querySelector('span:not(.hl-cincin,.hl-isi)') || a).textContent.trim() || a.title;
   tulis(sudahDi(a) ? `${nama}: kita sudah di sini` : `Lepas untuk ke ${nama}`, a);
 }
 function tulis(t, a) {

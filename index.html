@@ -33,42 +33,37 @@
 <link rel="stylesheet" href="css/kerja.css">
 <link rel="stylesheet" href="css/mata-jitu.css">
 <link rel="stylesheet" href="css/latar.css">
+<link rel="stylesheet" href="css/bingkai.css">
+<link rel="stylesheet" href="css/pulau.css">
 <link rel="stylesheet" href="lib/claude-bridge/bridge.css">
 </head>
 <body>
+<header class="hud" id="hud">
+  <a class="hud-air" href="#/depan" aria-label="Kembali ke air terjun" title="Kembali ke air terjun"><img src="assets/dunia/ikon/air.webp" alt="" width="64" height="64"></a>
+  <div class="hud-kanan">
+    <a class="hud-level" id="hudStats" href="#/peta"></a>
+    <a class="hud-aku" href="#/settings" data-nav="settings" aria-label="Aku: profil dan setelan" title="Aku: profil dan setelan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.2 4.9L10.6 2.5L13.4 2.5L13.8 4.9L15.8 5.7L17.8 4.3L19.7 6.2L18.3 8.2L19.1 10.2L21.5 10.6L21.5 13.4L19.1 13.8L18.3 15.8L19.7 17.8L17.8 19.7L15.8 18.3L13.8 19.1L13.4 21.5L10.6 21.5L10.2 19.1L8.2 18.3L6.2 19.7L4.3 17.8L5.7 15.8L4.9 13.8L2.5 13.4L2.5 10.6L4.9 10.2L5.7 8.2L4.3 6.2L6.2 4.3L8.2 5.7Z"/><circle cx="12" cy="12" r="3.1"/></svg></a>
+  </div>
+</header>
 <div class="shell">
-  <aside class="sidebar" id="sidebar">
-    <a class="brand" href="#/depan" title="Kembali ke air terjun">
-      <svg viewBox="0 0 64 64" width="38" height="38" aria-hidden="true"><circle cx="32" cy="32" r="28" fill="currentColor" opacity=".18"/><path d="M32 12c-9 10-12 20-12 28a12 12 0 0 0 24 0c0-8-3-18-12-28z" fill="currentColor"/></svg>
-      <span><b>fromodyssey</b><small>pelan-pelan, sampai juga</small></span>
-    </a>
-    <!-- susunannya ditulis di js/ruang.js; tests/pindah.test.mjs menjaga keduanya sama -->
-    <nav aria-label="Menu">
-      <div class="sisi" role="group" aria-label="Main">
-        <small aria-hidden="true">Main</small>
-        <a href="#/learn" data-nav="learn"><span class="ico">🪶</span>Belajar</a>
-        <a href="#/home" data-nav="home"><span class="ico">🌿</span>Rimba</a>
-      </div>
-      <div class="sisi" role="group" aria-label="Kerja">
-        <small aria-hidden="true">Kerja</small>
-        <a href="#/kerja" data-nav="kerja"><span class="ico">🧭</span>Meja kerja</a>
-        <a href="#/radar" data-nav="radar"><span class="ico">🐘</span>Peluang</a>
-        <a href="#/peta" data-nav="peta"><span class="ico">🥾</span>Peta</a>
-        <a href="#/read" data-nav="read"><span class="ico">📖</span>Baca</a>
-        <a href="#/files" data-nav="files"><span class="ico">🗂</span>Berkas</a>
-      </div>
-      <div class="sisi">
-        <a href="#/settings" data-nav="settings"><span class="ico">🌺</span>Aku</a>
-      </div>
-    </nav>
-    <div class="side-foot" id="sideStats"></div>
-  </aside>
   <main id="app" tabindex="-1"></main>
 </div>
+<!-- Dok: hanya ruang di dunia yang sedang dibuka (Main atau Kerja), plus satu tombol ke dunia satunya.
+     Susunannya ditulis di js/ruang.js; tests/pindah.test.mjs menjaga keduanya sama. -->
 <nav class="tabbar" id="tabbar" aria-label="Navigasi utama">
-  <a href="#/learn" data-sisi="main"><span>🪁</span>Main</a>
-  <a href="#/kerja" data-sisi="kerja"><span>🧭</span>Kerja</a>
-  <a href="#/settings" data-sisi="aku"><span>🌺</span>Aku</a>
+  <div class="dok" data-dunia="main" role="group" aria-label="Main">
+    <a href="#/learn" data-nav="learn"><img src="assets/dunia/ikon/belajar.webp" alt="" width="64" height="64"><span>Belajar</span></a>
+    <a href="#/home" data-nav="home"><img src="assets/dunia/ikon/rimba.webp" alt="" width="64" height="64"><span>Rimba</span></a>
+  </div>
+  <div class="dok" data-dunia="kerja" role="group" aria-label="Kerja">
+    <a href="#/kerja" data-nav="kerja"><img src="assets/dunia/ikon/kemah.webp" alt="" width="64" height="64"><span>Kemah</span></a>
+    <a href="#/radar" data-nav="radar"><img src="assets/dunia/ikon/peluang.webp" alt="" width="64" height="64"><span>Peluang</span></a>
+    <a href="#/peta" data-nav="peta"><img src="assets/dunia/ikon/peta.webp" alt="" width="64" height="64"><span>Peta</span></a>
+    <a href="#/read" data-nav="read"><img src="assets/dunia/ikon/baca.webp" alt="" width="64" height="64"><span>Baca</span></a>
+    <a href="#/files" data-nav="files"><img src="assets/dunia/ikon/berkas.webp" alt="" width="64" height="64"><span>Berkas</span></a>
+  </div>
+  <a class="dok-tukar" href="#/kerja" data-sisi="kerja" aria-label="Pindah ke Kerja"><img src="assets/dunia/ikon/kemah.webp" alt="" width="64" height="64"><span>Kerja</span></a>
+  <a class="dok-tukar" href="#/learn" data-sisi="main" aria-label="Pindah ke Main"><img src="assets/dunia/ikon/belajar.webp" alt="" width="64" height="64"><span>Main</span></a>
 </nav>
 <div id="toast" role="status" aria-live="polite"></div>
 <script type="module" src="js/app.js"></script>

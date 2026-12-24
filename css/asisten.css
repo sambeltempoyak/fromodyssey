@@ -102,6 +102,25 @@ html[data-theme=dark] .asisten.stage{background:radial-gradient(closest-side,rgb
   body.in-lesson .as-peek{right:auto;left:50%;transform:translateX(-50%);bottom:calc(15px + env(safe-area-inset-bottom));border:1px solid var(--line);border-radius:999px;padding:0}
 }
 
+/* v1.29 laptop: balonnya melayang di atas kepalanya, di tepi layar, supaya lempeng halamannya tetap terbaca */
+@media (min-width:821px){
+  .asisten:not(.docked,.stage) .as-bubble,.asisten[data-who]:not(.docked,.coach) .as-bubble{position:absolute;right:0;bottom:calc(var(--h) - 4px);width:max-content;max-width:232px;margin:0;border-radius:20px}
+  .asisten:not(.docked,.stage) .as-bubble::after,.asisten[data-who]:not(.docked,.coach) .as-bubble::after{right:calc(var(--w)*.46);left:auto;bottom:-8px;transform:rotate(45deg)}
+  .asisten[data-who=ngunguk]:not(.docked,.coach) .as-bubble{right:auto;left:0;border-radius:20px}
+  .asisten[data-who=ngunguk]:not(.docked,.coach) .as-bubble::after{right:auto;left:calc(var(--w)*.46);transform:rotate(45deg)}
+  .asisten:not(.docked,.stage) .as-text{font-size:14.5px;line-height:1.45}
+}
+@media (min-width:821px) and (max-width:1180px){      /* di pelajaran lempengnya sampai ke atas kepala Cegu: katanya di sampingnya, di bawah tombol */
+  .asisten.coach:not(.stage) .as-bubble,.asisten.coach[data-who]:not(.stage) .as-bubble{right:calc(var(--w) + 2px);left:auto;bottom:12px;max-width:250px;border-radius:20px 20px 6px 20px}
+  .asisten.coach:not(.stage) .as-bubble::after,.asisten.coach[data-who]:not(.stage) .as-bubble::after{right:-7px;left:auto;bottom:14px;transform:rotate(-45deg)}
+}
+
+/* v1.29 HP, di peta dan Kemah: katanya muncul di atas, di depan langit dan pucuk pohon, bukan di atas kartu dan tombol Mulai */
+@media (max-width:820px){
+  body:has(#app>.dunia) .asisten:not(.docked,.coach,.stage) .as-bubble{position:fixed;left:82px;right:10px;top:calc(70px + env(safe-area-inset-top));bottom:auto;width:auto;max-width:none;margin:0;border-radius:20px}
+  body:has(#app>.dunia) .asisten:not(.docked,.coach,.stage) .as-bubble::after{display:none}
+}
+
 /* v1.18 badan empuk: diseret, dilempar, memantul (js/badan.js menulis `translate` di .asisten dan `transform` di .as-kulit) */
 .as-stage.dipegang{cursor:grabbing}
 .asisten.melayang .as-tools{opacity:0;pointer-events:none}

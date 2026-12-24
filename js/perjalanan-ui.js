@@ -11,7 +11,7 @@ const when = iso => { if (!iso) return 'belum pernah'; const d = new Date(iso); 
 export function renderPerjalanan(el) {
   el.innerHTML = `
   <div class="eyebrow">Buku Perjalanan</div>
-  <h1>Yang Claude-mu tahu tentang perjalananmu</h1>
+  <h1>Yang diingat Claude-mu</h1>
   <p class="lede">Aplikasi menulis satu buku di Drive-mu: lamaran yang sedang jalan, yang sedang kamu pelajari, catatan-catatanmu. Claude-mu membacanya dulu sebelum menjawab, lalu menulis catatan balik setelah obrolan penting. Jadi kamu tidak perlu bercerita ulang dari awal. Kamu yang memutuskan isinya.</p>
   <div class="pj-cols">
     <div class="pj-col"><section class="card" id="pjStatus"></section><section class="card" id="pjNotes"></section></div>

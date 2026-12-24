@@ -2,8 +2,8 @@
 
 Berta bisa meminta Claude-nya membuat **tema Belajar** baru, misalnya untuk menyiapkan satu lamaran PhD. Satu tema =
 satu unit dengan struktur yang sama persis dengan unit bawaan di `js/lessons.js`: beberapa pelajaran pendek (±5 menit),
-tiap pelajaran berisi langkah `learn`, `mcq`, `fill`, `order`, `reflect`, `read`. Di aplikasi, tema dari Claude tampil di
-atas jalur bawaan, dengan gaya yang sama, kemajuan dan catatan refleksi yang sama, dan ikut "Ulang sebentar".
+tiap pelajaran berisi langkah `learn`, `mcq`, `fill`, `order`, `reflect`, `read`. Di aplikasi, tiap tema dari Claude menjadi
+satu pulau sendiri di depan kepulauan bawaan, dengan gaya yang sama, kemajuan dan catatan refleksi yang sama, dan ikut "Ulang sebentar".
 
 Contoh lengkap yang sah: [contoh-tema.json](contoh-tema.json). Validatornya: `js/tema-format.js`.
 
@@ -47,7 +47,7 @@ Bahasa Indonesia santai ("kamu"); istilah akademik boleh Inggris; contoh dari la
 Semarang) kalau pas. Jangan mengarang kutipan, tahun, atau judul; bacaan hanya yang kamu yakin ada.
 
 ## Mengirim ke aplikasi (pilih yang bisa)
-1. **Selalu**: satu blok ```` ```json ```` utuh di jawabanmu. Berta: Belajar → **＋ Tempel tema dari Claude** → Periksa →
+1. **Selalu**: satu blok ```` ```json ```` utuh di jawabanmu. Berta: Belajar → Tema → **＋ Tempel tema dari Claude** → Periksa →
    Pasang. Aplikasi memperbaiki hal kecil (id, tautan non-https, langkah rusak) dan memberi tahu apa yang dirapikan.
 2. **Google Drive** (kalau kamu punya konektor Drive dan bisa melihat folder fromodyssey): buat **berkas baru**
    `99 Sistem/tema/<id>.json` (folder itu berisi `BACA-AKU.md`). Aplikasi memindainya saat Belajar dibuka. Konektor
@@ -66,4 +66,4 @@ node -e "import('./js/tema-format.js').then(m => { const r = m.validateTema(requ
 - Tema dari repo dimuat sebagai berkas statis setiap kali Belajar dibuka.
 - Tema dengan id sama: `rev` tertinggi yang dipakai. "Hapus tema" hanya menyembunyikannya; kemajuan tetap ada, dan
   revisi yang lebih baru boleh muncul lagi.
-- "Langkah berikutnya" di beranda memprioritaskan tema dari Claude (yang terbaru dulu), lalu jalur bawaan.
+- "Langkah berikutnya" di beranda memprioritaskan tema dari Claude (yang terbaru dulu), lalu pulau bawaan.

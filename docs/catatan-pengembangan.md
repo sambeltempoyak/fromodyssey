@@ -5,6 +5,22 @@ Aplikasi untuk Berta: radar PhD berdana & hibah riset, jalur belajar antropologi
 Saudara dari Cornelieur (arsitektur sama: situs statis + robot harian + Apps Script + scout mingguan). Panduan rawat: README.md. Kontrak desain: docs/SPEC.md.
 
 
+## 1.29 · 24 Des 2026 — Claude Ejak: halaman dalam jadi dunia hutan, laptop dan HP
+- **Kenapa** (permintaan Ejak): sesudah memilih Main atau Kerja, halamannya kembali seperti situs biasa, dan di laptop buruk. Menu sampingnya dihapus. Sekarang tiap dunia
+  punya tempatnya sendiri, dan urusan kerja tidak tampak dari Main.
+- **Belajar = kepulauan** (`js/pulau.js`, `css/pulau.css`): satu pulau tiap unit, satu batu pijakan tiap pelajaran. Laptop bergeser ke samping (roda, panah, seret, titik di atas), HP ke
+  bawah. Pelajaran selesai: batunya mekar dan Ngunguk melompat ke batu berikutnya. Catatan, Ulang, dan Tema = tiga tombol di tepi kiri (`#/learn/buku`, `#/learn/tema`).
+- **Kerja = Kemah** (`js/kerja.js`, dulu Meja kerja): papan pengumuman = Peluang, meja peta = Peta, ayunan = Baca, peti = Berkas. Langkah berikutnya dan peluang paling cocok di sampingnya.
+- **Bingkai** (`js/bingkai.js`, `css/bingkai.css`): dok kayu berisi ruang di dunia itu saja, ditambah satu tombol ke dunia satunya. Di atas: air terjun kecil (halaman depan), level, gir (Aku).
+  Ruang lain berdiri di satu lempeng tanah berumput dengan papan nama; tombol, tab, dan kartu mendapat bentuknya dari satu berkas itu.
+- **Gambar** (`assets/dunia/`, 4,2 MB seluruhnya, yang diunduh hanya yang tampak): sebelas pulau, perkemahan, ikon, dirender dengan ray tracing dari skrip (`scripts/dunia/BACA-AKU.md`). Daun
+  dan airnya bergerak lewat peta data dan satu WebGL bersama (`js/hidup.js`); kurangi gerak atau tanpa WebGL = gambar diam. Peta di HP sekitar 1,3 MB, di laptop 0,7 MB.
+- **Latar** (`js/langit.js`): lukisan cahaya yang sama dengan halaman depan, 20 gambar per detik, istirahat saat membaca. Air terjunnya sendiri sekarang hanya di halaman depan, tidak lagi
+  samar di belakang tulisan.
+- **Tidak berubah:** semua alamat, kunci penyimpanan, id dan urutan pelajaran, isi tiap halaman. `assets/tempat/` (petak lukisan lama) tidak dipakai lagi, berkasnya dibiarkan.
+- **Uji:** baru `tests/pulau.test.mjs` (tiap unit punya pulau, batu tidak bertumpuk, gambar lengkap); `pindah` dan `contrast` menyesuaikan. Semua uji lolos, semua halaman dilihat di 360–1920 px,
+  terang dan gelap. Belum dicoba di HP sungguhan. Titik kembali: `titik-kembali/2026-12-24-sebelum-kepulauan`.
+
 ## 1.28 · 24 Des 2026 — Claude Ejak: cahaya kuning ramping, latar ikut bergeser, lukisan juga di HP
 - **Cahaya** (permintaan Ejak): bulatan jingga diganti seberkas cahaya kuning ramping yang berjalan di sepanjang garis sian, dari kanan ke kiri mengikuti jalur yang digambar Ejak (`garis()` di `js/mata-jitu/seni.js`), sekali tiap 13 detik.
 - **Tetikus:** latarnya bergeser bersama miniatur, dihitung dari kamera seolah letaknya dua satuan di belakang air terjun (`geserLangit` di `dunia.js`). Di HP latarnya ikut saat layar digeser dan saat miniaturnya bergoyang sendiri.

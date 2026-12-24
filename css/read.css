@@ -26,3 +26,8 @@ mark.term:focus-visible{outline:2px solid var(--toska,#22756E);outline-offset:1p
 .bc-saring>summary{display:inline-flex;align-items:center;min-height:40px;font-size:13.5px;color:var(--link)}
 .bc-saring>summary::after{content:'';width:7px;height:7px;margin:-3px 0 0 8px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg)}
 .bc-saring[open]>summary::after{margin-top:4px;transform:rotate(-135deg)}
+
+/* 1.29: hasil pencarian dan perpustakaan jadi kartu katalog, dua kolom di laptop */
+main :is(#results,#libList) .paper{margin:0 0 14px;padding:16px 18px 14px;border:2px solid var(--kotak-tepi);border-bottom-width:5px;border-radius:18px;background:var(--kotak)}
+main #results:has(.paper){padding:0;border:0;background:none}
+@media (min-width:1000px){main #results:has(.paper),main #libList:has(.paper){display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:stretch}main #results>:not(.paper),main #libList>:not(.paper){grid-column:1/-1}main :is(#results,#libList) .paper{margin:0}}

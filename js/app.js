@@ -10,13 +10,17 @@ import * as drive from './drive.js';
 import { mountScene } from './scene.js';
 import { renderAkunCard, connectLink } from './akun.js';
 import { CFG } from './config.js';
-import { renderPeta, hariAktif } from './peta.js';
-import { tempat, sisiDari } from './ruang.js';
-import { foto, catat, siapkan, caraPindah, pilihCara } from './pindah.js';
-import { jagaTempat, ruangan } from './tempat.js';
+import { renderPeta } from './peta.js';
+import { tempat } from './ruang.js';
+import { foto, catat, siapkan, caraPindah, pilihCara, titipLangit } from './pindah.js';
+import { jagaTempat } from './tempat.js';
+import { tandai, hud } from './bingkai.js';
+import { langit } from './langit.js';
 import { jagaLevel } from './naik.js';
 import { mountDepan } from './depan.js';
 import * as pintu from './pintu.js';
+
+titipLangit(() => langit.salinan());
 
 /* ---- tema: ikut HP / terang / malam ---- */
 const THEME_KEY = 'fromodyssey.theme';
@@ -42,20 +46,20 @@ function killScene() {
 let hashLalu = null;         // halaman yang sedang tampil; dipakai untuk mengantar pindah halaman (js/pindah.js)
 const hiasi = jagaTempat(app, () => tempat(location.hash));
 
+// Rupa halaman (css/bingkai.css): 'ruang' = lempeng tanah dengan papan nama; sisanya punya panggungnya sendiri.
+const RUPA = { depan: 'depan', learn: 'dunia', kerja: 'dunia', home: 'rimba', lesson: 'pelajaran' };
+
 function route() {
   const hash = location.hash.replace(/^#\/?/, '') || 'depan';   // air terjun = pintu depan (1.24)
   const [page, ...rest] = hash.split('/');
-  const t = tempat(hash), ruang = t.i < 0 ? 'home' : t.page, sisi = sisiDari(ruang);
-  $$('[data-nav],[data-sisi]').forEach(a => {
-    const on = a.dataset.nav ? a.dataset.nav === ruang : a.dataset.sisi === sisi.id;
-    a.classList.toggle('on', on);
-    if (on) a.setAttribute('aria-current', a.dataset.nav || sisi.ke === ruang ? 'page' : 'true'); else a.removeAttribute('aria-current');
-  });
+  const t = tempat(hash);
   let pindah = null;
   try { if (hashLalu !== null && hashLalu !== hash) pindah = hashLalu === 'depan' ? pintu.masuk(hash) : page === 'depan' ? pintu.keluar(hashLalu) : foto(hashLalu, hash); } catch (e) { console.warn('pindah', e); }
   hashLalu = hash;
+  tandai(t.i < 0 ? 'home' : t.page);
   killScene();
-  app.innerHTML = '';
+  app.innerHTML = ''; app.dataset.rupa = RUPA[page] && !(page === 'learn' && t.dalam) ? RUPA[page] : 'ruang';
+  if (page === 'depan') langit.keluar(); else langit.masuk();
   document.querySelectorAll('.modal-bg').forEach(m => m.remove());
   window.scrollTo(0, 0);
   const sub = rest.map(decodeURIComponent);
@@ -63,9 +67,9 @@ function route() {
     switch (page) {
       case 'depan': scene = mountDepan(app); break;
       case 'home': renderHome(app); break;
-      case 'kerja': renderKerja(app); break;
+      case 'kerja': scene = renderKerja(app); break;
       case 'radar': renderRadar(app, sub); break;
-      case 'learn': renderLearn(app); break;
+      case 'learn': scene = renderLearn(app, sub[0]); break;
       case 'peta': renderPeta(app); break;
       case 'lesson': renderLesson(app, sub[0]); break;
       case 'setup': location.hash = '#/learn'; return;
@@ -88,6 +92,7 @@ function route() {
   hiasi();
   app.focus({ preventScroll: true });
   catat();
+  langit.gulir = scrollY;                                          // peta di HP dibuka di pulau yang sedang dikerjakan, bukan di puncak halaman
   try { if (pindah) pindah.jalan(); } catch (e) { console.warn('pindah', e); pindah.selesai(); }
 }
 window.addEventListener('hashchange', route);
@@ -103,21 +108,18 @@ window.addEventListener('fromodyssey:synced', () => {
   const y = window.scrollY; route(); window.scrollTo(0, y);
 });
 
-function sideStats() {
-  const s = S();
-  const el = document.getElementById('sideStats');
-  if (el) el.innerHTML = `<div>🌱 <b>${hariAktif()}/7</b> hari aktif minggu ini</div><div>✦ <b>${s.xp}</b> XP</div><div style="margin-top:8px;opacity:.85">Datamu tersimpan di browser ini${drive.connected && drive.connected() ? ' dan disinkronkan ke Drive' : '. Cadangkan di menu Aku'}.</div>`;
-}
+function sideStats() { hud(); }
 
-/* ---------------- Rimba (#/home): lukisan, rumah Ngunguk & Cegu. Rangkuman kerja yang dulu di bawahnya pindah ke Meja kerja (js/kerja.js) ---------------- */
+/* ---------------- Rimba (#/home): lukisan Ejak dalam bingkai kayu, rumah Ngunguk & Cegu; di sampingnya dua ajakan ---------------- */
 function renderHome(el) {
-  const nl = nextLesson(), rc = reviewCount();
-  el.innerHTML = `
-  <div class="rimba-muka"><div id="scene"></div>${ruangan('home')}</div>
-  <div class="home-grid" id="home-isi">
-    <a class="card leaf rm-kartu" href="#/ngobrol"><span class="lc-ikon" aria-hidden="true">💬</span><span><b class="head">Ngobrol bareng mereka</b><small>Cerita, main tebak-tebakan, atau minta ditemani sebentar.</small></span></a>
-    ${nl ? `<a class="card leaf rm-kartu" href="#/lesson/${encodeURIComponent(nl.lesson.id)}"><span class="lc-ikon" aria-hidden="true">${esc(nl.unit.icon || '🪶')}</span><span><b class="head">${esc(nl.lesson.title)}</b><small>${nl.started ? 'Pelajaran yang setengah jalan' : 'Pelajaran berikutnya'}, sekitar 5 menit.${rc ? ` Ada ${rc} soal untuk diulang.` : ''}</small></span></a>`
-      : `<a class="card leaf rm-kartu" href="#/learn"><span class="lc-ikon" aria-hidden="true">🌺</span><span><b class="head">Jalur setapak tuntas</b><small>Ulangi unit mana saja kapan pun.</small></span></a>`}
+  const nl = nextLesson(), rc = reviewCount(), pulau = n => new URL(`../assets/dunia/pulau/${n}-k.webp`, import.meta.url).href;
+  el.innerHTML = `<div class="dunia rimba-dunia">
+  <img class="rb-pulau kiri" src="${pulau('akar')}" alt="" draggable="false"><img class="rb-pulau kanan" src="${pulau('silsilah')}" alt="" draggable="false">
+  <header class="dn-kepala"><h1>Rimba</h1><p>Rumah Dedek Ngunguk dan Kakak Cegu</p></header>
+  <div id="scene"></div>
+  <a class="dn-kartu rm-kartu kiri" href="#/ngobrol"><p class="kt-atas">Ditemani sebentar</p><h2>Ngobrol bareng mereka</h2><p class="kt-isi">Cerita, main tebak-tebakan, atau minta ditemani.</p><span class="btn big emas">Ngobrol</span></a>
+  ${nl ? `<a class="dn-kartu rm-kartu kanan" href="#/lesson/${encodeURIComponent(nl.lesson.id)}"><p class="kt-atas">${esc(nl.unit.icon || '🪶')} ${nl.started ? 'Pelajaran yang setengah jalan' : 'Pelajaran berikutnya'}</p><h2>${esc(nl.lesson.title)}</h2><p class="kt-isi">Sekitar 5 menit.${rc ? ` Ada ${rc} soal untuk diulang.` : ''}</p><span class="btn big">${nl.started ? 'Lanjutkan' : 'Mulai'}</span></a>`
+      : `<a class="dn-kartu rm-kartu kanan" href="#/learn"><p class="kt-atas">🌺 Kepulauan antropologi</p><h2>Semua pulau tuntas</h2><p class="kt-isi">Ulangi unit mana saja kapan pun.</p><span class="btn big">Buka peta</span></a>`}
   </div>`;
   const box = $('#scene', el);
   try { scene = mountScene(box); } catch (e) { console.error('scene', e); box.remove(); }
@@ -140,7 +142,7 @@ function renderSettings(el) {
   el.innerHTML = `
   <div class="eyebrow">Aku</div><h1>Profil &amp; setelan</h1>
   <p class="lede">Kata-kata di sini menentukan peluang mana yang naik ke atas dan bacaan apa yang muncul. Semuanya tersimpan di browser ini, dan di Drive-mu kalau tersambung.</p>
-  <div class="laci-laci">
+  <div class="laci-laci"><div class="laci-kolom">
     ${laci('akun', 'Akun &amp; Drive', drive.connected() ? 'tersambung' : 'belum masuk', '<div id="akunCard"><p class="muted">Memuat akun…</p></div>')}
     <a class="card laci-link" href="#/perjalanan"><h2>Buku Perjalanan</h2><small>yang Claude-mu tahu tentangmu</small></a>
     <h2 class="laci-judul">Tentangku</h2>
@@ -166,6 +168,7 @@ function renderSettings(el) {
       <p class="muted" style="margin-top:0">Dipakai untuk menata data lapangan di Berkas (<i>03 Data Lapangan/&lt;Proyek&gt;</i>).</p>
       <div class="kw-chips" id="projList"></div>
       <form class="addrow" id="projForm"><label class="sr-only" for="projIn">Proyek baru</label><input type="text" id="projIn" placeholder="mis. Kampung Sodan" autocomplete="off"><button class="btn" type="submit">Tambah</button></form>`)}
+    </div><div class="laci-kolom">
     <h2 class="laci-judul">Aplikasi</h2>
     ${laci('tampilan', 'Tampilan &amp; gerak', TEMA_NAMA[themePref()], `
       <h3>Tema</h3>
@@ -186,7 +189,7 @@ function renderSettings(el) {
       <button class="btn danger" id="reset" type="button">Hapus semuanya</button>`)}
     ${laci('tentang', 'Tentang', `fromodyssey v${esc((CFG && CFG.VERSION) || '1')}`, `
       <p class="muted" style="margin:0;font-size:14px">Rimba kecil untuk mencari beasiswa PhD dan hibah riset, belajar antropologi, membaca, dan menyimpan berkas. Peluang dikumpulkan robot harian dari sumber publik dan si pengintai mingguan; bacaan dari indeks akses terbuka. Dibuat bersama Claude. Pelan-pelan, sampai juga.</p>`)}
-  </div>`;
+  </div></div>`;
   $$('[data-laci]', el).forEach(d => d.addEventListener('toggle', () => { if (d.open) laciBuka.add(d.dataset.laci); else laciBuka.delete(d.dataset.laci); }));
   const nilai = (id, t) => { const n = $(`[data-laci=${id}]>summary small`, el); if (n) n.textContent = t; };
 

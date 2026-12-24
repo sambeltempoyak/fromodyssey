@@ -104,7 +104,7 @@ export function renderRadar(el, sub = []) {
   let tab = sub[0] || ''; if (tab in ALIAS) tab = ALIAS[tab];
   el.innerHTML = `
     <div class="eyebrow">Peluang</div>
-    <h1>PhD berdana, hibah &amp; fellowship</h1>
+    <h1>PhD berdana &amp; hibah</h1>
     <p class="lede">Tiap pagi robot membaca feed publik, tiap minggu scout mencari dengan teliti. Fromodyssey membaca tiap peluang, mengambil tenggat, dana dan syaratnya, menandai yang menghalangimu, lalu mengurutkan sisanya. Ketuk kartu untuk rinciannya. Alon-alon asal kelakon.</p>
     <nav class="tabs" aria-label="Bagian peluang">${TABS.map(([k, l]) => `<a href="#/radar${k ? '/' + k : ''}" class="${k === (DI_DALAM[tab] ?? tab) ? 'on' : ''}">${esc(l)}</a>`).join('')}</nav>
     ${tab === 'ringkas' ? '<a class="back" href="#/radar">← Semua peluang</a>' : ''}${tab === 'rute' || tab === 'cari' ? `<nav class="seg" aria-label="Rute atau cari cepat" style="margin-bottom:14px">${[['rute', 'Rute lamaran'], ['cari', 'Cari cepat']].map(([k, l]) => `<a href="#/radar/${k}"${k === tab ? ' class="on" aria-current="page"' : ''}>${l}</a>`).join('')}</nav>` : ''}

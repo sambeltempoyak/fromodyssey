@@ -1,4 +1,5 @@
-// Belajar: jalur setapak pelajaran antropologi + pemutar pelajaran (learn, mcq, fill, order, reflect, read).
+// Belajar: kepulauan pelajaran antropologi (petanya digambar js/pulau.js), buku catatan refleksi, tema dari Claude, dan pemutar pelajaran
+// (learn, mcq, fill, order, reflect, read).
 import { S, save, esc, $, $$, toast, addXP, today, fmtDate, download, copyText, modal } from './util.js';
 import { cariDebat, sesudahDebat, potret } from './debat.js';
 import { units, allLessons, claudeThemes, findTheme, checkTema, installTema, removeTema, existingRev, scanThemes } from './tema.js';
@@ -6,7 +7,9 @@ import { temaToJson, countSteps } from './tema-format.js';
 import { randomJoke } from './jokes.js';
 import { connected as driveConnected, autoSyncOn } from './drive.js';
 import { mountTanggap, keepAnswer } from './tanggap.js';
-import { gameStrip, hariAktif } from './peta.js';
+import { bukaDunia } from './pulau.js';
+import { PULAU } from './dunia-data.js';
+import { benda } from './tempat.js';
 
 const GRADED = new Set(['mcq', 'fill', 'order']);
 // Ngunguk/Cegu menemani pelajaran (js/asisten.js mendengarkan): mulai, benar, beruntun, meleset, refleksi, selesai.
@@ -60,50 +63,47 @@ function notebookMarkdown() {
   return md;
 }
 
-/* ---------------- path view: jalur setapak ---------------- */
-export function renderLearn(el) {
+/* ---------------- peta pelajaran (#/learn), dan dua ruang kecil di belakangnya: #/learn/buku dan #/learn/tema ---------------- */
+let peta = null, tujuan = null;      // tujuan: tema yang baru dipasang, supaya petanya terbuka tepat di pulaunya
+const tutupPeta = () => { if (peta) { peta.destroy(); peta = null; } };
+/** Pelajaran yang ditawarkan: yang setengah jalan, atau yang berikutnya. */
+function kartuId() { const ip = inProgress()[0], nl = nextLesson(); return ip ? ip.lesson.id : nl ? nl.lesson.id : null; }
+
+export function renderLearn(el, sub) {
+  tutupPeta();
+  if (sub === 'buku') { renderBuku(el); return null; }
+  if (sub === 'tema') { renderTema(el); return null; }
   const s = S();
-  const core = allLessons().filter(l => !l.unit.claude);
-  const total = core.length, done = core.filter(l => isDone(l.id)).length;
-  const rc = reviewCount();
+  peta = bukaDunia(el, {
+    units: units(), selesai: isDone, terbuka: isOpen, kini: kartuId(), sedang: new Map(inProgress().map(x => [x.lesson.id, { pos: x.sv.pos, n: x.sv.queue.length }])),
+    skor: id => s.lessons[id]?.best, ulang: reviewCount(), catatan: reflections().length, pilihan: id => themeMenu(id, () => renderLearn(el)),
+  });
+  if (tujuan) { peta.ke(tujuan); tujuan = null; }
+  // tema yang Claude taruh di Drive (99 Sistem/tema) atau di repo (tema/): dicek diam-diam, paling sering tiap 2 menit
+  scanThemes().then(r => {
+    if (!r.changed || !el.isConnected || !/^#\/learn\/?$/.test(location.hash)) return;
+    if (r.added.length) { toast(`Pulau baru dari Claude: ${r.added[0].title}`); tujuan = r.added[0].id; }
+    renderLearn(el);
+  }).catch(() => {});
+  return { destroy: tutupPeta };
+}
+
+/* buku catatan: semua jawaban refleksi */
+function renderBuku(el) {
   const refl = reflections();
-  const themes = claudeThemes();
   el.innerHTML = `
-  ${gameStrip()}
-  <div class="eyebrow">Belajar</div><h1>Jalur setapak antropologi</h1>
-  <p class="lede">Lima menit sekali jalan. Ada bacaan pendek, pertanyaan kecil, dan sesekali ajakan menulis catatan refleksi. Alon-alon asal kelakon.</p>
-  ${lanjutCard()}
-  <div class="statline learn-stats">
-    <div class="stat"><b>${done}/${total}</b><small>pelajaran selesai</small></div>
-    ${rc ? `<a class="stat" href="#/lesson/review"><b>${rc} →</b><small>soal untuk diulang</small></a>` : '<div class="stat"><b>0</b><small>soal untuk diulang</small></div>'}
-    <a class="stat" href="#notebook"><b>${refl.length}${refl.length ? ' ↓' : ''}</b><small>catatan refleksi</small></a>
-  </div>
-  ${(() => { const ip = inProgress().filter(x => x.lesson.id !== kartuId())[0]; return ip ? `<a class="card resume-card" href="#/lesson/${encodeURIComponent(ip.lesson.id)}"><div class="eyebrow">Setengah jalan</div><b class="head">Lanjutkan: ${esc(ip.lesson.title)} →</b><br><small class="muted">Langkah ${ip.sv.pos + 1} dari ${ip.sv.queue.length}${ip.again ? ' · diulang' : ''}. Tersimpan otomatis.</small></a>` : ''; })()}
-  ${themes.length ? `<h2 class="trail-h">Tema dari Claude <small class="muted">${themes.length}</small></h2><div class="trail trail-claude">${themes.map(trailUnit).join('')}</div>
-  <h2 class="trail-h">Jalur bawaan</h2>` : ''}
-  <div class="trail">${units().filter(u => !u.claude).map(trailUnit).join('') || '<div class="empty">Pelajaran sedang disiapkan.</div>'}
-  </div>
-  <div class="spacer"></div>
-  <section class="card tema-card" aria-labelledby="temaH">
-    <div class="eyebrow">✦ Tema bersama Claude</div>
-    <h2 id="temaH" style="margin:2px 0 6px">Belajar yang sedang kamu butuhkan</h2>
-    <p class="muted" style="margin-top:0">Minta Claude-mu menyusun tema baru, misalnya untuk satu lamaran PhD. Bentuknya sama dengan unit di atas: pelajaran pendek, soal, refleksi, bacaan. Hasilnya kamu tempel di sini${themes.length ? '' : ', atau Claude menaruhnya sendiri di Drive'}.</p>
-    <div class="row"><button class="btn claude-btn" id="temaMinta" type="button">✦ Minta Claude membuat tema</button><button class="btn ghost" id="temaTempel" type="button">＋ Tempel tema dari Claude</button></div>
-  </section>
-  <div class="spacer"></div>
-  <section class="card" id="notebook">
-    <div class="row between"><div><div class="eyebrow">Buku catatan refleksi</div><h2 style="margin:0">Catatan lapanganmu dari pelajaran</h2></div>
-      ${refl.length ? '<button class="btn soft" id="dlNotes" type="button">⬇ Unduh semua (.md)</button>' : ''}</div>
-    ${refl.length ? `<div class="notebook">${refl.map(r => `
-      <article class="note">
-        <div class="note-q">${esc(String(r.q).replace(/<[^>]+>/g, ''))}</div>
-        <div class="note-a">${esc(r.text).replace(/\n/g, '<br>')}</div>
-        <small class="muted">${esc(r.lesson ? r.lesson.title : r.key)}${r.at ? ' · ' + esc(fmtDate(r.at)) : ''}</small>
-        <div class="row" style="margin-top:6px"><button class="btn sm soft" data-tg="${esc(r.key)}" type="button" aria-expanded="false">💬 ${r.n ? `Diskusi (${r.n})` : 'Minta tanggapan'}</button><button class="btn sm claude-btn" data-tgc="${esc(r.key)}" type="button">✦ Bahas di Claude</button><button class="btn sm ghost" data-del="${esc(r.key)}" type="button">Hapus</button>${r.lesson ? `<a class="btn sm ghost" href="#/lesson/${encodeURIComponent(r.lesson.id)}">Buka pelajaran</a>` : ''}</div>
-        <div class="tg-host" data-tgh="${esc(r.key)}"></div>
-      </article>`).join('')}</div>`
-      : '<div class="empty">Belum ada catatan. Saat pelajaran mengajakmu merenung, jawabanmu disimpan di sini. Ora popo kalau dilewati dulu.</div>'}
-  </section>`;
+  <div class="eyebrow">Belajar</div><h1>Catatan lapanganmu</h1>
+  <p class="lede">Saat pelajaran mengajakmu merenung, jawabanmu disimpan di sini. Kamu bisa minta tanggapan Ngunguk dan Cegu, membahasnya dengan Claude-mu, atau mengunduh semuanya.</p>
+  <div class="row between bk-atas"><a class="back" href="#/learn">← Kepulauan</a>${refl.length ? '<button class="btn soft" id="dlNotes" type="button">⬇ Unduh semua (.md)</button>' : ''}</div>
+  ${refl.length ? `<div class="notebook" id="notebook">${refl.map(r => `
+    <article class="card note">
+      <div class="note-q">${esc(String(r.q).replace(/<[^>]+>/g, ''))}</div>
+      <div class="note-a">${esc(r.text).replace(/\n/g, '<br>')}</div>
+      <small class="muted">${esc(r.lesson ? r.lesson.title : r.key)}${r.at ? ' · ' + esc(fmtDate(r.at)) : ''}</small>
+      <div class="row" style="margin-top:10px"><button class="btn sm soft" data-tg="${esc(r.key)}" type="button" aria-expanded="false">💬 ${r.n ? `Diskusi (${r.n})` : 'Minta tanggapan'}</button><button class="btn sm claude-btn" data-tgc="${esc(r.key)}" type="button">✦ Bahas di Claude</button>${r.lesson ? `<a class="btn sm ghost" href="#/lesson/${encodeURIComponent(r.lesson.id)}">Buka pelajaran</a>` : ''}<button class="btn sm ghost" data-del="${esc(r.key)}" type="button">Hapus</button></div>
+      <div class="tg-host" data-tgh="${esc(r.key)}"></div>
+    </article>`).join('')}</div>`
+    : '<div class="empty">Belum ada catatan. Saat pelajaran mengajakmu merenung, jawabanmu disimpan di sini. Ora popo kalau dilewati dulu.</div>'}`;
   const open = {};
   $$('[data-tg]', el).forEach(b => b.onclick = () => {
     const k = b.dataset.tg, host = el.querySelector(`[data-tgh="${CSS.escape(k)}"]`);
@@ -116,61 +116,27 @@ export function renderLearn(el) {
   if (dl) dl.onclick = () => download(`buku-catatan-refleksi-${today()}.md`, notebookMarkdown(), 'text/markdown');
   $$('[data-del]', el).forEach(b => b.onclick = () => {
     if (!confirm('Hapus catatan refleksi ini?')) return;
-    delete S().notes[b.dataset.del]; save(); toast('Catatan dihapus'); renderLearn(el);
+    delete S().notes[b.dataset.del]; save(); toast('Catatan dihapus'); renderBuku(el);
   });
+}
+
+/* tema baru: minta Claude membuatnya, lalu pasang */
+function renderTema(el) {
+  const themes = claudeThemes(), kePulau = id => { tujuan = id; location.hash = '#/learn'; };
+  el.innerHTML = `
+  <div class="eyebrow">Belajar</div><h1>Pulau yang kamu butuhkan</h1>
+  <p class="lede">Bentuknya sama dengan pulau lain: pelajaran pendek, soal, refleksi, bacaan. Kemajuanmu di tiap tema tersimpan seperti biasa, juga kalau temanya diperbarui.</p>
+  <a class="back" href="#/learn">← Kepulauan</a>
+  <div class="tm-langkah">
+    <section class="card"><b class="tm-no" aria-hidden="true">1</b><h2>Minta Claude-mu</h2><p>Ceritakan yang sedang kamu kejar, misalnya satu lamaran PhD. Claude menyusun pelajarannya.</p><button class="btn claude-btn big" id="temaMinta" type="button">✦ Minta Claude membuat tema</button></section>
+    <section class="card"><b class="tm-no" aria-hidden="true">2</b><h2>Tempel hasilnya</h2><p>Salin jawabannya ke sini. Kalau Drive tersambung, Claude bisa menaruhnya sendiri dan pulaunya muncul di peta.</p><button class="btn ghost big" id="temaTempel" type="button">＋ Tempel tema dari Claude</button></section>
+  </div>
+  ${themes.length ? `<h2 class="tm-judul">Tema yang sudah terpasang</h2><div class="tm-daftar">${themes.map(t => { const n = t.lessons.filter(l => isDone(l.id)).length; return `
+    <section class="card tm-tema"><span class="tm-ikon" aria-hidden="true">${esc(t.icon || '🌿')}</span><span><b class="head">${esc(t.title)}</b><small class="muted">${n}/${t.lessons.length} pelajaran · ${esc(fmtDate(t.made))}</small></span><button class="btn sm" type="button" data-ke-pulau="${esc(t.id)}">Ke pulaunya</button><button class="btn sm ghost" type="button" data-tema-more="${esc(t.id)}" aria-label="Pilihan untuk tema ${esc(t.title)}">⋯</button></section>`; }).join('')}</div>` : ''}`;
   $('#temaMinta', el).onclick = () => import('./claude.js').then(m => m.requestTheme()).catch(e => { console.error(e); toast('Jembatan ke Claude belum bisa dimuat'); });
-  $('#temaTempel', el).onclick = () => pasteThemeModal(() => renderLearn(el));
-  $$('[data-tema-more]', el).forEach(b => b.onclick = () => themeMenu(b.dataset.temaMore, () => renderLearn(el)));
-  $$('[data-lipat]', el).forEach(b => b.onclick = () => {
-    const id = b.dataset.lipat, box = b.closest('.trail-unit'), on = lipatan[id] = box.classList.contains('lipat');
-    box.classList.toggle('lipat', !on); b.setAttribute('aria-expanded', String(on)); if (on) garis($('.nodes', box));
-  });
-  drawTrail(el);
-  const nb = el.querySelector('a[href="#notebook"]');
-  if (nb) nb.onclick = e => { e.preventDefault(); $('#notebook', el).scrollIntoView({ behavior: 'smooth' }); };
-  // tema yang Claude taruh di Drive (99 Sistem/tema) atau di repo (tema/): dicek diam-diam, paling sering tiap 2 menit
-  scanThemes().then(r => {
-    if (!r.changed || !el.isConnected || !/^#\/learn/.test(location.hash)) return;
-    if (r.added.length) toast(`Tema baru dari Claude: ${r.added[0].title}`);
-    renderLearn(el);
-  }).catch(() => {});
-}
-
-/* v1.19: satu kartu besar di atas: pelajaran yang setengah jalan, atau yang berikutnya */
-function kartuId() { const ip = inProgress()[0], nl = nextLesson(); return ip ? ip.lesson.id : nl ? nl.lesson.id : null; }
-function lanjutCard() {
-  const ip = inProgress()[0], nl = nextLesson(), l = ip ? ip.lesson : nl && nl.lesson; if (!l) return '';
-  const u = ip ? allLessons().find(x => x.id === l.id).unit : nl.unit;
-  return `<a class="card lanjut-card" href="#/lesson/${encodeURIComponent(l.id)}"><span class="lc-ikon" aria-hidden="true">${esc(u.icon || '🌿')}</span>
-    <span class="lc-isi"><span class="eyebrow">${ip ? 'Setengah jalan' : 'Berikutnya'} · ${esc(u.title)}</span><b class="head">${esc(l.title)}</b>
-    <small>${ip ? `Langkah ${ip.sv.pos + 1} dari ${ip.sv.queue.length}. Tersimpan otomatis.` : esc(l.blurb || '')}</small></span><span class="btn">${ip ? 'Lanjutkan' : 'Mulai'} →</span></a>`;
-}
-
-/* one unit on the trail: same markup for built-in units and Claude themes */
-// 1.23: hanya unit yang sedang dijalani (dan tema Claude terbaru yang belum tuntas) terbuka; yang lain satu baris, ketuk untuk membuka.
-// Pilihan Berta diingat selama aplikasi dibuka.
-const lipatan = {};
-function terbuka(u) {
-  if (u.id in lipatan) return lipatan[u.id];
-  const kini = kartuId(); if (u.lessons.some(l => l.id === kini)) return true;
-  return !!u.claude && u.id === claudeThemes()[0]?.id && u.lessons.some(l => !isDone(l.id));
-}
-function trailUnit(u) {
-  const s = S();
-  const n = u.lessons.filter(l => isDone(l.id)).length, tuntas = n === u.lessons.length, buka = terbuka(u);
-  return `
-    <section class="trail-unit${u.claude ? ' is-claude' : ''}${buka ? '' : ' lipat'}" data-unit="${esc(u.id)}">
-      <div class="unit leaf"><div class="unit-atas"><h2><button type="button" class="unit-buka" data-lipat="${esc(u.id)}" aria-expanded="${buka}">${esc(u.icon || '🌿')} ${esc(u.title)}</button></h2><small>${tuntas ? '✓ ' : ''}${n}/${u.lessons.length}</small></div><small>${esc(u.blurb || '')}</small>
-      ${u.claude ? `<div class="tema-meta"><span class="chip">✦ dari Claude${(u.rev || 1) > 1 ? ' · rev ' + esc(u.rev) : ''}</span><small>${esc(fmtDate(u.made))}${u.source && u.source.title ? ' · untuk: ' + esc(u.source.title) : ''}</small><button class="btn sm ghost tema-more" type="button" data-tema-more="${esc(u.id)}" aria-label="Pilihan untuk tema ${esc(u.title)}">⋯</button></div>` : ''}</div>
-      <ol class="nodes">${u.lessons.map((l, li) => {
-        const cls = isDone(l.id) ? 'done' : isOpen(l) ? 'open' : 'locked';
-        const ic = cls === 'done' ? '✓' : cls === 'locked' ? '·' : l.steps.some(x => x.t === 'reflect') ? '✎' : l.steps.some(x => x.t === 'read') ? '📖' : '★';
-        const best = s.lessons[l.id]?.best;
-        return `<li class="node ${cls} side-${li % 4}">${cls === 'locked'
-          ? `<span class="node-in" aria-disabled="true"><span class="disc" aria-hidden="true">${ic}</span><span class="node-txt"><b>${esc(l.title)}</b><small class="muted">Terbuka setelah pelajaran sebelumnya</small></span></span>`
-          : `<a class="node-in" href="#/lesson/${encodeURIComponent(l.id)}"><span class="disc" aria-hidden="true">${ic}</span><span class="node-txt"><b>${esc(l.title)}</b><small class="muted">${esc(l.blurb || '')}${best != null ? ` · terbaik ${best}%` : ''}</small></span></a>`}</li>`;
-      }).join('')}</ol>
-    </section>`;
+  $('#temaTempel', el).onclick = () => pasteThemeModal(kePulau);
+  $$('[data-ke-pulau]', el).forEach(b => b.onclick = () => kePulau(b.dataset.kePulau));
+  $$('[data-tema-more]', el).forEach(b => b.onclick = () => themeMenu(b.dataset.temaMore, () => renderTema(el)));
 }
 
 /* ---------------- tema dari Claude: tempel, pilihan, hapus ---------------- */
@@ -202,8 +168,7 @@ function pasteThemeModal(onDone) {
       $('#tmGo', m).onclick = () => {
         const res = installTema(t, 'tempel');
         toast(res === 'baru' ? `Tema “${t.title}” dipasang 🌱` : `Tema “${t.title}” diperbarui`);
-        close(); onDone && onDone();
-        setTimeout(() => { const u = document.querySelector(`.trail-unit[data-unit="${CSS.escape(t.id)}"]`); if (u) u.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 120);
+        close(); onDone && onDone(t.id);
       };
     };
     $('#tmCheck', m).onclick = () => check($('#tmIn', m).value);
@@ -235,35 +200,6 @@ function themeMenu(id, onDone) {
   });
 }
 
-/* winding footpath: a dashed curve through the node discs, redrawn when the layout changes */
-function garis(ol) {      // jalur bertitik di antara pelajaran satu unit
-  ol.querySelector('svg.trail-line')?.remove();
-  const box = ol.getBoundingClientRect(); if (!box.width) return;      // unitnya sedang dilipat
-  const pts = $$('.disc', ol).map(d => { const r = d.getBoundingClientRect(); return [r.left + r.width / 2 - box.left, r.top + r.height / 2 - box.top]; });
-  if (pts.length < 2) return;
-  let d = `M${pts[0][0]},0 L${pts[0][0]},${pts[0][1]}`;
-  for (let i = 1; i < pts.length; i++) {
-    const [x0, y0] = pts[i - 1], [x1, y1] = pts[i], my = (y0 + y1) / 2;
-    d += ` C${x0},${my} ${x1},${my} ${x1},${y1}`;
-  }
-  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-  svg.setAttribute('class', 'trail-line'); svg.setAttribute('aria-hidden', 'true');
-  svg.setAttribute('width', box.width); svg.setAttribute('height', box.height);
-  svg.innerHTML = `<path d="${d}" />`;
-  ol.prepend(svg);
-}
-function drawTrail(el) {
-  const draw = () => $$('.nodes', el).forEach(garis);
-  requestAnimationFrame(draw);
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => el.isConnected && draw());
-  if (window.ResizeObserver) {
-    const t = el.querySelector('.trail'); if (!t) return;
-    let w = t.clientWidth;
-    const ro = new ResizeObserver(() => { if (!t.isConnected) return ro.disconnect(); if (t.clientWidth !== w) { w = t.clientWidth; draw(); } });
-    ro.observe(t);
-  }
-}
-
 /* ---------------- lesson runner ---------------- */
 /* Posisi yang tersimpan di tengah pelajaran, kalau masih cocok dengan isi pelajarannya. */
 function resumable(lesson) {
@@ -280,6 +216,12 @@ function inProgress() {
   }).filter(Boolean).sort((a, b) => (b.sv.at || 0) - (a.sv.at || 0));
 }
 
+/** Pulau tempat pelajaran ini berada, tampak di sisi kiri layar yang lebar. */
+function pulauPelajaran(id) {
+  const u = id && units().find(x => x.lessons.some(l => l.id === id)); if (!u) return '';
+  return `<div class="ls-pulau" aria-hidden="true"><img src="${new URL(`../assets/dunia/pulau/${PULAU[u.id] || 'tema'}-k.webp`, import.meta.url).href}" alt=""><span class="pl-papan"><span>${esc(u.title)}</span></span></div>`;
+}
+
 export async function renderLesson(el, id) {
   let lesson, isReview = id === 'review';
   if (isReview) {
@@ -291,7 +233,7 @@ export async function renderLesson(el, id) {
     lesson = { id: 'review', title: 'Ulang sebentar', steps: items };
   } else {
     lesson = allLessons().find(l => l.id === id);
-    if (!lesson) { el.innerHTML = '<div class="empty">Pelajaran tidak ditemukan. <a href="#/learn">Kembali ke jalur</a></div>'; return; }
+    if (!lesson) { el.innerHTML = '<div class="empty">Pelajaran tidak ditemukan. <a href="#/learn">Kembali ke peta</a></div>'; return; }
   }
 
   let queue = lesson.steps.map((_, i) => i);
@@ -323,7 +265,7 @@ export async function renderLesson(el, id) {
     clearTimeout(draftTimer); draftTimer = setTimeout(save, 700);
   };
 
-  el.innerHTML = `<div class="lesson">
+  el.innerHTML = `<div class="lesson">${pulauPelajaran(isReview ? null : id)}
     <div class="lesson-top"><a href="#/learn" title="Keluar dari pelajaran" aria-label="Keluar dari pelajaran">✕</a><div class="progress" role="progressbar" aria-label="Kemajuan pelajaran"><i id="lp" style="width:0%"></i></div><span class="muted" id="lcount"></span></div>
     <div class="lesson-title muted">${esc(lesson.title)}${saved ? ` <span class="resume-note">· lanjut dari langkah ${saved.pos + 1} <button class="linkish" id="restartBtn" type="button">mulai dari awal</button></span>` : ''}</div>
     <div id="stepBox"></div>
@@ -355,14 +297,15 @@ export async function renderLesson(el, id) {
     coach(questions && pct === 100 ? 'l_perfect' : 'l_done', { title: lesson.title, score: pct });
     const nl = nextLesson();
     el.innerHTML = `<div class="lesson"><div class="card celebrate leaf">
-      <div class="big" aria-hidden="true">${pct >= 80 ? '🌺' : pct >= 50 ? '🌱' : '🐢'}</div>
+      <div class="big tamat-batu" aria-hidden="true"><img src="${benda('pijak_selesai')}" alt="" width="190" height="190"><span>${pct >= 80 ? '🌺' : pct >= 50 ? '🌱' : '🐢'}</span></div>
       <h2>${isReview ? 'Ulangan selesai' : 'Pelajaran selesai'}</h2>
       <div class="xp">+${xp} XP</div>
       <p class="muted">${questions ? `${correct} dari ${questions} benar di percobaan pertama (${pct}%).` : ''} ${pct < 60 ? 'Yang meleset akan kembali di "Ulang sebentar", begitulah cara ingatan menempel.' : 'Bagus sekali, pelan-pelan tapi sampai.'}</p>
       ${syncHint()}
       <div class="joke-done"><span class="hand">sambil istirahat…</span><p>${esc(randomJoke())}</p></div>
-      <div class="row" style="justify-content:center">${nl ? `<a class="btn big" href="#/lesson/${encodeURIComponent(nl.lesson.id)}">Berikutnya: ${esc(nl.lesson.title)} →</a>` : ''}<a class="btn ghost" href="#/learn">Kembali ke jalur</a></div>
-    </div></div>`;
+    </div>
+    <div class="lesson-foot">${nl ? `<a class="btn ghost" href="#/lesson/${encodeURIComponent(nl.lesson.id)}" title="${esc(nl.lesson.title)}">Langsung lanjut</a>` : '<span></span>'}<a class="btn big emas" href="#/learn">Lihat di peta →</a></div>
+    <div class="lesson-bar" aria-hidden="true"></div></div>`;      // di petanya batunya mekar dan Ngunguk melompat ke batu berikutnya (js/pulau.js)
   };
 
   const show = () => {
