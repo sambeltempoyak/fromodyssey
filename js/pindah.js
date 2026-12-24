@@ -10,13 +10,16 @@
 // Pindah cepat berturut-turut, atau bonekanya disembunyikan = geser singkat tanpa boneka. Kurangi gerak atau "Langsung" = tanpa animasi.
 //
 // app.js:  const t = foto(dari, ke);  …gambar halaman baru…  t && t.jalan();
-// Boneka yang diseret lalu dijatuhkan di menu juga mengantar ke sana (lihat bagian bawah).
+// Boneka yang diseret lalu ditaruh di sebuah pintu juga mengantar ke sana: tombol pulau di kiri atas, pos di Kemah, atau batu pijakan di Belajar
+// (batu tidak berpindah halaman, hanya membuka kartu pelajarannya; lihat bagian bawah).
+// Melompat dari pulau ke pulau (Belajar, Mata Jitu, Kerja) bukan urusan berkas ini: itu js/pintu.js.
 import { buildGraph } from '../lib/ngunguk-cegu/geo.js';
 import { CHARACTERS, SIZE } from '../lib/ngunguk-cegu/characters.js';
 import { PlushView } from '../lib/ngunguk-cegu/gl.js';
 import { Rig } from '../lib/ngunguk-cegu/rig.js';
 import { kurangiGerak, tepiLayar } from './badan.js';
 import { tempat, mejaDari } from './ruang.js';
+import { KAKI } from './hinggap.js';
 
 /* ================= ke mana? (murni; diuji di tests/pindah.test.mjs) ================= */
 /** null = tidak perlu diantar (halaman yang sama, atau hanya ganti bagian di dalamnya). arah = ke mana halaman lama pergi: -1 kiri, 1 kanan. */
@@ -192,6 +195,8 @@ function pulihkan(y, k) {
 }
 
 let pesanan = null;       // boneka yang baru dijatuhkan di menu: { who, x, y, w }
+/** Selesaikan perjalanan atau adegan kecil yang masih berlangsung (js/pintu.js memanggilnya sebelum melompat ke pulau lain). */
+export function akhiri() { if (kini) kini.selesai(); pesanan = null; window.dispatchEvent(new Event('fromodyssey:pindah')); }
 /** Panggil SEBELUM halaman lama dihapus. Mengembalikan { jalan() } atau null. */
 export function foto(dari, ke) {
   if (kini) kini.selesai();
@@ -199,13 +204,13 @@ export function foto(dari, ke) {
   const r = rute(dari, ke), minta = pesanan && performance.now() - pesanan.at < 1500 ? pesanan : null; pesanan = null;
   const usap = sudahDigeser; sudahDigeser = false;
   if (!r || usap || document.hidden || caraPindah() === 'langsung' || kurangiGerak() || document.body.classList.contains('reading') || !Element.prototype.animate) return null;
-  const q = potret(); return q && new Perjalanan(r, q.A, q.lama, minta);
+  const q = potret(); return q && new Perjalanan(r, q.A, q.lama, minta, { ngunguk: pojok('ngunguk'), cegu: pojok('cegu') });
 }
 let salinLangit = null;
 /** js/app.js menitipkan salinan langitnya ke sini, supaya berkas ini tetap bisa dimuat tanpa layar (tests/pindah.test.mjs). */
 export const titipLangit = f => { salinLangit = f; };
-/** Foto mati halaman yang sedang tampil, lengkap dengan langit di belakangnya: { A: bidangnya, lama: elemennya }. */
-export function potret() {
+/** Foto mati halaman yang sedang tampil: { A: bidangnya, lama: elemennya }. Dengan langit di belakangnya, kecuali langit: false (js/pintu.js: langitnya diam, pulaunya yang bergeser). */
+export function potret({ langit = true } = {}) {
   const app = document.getElementById('app'); if (!app || !app.firstElementChild) return null;
   const A = { l: 0, t: 0, w: document.documentElement.clientWidth, h: innerHeight };
   // foto = salinan mati dari #app, digeser setinggi gulirannya
@@ -217,7 +222,7 @@ export function potret() {
   isi.querySelectorAll('img').forEach(n => { n.decoding = 'sync'; n.loading = 'eager'; });
   Object.assign(isi.style, { position: 'absolute', left: q.left - A.l + 'px', top: -y + 'px', width: q.width + 'px', margin: 0 });
   Object.assign(lama.style, { left: A.l + 'px', top: 0, width: A.w + 'px', height: A.h + 'px' });
-  if (salinLangit) lama.append(salinLangit()); lama.append(isi); return { A, lama };
+  if (langit && salinLangit) lama.append(salinLangit()); lama.append(isi); return { A, lama };
 }
 
 // cloneNode tidak membawa isi kanvas dan ketikan
@@ -227,9 +232,9 @@ function salin(a, b) {
 }
 
 class Perjalanan {
-  constructor(r, A, lama, minta) { Object.assign(this, { r, A, lama, minta, anim: [] }); }
+  constructor(r, A, lama, minta, asal = {}) { Object.assign(this, { r, A, lama, minta, asal, anim: [] }); }
   jalan() {
-    const { r, A, lama, minta } = this, t0 = performance.now(), cepat = t0 - terakhir < 1600 && !minta; terakhir = t0; kini = this;
+    const { r, A, lama, minta, asal } = this, t0 = performance.now(), cepat = t0 - terakhir < 1600 && !minta; terakhir = t0; kini = this;
     document.body.append(lama); document.body.classList.add('ada-foto');
     lama.addEventListener('pointerdown', () => this.selesai());                       // mengetuk halaman lama = selesaikan sekarang
     const boneka = P && !cepat && !disembunyikan(), lantai = tepiLayar().bottom;
@@ -243,13 +248,20 @@ class Perjalanan {
     }
     const c = (hp() ? jepit(A.w * 0.4, 130, 170) : 220) * (siapa.length === 1 ? badan(siapa[0]) : 1);      // lebar kanvas; semua gerak di GERAK dihitung dari sini
     this.siapa = siapa; this.c = c; this.lantai = lantai;
-    const dari = siapa.length === 1 ? (minta && { x: minta.x, y: Math.min(minta.y, lantai), w: minta.w }) || pojok(siapa[0]) : null;
+    const dari = siapa.length === 1 ? (minta && { x: minta.x, y: Math.min(minta.y, lantai), w: minta.w }) || asal[siapa[0]] || pojok(siapa[0]) : null;
     // turun di tengah, kecuali yang satunya sedang berdiri di situ
     const lain = siapa.length === 1 && pojok(LAIN[siapa[0]]), tx = A.l + A.w * (lain && Math.abs(lain.x - A.l - A.w / 2) < c * 0.8 ? 0.27 : 0.5);
     const G = GERAK[nama === 'berdua' ? 'dorong' : nama]({ A, lantai, c, arah: r.arah, berdua: nama === 'berdua', dari, tx });
     this.nama = nama;
     // boneka yang sama tidak boleh tampil dua kali: yang di pojok disembunyikan selama ia mengantar
-    for (const w of siapa) document.body.classList.add('pindah-' + w);
+    for (const w of siapa) { document.body.classList.add('pindah-' + w); sapa(w, b => b.rumah()); }
+    // Yang tidak mengantar, di halaman berpulau (sejak 1.33): js/asisten.js sudah menaruhnya di pulau itu, padahal foto halaman lama masih menutupinya.
+    // Kalau tadi ia kelihatan, ia terbang ke sana dari tempatnya tadi. Kalau tadi tidak kelihatan (di pelajaran), ia menunggu di atas layar dan turun begitu halaman lamanya pergi.
+    this.susul = [];
+    if (document.body.classList.contains('hinggap')) for (const w of ['ngunguk', 'cegu']) if (!siapa.includes(w)) sapa(w, b => {
+      const a = asal[w], q = pojok(w); if (!a) { b.taruh(q ? q.x : b.x, -b.w * 1.3); b.ditahan = true; this.susul.push(w); return; }      // ditahan: guliran halaman tidak memanggilnya pulang (js/asisten.js: kePulau)
+      b.taruh(a.x, a.y - a.w * KAKI); if (!b.dirumah) { b.el.classList.add('melayang'); b.pulang({ cara: 'terbang' }); }
+    });
     if (siapa.length) {
       const hadap = -r.arah * 0.55, ikut = {};      // menghadap ke arah perginya
       for (const w of siapa) ikut[w] = { w: c, hadap: nama === 'dorong' || nama === 'berdua' ? hadap * (w === 'cegu' ? 1.5 : 1) : nama === 'ayun' ? hadap : 0,
@@ -273,7 +285,7 @@ class Perjalanan {
   /** Halaman lama sudah pergi. Yang mengantar kembali ke tempatnya: melompat ke pojok, atau muncul lagi dari tepi layar. */
   async pulang() {
     if (kini !== this) return;
-    this.lama.remove(); document.body.classList.remove('ada-foto'); if (P) P.sulur.classList.remove('ada');
+    this.lama.remove(); document.body.classList.remove('ada-foto'); if (P) P.sulur.classList.remove('ada'); this.turun();
     if (!this.siapa.length || !P) return this.selesai();
     const w = this.siapa[0], a = this.akhir[w], A = this.A, luar = a.x < A.l - this.c * 0.3 || a.x > A.l + A.w + this.c * 0.3 || this.siapa.length > 1;
     if (luar) { this.selesai(); if (this.tinggal.some(x => this.siapa.includes(x))) this.masukLagi(); return; }
@@ -291,11 +303,13 @@ class Perjalanan {
     if (document.querySelector('.asisten.docked')) return;      // di Rimba ia muncul dari lukisan
     for (const w of this.siapa) if (this.tinggal.includes(w)) sapa(w, b => { const W = document.documentElement.clientWidth; b.taruh(b.x > W / 2 ? W + b.w : -b.w, b.y); b.pulang({ cara: 'lompat', ms: 420 }); });
   }
+  /** Yang menunggu di atas layar turun ke pulaunya. */
+  turun() { for (const w of (this.susul || []).splice(0)) sapa(w, b => { b.ditahan = false; if (b.dirumah) return; b.el.classList.add('melayang'); b.pulang({ cara: 'lompat', ms: 520 }); }); }
   selesai() {
     if (kini === this) kini = null;
     this.anim.forEach(a => a.cancel()); this.lama.remove();
     if (P) { P.sulur.classList.remove('ada'); P.padam(); }
-    document.body.classList.remove('ada-foto', 'sedang-pindah', 'pindah-ngunguk', 'pindah-cegu');
+    document.body.classList.remove('ada-foto', 'sedang-pindah', 'pindah-ngunguk', 'pindah-cegu'); this.turun();
   }
 }
 const potong = (p, A) => p.sisi < 0 ? `polygon(-60px 0px,${p.atas.toFixed(1)}px 0px,${p.bawah.toFixed(1)}px ${A.h}px,-60px ${A.h}px)` : `polygon(${p.atas.toFixed(1)}px 0px,${A.w + 60}px 0px,${A.w + 60}px ${A.h}px,${p.bawah.toFixed(1)}px ${A.h}px)`;
@@ -318,15 +332,16 @@ export function sorak(kartu) {
   return () => { anim.forEach(a => a.cancel()); if (!kini) { p.padam(); document.body.classList.remove('pindah-ngunguk', 'pindah-cegu'); } };
 }
 
-/* ================= jatuhkan boneka di menu ================= */
-// Selama boneka dipegang (.as-stage.dipegang, js/badan.js), menu di bawah jari membesar; dilepas di situ = pergi ke sana, diantar boneka itu.
+/* ================= taruh boneka di sebuah pintu ================= */
+// Selama boneka dipegang (.as-stage.dipegang, js/badan.js), pintu di bawah jari membesar; dilepas di situ = pergi ke sana, diantar boneka itu.
+// Pintu = tombol pulau di kiri atas, pos di Kemah, dan batu pijakan di Belajar (batu: kartunya terbuka, halamannya tetap).
 // Mendengar di window, tahap capture: jari "ditangkap" oleh bonekanya, dan yang di sini harus lebih dulu dari badan.js saat dilepas.
 let menuTerpasang = false, jejak = [], incar = null, label = null, dipegang = null, petunjuk = 2;
 function pasangMenu() {
   if (menuTerpasang) return; menuTerpasang = true;
   window.addEventListener('pointermove', e => {
     const st = document.querySelector('.as-stage.dipegang'); if (!st) { if (dipegang) usai(); return; }
-    if (!dipegang) { dipegang = st; document.body.classList.add('bawa-boneka'); if (petunjuk-- > 0) tulis('Taruh di menu untuk pergi ke sana'); }
+    if (!dipegang) { dipegang = st; document.body.classList.add('bawa-boneka'); if (petunjuk-- > 0) tulis(document.querySelector('#app .dunia .node-in') ? 'Taruh di batu pijakan untuk membukanya' : document.querySelector('#app a.pintu') ? 'Taruh di salah satu pos untuk masuk' : 'Taruh di tombol pulau untuk melompat ke sana'); }
     jejak.push([performance.now(), e.clientX, e.clientY]); if (jejak.length > 8) jejak.shift();
     bidik(tautan(e.clientX, e.clientY));
   }, { capture: true, passive: true });
@@ -334,6 +349,10 @@ function pasangMenu() {
     if (!dipegang) return; const st = dipegang, a = incar, lempar = laju() > 900; usai(); if (!a || lempar) return;      // melintas cepat di atas menu = melempar, bukan menaruh
     const who = st.closest('[data-who]')?.dataset.who, r = st.getBoundingClientRect(), ke = a.getAttribute('href');
     st.dispatchEvent(new PointerEvent('pointercancel', { pointerId: e.pointerId, bubbles: true }));       // dilepas, bukan dilempar
+    if (a.matches('.node-in')) {        // batu pijakan: kartunya terbuka (js/pulau.js), dan ia melompat ke belakang batu itu
+      const id = a.parentNode.dataset.id; window.dispatchEvent(new CustomEvent('fromodyssey:batu', { detail: { id, who } }));
+      for (const w of Object.keys(LAIN)) sapa(w, (b, o) => { if (!b.dirumah) b.pulang({ cara: 'lompat' }); if (w === who) { o.rig.setState('happy'); o.rig.fidget(w === 'cegu' ? 'nod' : 'cheer'); } }); return;
+    }
     if (sudahDi(a)) return;             // sudah di sini: ia hanya melompat turun
     if (who in LAIN) pesanan = { who, x: r.left + r.width / 2, y: r.bottom, w: r.width, at: performance.now() };
     location.hash = ke;
@@ -342,11 +361,11 @@ function pasangMenu() {
 }
 const laju = () => { const t = performance.now(), k = jejak.filter(j => t - j[0] < 90), p = k[0], q = k[k.length - 1]; return k.length > 1 && q[0] > p[0] ? Math.hypot(q[1] - p[1], q[2] - p[2]) / (q[0] - p[0]) * 1000 : 0; };
 const usai = () => { dipegang = null; jejak = []; bidik(null); document.body.classList.remove('bawa-boneka'); if (label) { label.remove(); label = null; } };
-const sudahDi = a => { const ke = tempat(a.getAttribute('href')), di = tempat(location.hash); return ke.page === di.page && !di.dalam; };
+const sudahDi = a => { if (a.matches('.node-in')) return false; const ke = tempat(a.getAttribute('href')), di = tempat(location.hash); return ke.page === di.page && !di.dalam; };
 function tautan(x, y) {
   let dekat = null, jarak = 1e9;
-  for (const a of document.querySelectorAll('#tabbar a, #hud a, #app a.pintu')) {
-    const r = a.getBoundingClientRect(), [atas, bawah] = a.matches('.pintu') ? [0, 0] : a.closest('#hud') ? [8, 8] : [20, 40];      // dok boleh meleset sampai tepi layar
+  for (const a of document.querySelectorAll('#hud a, #app a.pintu, #app .dunia .pulau:not([style*="hidden"]) .node-in')) {
+    const r = a.getBoundingClientRect(), [atas, bawah] = a.closest('#hud') ? [8, 8] : [0, 0];
     if (!r.width || y < r.top - atas || y > r.bottom + bawah || x < r.left - 4 || x > r.right + 4) continue;
     const d = Math.hypot(x - (r.left + r.right) / 2, y - (r.top + r.bottom) / 2); if (d < jarak) { jarak = d; dekat = a; }
   }
@@ -354,8 +373,8 @@ function tautan(x, y) {
 }
 function bidik(a) {
   if (a === incar) return; if (incar) incar.classList.remove('pd-incar'); incar = a; if (!a) { if (label && label.dataset.tab) { label.remove(); label = null; } return; }
-  a.classList.add('pd-incar'); const nama = a.dataset.nama || (a.querySelector('span:not(.hl-cincin,.hl-isi)') || a).textContent.trim() || a.title;
-  tulis(sudahDi(a) ? `${nama}: kita sudah di sini` : `Lepas untuk ke ${nama}`, a);
+  a.classList.add('pd-incar'); const batu = a.matches('.node-in'), judul = batu && a.querySelector('.node-txt'), nama = batu ? (judul.firstChild ? judul.firstChild.textContent.trim() : '') : a.dataset.nama || (a.querySelector('span:not(.hl-cincin,.hl-isi)') || a).textContent.trim() || a.title;
+  tulis(batu ? `Lepas untuk membuka: ${nama}` : sudahDi(a) ? `${nama}: kita sudah di sini` : `Lepas untuk ke ${nama}`, a);
 }
 function tulis(t, a) {
   if (!label) { label = document.createElement('div'); label.className = 'pd-label'; label.setAttribute('role', 'status'); document.body.append(label); }

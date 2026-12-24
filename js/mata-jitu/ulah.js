@@ -39,10 +39,10 @@ export class Ulah {
   letak(w, di) { const q = T[di]; return [q.p[0], q.p[1] - (q.air ? RENDAM[w] * SAT * KECIL : 0), q.p[2]]; }
   tumpuk() { const n = this.a.ngunguk, c = this.a.cegu; n.pg = n.tb = c.pg = c.tb = null; n.rz = c.rz = 0; c.di = 'rakit'; c.pos = this.letak('cegu', 'rakit'); c.gerak = n.gerak = null; c.antre = []; n.antre = []; n.naik = true; n.di = null; }
 
-  /* ---------- masuk: dijatuhkan dari atas, tercebur berdua ---------- */
-  datang() {
+  /* ---------- masuk: dijatuhkan dari atas, tercebur berdua. dari = -1 / 1: mereka melompat ke sini dari pulau di kiri / kanan (js/pintu.js) ---------- */
+  datang(dari = 0) {
     if (this.reduksi) { this.tumpuk(); return; } const n = this.a.ngunguk, c = this.a.cegu; this.kumpulKe = null; this.nanti = []; this.sembunyi.clear(); this.d.dekatKe = 0; for (const a of [n, c]) { a.antre = []; a.gerak = null; a.naik = false; a.sKe = KECIL; a.rz = 0; a.pg = a.tb = null; }
-    c.di = 'rakit'; n.di = 'kolam2'; n.pos = [-.30, .75, .30]; c.pos = [JANGKAR[0], .62, .62]; this.lompat(c, 'rakit', { ms: 780, tinggi: .02 }); this.lompat(n, 'kolam2', { ms: 980, tinggi: .10, putar: 1 }); n.tunggu = 1.2; c.tunggu = 4;
+    c.di = 'rakit'; n.di = 'kolam2'; n.pos = [-.30 + dari * .30, .75, .30]; c.pos = [JANGKAR[0] + dari * .26, .62, .62]; this.lompat(c, 'rakit', { ms: 780, tinggi: .02 }); this.lompat(n, 'kolam2', { ms: 980, tinggi: .10, putar: 1 }); n.tunggu = 1.2; c.tunggu = 4;
   }
   /** Keduanya berkumpul di rakit, Ngunguk di kepala Cegu. Mengembalikan Promise. dekat (0..1) = seberapa dekat kameranya; dikosongkan = sedekat mungkin, atau tetap kalau mereka sudah berkumpul. */
   kumpul(dekat) {

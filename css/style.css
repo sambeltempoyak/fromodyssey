@@ -19,7 +19,7 @@ input,select,textarea{font:inherit;color:inherit}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 
 /* ---------- layout ---------- */
-/* susunan halaman, dok, dan bentuk tombol serta kartu: css/bingkai.css (dimuat paling akhir) */
+/* susunan halaman, tombol pulau, dan bentuk tombol serta kartu: css/bingkai.css (dimuat paling akhir) */
 main{width:100%;outline:none}
 @media (max-width:820px){h1{font-size:26px}}
 
@@ -94,7 +94,7 @@ summary{cursor:pointer;font-weight:600;color:var(--head);min-height:28px}
 .pill-n{display:inline-grid;place-items:center;min-width:24px;height:24px;border-radius:99px;background:var(--dew);color:var(--head);font-size:12px;font-weight:700;padding:0 7px;flex:none}
 #toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%) translateY(30px);background:var(--deep);color:var(--on-deep);padding:11px 18px;border-radius:var(--leaf);opacity:0;pointer-events:none;transition:.25s;z-index:80;font-weight:500;max-width:90vw;box-shadow:0 8px 24px rgba(0,0,0,.2)}
 #toast.show{opacity:1;transform:translateX(-50%)}
-@media (max-width:820px){#toast{bottom:calc(84px + env(safe-area-inset-bottom))}}
+@media (max-width:820px){#toast{bottom:calc(22px + env(safe-area-inset-bottom))}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 
 /* ---------- Home ---------- */

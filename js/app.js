@@ -16,6 +16,7 @@ import { foto, catat, siapkan, caraPindah, pilihCara, titipLangit } from './pind
 import { jagaTempat } from './tempat.js';
 import { tandai, hud } from './bingkai.js';
 import { langit } from './langit.js';
+import { latar } from './latar.js';
 import { jagaLevel } from './naik.js';
 import { mountDepan } from './depan.js';
 import * as pintu from './pintu.js';
@@ -61,12 +62,13 @@ function route() {
   if (page === 'depan' && hash !== 'depan') { bukaDiDepan = rest[0] || ''; hash = 'depan'; rest = []; try { history.replaceState(null, '', '#/depan'); } catch (_) {} }
   const t = tempat(hash);
   let pindah = null;
-  try { if (hashLalu !== null && hashLalu !== hash) pindah = hashLalu === 'depan' ? pintu.masuk(hash) : page === 'depan' ? pintu.keluar(hashLalu) : foto(hashLalu, hash); } catch (e) { console.warn('pindah', e); }
+  // dari pulau ke pulau (Belajar, Mata Jitu, Kerja) mereka melompat (js/pintu.js); di antara halaman lain mereka mengantar halamannya (js/pindah.js)
+  try { if (hashLalu !== null && hashLalu !== hash) { pindah = pintu.lompati(hashLalu, hash, { latar, langit }); if (pindah === undefined) pindah = foto(hashLalu, hash); } } catch (e) { console.warn('pindah', e); }
   hashLalu = hash;
-  tandai(t.i < 0 ? '' : t.page);
+  tandai(hash);
   killScene();
   app.innerHTML = ''; app.dataset.rupa = RUPA[page] && !(page === 'learn' && t.dalam) ? RUPA[page] : 'ruang';
-  if (page === 'depan') langit.keluar(); else langit.masuk();
+  if (page !== 'depan') langit.masuk(); else if (!(pindah && pindah.langit)) langit.keluar();      // selama melompat ke air terjun langitnya ditahan (js/pintu.js)
   document.querySelectorAll('.modal-bg').forEach(m => m.remove());
   window.scrollTo(0, 0);
   const sub = rest.map(decodeURIComponent);
@@ -94,12 +96,11 @@ function route() {
     app.innerHTML = `<div class="card"><h2>Waduh, ada yang tersandung</h2><p class="muted">${esc(e.message)}</p><a class="btn" href="#/depan">Kembali ke air terjun</a></div>`;
   }
   sideStats();
-  document.body.classList.toggle('in-lesson', page === 'lesson');   // HP: tabbar disembunyikan, tombol pelajaran menempel di bawah (css/learn.css)
+  document.body.classList.toggle('in-lesson', page === 'lesson');   // HP: bilah atas disembunyikan, tombol pelajaran menempel di bawah (css/learn.css)
   if (asisten) asisten.asistenRoute(page);
   hiasi();
   app.focus({ preventScroll: true });
   catat();
-  langit.gulir = scrollY;                                          // peta di HP dibuka di pulau yang sedang dikerjakan, bukan di puncak halaman
   try { if (pindah) pindah.jalan(); } catch (e) { console.warn('pindah', e); pindah.selesai(); }
 }
 window.addEventListener('hashchange', route);

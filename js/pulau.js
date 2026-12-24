@@ -6,11 +6,16 @@
 //   peta.destroy()
 //
 // Nama kelas .trail-unit[data-unit] dan .node a dipertahankan: jembatan ke Claude (js/claude.js) mengenali unit dan pelajaran dari situ.
+//
+// Sejak 1.33 Ngunguk & Cegu tinggal di petanya: mereka berdiri di belakang batu yang dipilih, di pulau yang sedang di tengah layar, dan melompat
+// ke pulau berikutnya saat petanya digeser atau digulir (berdiri() di bawah; bonekanya sendiri milik js/asisten.js lewat js/hinggap.js).
+// Batu dibuka dengan mengetuknya, atau dengan menaruh salah satu dari mereka di atasnya (js/pindah.js mengirim 'fromodyssey:batu').
 import { esc, $, $$, fmtDate } from './util.js';
 import { kurangiGerak } from './badan.js';
 import { potret } from './debat.js';
 import { JEJAK, PULAU } from './dunia-data.js';
 import { hidupkan } from './hidup.js';
+import { hinggap, diBelakangBatu, LEBAR } from './hinggap.js';
 
 const aset = n => new URL('../assets/dunia/' + n, import.meta.url).href;
 const jepit = (x, a, b) => Math.max(a, Math.min(b, x));
@@ -20,6 +25,8 @@ const UKURAN = () => { const n = navigator.connection; return n && (n.saveData |
 /** Daftar ukuran satu pulau. HP tidak ditawari yang 1600 px: di layarnya tidak kelihatan bedanya, padahal beratnya satu setengah kali. */
 const BERKAS = (p, besar) => [['-k', 720], ['', 1200], ['-b', 1600]].slice(0, besar ? 3 : 2).map(([x, w]) => aset(`pulau/${p}${x}.webp`) + ` ${w}w`).join(', ');
 
+/** Di ujung peta tidak ada batu: mereka berdiri di kiri dan kanan pulau kecilnya (bagian 0..1 dari gambar itu). */
+const UJUNG = { ngunguk: [.10, .70], cegu: [.93, .74] };
 let terakhir = null;       // pelajaran yang terakhir dipilih, supaya kembali dari pelajaran tetap di pulau yang sama
 let tadi = null;           // yang sudah selesai saat peta terakhir digambar; yang baru dirayakan
 
@@ -83,6 +90,7 @@ export function bukaDunia(el, o) {
       ${u.claude ? `<p class="kt-tema"><span>✦ dari Claude${(u.rev || 1) > 1 ? `, rev ${esc(String(u.rev))}` : ''} · ${esc(fmtDate(u.made))}${u.source && u.source.title ? ` · untuk ${esc(u.source.title)}` : ''}</span><button type="button" class="btn sm ghost tema-more" data-tema-more="${esc(u.id)}" aria-label="Pilihan untuk tema ${esc(u.title)}">⋯</button></p>` : ''}`;
     kartu.hidden = false; tempatKartu(nd); if (fokus) (kartu.querySelector('.btn') || kartu.querySelector('button'))?.focus({ preventScroll: laptop.matches });
     if (gulir && !laptop.matches) kartu.scrollIntoView({ block: 'nearest', behavior: tenang ? 'auto' : 'smooth' });
+    if (siap) { tengahHP = U.indexOf(u); tahan = performance.now() + 900; berdiri(); }
   }
   /** Laptop: kartunya papan tetap di sisi kanan peta. HP: menempel di bawah pulaunya. */
   function tempatKartu(nd = laut.querySelector('.node.dipilih')) {
@@ -119,7 +127,7 @@ export function bukaDunia(el, o) {
     p += (ke - p) * (1 - Math.exp(-dt * (seret ? 22 : 8.5))); if (Math.abs(ke - p) < .0015) p = ke; letakkan(); if (p !== ke || seret) raf = requestAnimationFrame(putar);
   }
   const jalan = () => { if (tenang) { p = ke; letakkan(); } else if (!raf) { lalu = performance.now(); raf = requestAnimationFrame(putar); } };
-  const geser = i => { ke = jepit(i, 0, N - 1); if (laptop.matches) jalan(); else P[Math.round(ke)].scrollIntoView({ block: 'center', behavior: tenang ? 'auto' : 'smooth' }); };
+  const geser = i => { ke = jepit(i, 0, N - 1); if (laptop.matches) { jalan(); if (siap) berdiri(); } else P[Math.round(ke)].scrollIntoView({ block: 'center', behavior: tenang ? 'auto' : 'smooth' }); };
   const langkah = a => geser(Math.round(ke) + a);
 
   const saatRoda = e => {
@@ -146,6 +154,39 @@ export function bukaDunia(el, o) {
   }, true);
   dunia.addEventListener('focusin', e => { const q = e.target.closest('.pulau'); if (q && laptop.matches && e.target.matches(':focus-visible')) geser(+q.dataset.i); });
 
+  /* ---------- tempat Ngunguk & Cegu berdiri (sejak 1.33): di belakang batu yang dipilih, di pulau yang sedang di tengah ---------- */
+  let siap = false, pijak = '', tengahHP = 0, tahan = 0, tahanY = null, gulirRaf = 0;
+  const pulauTengah = () => laptop.matches ? jepit(Math.round(ke), 0, N - 1) : jepit(tengahHP, 0, N - 1);
+  /** cara dikosongkan = dipilih sendiri: pulau lain 'terbang', batu lain 'lompat', tempat yang sama (tata letaknya saja yang bergeser) 'geser'. */
+  function berdiri(cara) {
+    if (!dunia.isConnected || document.documentElement.classList.contains('lompat-pulau')) return;      // selama melompat antarpulau halamannya sedang bergeser: diukur lagi saat mendarat
+    const c = pulauTengah(), e = P[c], u = U[c], x = dipilih && cari.get(dipilih), id = u ? (x && x.u === u ? dipilih : usul(c)) : '', kunci = `${c}:${id}`;
+    // kotak pulaunya saat sudah diam di tengah, dalam px dokumen. Laptop: tanpa geseran dan skala yang sedang berjalan (css/pulau.css: letaknya = left/top, lalu digeser -50%).
+    let l, t; const w = e.offsetWidth;
+    if (laptop.matches) { const g = getComputedStyle(e), q = e.offsetParent.getBoundingClientRect(); l = q.left + parseFloat(g.left) - w / 2; t = q.top + parseFloat(g.top) - e.offsetHeight / 2; }
+    else { const q = e.getBoundingClientRect(); l = q.left; t = q.top; }
+    const k = e.querySelector(u ? '.nodes' : '.uj-gambar'), f = u ? diBelakangBatu(JEJAK[PULAU[u.id] || 'tema'], u.lessons.length, u.lessons.findIndex(z => z.id === id)) : UJUNG;
+    const titik = s => ({ x: l + scrollX + k.offsetLeft + f[s][0] * k.offsetWidth, y: t + scrollY + k.offsetTop + f[s][1] * k.offsetHeight });
+    hinggap({ ngunguk: titik('ngunguk'), cegu: titik('cegu'), lebar: P[0].offsetWidth * LEBAR.pulau, kunci },
+      { cara: cara || (!pijak ? 'diam' : kunci === pijak ? 'geser' : kunci.split(':')[0] === pijak.split(':')[0] ? 'lompat' : 'terbang') });
+    pijak = kunci;
+  }
+  // HP: pulau yang paling dekat ke tengah layar; baru berganti kalau yang baru jelas lebih dekat, supaya mereka tidak bolak-balik di perbatasan
+  const saatGulir = () => {
+    if (laptop.matches || gulirRaf || !siap) return;
+    gulirRaf = requestAnimationFrame(() => {
+      gulirRaf = 0; if (!dunia.isConnected || laptop.matches) return;
+      if (performance.now() < tahan) { tahanY = scrollY; return; } if (tahanY != null) { if (Math.abs(scrollY - tahanY) < 120) return; tahanY = null; }      // baru memilih batu: tetap di pulau itu sampai ia menggulir lagi
+      const y = innerHeight * .5, jarak = i => { const r = (P[i].querySelector('.nodes') || P[i]).getBoundingClientRect(); return Math.abs(r.top + r.height * .6 - y); };
+      let c = tengahHP, d = jarak(c) - 36; for (let i = 0; i < N; i++) { const j = jarak(i); if (j < d) { d = j; c = i; } }
+      if (c !== tengahHP) { tengahHP = c; berdiri(); }
+    });
+  };
+  addEventListener('scroll', saatGulir, { passive: true });
+  // salah satu dari mereka ditaruh di sebuah batu (js/pindah.js): batunya terpilih, kartunya terbuka
+  const ditaruh = e => { const id = e.detail && e.detail.id, x = id && cari.get(id); if (!x) return; pilih(id, { gulir: true }); if (laptop.matches) geser(U.indexOf(x.u)); };
+  addEventListener('fromodyssey:batu', ditaruh); const mendarat = () => berdiri(); addEventListener('fromodyssey:mendarat', mendarat);
+
   /* ---------- penanda "kamu di sini", dan merayakan batu yang baru selesai ---------- */
   const pin = document.createElement('div'); pin.className = 'pl-pin'; pin.setAttribute('aria-hidden', 'true'); pin.innerHTML = '<i></i>';
   potret().then(f => { if (f) pin.firstChild.style.backgroundImage = `url(${f.ngunguk})`; });
@@ -165,14 +206,15 @@ export function bukaDunia(el, o) {
     const g = $('.pl-gambar', P[iAwal]).getBoundingClientRect(), k = kartu.getBoundingClientRect(), y = scrollY;
     scrollTo(0, Math.min(Math.max(y + P[iAwal].getBoundingClientRect().top - 76, y + k.bottom - innerHeight + 168), y + g.top + g.height * (innerHeight < 720 ? .4 : .15) - 70));
   }
+  tengahHP = iAwal; siap = true; berdiri();
   if (batuBaru && batuKini && !tenang && batuKini.parentNode !== batuBaru.parentNode) setTimeout(() => { if (dunia.isConnected) { pilih(o.kini); geser(U.indexOf(cari.get(o.kini).u)); } }, 2100);
-  const ubahUkuran = () => atur(); addEventListener('resize', ubahUkuran); const padam = hidupkan($$('.pl-gambar', laut), { kunang: true, tampak: e => { if (!laptop.matches) return true; const q = e.closest('.pulau'); return q.style.visibility !== 'hidden'; } });
+  const ubahUkuran = () => { atur(); berdiri(); }; addEventListener('resize', ubahUkuran); const padam = hidupkan($$('.pl-gambar', laut), { kunang: true, tampak: e => { if (!laptop.matches) return true; const q = e.closest('.pulau'); return q.style.visibility !== 'hidden'; } });
 
   // sesekali Ngunguk atau Cegu tersandung pulaunya; dimuat belakangan karena cuma hiasan
   let sandung = null, masih = true; const nanti = tenang ? 0 : setTimeout(() => import('./sandung.js').then(m => { if (masih) sandung = m.jaga(dunia); }).catch(() => {}), 2500);
 
   return {
     ke(id) { const i = U.findIndex(u => u.id === id); if (i >= 0) { pilih(usul(i)); geser(i); } },
-    destroy() { masih = false; clearTimeout(nanti); sandung?.henti(); cancelAnimationFrame(raf); clearTimeout(siapkanNanti); mendekat?.disconnect(); removeEventListener('keydown', papan); removeEventListener('resize', ubahUkuran); padam(); },
+    destroy() { masih = false; siap = false; hinggap(null); removeEventListener('scroll', saatGulir); removeEventListener('fromodyssey:batu', ditaruh); removeEventListener('fromodyssey:mendarat', mendarat); cancelAnimationFrame(gulirRaf); clearTimeout(nanti); sandung?.henti(); cancelAnimationFrame(raf); clearTimeout(siapkanNanti); mendekat?.disconnect(); removeEventListener('keydown', papan); removeEventListener('resize', ubahUkuran); padam(); },
   };
 }

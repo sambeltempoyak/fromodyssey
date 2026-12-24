@@ -9,11 +9,14 @@ import { VERDICT } from './analyze.js';
 import { NAMA, SISI } from './ruang.js';
 import { POS } from './dunia-data.js';
 import { hidupkan } from './hidup.js';
+import { hinggap, LEBAR } from './hinggap.js';
 
 const aset = n => new URL('../assets/dunia/' + n, import.meta.url).href;
 const sapaan = () => { const h = new Date().getHours(); return h < 11 ? 'Selamat pagi' : h < 15 ? 'Selamat siang' : h < 19 ? 'Selamat sore' : 'Selamat malam'; };
 const kelasPri = p => p >= 68 ? 'p-top' : p >= 50 ? 'p-good' : p >= 34 ? 'p-maybe' : 'p-low';
 const LETAK = { radar: 'peluang', peta: 'peta', read: 'baca', files: 'berkas' };      // pos mana di gambarnya
+/** Tempat Ngunguk & Cegu berdiri (sejak 1.33): di rumput depan, di bawah semua pos, supaya tidak ada pos yang tertutup (tests/hinggap.test.mjs). Bagian 0..1 dari gambar kemahnya. */
+const BERDIRI = { ngunguk: [.46, .795], cegu: [.275, .755] };
 
 /** Kabar di papan tiap pos: [lengkap, singkat untuk HP]. Hanya dari data yang sudah ada di browser; tidak menunggu apa pun. */
 function kabar(page) {
@@ -78,5 +81,12 @@ export function renderKerja(el) {
       : '<p class="muted">Belum bisa menjangkau sumber bacaan sekarang. <a href="#/read">Cari sendiri di Baca</a>.</p>';
   });
   let padam = hidupkan($$('.pl-gambar', el));
-  return { destroy: () => padam() };
+  // mereka mendarat dan tinggal di pulaunya; tiap pos dibuka dengan mengetuknya atau dengan menaruh salah satu dari mereka di situ (js/pindah.js)
+  const petak = $('.km-petak .pl-gambar', el), berdiri = cara => {
+    if (ini !== giliran || !petak.isConnected || document.documentElement.classList.contains('lompat-pulau')) return;      // selama melompat antarpulau halamannya sedang bergeser: diukur lagi saat mendarat
+    const r = petak.getBoundingClientRect(), titik = s => ({ x: r.left + scrollX + BERDIRI[s][0] * r.width, y: r.top + scrollY + BERDIRI[s][1] * r.height });
+    hinggap({ ngunguk: titik('ngunguk'), cegu: titik('cegu'), lebar: r.width * LEBAR.kemah, kunci: 'kemah' }, { cara });
+  };
+  berdiri('diam'); const ukur = () => berdiri('geser'); addEventListener('resize', ukur); addEventListener('fromodyssey:mendarat', ukur); const amati = new ResizeObserver(ukur); amati.observe(petak);
+  return { destroy: () => { padam(); removeEventListener('resize', ukur); removeEventListener('fromodyssey:mendarat', ukur); amati.disconnect(); if (ini === giliran) hinggap(null); } };
 }

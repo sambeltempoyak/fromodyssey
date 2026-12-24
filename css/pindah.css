@@ -20,7 +20,7 @@ body.pindah-ngunguk :is(.asisten,.rm-kawan,.as-kawan)[data-who=ngunguk],body.pin
 body.pindah-ngunguk :is(.asisten,.rm-kawan,.as-kawan)[data-who=ngunguk] *,body.pindah-cegu :is(.asisten,.rm-kawan,.as-kawan)[data-who=cegu] *{pointer-events:none!important}
 
 /* ---------- tersandung pulau (js/sandung.js) ---------- */
-.pindah.sandung{z-index:28}      /* setinggi boneka di pojok: di belakang dok, di depan pulau */
+.pindah.sandung{z-index:28}      /* setinggi boneka yang asli: di depan pulau, di belakang tombol di atas */
 .sd-bayang,.sd-debu,.sd-daun,.sd-bintang{position:absolute;pointer-events:none}
 .sd-bayang{border-radius:50%;background:radial-gradient(closest-side,rgba(8,34,30,.42),rgba(8,34,30,0))}
 .sd-debu{border-radius:50%;background:#F6EBCF}

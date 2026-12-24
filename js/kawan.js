@@ -1,5 +1,6 @@
 // Yang satunya, di pojok seberang (sejak 1.24): Ngunguk selalu di kiri bawah, Cegu di kanan bawah (css/asisten.css).
-// Yang bicara tetap satu, js/asisten.js; kawan ini hanya boneka empuk yang bisa diseret dan dilempar. Diketuk = giliran dia yang bicara (Asisten.tukar).
+// Yang bicara tetap satu, js/asisten.js; kawan ini hanya boneka empuk yang bisa diseret dan dilempar. Diketuk = giliran dia yang bicara (Asisten.ketuk,
+// lalu Asisten.tukar). Di Belajar dan Kerja keduanya berdiri di pulaunya, bukan di pojok (js/hinggap.js).
 // Tidak tampil di Rimba (di sana js/rumah.js yang mendatangkannya), di pelajaran, di Ngobrol, di halaman depan, dan kalau asisten disembunyikan.
 import { PlushView } from '../lib/ngunguk-cegu/gl.js';
 import { Rig } from '../lib/ngunguk-cegu/rig.js';
@@ -18,7 +19,7 @@ export class Kawan {
       onPantul: (s, l) => { if (l > 420 && s !== 'buah') seru(s === 'teman' ? 'teman' : 'pantul', 0.5); if (l > 900) this.rig.fidget(this.who === 'cegu' ? 'earflap' : 'wiggle'); this.kick(); },
       onDiam: () => { el.classList.remove('melayang'); this.rig.setState('idle'); seru('diam', 0.6); this.rig.fidget(this.who === 'cegu' ? 'nod' : 'cheer'); }, onPulang: () => el.classList.remove('melayang'),
     });
-    $('.as-stage').addEventListener('click', () => a.tukar());
+    $('.as-stage').addEventListener('click', () => a.ketuk(this));
     this.loop = this.loop.bind(this); this.t0 = performance.now(); new ResizeObserver(() => this.kick()).observe($('canvas'));
     this.ganti(a.who === 'ngunguk' ? 'cegu' : 'ngunguk'); this.atur();
   }

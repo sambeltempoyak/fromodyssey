@@ -6,6 +6,7 @@ import { UNITS } from '../js/lessons.js';
 import { JEJAK, PULAU } from '../js/dunia-data.js';
 import { titik } from '../js/pulau.js';
 import { GANTUNG, TEBING, giliran, jarak } from '../js/sandung.js';
+import { LEBAR, ADIK } from '../js/hinggap.js';
 
 const css = n => readFileSync(new URL(`../css/${n}.css`, import.meta.url), 'utf8');
 // Ngunguk adiknya: di pojok, di pelajaran, dan di panggung ukurannya satu angka dengan pustakanya
@@ -15,7 +16,7 @@ assert.equal(SIZE.cegu, 1); const u = css('asisten').match(/\[data-who=ngunguk\]
 
 // selama bergelantungan Ngunguk hampir tidak menutupi batu pijakan mana pun: ketukannya tembus, tetapi angkanya juga harus tetap terbaca
 const banyak = n => n === 'tema' ? [1, 2, 3, 4, 5, 6, 7, 8] : [UNITS.find(x => PULAU[x.id] === n).lessons.length]; let paling = 0;
-for (const [c, w] of [[84.3, 662], [84.3, 588], [84.3, 573], [55.8, 464], [55.8, 421], [55.8, 389]]) for (const [n, J] of Object.entries(JEJAK)) for (const k of banyak(n)) {      // lebar kanvasnya dan lebar pulau: laptop 1440, 1280, 1024; HP 430, 390, 360
+for (const [c, w] of [662, 588, 573, 464, 421, 389].map(w => [w * LEBAR.pulau * ADIK, w])) for (const [n, J] of Object.entries(JEJAK)) for (const k of banyak(n)) {      // lebar kanvas Ngunguk (sejak 1.33 mengikuti lebar pulaunya, js/hinggap.js) dan lebar pulau: laptop 1440, 1280, 1024; HP 430, 390, 360
   const b = Math.min(16.5, 108 / k) / 100 * w, X = TEBING.kiri[0] * w, Y = TEBING.kiri[1] * w * 1.1, [l, t, r, d] = GANTUNG.map((g, i) => (i % 2 ? Y : X) + g * c);
   for (let i = 0; i < k; i++) {
     const [x, y] = titik(J, k === 1 ? .5 : (i + .5) / k), cx = x * w, cy = y * w * 1.1; let di = 0, N = 0;      // daerah ketuk = elips .node-in::before di css/pulau.css

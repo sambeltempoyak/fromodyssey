@@ -15,14 +15,10 @@ const JEDA = 1000 / 20, DIAM = 45e3;
 
 class Langit {
   constructor() {
-    this.gulir = 0;
     const el = this.el = document.createElement('div'); el.id = 'langit'; el.className = 'langit'; el.hidden = true; el.setAttribute('aria-hidden', 'true');
     this.kanvas = document.createElement('canvas'); el.append(this.kanvas); latar.el.after(el);
     this.seni = new Seni(this.kanvas); this.sentuhan = 0; this.lalu = 0; this.jam = Math.random() * 60;
     this.x = 0; this.y = 0; this.tx = 0; this.ty = 0; this.putar = this.putar.bind(this);
-    // selama halaman masuk lewat pintu (js/pintu.js) lukisannya ikut di dalam halaman yang berayun, sesudah itu kembali ke belakang semuanya
-    const app = document.getElementById('app');
-    if (app) new MutationObserver(() => this.tempatkan(app)).observe(app, { attributes: true, attributeFilter: ['class'] });
     if (!this.seni.ada) return;
     this.kanvas.addEventListener('webglcontextlost', () => { this.seni.ada = false; this.kanvas.hidden = true; });      // gradasi di css/bingkai.css yang tampil
     const hidup = () => { this.sentuhan = performance.now(); this.bangun(); };
@@ -31,12 +27,6 @@ class Langit {
     addEventListener('pointerdown', e => this.riak(e.clientX, e.clientY), { passive: true });
     addEventListener('resize', () => { this.ukur(); hidup(); });
     document.addEventListener('visibilitychange', () => { if (!document.hidden) hidup(); });
-  }
-  /** Halaman yang masuk lewat pintu dipotong setinggi layar (css/latar.css), jadi guliran awalnya (this.gulir, dari js/app.js) dipindahkan ke dalamnya lalu dikembalikan. */
-  tempatkan(app) {
-    const pintu = app.classList.contains('pt-lembar'), y = this.gulir; if (pintu === (this.el.parentNode === app)) return;
-    if (pintu) { app.prepend(this.el); if (y) { app.scrollTop = y; app.style.setProperty('--gulir', y + 'px'); } }
-    else { latar.el.after(this.el); if (y) { app.scrollTop = 0; app.style.removeProperty('--gulir'); scrollTo(0, y); this.gulir = 0; } }
   }
   ukur() { this.seni.ukuran(Math.max(200, innerWidth / 4), Math.max(160, innerHeight / 4)); this.sekali = true; }
 

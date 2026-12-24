@@ -13,7 +13,7 @@ const CORE = ['./', 'index.html', 'css/theme.css', 'css/style.css', 'css/scene.c
   'manifest.webmanifest', 'assets/ikon/icon-192.png', 'assets/rimba-kecil.webp',
   'css/latar.css', 'css/mata-jitu.css', 'js/latar.js', 'js/depan.js', 'js/pintu.js', 'assets/mata-jitu/sampul.webp',
   'js/obrol.js', 'js/obrol-bot.js', 'assets/dunia/ikon/main.webp', 'assets/dunia/ikon/belajar.webp', 'assets/dunia/ikon/kemah.webp', 'assets/dunia/ikon/ngobrol.webp',
-  'css/bingkai.css', 'css/pulau.css', 'css/kerja.css', 'css/learn.css', 'js/bingkai.js', 'js/langit.js', 'js/learn.js', 'js/pulau.js', 'js/kerja.js', 'js/hidup.js', 'js/kunang.js', 'js/dunia-data.js',
+  'css/bingkai.css', 'css/pulau.css', 'css/kerja.css', 'css/learn.css', 'js/bingkai.js', 'js/langit.js', 'js/learn.js', 'js/pulau.js', 'js/kerja.js', 'js/hinggap.js', 'js/hidup.js', 'js/kunang.js', 'js/dunia-data.js',
   'assets/dunia/papan.webp', 'assets/dunia/rumput.webp'];
 const LIB_HOSTS = ['cdn.jsdelivr.net', 'fonts.googleapis.com', 'fonts.gstatic.com'];
 const MAX_BYTES = 12 * 1024 * 1024;   // don't keep anything bigger (e.g. a big library bundle)
