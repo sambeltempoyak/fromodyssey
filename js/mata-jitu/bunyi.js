@@ -1,6 +1,6 @@
 // bunyi.js — suara permainan, semuanya dihitung di tempat (tanpa berkas). Diam sampai nyalakan() dipanggil dari sentuhan.
 // Buah yang lebih tinggi berbunyi lebih tinggi, jadi satu lompatan menjadi satu lagu pendek. Nanti rekaman lapangan Berta bisa menggantikan petik() dan siul().
-import { alam } from './alam.js';      // 1.36: kalau suara rimbanya sudah menyala, permainan tidak menambah air terjun kedua
+import { alam } from './alam.js';      // 1.37: kalau suara rimbanya sudah menyala, permainan tidak menambah air terjun kedua
 const NADA = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24].map(s => 293.66 * 2 ** (s / 12));   // lima nada, dari D4
 
 export class Bunyi {

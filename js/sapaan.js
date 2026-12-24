@@ -5,23 +5,21 @@
 //   s.kemajuan(.4)                        persen muatan air terjunnya
 //   await s.siap()                        air terjunnya siap: menunggu ucapannya selesai (atau Berta mengetuk), lalu layarnya memudar
 //   s.destroy()
-import { sapaanUntuk, kalimatSapaan } from './sapaan-data.js';
+import { pilihSapaan, kalimatSapaan } from './sapaan-data.js';
 import { serukan } from './util.js';
 
 const KUNCI = 'fromodyssey.sapaan', INGATAN = 'fromodyssey.ingatan', FOV = .42;      // INGATAN: salinan dialog dari Google Sheets yang disimpan js/ingatan.js; di sini hanya dibaca
 const ingatan = () => { try { return (JSON.parse(localStorage.getItem(INGATAN) || '{}') || {}).dialog || null; } catch (_) { return null; } };
-const tanggal = () => { const d = new Date(); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; };
-/** Sudah pernah tampil hari ini: berikutnya langsung ke bagian kadonya terbuka. */
-const pernah = id => { try { const o = JSON.parse(localStorage.getItem(KUNCI) || '{}'); return o.id === id && o.hari === tanggal(); } catch (_) { return false; } }, catat = id => { try { localStorage.setItem(KUNCI, JSON.stringify({ id, hari: tanggal() })); } catch (_) {} };
+const catatanLama = () => { try { return JSON.parse(localStorage.getItem(KUNCI) || 'null'); } catch (_) { return null; } }, catat = c => { try { if (c) localStorage.setItem(KUNCI, JSON.stringify(c)); } catch (_) {} };
 
 export function sapa(induk, { tenang = false } = {}) {
-  const paksa = new URLSearchParams(location.search).get('sapaan') || '', acara = sapaanUntuk(new Date(), paksa); if (!acara) return null;
+  const paksa = new URLSearchParams(location.search).get('sapaan') || '', dialog = ingatan(), pilihan = pilihSapaan(new Date(), paksa, dialog, catatanLama()); if (!pilihan) return null; const acara = pilihan.acara;
   const el = document.createElement('div'); el.className = 'sapaan'; el.dataset.id = acara.id;
   el.innerHTML = `<canvas class="sp-dunia" aria-hidden="true"></canvas><canvas class="sp-cahaya" aria-hidden="true"></canvas>${['kado', 'cegu'].map(k => `<span class="sp-seru" data-k="${k}" aria-hidden="true"><span class="as-seru"></span></span>`).join('')}
     <div class="sp-ucap" role="status"></div><p class="sp-muat"><span>Menuju Mata Jitu…</span></p>`;
-  const kata = kalimatSapaan(acara, ingatan()); (acara.rona || []).forEach((w, i) => el.style.setProperty('--r' + (i + 1), w)); (acara.tinta || []).forEach((w, i) => el.style.setProperty('--t' + (i + 1), w));
+  const kata = kalimatSapaan(acara, dialog); (acara.rona || []).forEach((w, i) => el.style.setProperty('--r' + (i + 1), w)); (acara.tinta || []).forEach((w, i) => el.style.setProperty('--t' + (i + 1), w));
   induk.append(el); induk.classList.add('menyapa');
-  const $ = s => el.querySelector(s), ucap = $('.sp-ucap'), muat = $('.sp-muat span'), singkat = !paksa && pernah(acara.id); let hidup = true, raf = 0, layar = null, a = null, t = 0, lalu = 0, terucap = false, boleh = null, ditekan = false, tepat = 0; const seruLalu = new Set();
+  const $ = s => el.querySelector(s), ucap = $('.sp-ucap'), muat = $('.sp-muat span'), singkat = pilihan.singkat; let hidup = true, raf = 0, layar = null, a = null, t = 0, lalu = 0, terucap = false, boleh = null, ditekan = false, tepat = 0; const seruLalu = new Set();
   const mulai = performance.now();
 
   const tuliskan = () => { if (terucap || !hidup) return; terucap = true; ucap.innerHTML = '<i class="sp-rona"></i>' + kata.ucap.map(() => '<span></span>').join(''); kata.ucap.forEach((b, i) => { ucap.children[i + 1].textContent = b; }); ucap.classList.add('on'); bentuk(); if (a) a.ucap(kata.ucap); tepat = t; };
@@ -41,7 +39,7 @@ export function sapa(induk, { tenang = false } = {}) {
       const [{ PlushScene }, { Rig }, m] = await Promise.all([import('../lib/ngunguk-cegu/gl.js'), import('../lib/ngunguk-cegu/rig.js'), acara.adegan()]); if (!hidup) return;
       // di adegan ini benda-bendanya memang bersinggungan (Ngunguk di dalam kado): tidak ada yang saling menekan
       class Panggung extends PlushScene { _contact() { return {}; } }
-      const rig = { ngunguk: new Rig('ngunguk', { reducedMotion: tenang }), cegu: new Rig('cegu', { reducedMotion: tenang }) }; a = m.adegan({ rig, tenang, singkat, seru: kata.seru }); layar = new Panggung($('.sp-dunia'), { maxDpr: 2, frame: a.bingkai.tegak }); layar.view.pitch = a.pitch; for (const [n, md, s] of a.aktor) layar.add(n, md, { scale: s });
+      const rig = { ngunguk: new Rig('ngunguk', { reducedMotion: tenang }), cegu: new Rig('cegu', { reducedMotion: tenang }) }; a = m.adegan({ rig, tenang, singkat, seru: kata.seru, acara }); layar = new Panggung($('.sp-dunia'), { maxDpr: 2, frame: a.bingkai.tegak }); layar.view.pitch = a.pitch; for (const [n, md, s] of a.aktor) layar.add(n, md, { scale: s });
       el.classList.add('main'); lalu = performance.now(); gambar(0); raf = requestAnimationFrame(putar);
     } catch (e) { console.warn('sapaan', e); a = null; if (hidup) tuliskan(); }      // tanpa WebGL: ucapannya saja
   })();
@@ -62,7 +60,7 @@ export function sapa(induk, { tenang = false } = {}) {
   function langkah(dt, lukis = true) {
     t += dt; if (lukis) gambar(dt); else a.maju(t, dt);
     a.seru.forEach(([w, k, teks], i) => { if (w >= 0 && t >= w && !seruLalu.has(i)) { seruLalu.add(i); serukan($(`.sp-seru[data-k=${k}]`).firstChild, teks); } });
-    if (t >= a.ucapPada) tuliskan(); if (terucap && !el.dataset.lama && t - tepat > 1.2) { el.dataset.lama = 1; if (!paksa) catat(acara.id); } if (boleh && (ditekan || t >= a.usai)) boleh();
+    if (t >= a.ucapPada) tuliskan(); if (terucap && !el.dataset.lama && t - tepat > 1.2) { el.dataset.lama = 1; catat(pilihan.catatan); } if (boleh && (ditekan || t >= a.usai)) boleh();
   }
   const tekan = () => { if (boleh) { ditekan = true; if (!a) boleh(); } else if (a && terucap) for (const w of ['ngunguk', 'cegu']) a.sentuh(w); };
   el.addEventListener('pointerdown', e => { e.stopPropagation(); }); el.addEventListener('click', tekan); const papan = e => { if (e.key === 'Enter' || e.key === ' ' || e.key === 'Escape') tekan(); }; addEventListener('keydown', papan);

@@ -18,13 +18,20 @@ const UM = `uniform float t;uniform vec3 eye;
 vec3 ke(vec3 c){return pow(max(c,0.),vec3(1./2.2));}vec3 dari(vec3 c){return pow(c,vec3(2.2));}
 vec3 udara(vec3 c,vec3 w){float d=length(eye-w)-JAUH;float f=clamp(d*.24,0.,.26);c=mix(c,vec3(.40,.68,.66),f);      // udara lembap: yang jauh memucat
 float m=exp(-dot((w-vec3(-.02,-.22,-.24))*vec3(2.6,3.4,4.),(w-vec3(-.02,-.22,-.24))*vec3(2.6,3.4,4.)));return mix(c,vec3(.74,.85,.85),m*.17);}
-// 1.36 · bayangan tajuk yang bergerak: titiknya digeser searah matahari sampai setinggi tajuk, jadi bayangannya jatuh miring dan patah di tiap undakan seperti bayangan sungguhan.
-// Satu gumpalan besar (tajuk) dan dua ukuran sel (daun) dari gambar derau yang sama: di tengah tajuk teduh penuh, di tepinya bercak matahari kecil-kecil. Anginnya berembus datang dan pergi. 0 = teduh, 1 = kena matahari.
+// 1.37 · bayangan daun yang bergerak, tajam: titiknya digeser searah matahari sampai setinggi tajuk, jadi bayangannya jatuh miring dan patah di tiap undakan seperti bayangan sungguhan.
+// Bayangannya bukan noda derau, melainkan helai daun sungguhan: empat lapis petak, tiap petak satu ranting berdaun tiga (bentuk daun runcing dari persamaan), tepinya tegas. Satu bacaan derau
+// (tajuk) hanya menentukan di mana daunnya lebat: di tengah tajuk hampir rapat dengan celah-celah matahari, di luar tajuk tinggal satu dua helai. Tiap ranting bergoyang sendiri ditiup angin. 0 = teduh, 1 = kena matahari.
+float acak1(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+float helai(vec2 p,float a){float c=cos(a),s=sin(a);p=vec2(c*p.x+s*p.y,c*p.y-s*p.x);p.x-=.225;float x=p.x/.235;return smoothstep(0.,.030,.125*(1.-x*x)*(1.-.35*x)-abs(p.y));}
+float ranting(vec2 q,float k,float lebat,float angin){vec2 u=q*k,c=floor(u),p=fract(u)-.5;float h=acak1(c+k*1.7);if(fract(h*17.3)>lebat)return 0.;
+float a=h*61.+(.16+.34*angin)*sin(t*(1.0+h)+h*40.);return max(helai(p,a),max(helai(p,a+2.15),helai(p,a+4.25)));}
 float rimbun(vec3 w,float rinci){vec2 q=w.xz+LMATA.xz*((.9-w.y)/LMATA.y);float g=.5+.5*sin(t*.41+q.x*1.7+2.*sin(t*.17));
-vec2 s=vec2(sin(t*.93+q.y*5.3)+.5*sin(t*2.3+q.x*9.1),cos(t*.71+q.x*4.4)+.5*sin(t*1.9+q.y*11.3))*(.006+.010*g);
-float tajuk=texture2D(N,q*.21+s*.5+vec2(.31,.17+.012*sin(t*.23))).a+.19*smoothstep(-.15,-1.05,q.x)-.08,d1=texture2D(N,q*1.45+s*2.).b,d2=texture2D(N,q*2.9-s*3.2+.37).b;      // tajuknya lebih lebat di kiri depan, di luar bingkai
-return 1.-smoothstep(.41-.08*(1.-rinci),.61+.08*(1.-rinci),tajuk+(max(d1,d2*.92)-.52)*.44*rinci);}      // rinci 0 = hanya tajuknya, lembut (untuk kain boneka)
-// 1.36 · cahaya sian yang dipantulkan kolam di kanan bawah ke kiri atas: beriak seperti jaring cahaya di bawah jembatan, makin lemah makin tinggi dari air
+vec2 s=vec2(sin(t*.93+q.y*5.3),cos(t*.71+q.x*4.4))*(.003+.006*g);
+float tajuk=texture2D(N,q*.21+vec2(.31,.17+.012*sin(t*.23))).a+.19*smoothstep(-.15,-1.05,q.x)-.08,lebat=.07+.93*smoothstep(.36,.60,tajuk);      // tajuknya lebih lebat di kiri depan, di luar bingkai
+vec2 q2=vec2(q.x*.8+q.y*.6,q.y*.8-q.x*.6),q3=vec2(q.x*.5-q.y*.866,q.y*.5+q.x*.866);
+float d=max(max(ranting(q+s,6.3,lebat,g),ranting(q2-s,9.1,lebat,g)),max(ranting(q3+s*1.5,13.7,lebat*.9,g),ranting(q2*1.9+s*2.+.37,10.3,lebat*.8*rinci,g)));
+return 1.-d;}      // rinci 0 = tanpa lapis terkecil (untuk kain boneka)
+// 1.37 · cahaya sian yang dipantulkan kolam di kanan bawah ke kiri atas: beriak seperti jaring cahaya di bawah jembatan, makin lemah makin tinggi dari air
 const vec3 SIAN=vec3(.16,.93,.90),KE_KOLAM=vec3(.6247,-.5844,.5180);
 float jaring(vec3 w){vec2 q=vec2(w.x+w.z*.6,w.y*1.3-w.z*.4)*1.7;return min(texture2D(N,q+vec2(t*.021,t*.034)).b,texture2D(N,q*1.23+vec2(-t*.027,t*.019)+.41).b);}`;
 const S = {
@@ -75,9 +82,9 @@ float tinggi=mix(.30,1.,exp(-max(w.y-(AIRY),0.)*1.35));
 #endif
 c+=(mix(c,vec3(lum),.72)+vec3(.004,.010,.011))*vec3(.30,.90,.95)*arah*arah*(.50+1.5*pow(jaring(w),3.))*tinggi*alas*sian*KUAT_SIAN/(.34+lum);      // sebagian besar dari terangnya, bukan warnanya: daun kuning tetap menerima sian, bukan hijau neon
 #ifdef DAUN
-c*=mix(vec3(1.),mix(vec3(.70,.80,.74),vec3(1.06,1.05,.98),rimbun(w,1.)),teduh*.30);
+c*=mix(vec3(1.),mix(vec3(.62,.74,.70),vec3(1.03,1.02,.99),rimbun(w,1.)),teduh*.45);
 #else
-c*=mix(vec3(1.),mix(vec3(.58,.69,.72),vec3(1.10,1.07,.95),rimbun(w,1.)),teduh*alas*smoothstep(.015,.16,lum));
+c*=mix(vec3(1.),mix(vec3(.50,.62,.67),vec3(1.05,1.03,.97),rimbun(w,1.)),teduh*alas*smoothstep(.015,.16,lum));
 #endif
 c=udara(c,w);
 #endif
@@ -96,7 +103,7 @@ float dalam=smoothstep(0.,.7,dlm);vec2 bias=s*.0125*(.25+dalam);vec3 dasar=dari(
 vec2 cq=(w.xz+bias*2.)*2.6;float ks=min(texture2D(N,cq+vec2(t*.023,t*.016)).b,texture2D(N,cq*1.17+vec2(-t*.019,t*.022)+.43).b);
 float terang=smoothstep(.12,.45,dot(dasar,vec3(.33)));                                                              // kaustik hanya di dasar yang kena matahari
 vec3 c=dasar*mix(vec3(1.),vec3(.34,.80,.84),dalam*.72);c+=vec3(.55,.80,.66)*pow(ks,4.)*2.3*terang*(1.-.45*dalam);
-float by=1.-bayang.w*smoothstep(1.,.25,length((w.xz-bayang.xy)*vec2(1.,1.7))/bayang.z);float lit=rimbun(vec3(w.x+bias.x*3.,w.y,w.z+bias.y*3.),1.);c*=by*mix(1.,mix(.58,1.06,lit),teduh);
+float by=1.-bayang.w*smoothstep(1.,.25,length((w.xz-bayang.xy)*vec2(1.,1.7))/bayang.z);float lit=rimbun(vec3(w.x+bias.x*3.,w.y,w.z+bias.y*3.),1.);c*=by*mix(1.,mix(.60,1.03,lit),teduh);
 vec3 n=normalize(vec3(-s.x*.30,1.,-s.y*.30));float F=.035+.965*pow(1.-max(dot(n,v),0.),5.);F=clamp(F*1.9+.05,0.,.85);
 vec3 r=vec3(.62,.74,.62);if(pantul>.5){r=dari(texture2D(R,clamp(gl_FragCoord.xy/res+vec2(s.x*.022,-abs(s.y)*.030),.002,.998)).rgb);}c=mix(c,r*vec3(.92,1.,.98),F);
 vec3 h=normalize(LMATA+v);vec2 s2=s+1.3*lereng(q*6.3+vec2(t*.05,-t*.04));vec3 n2=normalize(vec3(-s2.x*.24,1.,-s2.y*.24));c+=vec3(1.,.93,.74)*pow(max(dot(n2,h),0.),520.)*1.25*by*terang*(1.-smoothstep(3.6,4.4,jarak)*.6)*mix(1.,.25+.85*lit,teduh);
@@ -124,7 +131,7 @@ float an=s.x*6.283,vx=.05+.13*s.y;w=vec3(b.x,yb,b.y)+vec3(cos(an)*vx*u,(.30+.34*
 w+=(X*c.x+Y*c.y)*z;gl_Position=VP*vec4(w,1.);}`,
     `precision mediump float;varying vec2 q;varying float al,jn;void main(){float r=dot(q,q);if(r>1.)discard;float a=jn<.5?pow(1.-r,1.5):smoothstep(1.,.25,r);vec3 c=jn>1.5&&jn<2.5?vec3(1.,.93,.62):vec3(.95,.99,.97);a*=al;float tambah=jn>1.5&&jn<2.5?0.:1.;gl_FragColor=vec4(c*a,a*tambah);}`],
   sinar: [`attribute vec3 p;attribute vec2 u;uniform mat4 VP;varying vec2 v;void main(){v=u;gl_Position=VP*vec4(p,1.);}`,
-    // 1.36 · beberapa berkas ramping, bukan satu pita lebar: bergeser pelan, bernapas, dan berkedip waktu daun lewat di celahnya. Cahayanya sebagian menggantikan
+    // 1.37 · beberapa berkas ramping, bukan satu pita lebar: bergeser pelan, bernapas, dan berkedip waktu daun lewat di celahnya. Cahayanya sebagian menggantikan
     // warna di bawahnya (alfa > 0), jadi air terjun yang sudah putih tidak ikut terbakar.
     `precision mediump float;varying vec2 v;uniform sampler2D N;uniform float t;void main(){float x=v.x+(v.y-.5)*(v.x-.5)*.12;
 float pita=texture2D(N,vec2(x*.37+t*.0042,.52+t*.0031)).a*1.15-texture2D(N,vec2(x*1.9-t*.011,.21+t*.002)).a*.38;
@@ -132,14 +139,14 @@ float celah=texture2D(N,vec2(x*.9+.3,t*.023+v.y*.05)).b,napas=.62+.38*sin(t*.29+
 float a=smoothstep(.40,.72,pita)*(1.-.78*smoothstep(.42,.86,celah))*napas;
 a*=smoothstep(0.,.3,v.y)*smoothstep(1.,.35,v.y)*smoothstep(0.,.22,v.x)*smoothstep(1.,.78,v.x)*.24;
 gl_FragColor=vec4(mix(vec3(1.,.90,.64),vec3(.70,.96,.86),v.y)*a,a*.7);}`],
-  // 1.36 · lapisan kedua di atas boneka (pustakanya sendiri tidak diubah): cahaya sian dari kolam di kanan bawah, dan bayangan daun yang lewat di badan mereka.
+  // 1.37 · lapisan kedua di atas boneka (pustakanya sendiri tidak diubah): cahaya sian dari kolam di kanan bawah, dan bayangan daun yang lewat di badan mereka.
   // Keluarannya: rgb = cahaya yang ditambahkan, a = seberapa teduh; dicampur dengan (ONE, SRC_ALPHA).
   kain: [`attribute vec3 p,n;attribute vec4 c;uniform mat4 M,VP,KD;uniform mat3 NM;varying vec3 vn,vw,w;varying vec4 vc;void main(){vec4 q=M*vec4(p,1.);vw=q.xyz;w=(KD*q).xyz;vn=NM*n;vc=c;gl_Position=VP*q;}`,
     `varying vec3 vn,vw,w;varying vec4 vc;uniform vec3 mata,arahSian;uniform float teduh,sian;${NOISE}UMUM
 void main(){vec3 n=normalize(vn),v=normalize(mata-vw);if(dot(n,v)<-.2)n=-n;vec3 b=pow(vc.rgb,vec3(2.2));
 float d=dot(n,arahSian),k=max((d+.12)/1.12,0.);k*=k*k;float rim=pow(1.-max(dot(n,v),0.),2.0)*smoothstep(-.35,.45,d);
 vec3 tambah=(b*.40+vec3(.07,.10,.11))*vec3(.22,.90,.96)*(k*(.55+.5*pow(jaring(w*.8),2.))+rim*1.8)*sian;
-gl_FragColor=vec4(tambah,mix(1.,mix(.84,1.,rimbun(w,.12)),teduh));}`],
+gl_FragColor=vec4(tambah,mix(1.,mix(.79,1.,rimbun(w,0.)),teduh));}`],
   noda: [`attribute vec2 a;uniform mat4 VP;uniform vec4 o;varying vec2 v;void main(){v=a;gl_Position=VP*vec4(o.x+a.x*o.w,o.y,o.z+a.y*o.w*.8,1.);}`, `precision mediump float;varying vec2 v;uniform float gelap;void main(){float r=dot(v,v);gl_FragColor=vec4(.01,.07,.06,1.)*gelap*smoothstep(1.,.1,r);}`],
   papan: [`attribute vec3 p;attribute vec2 u;uniform mat4 VP;varying vec2 v;void main(){v=u;gl_Position=VP*vec4(p,1.);}`, `precision mediump float;varying vec2 v;uniform sampler2D T;void main(){gl_FragColor=texture2D(T,v);}`],
 };

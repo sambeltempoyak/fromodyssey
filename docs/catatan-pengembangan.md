@@ -5,11 +5,12 @@ Aplikasi untuk Berta: radar PhD berdana & hibah riset, jalur belajar antropologi
 Saudara dari Cornelieur (arsitektur sama: situs statis + robot harian + Apps Script + scout mingguan). Panduan rawat: README.md. Kontrak desain: docs/SPEC.md.
 
 
-## 1.36 · 24 Des 2026 — Claude Ejak: Mata Jitu yang lebih terasa tersembunyi: bayangan daun yang bergerak, cahaya sian pantulan kolam, berkas cahaya baru, dan suara rimba dari kode
+## 1.37 · 24 Des 2026 — Claude Ejak: Mata Jitu yang lebih terasa tersembunyi: bayangan daun yang bergerak, cahaya sian pantulan kolam, berkas cahaya baru, dan suara rimba dari kode
 - **Kenapa** (permintaan Ejak, dengan tangkapan layar bercoret): air terjunnya terasa seperti tempat rahasia; berkas cahayanya terlalu terang dan kurang hidup. Semuanya dari persamaan, tanpa berkas baru yang diunduh.
-- **Bayangan tajuk yang bergerak** (`rimbun()` di `UM`, `js/mata-jitu/dunia.js`): tiap titik digeser searah matahari sampai setinggi tajuk, lalu membaca gambar derau yang sudah ada (satu gumpalan besar = tajuk,
-  dua ukuran sel = daun). Jadi bayangannya jatuh miring dan patah di tiap undakan. Tajuknya lebih lebat di kiri depan (di luar bingkai), sesuai coretan Ejak. Dipakai tanah, daun (lebih lemah), air
-  (dasarnya meneduh dan kilaunya hilang di tempat teduh), dan boneka (hanya tajuknya, lembut, supaya wajah mereka tidak belang). Alas kayu dan kaca depan tidak ikut. Tiga bacaan tekstur per piksel.
+- **Bayangan daun yang bergerak, tajam** (`rimbun()`, `ranting()`, `helai()` di `UM`, `js/mata-jitu/dunia.js`): tiap titik digeser searah matahari sampai setinggi tajuk, jadi bayangannya jatuh miring dan
+  patah di tiap undakan. Bentuknya helai daun dari persamaan (empat lapis petak, tiap petak satu ranting berdaun tiga, bergoyang sendiri), bukan derau: percobaan pertama memakai derau yang lembut dan Ejak
+  menyebutnya "noda", jadi jangan dikembalikan ke sana. Satu bacaan derau hanya menentukan di mana daunnya lebat (lebih lebat di kiri depan, sesuai coretan Ejak). Dipakai tanah, daun (lebih lemah),
+  air (dasarnya meneduh dan kilaunya hilang di tempat teduh), dan boneka (tiga lapis). Alas kayu dan kaca depan tidak ikut.
 - **Cahaya sian dari kolam** (kanan bawah ke kiri atas): di pohon dan batu, arah permukaannya diambil dari turunan (`OES_standard_derivatives`; tanpa ekstensi itu cahayanya rata) dan beriak
   seperti jaring cahaya (`jaring()`); makin tinggi dari air makin lemah. Di Ngunguk, Cegu, dan rakit: lapisan kedua di atas gambar pustaka (shader `kain`, `lapisKain()`, `kain_()`), dicampur
   (ONE, SRC_ALPHA): rgb menambah sian di tepi kanan bawah, alfa meneduhkan. `lib/ngunguk-cegu/` tidak diubah; lapisan itu hanya memakai `_drawItems()` dan letak atributnya.
@@ -21,7 +22,24 @@ Saudara dari Cornelieur (arsitektur sama: situs statis + robot harian + Apps Scr
 - **Diuji**: Chromium tanpa kepala (HP 390 px dan laptop 1280 px, gerak dikurangi, permainan Petik buah; `gl.getError()` = 0). Suaranya dirender luring (`OfflineAudioContext`, `rakit()` + `jadwal()`) dan
   diukur: air sekitar -27 dB RMS, puncak 0,24; saat dekat dan tercebur puncak 0,58, tidak terpotong. **Belum didengar telinga manusia, dan belum dicoba di HP sungguhan** (kecepatan gambar di HP lama perlu dilihat:
   kalau tersendat, `d.teduh = 0` atau `d.sian = 0` mematikan masing-masing).
-- `sw.js`: `js/mata-jitu/alam.js` masuk daftar. Contoh gambar, film, dan suara: folder proyek `fromodyssey-ui/1.36/`.
+- `sw.js`: `js/mata-jitu/alam.js` masuk daftar. Contoh gambar, film, dan suara: folder proyek `fromodyssey-ui/1.36/ (dibuat waktu versinya masih bernama 1.36)`.
+## 1.36 · 24 Des 2026 — Claude Ejak: 68 sapaan hari istimewa pilihan Ejak, musim buah, ulang tahun Berta
+- **Hari-harinya** (61 hari yang dicentang Ejak di daftar, 24 Des 2026): semuanya di `js/sapaan-data.js`. Yang tidak dicentang (Gramsci, Audre Lorde, Kenaikan, Sumpah Pemuda) tidak dipasang.
+- **Satu panggung untuk semuanya** (`js/sapaan/panggung.js`): lempeng rumput, satu benda di tengah, Cegu masuk dari kanan dan Ngunguk dari kiri, lalu mengucapkan. Bendanya
+  dihitung dari persamaan di `js/sapaan/benda.js` (buku, lilin, payung, lampion, ketupat, sabit, penjor, bendera, bunga, caping, kain, bumi, pohon, gunungan, kue, balon, uma,
+  surat, telur, teratai, buah): tidak ada gambar yang diunduh. Hari mengenang (Kamisan, Marsinah, Munir, 1965, Nyepi, Waisak, dll.) bersuasana `hening`: berjalan pelan, tanpa
+  sorak, tanpa kertas warna. Menambah hari = satu baris `h(...)`; menambah benda = satu fungsi di `BENDA`.
+- **Dua hari di tanggal yang sama** (Imlek dan Pram, Hari Perempuan dan Nyepi, Hari Guru dan 16 HAKTP, Hari Bahasa Ibu dan Butet) bergiliran tiap aplikasinya dibuka.
+- **Musim** (`musim: true`): Pasola (Feb–Mar), Wulla Poddu (pertengahan Okt–pertengahan Nov), dan musim mangga, durian, rambutan, manggis, duku, semangka. Hanya muncul kalau
+  tidak ada hari bertanggal, paling sering sekali dalam empat hari, bergiliran. Bulan musim buahnya kira-kira saja.
+- **Ulang tahun Berta**: tanggalnya TIDAK ditulis di repo (repo publik). Dibaca dari ingatan bersama: tab Dialog Ngunguk, "Kapan" = `sapaan.ultah.tanggal`, isinya memuat BB-TT.
+- **Hari yang berpindah** (Isra Mikraj, Galungan, Imlek, Nyepi, Lebaran, Paskah, Idul Adha, Waisak, Saraswati, 1 Muharram, Maulid) baru diisi untuk 2027: perlu diisi lagi tiap
+  akhir tahun. Lebaran 2027 menunggu sidang isbat.
+- **Ulang tahun para pemikir** (permintaan Ejak): ucapannya tiga baris, menyebut sumbangan mereka (Boas, Mead, Geertz, Koentjaraningrat, dll.). Gelembung tiga baris tampil lebih lama.
+- **Lima hari sumbangan besar** yang ditambahkan Claude atas permintaan Ejak, belum dicentang satu per satu: Konvensi ILO 169 (27 Jun 1989), Mead tiba di Samoa (31 Agu 1925),
+  Deklarasi PBB Hak Masyarakat Adat (13 Sep 2007), *Their Eyes Were Watching God* terbit (18 Sep 1937), surat Boas "Scientists as Spies" (20 Des 1919).
+- Kunci `fromodyssey.sapaan` tetap, isinya bertambah (`n`, `sudah`, `musim`). Kalimat tiap hari juga ditaruh di Google Sheets (`sapaan.<id>`), jadi bisa diubah di sana.
+- Mencoba satu hari kapan saja: `?sapaan=<id>`, misalnya `?sapaan=kamisan`.
 
 ## 1.35.1 · 24 Des 2026 — Claude Ejak: kalimat sapaan masuk ingatan bersama; gelembungnya berwarna rona adegan
 - **Kalimat sapaan di Google Sheets** (permintaan Ejak): tab `Dialog Ngunguk` dan `Dialog Cegu`, "Kapan" = `sapaan.natal` (ucapannya, satu baris sheet = satu baris di gelembung,
