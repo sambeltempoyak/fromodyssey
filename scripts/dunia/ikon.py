@@ -89,7 +89,7 @@ def pijak_selesai(): return _batu(('#A9CB4C', '#55752A'), lambda r, t: _lingkar_
 @ikon
 def pijak_kini(): return _batu(('#F4B93E', '#A2601C'), lambda r, t: _lingkar_daun(r, t, ('#B97A18', '#FFD45E'), 24))
 @ikon
-def pijak_kunci(): return _batu(('#8E9486', '#565A50'))
+def pijak_kunci(): return _batu(('#A2A89A', '#666A5F'))
 @ikon
 def loncat_a(): Rata(.30, .22, s_=2); return .36, .0
 @ikon

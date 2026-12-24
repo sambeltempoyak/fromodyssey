@@ -5,6 +5,22 @@ Aplikasi untuk Berta: radar PhD berdana & hibah riset, jalur belajar antropologi
 Saudara dari Cornelieur (arsitektur sama: situs statis + robot harian + Apps Script + scout mingguan). Panduan rawat: README.md. Kontrak desain: docs/SPEC.md.
 
 
+## 1.30 · 24 Des 2026 — Claude Ejak: pulau dan Kemah lebih tajam dan bertekstur, kunang-kunang di Belajar
+- **Kenapa** (permintaan Ejak): tekstur pulaunya terlalu rendah; dan ia mau sedikit kunang-kunang, hanya di pulau yang sedang di layar.
+- **Tekstur:** permukaannya ditulis ulang di `scripts/dunia/rupa.py`: lapisan tanah dengan akar dan kerikil, kulit kayu beralur dan berlumut, kapur yang retak, jalan berpasir, urat daun,
+  serat kayu, jala cahaya di dasar kolam. Hiasan kecil di `dandani()` (`bagian.py`): rumput yang menjuntai di bibir petak, gelagah, daun gugur, kerikil jalan. Sebelas pulau, Kemah, batu
+  pijakan, dan ikon dirender ulang. Bentuk pulau, jalannya, dan letak batu pelajaran tidak berubah.
+- **Kemah** dirapikan sambil dirender ulang: bambu yang melayang di luar petak kembali ke tanah, ayunannya diikat ke batang pohon, dan lampionnya kini kelihatan (dari pohon ke pohon, lalu ke tenda).
+  Di laptop, tempat yang ditunjuk tetikus sekarang menyala di tempatnya; dulu ia terangkat dan tepinya tampak dobel.
+- **Ukuran:** tiap pulau punya tiga berkas, 1600 px (laptop Retina), 1200 px (HP), 720 px (laptop biasa, penghemat data, sinyal 2G), dipertajam sedikit sesudah dikecilkan (`pasang.py`).
+- **Unduhan:** `loading="lazy"` ternyata membuat Chrome di HP mengunduh sepuluh pulau sekaligus. Sekarang `js/pulau.js` memuat hanya pulau yang tampak (`data-src`), lalu yang di depannya
+  begitu ia menggulung. Pembukaan pertama Belajar di HP: gambar pulau 0,7 MB (1.29.1: 1,0 MB dengan gambar yang lebih kecil).
+- **Kunang-kunang** (`js/kunang.js`, dilukis `js/hidup.js`): paling banyak enam, sekitar tiga yang menyala, di pulau yang paling dekat ke tengah layar. Mereka tahu jaraknya ke kamera, jadi
+  lewat di belakang pohon dan menerangi daun di dekatnya. Padam pelan sebelum gambarnya beristirahat (75 detik tanpa sentuhan); tidak ada kalau gerak dikurangi.
+- **Ingatan HP:** pulau yang sudah lewat 6 detik dari layar melepas tekstur dan kanvasnya.
+- **Angka** di batu digelapkan (yang terkunci di kedua tema, semuanya di tema gelap) supaya terbaca di batu yang sekarang bertekstur: paling rendah 4,3 : 1.
+- Titik kembali: komit 1.29.2 (`a3c8d9f`).
+
 ## 1.29.2 · 24 Des 2026 — Claude Ejak: pulau dan Kemah tidak buram lagi
 - **Galatnya:** lapisan gerak di `js/hidup.js` memakai `naturalWidth` dari `<img srcset sizes>`, padahal angka itu sudah dibagi kepadatan layar. Di HP pulaunya dilukis 240 piksel lalu
   ditarik ke sekitar 1.200, di laptop Retina 662 dari 1.325. Sekarang lebarnya dibaca dari berkasnya sendiri, dan kanvas mengikuti piksel layar (paling banyak 2,7 kali).
