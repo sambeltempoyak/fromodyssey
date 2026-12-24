@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { rute, caraPindah } from '../js/pindah.js';
-import { tempat, URUT, SISI, NAMA, INDUK, sisiDari, mejaDari } from '../js/ruang.js';
+import { tempat, URUT, SISI, NAMA, INDUK, sisiDari, mejaDari, PULAU3, NAMA_PULAU, pulauDari, jalanKeluar } from '../js/ruang.js';
 
 const samping = (a, b, arah) => assert.deepEqual(rute(a, b), { gerak: 'samping', arah }, `${a} → ${b}`);
 // maju di menu = halaman lama ke kiri, mundur = ke kanan
@@ -26,12 +26,20 @@ assert.equal(sisiDari('home'), null); assert.ok(!URUT.includes('home')); assert.
 for (const r of URUT) { assert.equal(SISI.filter(s => s.ke === r || s.ruang.includes(r)).length, 1, r); assert.ok(NAMA[r], r); }
 for (const r of Object.values(INDUK)) assert.ok(URUT.includes(r), r);
 assert.equal(sisiDari('peta').id, 'kerja'); assert.equal(mejaDari('peta'), 'kerja'); assert.equal(mejaDari('kerja'), null); assert.equal(mejaDari('home'), null);
-// dok di index.html harus sama dengan js/ruang.js: tiap dunia memuat ruangnya sendiri (Kerja diawali Kemah), plus satu tombol ke dunia satunya; Aku lewat gir di atas
+// sejak 1.33 tidak ada dok: di kiri atas ada tiga tombol pulau, urut seperti letaknya di dunia, dan tiap halaman menampilkan dua di antaranya
 const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
-const dok = Object.fromEntries([...html.matchAll(/<div class="dok"[^>]*data-dunia="(\w+)"[^>]*>([\s\S]*?)<\/div>/g)].map(m => [m[1], [...m[2].matchAll(/href="#\/(\w+)" data-nav="(\w+)"[^>]*>[\s\S]*?<span>([^<]+)<\/span>/g)].map(x => x.slice(1))]));
-for (const s of SISI.filter(s => s.id !== 'aku')) {
-  assert.deepEqual(dok[s.id], (s.ruang.includes(s.ke) ? s.ruang : [s.ke, ...s.ruang]).map(r => [r, r, NAMA[r]]), `dok ${s.id}`);
-  assert.match(html, new RegExp(`href="#/${s.ke}"[^>]*data-sisi="${s.id}"[^>]*>[\\s\\S]*?<span>${s.nama}</span>`), `tombol ke ${s.nama}`);
-}
+assert.ok(!/id="tabbar"|class="dok"/.test(html), 'dok sudah tidak ada');
+const tombol = [...html.matchAll(/<a href="#\/(\w+)" data-pulau="(\w+)"[^>]*>[\s\S]*?<span>([^<]+)<\/span>/g)].map(m => m.slice(1));
+assert.deepEqual(tombol, PULAU3.map(p => [p, p, NAMA_PULAU[p]]), 'tombol pulau di index.html');
+for (const [dari, ke] of [['#/learn', ['depan', 'kerja']], ['#/kerja', ['learn', 'depan']], ['#/radar', ['depan', 'kerja']], ['#/peta', ['depan', 'kerja']], ['#/read/paper/x', ['depan', 'kerja']], ['#/kanvas', ['depan', 'kerja']],
+  ['#/learn/buku', ['learn', 'depan']], ['#/learn/tema', ['learn', 'depan']], ['#/lesson/u1l1', ['learn', 'depan']]]) assert.deepEqual(jalanKeluar(dari), ke, `tombol pulau di ${dari}`);
+// halaman yang bukan milik Belajar maupun Kerja: pulang ke dunia yang terakhir dibuka, atau ke air terjun
+assert.deepEqual(jalanKeluar('#/settings', 'kerja'), ['depan', 'kerja']); assert.deepEqual(jalanKeluar('#/settings', 'main'), ['learn', 'depan']); assert.deepEqual(jalanKeluar('#/perjalanan'), ['learn', 'depan']); assert.deepEqual(jalanKeluar('#/ngobrol', 'kerja'), ['depan', 'kerja']);
+for (const k of [...new Set([...URUT, 'kerja', 'lesson', 'kanvas', 'ngobrol', 'perjalanan', 'connect'])]) { const j = jalanKeluar('#/' + k); assert.equal(j.length, 2, k); assert.ok(j.includes('depan'), `${k}: air terjun selalu bisa dituju`); assert.ok(PULAU3.indexOf(j[0]) < PULAU3.indexOf(j[1]), `${k}: urut kiri ke kanan`); }
+// hanya muka sebuah pulau yang dilompati; bagian di dalamnya tidak
+assert.deepEqual(['#/learn', 'learn', '#/depan', '', '#/', '#/kerja'].map(pulauDari), ['learn', 'learn', 'depan', 'depan', 'depan', 'kerja']);
+for (const h of ['#/learn/buku', '#/learn/tema', '#/lesson/u1l1', '#/radar', '#/settings', '#/depan/ngobrol', '#/entah']) assert.equal(pulauDari(h), null, h);
+// tiap ruang Kerja tetap punya pintu: pos di gambar Kemah (js/kerja.js menggambarnya dari SISI)
+assert.deepEqual(SISI.find(s => s.id === 'kerja').ruang, ['radar', 'peta', 'read', 'files']);
 assert.match(html, /<header class="hud"[\s\S]*href="#\/depan"[\s\S]*href="#\/peta"[\s\S]*href="#\/settings"[\s\S]*<\/header>/);
 console.log('pindah: ok');

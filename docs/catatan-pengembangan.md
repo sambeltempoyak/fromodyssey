@@ -5,6 +5,43 @@ Aplikasi untuk Berta: radar PhD berdana & hibah riset, jalur belajar antropologi
 Saudara dari Cornelieur (arsitektur sama: situs statis + robot harian + Apps Script + scout mingguan). Panduan rawat: README.md. Kontrak desain: docs/SPEC.md.
 
 
+## 1.33 · 24 Des 2026 — Claude Ejak: tiga pulau (Belajar · Mata Jitu · Kerja); mereka tinggal di pulaunya dan melompat di antaranya; dok di bawah dihapus
+- **Kenapa** (permintaan Ejak, butir 6 dan 7 dari sembilan butirnya; intinya tetap: ramping, tetapi terasa seperti permainan). Ini bagian kedua dari 1.32.
+- **Tiga pulau berjajar**, kiri ke kanan: Belajar, Mata Jitu (air terjun), Kerja (`PULAU3` di `js/ruang.js`). Kapsul Belajar atau Kerja di air terjun: mereka beraksi sebentar
+  (Ngunguk melonjak-lonjak girang; Cegu menurunkan adiknya dengan tenang), lalu melompat ke pulau itu sementara dunianya bergeser ke samping (`js/pintu.js`, ditulis ulang:
+  adegan pintu yang lama, mengayun dan menarik halaman, sudah tidak ada). Belajar di kiri, Kerja di kanan; dari Belajar langsung ke Kerja (atau sebaliknya) mereka melompat
+  sekali, tanpa singgah. Pulang ke Mata Jitu: mereka keluar lewat atas layar dan tercebur ke kolam dari sisi tempat mereka datang (`ulah.datang(dari)`).
+- **Dok kayu di bawah dihapus** di semua halaman. Gantinya dua tombol pulau di kiri atas (`nav.hud-pulau` di `index.html`; mana yang tampil diputuskan `jalanKeluar()` di
+  `js/ruang.js` dan dipasang `tandai()` di `js/bingkai.js`): di Belajar = Mata Jitu dan Kerja; di Kerja = Belajar dan Mata Jitu; di ruang Kerja (Peluang, Peta, Baca, Berkas) =
+  Mata Jitu dan Kerja; di dalam Belajar (buku catatan, tema) = Belajar dan Mata Jitu; di Aku dan halaman lain = Mata Jitu dan dunia yang terakhir dibuka. Di pelajaran bilah
+  atasnya tetap disembunyikan seperti dulu. Ruang Kerja dibuka dari perkemahannya (papan = Peluang, meja peta = Peta, ayunan = Baca, peti = Berkas); isi tiap ruang belum diubah.
+- **Mereka tinggal di pulaunya** (`js/hinggap.js` baru; `hinggap()` di `js/asisten.js`; `body.hinggap` di `css/asisten.css`): di Belajar berdiri di belakang batu yang dipilih
+  (Ngunguk di kiri, Cegu di kanan, tidak ada batu yang tertutup: `diBelakangBatu`), di Kerja di halaman rumput perkemahan (`BERDIRI` di `js/kerja.js`). Lebar mereka mengikuti
+  lebar pulaunya (`LEBAR`). Di ruang, pelajaran, dan Aku mereka tetap di pojok bawah. Laptop: panah, roda, seretan, atau titik = pulau berikutnya, dan mereka terbang ke sana.
+  HP: pulau yang sampai di tengah layar saat digulir = mereka terbang ke situ. Batu lain di pulau yang sama = mereka melompat ke belakang batu itu. Penanda "kamu di sini"
+  hanya tampil kalau mereka disembunyikan. HP: tombol Catatan, Ulang, Tema pindah ke satu baris di kanan atas, karena sisi kiri pulaunya sekarang tempat mereka berdiri.
+- **Tiga tempo ketukan** (`ketuk()` di `js/asisten.js`; di pelajaran dan di Rimba tetap seperti dulu): satu ketukan tenang = saran yang biasa (yang diketuk yang bicara; kalau
+  itu temannya, mereka bertukar peran dulu); dua ketukan cepat (dalam 400 ms) = celotehnya sendiri tanpa tombol (jenis kalimatnya di `CELOTEH`); tiga atau lebih = ekspresi
+  dan gerak (`TINGKAH`) dengan seruan geli (`GELI`, kalimat baru).
+- **Dilempar** tetap bisa: mereka memantul di dalam layar (lantainya tepi bawah layar, karena dok sudah tidak ada) dan pulang sendiri ke pulaunya sesudah 2,6 detik, atau
+  langsung begitu petanya digulir atau pulaunya berganti.
+- **Ditaruh** (`tautan()` di `js/pindah.js`): boneka yang dipegang bisa dilepas di batu pijakan (kartu pelajarannya terbuka, tombol Mulai yang memulainya; acara
+  `fromodyssey:batu`), di pos perkemahan (ruangnya terbuka), atau di tombol pulau (mereka melompat ke sana). Tulisan di jarinya: "Lepas untuk membuka: …". Mengetuk batu
+  atau pos tetap bisa seperti biasa.
+- **Tersandung** (`js/sandung.js`): ketiga adegan sekarang berangkat dari atas pulau dan pulang ke sana. Yang jatuh mendarat di tepi bawah layar; Ngunguk melompat naik lagi,
+  Cegu terbang naik. Kalau Berta menyudahinya dengan menggulir atau berpindah pulau, mereka ikut tergulung dan menyusul ke pulau yang baru.
+- **Antar halaman** (`js/pindah.js`): ke halaman berpulau, yang tidak mengantar terbang dari tempatnya tadi; kalau tadi ia tidak kelihatan (keluar dari pelajaran), ia turun
+  dari atas layar begitu halaman lamanya pergi.
+- **Latar**: saat melompat, langit lukisannya diam dan pulaunya yang bergeser; air terjunnya masuk dan keluar dengan tepi yang memudar (`css/latar.css`). `js/langit.js` tidak
+  lagi ikut tergulung, jadi lebih sederhana.
+- Tidak ada kunci penyimpanan, id pelajaran, atau alamat yang berubah; alamat lama tetap jalan. `apps-script/` tidak berubah: tidak perlu menempel atau deploy ulang.
+- Uji baru: `node tests/hinggap.test.mjs`. `tests/pindah.test.mjs` (tombol pulau menggantikan dok) dan `tests/sandung.test.mjs` (besar mereka sekarang dari lebar pulau) disesuaikan.
+- **Diperiksa:** HP 390 px dan laptop 1280 px, lewat film dari peramban tanpa layar: keenam arah lompatan, kapsul Belajar dan Kerja, tiga tempo ketukan, lempar lalu pulang,
+  taruh di batu, pos, dan tombol pulau, ketiga adegan tersandung (juga yang disudahi di tengah jalan), masuk dan keluar pelajaran, ruang Kerja, dan Aku. Tema gelap; gerak
+  dikurangi (semua lompatan langsung jadi); tanpa WebGL; papan ketik saja (Tab, Enter, panah). Semua uji lulus, termasuk `tests/sentuh.cjs` dan `tests/contrast.mjs`.
+  Unduhan halaman depan di HP 6,14 MB (1.32: 6,16 MB). **Belum** dicoba di HP sungguhan.
+- Titik kembali: komit 1.32 (`6dcb897`).
+
 ## 1.32 · 24 Des 2026 — Claude Ejak: air terjun jadi pusat (ketuk dua kali, empat kapsul, obrolan yang melayang); Rimba disimpan dulu
 - **Kenapa** (permintaan Ejak, sembilan butir; intinya: antarmuka yang ramping tetapi tetap terasa seperti permainan). Ini bagian pertama: butir 1 sampai 5, 8, dan 9. Butir 6 dan 7
   (di Belajar dan Kerja mereka mendarat di pulaunya, tanpa dok di bawah) menyusul di 1.33.

@@ -1,18 +1,18 @@
-// Bingkai aplikasi (sejak 1.29): dok kayu di bawah dan tiga benda kecil di atas (air terjun, level, gir). Menggantikan menu samping.
-// Dok hanya menampilkan ruang di dunia yang sedang dibuka, Main atau Kerja, dan satu tombol ke dunia satunya. Isinya ditulis di index.html,
-// susunannya di js/ruang.js.
+// Bingkai aplikasi: benda-benda kecil di atas. Kiri: dua tombol pulau (ke mana bisa melompat dari sini). Kanan: level dan gir.
+// Sejak 1.33 tidak ada dok di bawah. Tombolnya ditulis di index.html, susunannya di js/ruang.js (jalanKeluar).
 import { S, $$, esc } from './util.js';
 import * as drive from './drive.js';
-import { SISI, sisiDari } from './ruang.js';
+import { sisiDari, tempat, jalanKeluar } from './ruang.js';
 import { level, hariAktif, questAktif } from './peta.js';
 
-let dunia = 'main';      // Aku bukan milik keduanya: dok tetap di dunia terakhir
+let dunia = 'main';      // Aku bukan milik Belajar maupun Kerja: tombolnya mengantar pulang ke dunia yang terakhir dibuka
 
-/** Tandai ruang yang sedang dibuka dan pilih isi doknya. */
-export function tandai(ruang) {
-  const sisi = sisiDari(ruang) || SISI[0]; if (sisi.id !== 'aku') dunia = sisi.id;
+/** Halaman berganti: pilih dua tombol pulau yang tampil, dan tandai gir kalau Aku yang dibuka. */
+export function tandai(hash) {
+  const t = tempat(hash), ruang = t.i < 0 ? '' : t.page, sisi = sisiDari(ruang); if (sisi && sisi.id !== 'aku') dunia = sisi.id;
   document.body.dataset.dunia = dunia;
-  $$('#hud [data-nav],#tabbar [data-nav]').forEach(a => {
+  const tampil = jalanKeluar(hash, dunia); $$('#hud [data-pulau]').forEach(a => { a.hidden = !tampil.includes(a.dataset.pulau); });
+  $$('#hud [data-nav]').forEach(a => {
     const on = a.dataset.nav === ruang; a.classList.toggle('on', on);
     if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
   });

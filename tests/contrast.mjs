@@ -25,5 +25,5 @@ for (const [name, t] of Object.entries(L)) {
   for (const [f, b] of t.tombol) uji(f, b, `${name} tombol ${f} di atas ${b}`);
 }
 // papan kayu, tombol emas, kertas krem: warnanya sama di kedua tema
-for (const [f, b, n] of [['#3A2109', '#C18A4A', 'nama di papan'], ['#4E2E0D', '#D09A5A', 'baris kedua di papan'], ['#FFF6DC', '#3A2109', 'ruang yang sedang dibuka di dok'], ['#3A2109', '#F2AE2E', 'tombol emas'], ['#3A4A3C', '#FFF9E8', 'isi level'], ['#FFF3D0', '#3A2109', 'hitungan di papan pulau'], ['#F4FFDD', '#35590F', 'pulau tuntas']]) uji(f, b, n);
+for (const [f, b, n] of [['#3A2109', '#C18A4A', 'nama di papan'], ['#4E2E0D', '#D09A5A', 'baris kedua di papan'], ['#FFF9E8', '#0F4744', 'nama di tombol pulau'], ['#3A2109', '#FFC93C', 'tombol pulau yang dibidik boneka'], ['#3A2109', '#F2AE2E', 'tombol emas'], ['#3A4A3C', '#FFF9E8', 'isi level'], ['#FFF3D0', '#3A2109', 'hitungan di papan pulau'], ['#F4FFDD', '#35590F', 'pulau tuntas']]) uji(f, b, n);
 process.exit(fail ? 1 : 0);

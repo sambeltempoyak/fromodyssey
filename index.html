@@ -39,7 +39,13 @@
 </head>
 <body>
 <header class="hud" id="hud">
-  <a class="hud-air" href="#/depan" aria-label="Kembali ke air terjun" title="Kembali ke air terjun"><img src="assets/dunia/ikon/air.webp" alt="" width="64" height="64"></a>
+  <!-- Tiga pulau, kiri ke kanan seperti letaknya: Belajar, Mata Jitu, Kerja. Yang tampil hanya dua, yaitu yang bisa dilompati dari halaman ini
+       (js/bingkai.js, susunannya di js/ruang.js; tests/pindah.test.mjs menjaga keduanya sama). Sejak 1.33 ini menggantikan dok di bawah. -->
+  <nav class="hud-pulau" aria-label="Lompat ke pulau lain">
+    <a href="#/learn" data-pulau="learn" title="Lompat ke Belajar"><img src="assets/dunia/ikon/belajar.webp" alt="" width="64" height="64"><span>Belajar</span></a>
+    <a href="#/depan" data-pulau="depan" title="Lompat ke air terjun Mata Jitu"><img src="assets/dunia/ikon/air.webp" alt="" width="64" height="64"><span>Mata Jitu</span></a>
+    <a href="#/kerja" data-pulau="kerja" title="Lompat ke Kerja"><img src="assets/dunia/ikon/kemah.webp" alt="" width="64" height="64"><span>Kerja</span></a>
+  </nav>
   <div class="hud-kanan">
     <a class="hud-level" id="hudStats" href="#/peta"></a>
     <a class="hud-aku" href="#/settings" data-nav="settings" aria-label="Aku: profil dan setelan" title="Aku: profil dan setelan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.2 4.9L10.6 2.5L13.4 2.5L13.8 4.9L15.8 5.7L17.8 4.3L19.7 6.2L18.3 8.2L19.1 10.2L21.5 10.6L21.5 13.4L19.1 13.8L18.3 15.8L19.7 17.8L17.8 19.7L15.8 18.3L13.8 19.1L13.4 21.5L10.6 21.5L10.2 19.1L8.2 18.3L6.2 19.7L4.3 17.8L5.7 15.8L4.9 13.8L2.5 13.4L2.5 10.6L4.9 10.2L5.7 8.2L4.3 6.2L6.2 4.3L8.2 5.7Z"/><circle cx="12" cy="12" r="3.1"/></svg></a>
@@ -48,22 +54,6 @@
 <div class="shell">
   <main id="app" tabindex="-1"></main>
 </div>
-<!-- Dok: hanya ruang di dunia yang sedang dibuka (Main atau Kerja), plus satu tombol ke dunia satunya.
-     Susunannya ditulis di js/ruang.js; tests/pindah.test.mjs menjaga keduanya sama. -->
-<nav class="tabbar" id="tabbar" aria-label="Navigasi utama">
-  <div class="dok" data-dunia="main" role="group" aria-label="Main">
-    <a href="#/learn" data-nav="learn"><img src="assets/dunia/ikon/belajar.webp" alt="" width="64" height="64"><span>Belajar</span></a>
-  </div>
-  <div class="dok" data-dunia="kerja" role="group" aria-label="Kerja">
-    <a href="#/kerja" data-nav="kerja"><img src="assets/dunia/ikon/kemah.webp" alt="" width="64" height="64"><span>Kemah</span></a>
-    <a href="#/radar" data-nav="radar"><img src="assets/dunia/ikon/peluang.webp" alt="" width="64" height="64"><span>Peluang</span></a>
-    <a href="#/peta" data-nav="peta"><img src="assets/dunia/ikon/peta.webp" alt="" width="64" height="64"><span>Peta</span></a>
-    <a href="#/read" data-nav="read"><img src="assets/dunia/ikon/baca.webp" alt="" width="64" height="64"><span>Baca</span></a>
-    <a href="#/files" data-nav="files"><img src="assets/dunia/ikon/berkas.webp" alt="" width="64" height="64"><span>Berkas</span></a>
-  </div>
-  <a class="dok-tukar" href="#/kerja" data-sisi="kerja" aria-label="Pindah ke Kerja"><img src="assets/dunia/ikon/kemah.webp" alt="" width="64" height="64"><span>Kerja</span></a>
-  <a class="dok-tukar" href="#/learn" data-sisi="main" aria-label="Pindah ke Main"><img src="assets/dunia/ikon/belajar.webp" alt="" width="64" height="64"><span>Main</span></a>
-</nav>
 <div id="toast" role="status" aria-live="polite"></div>
 <script type="module" src="js/app.js"></script>
 </body>

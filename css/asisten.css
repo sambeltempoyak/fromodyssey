@@ -46,7 +46,7 @@
 body.has-asisten main{padding-bottom:160px}
 @keyframes as-pop{from{transform:translateY(8px) scale(.94);opacity:0}to{transform:none;opacity:1}}
 @media (max-width:820px){
-  .asisten{right:6px;bottom:calc(66px + env(safe-area-inset-bottom));--w:calc(82px*var(--u));--h:calc(96px*var(--u))}
+  .asisten{right:6px;bottom:calc(8px + env(safe-area-inset-bottom));--w:calc(82px*var(--u));--h:calc(96px*var(--u))}
   .asisten.big{--w:calc(118px*var(--u));--h:calc(138px*var(--u))}
   .as-bubble{max-width:calc(100vw - var(--w) - 26px);padding:10px 12px}
   .as-text{font-size:14px}
@@ -148,7 +148,22 @@ html[data-theme=dark] .asisten.stage{background:radial-gradient(closest-side,rgb
 .asisten[data-who=ngunguk]:not(.docked,.coach) .as-tools{right:auto;left:-4px}
 .asisten:not(.docked) .as-swap{display:none}      /* yang satunya sudah ada: ketuk saja dia */
 @media (max-width:820px){
-  .as-kawan{right:6px;bottom:calc(66px + env(safe-area-inset-bottom));--w:calc(82px*var(--u));--h:calc(96px*var(--u))}
+  .as-kawan{right:6px;bottom:calc(8px + env(safe-area-inset-bottom));--w:calc(82px*var(--u));--h:calc(96px*var(--u))}
   .as-kawan[data-who=ngunguk],.asisten[data-who=ngunguk]:not(.docked,.coach){left:6px}
   .asisten[data-who=ngunguk]:not(.docked,.coach) .as-tools{left:0;top:-14px}
+}
+
+/* v1.33 hinggap: di Belajar dan Kerja mereka berdiri di pulaunya, bukan di pojok layar (js/hinggap.js). Letaknya ditulis js/asisten.js di --hg-*:
+   px dari sudut dokumen, jadi ikut tergulung bersama pulaunya. Besarnya mengikuti lebar pulau (--hg-w = lebar kanvas Cegu) dan tidak berubah saat
+   bicara: kakinya harus tetap di tempat. Yang menentukan siapa di mana tetap data-who, jadi bertukar giliran bicara tidak memindahkan siapa pun. */
+body.hinggap :is(.asisten:not(.docked,.coach,.stage),.as-kawan){position:absolute;right:auto;bottom:auto;--w:calc(var(--hg-w)*var(--u));--h:calc(var(--hg-w)*1.153*var(--u))}
+body.hinggap :is(.asisten:not(.docked,.coach,.stage),.as-kawan)[data-who=ngunguk]{--u:.68;left:calc(var(--hg-nx) - var(--w)/2);top:calc(var(--hg-ny) - var(--h))}
+body.hinggap :is(.asisten:not(.docked,.coach,.stage),.as-kawan)[data-who=cegu]{left:calc(var(--hg-cx) - var(--w)/2);top:calc(var(--hg-cy) - var(--h))}
+body.hinggap :is(.asisten:not(.docked,.coach,.stage),.as-kawan) .as-stage{transition:none}
+@media (min-width:821px){      /* laptop: balonnya tepat di atas kepala yang bicara, di tengah */
+  body.hinggap .asisten[data-who]:not(.docked,.coach,.stage) .as-bubble{left:50%;right:auto;translate:-50% 0;bottom:calc(var(--h) + 8px);border-radius:20px}
+  body.hinggap .asisten[data-who]:not(.docked,.coach,.stage) .as-bubble::after{left:50%;right:auto;margin-left:-7px;bottom:-8px;transform:rotate(45deg)}
+}
+@media (max-width:820px){      /* HP: balonnya di atas layar, di bawah dua tombol pulau */
+  body.hinggap:has(#app>.dunia) .asisten:not(.docked,.coach,.stage) .as-bubble{left:10px;top:calc(132px + env(safe-area-inset-top))}
 }

@@ -1,7 +1,7 @@
 // Badan empuk (sejak 1.18): benda yang bisa diseret, dilempar, memantul di tepi layar, dan penyok lalu membal lagi.
 // Tidak tahu apa-apa soal halaman atau boneka; dipakai js/asisten.js, dan boleh dipakai layar lain.
 //
-//   const dunia = buatDunia({ dinding: () => ({ left, top, right, bottom }) });   // px viewport; bawaan: tepi layar, lantai = atas tabbar;
+//   const dunia = buatDunia({ dinding: () => ({ left, top, right, bottom }) });   // px viewport; bawaan: tepi layar, lantai = tepi bawahnya;
 //                                                                            `pegang` (opsional) = batas bawah selama masih dipegang
 //   const b = dunia.tambah(el, { kulit, pegangan, jari: .36, pantul: .55, massa: 1, pulangSetelah: 7000,
 //                                bisa: () => true, onAngkat(x, y), onSeret(x, y), onLepas(x, y, batal) -> true = diambil alih (tidak dilempar), onLempar(laju), onPantul(sisi, laju), onDiam, onPulang,
@@ -21,9 +21,8 @@ const halus = u => u * u * (3 - 2 * u);
 export const kurangiGerak = () => !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
 
 export function tepiLayar() {
-  const W = document.documentElement.clientWidth, t = document.getElementById('tabbar'), r = t && t.getClientRects()[0];
-  // dok selebar layar (HP) = lantainya; di laptop dok hanya di tengah, jadi lantainya tepi bawah layar
-  return { left: 0, top: 0, right: W, bottom: r && r.height && r.width > W * 0.9 ? Math.min(r.top, innerHeight) : innerHeight, pegang: innerHeight };
+  // sejak 1.33 tidak ada dok di bawah: lantainya tepi bawah layar, di HP maupun di laptop
+  return { left: 0, top: 0, right: document.documentElement.clientWidth, bottom: innerHeight, pegang: innerHeight };
 }
 
 /** Pegas teredam: x menuju target. */
@@ -123,7 +122,7 @@ export function buatDunia({ dinding = tepiLayar } = {}) {
     lempar(vx, vy) {
       if (this.berhenti || kurangiGerak()) return; clearTimeout(this.pulangT); this._putus(false); this._ukur();
       const l = Math.hypot(vx, vy), s = l > LAJU_MAKS ? LAJU_MAKS / l : 1;
-      this.vx = vx * s; this.vy = vy * s; if (this.y > (this.o.dinding || dinding)().bottom + 4) this.vy = Math.min(this.vy, -720);   // dilepas di bawah lantai (di atas tabbar): melompat keluar
+      this.vx = vx * s; this.vy = vy * s; if (this.y > (this.o.dinding || dinding)().bottom + 4) this.vy = Math.min(this.vy, -720);   // dilepas di bawah lantai: melompat keluar
       this.lepas = true; this.putaran = Math.abs(this.vx) > 650 ? this.vx * 0.0075 : 0; bangun();
     }
     remas(k = 0.5) { this.lentur.v -= 9 * batas(k, 0, 1); bangun(); }

@@ -2,18 +2,22 @@
 //   tersandung  Ngunguk meloncat ke tepi pulau, oleng, terpeleset, bergelantungan di rumputnya, lalu jatuh terduduk
 //   menabrak    Cegu terbang santai sambil senyum dan menabrak pulaunya dengan perut (HP: dengan kepala, dari bawah; di samping pulau tidak ada ruang)
 //   ditangkap   Ngunguk bergelantungan, Cegu datang, dan mengantarnya pulang di atas kepala
-// Besar mereka sama dengan di pojok (Ngunguk .68 dari Cegu), dan pulaunya ikut merasakan: turun sedikit oleh Ngunguk, bergoyang betul oleh Cegu.
+// Besar mereka sama dengan saat berdiri di pulaunya (Ngunguk .68 dari Cegu), dan pulaunya ikut merasakan: turun sedikit oleh Ngunguk, bergoyang betul oleh Cegu.
+// Sejak 1.33 mereka tinggal di ATAS pulau (js/hinggap.js), jadi tiap adegan berangkat dari sana dan pulang ke sana. Yang jatuh mendarat di tepi bawah
+// layar, lantai yang sama dengan saat mereka dilempar (js/badan.js: tepiLayar); dari situ Ngunguk melompat naik lagi dan Cegu terbang naik.
 //
 // Kejutan, bukan gangguan:
 //   - bonekanya tidak menangkap ketukan, dan bergelantungan di depan tebing tanah sehingga batu pijakannya tetap terbaca (tests/sandung.test.mjs);
 //   - mulai hanya kalau Berta sedang diam: tidak ada balon, jendela, tetikus di atas batu atau kartu, atau halaman yang sedang berpindah;
-//   - sentuhan, gulungan, atau tombol pertama menyudahinya: mereka langsung melompat pulang;
+//   - sentuhan, gulungan, atau tombol pertama menyudahinya: mereka langsung melompat pulang (kalau petanya sedang digulir, ikut tergulung bersamanya);
 //   - tidak ada kalau gerak dikurangi, bonekanya disembunyikan, atau perpindahan halaman dipilih "Langsung". Tidak ada yang disimpan.
 //
 //   const j = jaga(elemen .dunia);  j.henti();          coba(nama?) → Promise<boolean>   langsung main, untuk uji
 import { kurangiGerak } from './badan.js';
 import { pojok, sapa, pinjam, kembalikan, tr, kulit } from './pindah.js';
 import { serukan } from './util.js';
+
+const LANTAI = 6;      // px dari tepi bawah layar: tempat telapak kaki yang jatuh
 
 /** Tempat di pulau, bagian 0..1 dari gambarnya. Tebing semua pulau sama bentuknya (scripts/dunia/pulau.py: `alas`), jadi angkanya cukup sekali. */
 export const TEBING = { kiri: [.10, .687], kanan: [.924, .772], bawah: [.80, .874] };
@@ -50,9 +54,9 @@ const BUBAR = Symbol('bubar');
 
 class Adegan {
   constructor(pulau) {
-    const g = pulau.querySelector('.pl-gambar'); Object.assign(this, { gambar: g, batu: pulau.querySelector('.nodes'), papan: pulau.querySelector('.pl-papan'), kotak: g.getBoundingClientRect(), asal: {}, letak: {}, jalan: {}, hadap: {}, pose: {}, bayang: {}, anim: [], benda: [], goyang: null, mati: false });
+    const g = pulau.querySelector('.pl-gambar'); Object.assign(this, { gambar: g, batu: pulau.querySelector('.nodes'), papan: pulau.querySelector('.pl-papan'), kotak: g.getBoundingClientRect(), lantai: innerHeight - LANTAI, asal: {}, letak: {}, jalan: {}, hadap: {}, pose: {}, bayang: {}, anim: [], benda: [], goyang: null, mati: false });
   }
-  /** Pindahkan boneka dari pojoknya ke panggung, tepat di tempat dan ukuran yang sama. */
+  /** Pindahkan boneka dari tempatnya berdiri ke panggung, tepat di tempat dan ukuran yang sama. asal = rumahnya di atas pulau. */
   mulai(siapa) {
     const A = siapa.map(pojok); if (A.some(a => !a)) return false; const p = this.p = pinjam(this); if (!p) return false; const ikut = {}; kini = this;
     siapa.forEach((w, i) => {
@@ -68,11 +72,16 @@ class Adegan {
   tambah(kelas) { const e = document.createElement('i'); e.className = kelas; this.p.el.prepend(e); this.benda.push(e); return e; }
   /** sisi = di samping kakinya, di depan tebing: di atas kepalanya ada batu pijakan. */
   seru(w, daftar, sisi = false) { const s = this.p.aktor[w].seru; s.classList.toggle('sisi', sisi); serukan(s, pilih(daftar)); }
-  /** Yang di pojok menengok, lalu berkomentar. */
+  /** Yang tidak ikut main menengok dari tempatnya berdiri, lalu berkomentar. */
   tanggap(w, daftar, ms) { setTimeout(() => { if (!this.mati) sapa(w, (b, k) => { k.rig.look(w === 'cegu' ? -1 : 1, .25); if (w === 'ngunguk') k.rig.poke(.8); k.kata(pilih(daftar)); }); }, ms); }
 
   /* ---- gerak ---- */
-  bayangan(w, k) { const o = this.asal[w], h = Math.max(0, o.y - k.y), z = Math.max(.35, 1 - h / 700); return { transform: `translate(${k.x.toFixed(1)}px,${o.y.toFixed(1)}px) scale(${z.toFixed(3)})`, opacity: Math.max(0, .85 - h / 330).toFixed(2) }; }
+  /** Bayangannya jatuh di rumput pulau selama ia di atasnya (setinggi rumahnya), dan di lantai begitu ia sudah di luar atau di bawah pulau. Di antaranya tidak ada bayangan. */
+  bayangan(w, k) {
+    const o = this.asal[w], K = this.kotak, luar = Math.max(K.left + K.width * TEBING.kiri[0] - k.x, k.x - K.left - K.width * TEBING.kanan[0], (k.y - o.y) * 1.2) / (o.c * .3);
+    const pulau = (.85 - Math.max(0, o.y - k.y) / 330) * jepit(1 - luar), lantai = .85 - (this.lantai - k.y) / 230, di = pulau >= lantai ? o.y : this.lantai, h = Math.max(0, di - k.y);
+    return { transform: `translate(${k.x.toFixed(1)}px,${di.toFixed(1)}px) scale(${Math.max(.35, 1 - h / 700).toFixed(3)})`, opacity: Math.max(0, pulau, lantai).toFixed(2) };
+  }
   /** f(u 0..1) → { x, y = telapak kaki, r = miring (radian), sx, sy }. Dijalankan peramban sebagai keyframe, jadi tetap mulus. */
   async gerak(w, ms, f) {
     const a = this.p.aktor[w], N = Math.max(5, Math.round(ms / 20)), F = Array.from({ length: N + 1 }, (_, i) => f(i / N)), o = { duration: ms, fill: 'both', easing: 'linear' };
@@ -88,22 +97,20 @@ class Adegan {
     return this.gerak(w, ms, u => { const j = jepit(u / .86), e = Math.sin(Math.PI * antara(u, .86, 1)), v = Math.sin(Math.PI * j); return { x: campur(a.x, ke.x, j), y: campur(a.y, ke.y, j) - 4 * tinggi * j * (1 - j), r: jepit(d * .1, -.22, .22) * v, sx: 1 - .06 * v + remas * .7 * e, sy: 1 + .08 * v - remas * e }; });
   }
   jatuh(w, x, putar = 0) {
-    const a = this.letak[w], y1 = this.asal[w].y, h = this.asal[w].c * TENGAH, x0 = a.x + h * Math.sin(a.r), y0 = a.y - h * Math.cos(a.r), d = Math.max(16, y1 - h - y0), ms = jepit(Math.sqrt(2 * d / G) * 1000, 190, 660);
+    const a = this.letak[w], y1 = this.lantai, h = this.asal[w].c * TENGAH, x0 = a.x + h * Math.sin(a.r), y0 = a.y - h * Math.cos(a.r), d = Math.max(16, y1 - h - y0), ms = jepit(Math.sqrt(2 * d / G) * 1000, 190, 660);
     return this.gerak(w, ms, u => this.poros(w, campur(x0, x, u), campur(y0, y1 - h, u * u), campur(a.r, putar * PI2, u), { sx: 1 - .05 * u, sy: 1 + .08 * u }));
   }
   /** Sampai di lantai: gepeng, memantul dua kali, lalu diam. */
   mendarat(w, ms, pantul, gepeng) {
-    const a = this.letak[w], c = this.asal[w].c, y = this.asal[w].y; this.debu(a.x, y + c * .02, c);
+    const a = this.letak[w], c = this.asal[w].c, y = this.lantai; this.debu(a.x, y + c * .02, c);
     return this.gerak(w, ms, u => { const p = antara(u, .13, .60), q = antara(u, .60, .82), e = reda(u * 1.5, 4.2, 15); return { x: a.x, y: y - pantul * c * 4 * p * (1 - p) - pantul * c * .8 * q * (1 - q), r: .07 * Math.sin(u * 15) * (1 - u), sx: 1 + gepeng * .8 * e, sy: 1 - gepeng * e }; });
   }
-  /** Kembali ke pojoknya, lalu menghadap ke depan lagi supaya bergantinya dengan boneka di pojok tidak kelihatan. */
-  async pulang(w, ms, { jalan = false } = {}) {
-    const a = this.letak[w], o = this.asal[w], c = o.c, d = Math.abs(o.x - a.x); this.hadap[w] = d < c * .4 ? 0 : o.x < a.x ? .5 : -.5; this.pose[w] = jalan ? '' : 'girang';
-    if (!jalan) for (let i = 1, n = Math.max(1, Math.round(d / (c * 2.3))); i <= n; i++) await this.lompat(w, { x: campur(a.x, o.x, i / n), y: o.y }, ms / n, c * (d < c ? .25 : .55), .14);
-    else await this.berjalan(w, ms); this.hadap[w] = 0; this.pose[w] = ''; await this.remas(w, 300, .08);
-  }
-  berjalan(w, ms) {
-    const a = this.letak[w], o = this.asal[w], c = o.c, n = Math.max(2, Math.round(Math.abs(o.x - a.x) / (c * .55))); return this.gerak(w, Math.max(ms, n * 170), u => { const l = Math.abs(Math.sin(Math.PI * n * u)); return { x: campur(a.x, o.x, u), y: o.y - l * c * .07, r: Math.sin(Math.PI * n * u) * .07, sx: 1 + .03 * (1 - l), sy: 1 - .04 * (1 - l) }; });
+  /** Kembali ke rumahnya di atas pulau: Ngunguk dengan satu lompatan tinggi dari lantai, Cegu terbang naik. Lalu menghadap ke depan lagi, supaya bergantinya dengan boneka yang asli tidak kelihatan. */
+  async pulang(w, ms, { terbang = false } = {}) {
+    const a = this.letak[w], o = this.asal[w], c = o.c, naik = Math.max(0, a.y - o.y), kiri = o.x < a.x; this.hadap[w] = Math.abs(o.x - a.x) < c * .4 ? 0 : kiri ? .5 : -.5;
+    if (terbang) { this.pose[w] = 'terbang'; await this.remas(w, 200, .12); await this.gerak(w, ms + naik * 1.3, u => { const e = halus(u); return { x: campur(a.x, o.x, e), y: campur(a.y, o.y, halus(jepit(u * 1.25))) - c * .30 * Math.sin(Math.PI * e), r: (kiri ? -1 : 1) * .12 * Math.sin(Math.PI * u), sx: 1, sy: 1 }; }); }
+    else { this.pose[w] = 'girang'; await this.remas(w, 180, .2); await this.lompat(w, { x: o.x, y: o.y }, ms + naik * .5, c * .7 + naik * .3, .14); }
+    this.hadap[w] = 0; this.pose[w] = ''; await this.remas(w, 300, .08);
   }
 
   /* ---- pulau ---- */
@@ -138,23 +145,28 @@ class Adegan {
     if (this.mati) return; this.mati = true; const now = performance.now(), W = Object.keys(this.asal), di = {}; for (const w of W) { const j = this.jalan[w], u = j && (now - j.t0) / j.ms; di[w] = j && u < 1 ? j.f(jepit(u)) : this.letak[w]; }
     const g = this.goyang, m = g && now - g.t0 < g.ms ? { r: 0, x: 0, y: 0, ...g.f((now - g.t0) / g.ms) } : null; this.anim.forEach(a => a.cancel()); this.anim = []; for (const e of this.benda.splice(0)) if (Object.values(this.bayang).includes(e)) this.benda.push(e); else e.remove();
     if (m) this.miring(200, u => ({ r: m.r * (1 - halus(u)), x: m.x * (1 - halus(u)), y: m.y * (1 - halus(u)) }));
+    // HP: petanya mungkin sedang digulir. Panggungnya ikut tergulung, jadi mereka tetap mendarat di pulaunya, bukan di tempat pulau itu tadi berada.
+    const x0 = scrollX, y0 = scrollY; this.ikut = () => { this.geser = [x0 - scrollX, y0 - scrollY]; this.p.el.style.translate = `${this.geser[0]}px ${this.geser[1]}px`; }; addEventListener('scroll', this.ikut, { passive: true });
     const ms = 330, A = W.map(w => { const a = di[w], o = this.asal[w], r = Math.atan2(Math.sin(a.r || 0), Math.cos(a.r || 0)); this.pose[w] = ''; this.hadap[w] = 0; this.p.aktor[w].seru.classList.remove('on');
       this.gerak(w, ms, u => ({ x: campur(a.x, o.x, halus(u)), y: campur(a.y, o.y, u * u) - o.c * .35 * 4 * u * (1 - u), r: r * (1 - u), sx: 1, sy: 1 })).catch(() => {}); return this.anim[this.anim.length - 3]; });
-    Promise.race([Promise.all(A.map(a => a.finished.catch(() => {}))), tunggu(ms + 300)]).then(() => this.selesai());
+    Promise.race([Promise.all(A.map(a => a.finished.catch(() => {}))), tunggu(ms + 300)]).then(() => { this.serah = true; this.selesai(); });
   }
   selesai() {
-    if (this.tamat) return; this.tamat = this.mati = true; this.anim.forEach(a => a.cancel()); this.benda.forEach(e => e.remove());
-    if (this.p) { for (const w in this.asal) { const a = this.p.aktor[w]; a.b.style.transform = ''; if (a.seru) { a.seru.remove(); a.seru = null; } } this.p.el.classList.remove('sandung'); this.p.padam(); }
-    document.body.classList.remove('sedang-pindah', 'pindah-ngunguk', 'pindah-cegu'); kembalikan(this); if (kini === this) kini = null; for (const w in this.asal) sapa(w, b => b.remas(.45));
+    if (this.tamat) return; this.tamat = this.mati = true; this.anim.forEach(a => a.cancel()); this.benda.forEach(e => e.remove()); if (this.ikut) removeEventListener('scroll', this.ikut);
+    if (this.p) { for (const w in this.asal) { const a = this.p.aktor[w]; a.b.style.transform = ''; if (a.seru) { a.seru.remove(); a.seru = null; } } this.p.el.classList.remove('sandung'); this.p.el.style.translate = ''; this.p.padam(); }
+    document.body.classList.remove('sedang-pindah', 'pindah-ngunguk', 'pindah-cegu'); kembalikan(this); if (kini === this) kini = null;
+    // Biasanya boneka yang asli sudah menunggu tepat di tempat pemerannya berhenti. Kalau Berta menyudahinya dengan berpindah pulau, rumah mereka sudah di pulau yang baru: yang asli meneruskan dari sini dan melompat ke sana.
+    const [gx, gy] = this.geser || [0, 0], pindah = this.serah && this.gambar.isConnected && !document.documentElement.classList.contains('lompat-pulau');
+    for (const w in this.asal) sapa(w, b => { const k = this.letak[w], x = k.x + gx, y = k.y + gy, q = pindah && pojok(w); if (q && Math.hypot(q.x - x, q.y - q.w * KAKI - y) > 8) { b.taruh(x, y); b.el.classList.add('melayang'); b.pulang({ cara: 'lompat' }); } else b.remas(.45); });
   }
 }
 
 /* ================= adegannya ================= */
 /** Ngunguk sampai bergelantungan di tepi kiri pulau. */
 async function keTepi(a) {
-  const w = 'ngunguk', o = a.asal[w], c = o.c, T = a.titik(TEBING.kiri), jauh = T.x - o.x, R = a.rig(w); a.hadap[w] = jauh > c ? -.55 : -.15; a.pose[w] = 'girang'; R.setState('happy');
-  await a.remas(w, 200, .2); const n = jauh > c * 2.6 ? 2 : 1; for (let i = 1; i <= n; i++) await a.lompat(w, { x: o.x + (jauh > c ? jauh * .24 * i : 0), y: o.y }, 240, c * .36);
-  const naik = T.y - c * .20, ke = { x: T.x + c * .02, y: naik }; await a.lompat(w, ke, 380 + Math.max(0, o.y - naik) * .32, c * 1.0 + Math.max(0, o.y - naik) * .10, .10);      // hanya sampai di bibir rumput
+  const w = 'ngunguk', o = a.asal[w], c = o.c, T = a.titik(TEBING.kiri), jauh = T.x - o.x, R = a.rig(w); a.hadap[w] = jauh < -c * .4 ? .5 : -.15; a.pose[w] = 'girang'; R.setState('happy');
+  await a.remas(w, 200, .2); await a.lompat(w, { x: o.x, y: o.y }, 240, c * .36);      // satu loncatan girang di tempat, lalu loncatan besar ke tepi kiri pulaunya
+  const naik = T.y - c * .20, ke = { x: T.x + c * .02, y: naik }; await a.lompat(w, ke, 380 + Math.max(0, o.y - naik) * .32 + Math.max(0, Math.abs(jauh) - c * 1.5) * .5, c * 1.0 + Math.max(0, o.y - naik) * .10, .10);      // hanya sampai di bibir rumput
   a.pose[w] = 'oleng'; R.setState('listen'); const d0 = -.75, turun = u => d0 * halus(jepit(u * 2.2)); a.miring(520, u => ({ r: turun(u) }));
   await a.gerak(w, 520, u => { const t = a.titik(TEBING.kiri, turun(u)); return { x: t.x + c * .02, y: t.y - c * .20, r: .24 * Math.sin(u * PI2 * 1.6) * (.5 + u) - .52 * u ** 4, sx: 1, sy: 1 }; });
 }
@@ -170,46 +182,52 @@ const lepas = (a, ms = 1000) => { const d = a.akhir; a.miring(ms, u => ({ r: d *
 const ADEGAN = {
   async tersandung(a) {
     const w = 'ngunguk', c = a.asal[w].c, R = a.rig(w); await keTepi(a); const g = gantung(a, 1250); await Promise.all([g, a.jeda(260).then(() => a.seru(w, KATA.gantung, true))]);
-    lepas(a); a.pose[w] = 'jatuh'; a.daun(4, { x: [.08, .14], y: [.67, .71] }); const tinggi = a.asal[w].y - a.letak[w].y; await a.jatuh(w, a.letak[w].x - Math.min(c * .3, Math.max(0, a.letak[w].x - c * .55)), tinggi > c * 1.7 ? -1 : 0);
+    lepas(a); a.pose[w] = 'jatuh'; a.daun(4, { x: [.08, .14], y: [.67, .71] }); const tinggi = a.lantai - a.letak[w].y; await a.jatuh(w, a.letak[w].x - Math.min(c * .3, Math.max(0, a.letak[w].x - c * .55)), tinggi > c * 1.7 ? -1 : 0);
     a.letak[w].r = 0; a.pose[w] = 'duduk'; a.hadap[w] = 0; a.seru(w, KATA.jatuh); a.tanggap('cegu', KATA.hati, 620); await a.mendarat(w, 620, .42, .34);
     a.bintang(w, 1150); R.fidget('shake'); await a.jeda(1150); R.setState('happy'); a.seru(w, KATA.bangun); R.fidget('raspberry'); await a.remas(w, 260, .16); await a.jeda(520); await a.pulang(w, 560);
   },
   async menabrak(a) {
-    const w = 'cegu', o = a.asal[w], c = o.c, R = a.rig(w), K = a.titik(TEBING.kanan), samping = innerWidth - K.x > c * 1.05; a.pose[w] = 'terbang'; R.setState('happy'); a.hadap[w] = samping ? .5 : .12; await a.remas(w, 260, .15);
-    // terbang santai: naik dulu, lalu meluncur makin cepat
-    const T = samping ? { x: K.x + c * .27, y: K.y + c * TENGAH } : { x: a.titik(TEBING.bawah).x, y: a.titik(TEBING.bawah).y + c * (BADAN - .04) }, jauh = Math.hypot(T.x - o.x, T.y - o.y), ms = 900 + jauh * 1.1, bob = (u, k) => Math.sin(u * PI2 * 2.2) * c * .06 * k;
-    await a.gerak(w, ms, u => samping ? { x: campur(o.x, T.x, .25 * u + .75 * u ** 2.4), y: campur(o.y, T.y, halus(jepit(u * 1.45))) + bob(u, 1 - u), r: -.10 * Math.sin(Math.PI * jepit(u * 1.1)) - .05 * u, sx: 1, sy: 1 } : { x: campur(o.x, T.x, halus(jepit(u * 1.3))), y: campur(o.y, T.y, .55 * u + .45 * u ** 3) + bob(u, 1 - u), r: .05 * Math.sin(u * 9), sx: 1, sy: 1 });
+    const w = 'cegu', o = a.asal[w], c = o.c, R = a.rig(w), K = a.titik(TEBING.kanan), B = a.titik(TEBING.bawah), samping = innerWidth - K.x > c * 1.05; a.pose[w] = 'terbang'; R.setState('happy'); a.hadap[w] = -.5; await a.remas(w, 260, .15);
+    const T = samping ? { x: K.x + c * .27, y: K.y + c * TENGAH } : { x: B.x, y: B.y + c * (BADAN - .04) };
+    // jalan-jalan sebentar: dari atas pulau ia terbang keluar (ke kanan pulau; di HP turun ke bawahnya), berbalik, lalu meluncur santai makin cepat ke pulaunya sendiri
+    const S = samping ? { x: Math.min(innerWidth - c * .5, K.x + c * 1.75), y: T.y - c * .5 } : { x: Math.min(innerWidth - c * .5, B.x + c * .3), y: Math.min(a.lantai - c * .04, T.y + c * 1.2) };
+    await a.gerak(w, 700 + Math.hypot(S.x - o.x, S.y - o.y) * .9, u => ({ x: campur(o.x, S.x, halus(jepit(u * 1.5))), y: campur(o.y, S.y, halus(antara(u, .2, 1))) - c * .45 * Math.sin(Math.PI * jepit(u * 1.6)), r: .09 * Math.sin(Math.PI * u), sx: 1, sy: 1 }));
+    a.hadap[w] = samping ? .5 : .12; const s0 = { ...a.letak[w] }, jauh = Math.hypot(T.x - s0.x, T.y - s0.y), ms = 620 + jauh * 1.7, bob = (u, k) => Math.sin(u * PI2 * 2.2) * c * .06 * k;
+    await a.gerak(w, ms, u => samping ? { x: campur(s0.x, T.x, .25 * u + .75 * u ** 2.4), y: campur(s0.y, T.y, halus(jepit(u * 1.45))) + bob(u, 1 - u), r: -.10 * Math.sin(Math.PI * jepit(u * 1.1)) - .05 * u, sx: 1, sy: 1 } : { x: campur(s0.x, T.x, halus(jepit(u * 1.3))), y: campur(s0.y, T.y, .55 * u + .45 * u ** 3) + bob(u, 1 - u), r: .05 * Math.sin(u * 9), sx: 1, sy: 1 });
     // kena
-    a.pose[w] = 'kaget'; R.setState('listen'); a.seru(w, KATA.tabrak); a.daun(9); const gema = u => Math.exp(-u * 4.4) * Math.sin(u * 18) * (1 - u ** 4), k = c / 124;
+    a.pose[w] = 'kaget'; R.setState('listen'); a.seru(w, KATA.tabrak); a.daun(9); sapa('ngunguk', b => b.remas(.6)); const gema = u => Math.exp(-u * 4.4) * Math.sin(u * 18) * (1 - u ** 4), k = c / 124;      // adiknya di atas pulau ikut terguncang
     a.miring(1300, samping ? u => ({ x: -17 * k * gema(u), r: -1.7 * gema(u) }) : u => ({ y: -15 * k * gema(u), r: -1.9 * gema(u) }));
     const s = a.letak[w]; await a.gerak(w, 110, u => { const e = Math.sin(Math.PI * .5 * u); return samping ? { ...s, x: s.x - c * .07 * e, sx: 1 - .26 * e, sy: 1 + .14 * e } : { ...s, y: s.y - c * .03 * e, sx: 1 + .16 * e, sy: 1 - .24 * e }; });
     const b = a.letak[w], x1 = samping ? T.x + c * .85 : Math.min(T.x + c * .04, innerWidth - c * .5); await a.gerak(w, samping ? 250 : 120, u => ({ x: campur(b.x, campur(b.x, x1, samping ? .75 : .4), u), y: b.y - (samping ? c * .16 * 4 * u * (1 - u * .8) * .6 : 0), r: (samping ? .34 : -.06) * halus(u), sx: campur(b.sx, 1, jepit(u * 2)), sy: campur(b.sy, 1, jepit(u * 2)) }));
     await a.jatuh(w, x1); a.letak[w].r = 0; a.hadap[w] = 0; a.pose[w] = ''; a.tanggap('ngunguk', KATA.tertawa, 420); await a.mendarat(w, 640, .16, .28);
-    a.bintang(w, 900); await a.jeda(820); R.setState('idle'); a.seru(w, KATA.maaf); R.fidget('nod'); await a.jeda(1250); await a.pulang(w, 620, { jalan: true });
+    a.bintang(w, 900); await a.jeda(820); R.setState('idle'); a.seru(w, KATA.maaf); R.fidget('nod'); await a.jeda(1050); await a.pulang(w, 620, { terbang: true });
   },
   async ditangkap(a) {
-    const n = 'ngunguk', g = 'cegu', o = a.asal[g], c = a.asal[n].c, C = o.c, N = a.rig(n), K = a.rig(g); await keTepi(a); const lama = gantung(a, 2500), T = a.titik(TEBING.kiri, -1.25), kaki = T.y + c * .58, bawah = { x: Math.max(T.x, C * .46), y: Math.min(o.y, kaki + C * .80 + c * .12) };
+    const n = 'ngunguk', g = 'cegu', o = a.asal[g], c = a.asal[n].c, C = o.c, N = a.rig(n), K = a.rig(g); await keTepi(a); const lama = gantung(a, 2500), T = a.titik(TEBING.kiri, -1.25), kaki = T.y + c * .58, bawah = { x: Math.max(T.x, C * .46), y: Math.min(a.lantai, kaki + C * .80 + c * .12) };
     const datang = (async () => {
       await a.jeda(450); a.seru(n, KATA.panggil, true); K.look(-1, .3); await a.jeda(420); a.seru(g, KATA.jemput); a.pose[g] = 'terbang'; a.hadap[g] = .5; await a.remas(g, 200, .14); const s = a.letak[g];
-      await a.gerak(g, 1330, u => { const e = halus(u); return { x: campur(s.x, bawah.x, e), y: campur(s.y, bawah.y, .6 * halus(jepit(u * 2)) + .4 * halus(antara(u, .55, 1))), r: -.16 * Math.sin(Math.PI * u), sx: 1, sy: 1 }; });
+      await a.gerak(g, 1330, u => ({ x: campur(s.x, bawah.x, halus(antara(u, .34, 1))), y: campur(s.y, bawah.y, halus(jepit(u * 1.5))) - C * .3 * Math.sin(Math.PI * jepit(u * 2.4)), r: -.16 * Math.sin(Math.PI * antara(u, .3, 1)), sx: 1, sy: 1 }));      // naik sedikit, turun dulu di depan tebing, baru menyamping masuk tepat di bawah kakinya: tidak pernah menyenggol adiknya
     })(); await Promise.all([lama, datang]);
     // jatuh persis di kepalanya
     lepas(a); const s = a.letak[n], naik = (k, u = 0) => ({ x: k.x + C * .02, y: k.y - C * .78 - Math.abs(Math.sin(u)) * c * .05 }), di = naik(a.letak[g]); a.pose[n] = 'tumpang'; N.setState('happy'); await a.gerak(n, 150, u => ({ x: campur(s.x, di.x, u), y: campur(s.y, di.y, u * u), r: s.r * (1 - u), sx: 1, sy: 1 }));
-    a.seru(g, KATA.dapat, true); const b = { ...a.letak[g] }, sampai = { x: Math.max(a.asal[n].x + c * .55 + C * .30, C * .5), y: o.y }, terbang = u => { const e = halus(jepit((u - .16) / .84)), h = u < .3 ? reda(u * 1.5, 7, 22) : 0; return { x: campur(b.x, sampai.x, e), y: campur(b.y, sampai.y, e * e) + C * .09 * Math.sin(Math.PI * jepit(u / .22)) , r: .06 * Math.sin(Math.PI * e), sx: 1 + .10 * h, sy: 1 - .12 * h }; }, ms = 760 + Math.abs(b.x - sampai.x) * 1.1;
-    a.hadap[g] = .3; await Promise.all([a.gerak(g, ms, terbang), a.gerak(n, ms, u => { const k = terbang(u); return { ...naik(k, u * 22), r: k.r - .06 * Math.sin(u * 20), sx: 1.02, sy: .98 }; })]);
-    a.hadap[n] = .3; await Promise.all([a.lompat(n, { x: a.asal[n].x, y: a.asal[n].y }, 430, c * .5), a.remas(g, 300, .10)]); a.seru(n, KATA.makasih); a.hadap[n] = -.35; a.hadap[g] = .3; a.pose[n] = ''; N.fidget('cheer'); K.fidget('nod'); await a.jeda(900);
-    // lalu pulang ke pojoknya sendiri
-    const q = a.letak[g], d = o.x - q.x; a.hadap[n] = 0; a.hadap[g] = -.5; await a.gerak(g, 800 + d * .55, u => { const e = halus(u); return { x: campur(q.x, o.x, e), y: o.y - Math.min(C * .75, C * .35 + d * .10) * Math.sin(Math.PI * e), r: .13 * Math.sin(Math.PI * u), sx: 1, sy: 1 }; }); a.pose[g] = ''; a.hadap[g] = 0; await a.mendarat(g, 420, .08, .16);
+    a.seru(g, KATA.dapat, true); const b = { ...a.letak[g] }, sampai = { x: o.x, y: o.y }, terbang = u => { const e = halus(jepit((u - .16) / .84)), h = u < .3 ? reda(u * 1.5, 7, 22) : 0; return { x: campur(b.x, sampai.x, e), y: campur(b.y, sampai.y, halus(jepit(e * 1.3))) - C * .22 * Math.sin(Math.PI * e) + C * .09 * Math.sin(Math.PI * jepit(u / .22)), r: .06 * Math.sin(Math.PI * e), sx: 1 + .10 * h, sy: 1 - .12 * h }; }, ms = 760 + Math.abs(b.x - sampai.x) * 1.1 + Math.abs(b.y - sampai.y) * .8;      // pulang ke rumah Cegu di atas pulau, adiknya di kepala
+    a.hadap[g] = -.3; await Promise.all([a.gerak(g, ms, terbang), a.gerak(n, ms, u => { const k = terbang(u); return { ...naik(k, u * 22), r: k.r - .06 * Math.sin(u * 20), sx: 1.02, sy: .98 }; })]);
+    const kiri = a.asal[n].x < o.x; a.hadap[n] = kiri ? .3 : -.3; a.pose[g] = ''; await Promise.all([a.lompat(n, { x: a.asal[n].x, y: a.asal[n].y }, 430, c * .5), a.remas(g, 300, .10)]);
+    a.seru(n, KATA.makasih); a.hadap[n] = kiri ? -.35 : .35; a.hadap[g] = kiri ? .3 : -.3; a.pose[n] = ''; N.fidget('cheer'); K.fidget('nod'); await a.jeda(900);
+    a.hadap[n] = 0; a.hadap[g] = 0; await a.remas(g, 300, .08);      // keduanya sudah di rumah: tinggal menghadap ke depan lagi
   },
 };
 const PEMAIN = { tersandung: ['ngunguk'], menabrak: ['cegu'], ditangkap: ['ngunguk', 'cegu'] };
 
 /* ================= kapan ================= */
-/** Pulau yang sedang dilihat, kalau tepinya cukup lega untuk satu adegan. */
+/** Pulau tempat mereka sedang berdiri, kalau pemainnya ada di rumah dan di bawah tepinya cukup lega untuk satu adegan. */
+const dirumah = w => { let ya = false; sapa(w, b => { ya = b.dirumah; }); return ya; };
 function pulauKini(nama) {
+  const S = PEMAIN[nama], A = S.map(pojok); if (A.some(a => !a) || !S.every(dirumah)) return null; const a = A[0], kaki = a.y - a.w * KAKI, lantai = innerHeight - LANTAI;
   for (const p of document.querySelectorAll('.dunia .pulau:not(.ujung)')) {
     const g = p.querySelector('.pl-gambar'); if (matchMedia('(min-width:821px)').matches && !p.classList.contains('di-tengah')) continue; const k = g.getBoundingClientRect(); if (!k.width || k.bottom < 0 || k.top > innerHeight) continue;
-    const y = f => k.top + f * k.height, a = pojok(PEMAIN[nama][0]); if (!a) return null; const lantai = a.y - a.w * KAKI;
+    if (a.x < k.left || a.x > k.right || kaki < k.top || kaki > k.top + k.height * .8) continue;      // bukan pulau yang sedang mereka pijak
+    const y = f => k.top + f * k.height;
     if (nama === 'menabrak' ? y(TEBING.bawah[1]) > 150 && y(TEBING.bawah[1]) + a.w * 1.35 < lantai || (innerWidth - k.left - k.width * TEBING.kanan[0] > a.w * 1.05 && y(.6) > 60) : y(TEBING.kiri[1]) > 130 && y(TEBING.kiri[1]) + a.w * 1.5 < lantai) return p;
   }
   return null;

@@ -12,7 +12,7 @@ The project directory `/home/claude/fromodyssey` is a copy of a working template
 English UI, job-hunting focus). **Read the template files you own before rewriting them.** Keep what works.
 
 ## Global rules
-- Static site, no build step, plain ES modules, hash router. Phone (390 px) and laptop (1280-1440 px) get equal care; no sidebar since 1.29.
+- Static site, no build step, plain ES modules, hash router. Phone (390 px) and laptop (1280-1440 px) get equal care; no sidebar since 1.29, no bottom dock since 1.33.
 - **UI language: Indonesian** (santai, hangat, "kamu"; sesekali Inggris untuk istilah akademik; sesekali Jawa ringan
   seperti "monggo", "alon-alon", "ora popo" bila pas). No English UI strings left over. Dates: `id-ID`.
 - Storage slug `fromodyssey` (already replaced from `studio`): keys `fromodyssey.v1`, `.theme`, `.drive`, `.analysis`,
@@ -140,19 +140,22 @@ const scene = mountScene(containerEl);   // returns { destroy() }; ctx argument 
   `fromodyssey:panggung-ganti` `{detail:{mode, refresh}}`. `js/asisten.js` docks Ngunguk / Cegu there (they rise out of the painting) and they greet Berta from there right away.
 - Below it (`#home-isi`) the shell renders two cards: Ngobrol and the next lesson. Since 1.23 the work dashboard that used to sit here is its own page, `#/kerja` (`js/kerja.js`).
 
-### Two worlds and their dock (js/ruang.js, js/bingkai.js — since 1.29; replaces the three doors of 1.23)
-Two worlds: **Main** (play: `learn`; `home` = Rimba is parked since 1.32) and **Kerja** (serious work: `kerja` = the camp, then `radar`, `peta`, `read`, `files`), plus **Aku**
-(`settings`) behind the gear. `js/ruang.js` is the single source: worlds, room names, order, and which addresses live inside another room (`kanvas` in `files`, `lesson` in `learn`, …).
-The fruit game and Ngobrol live on the waterfall, outside both worlds; the full Ngobrol room `#/ngobrol` (Buku Kenangan, Rahasia) is opened from the chat's book button.
-- Same frame on phone and laptop: a wooden dock at the bottom (`nav#tabbar`, one `.dok[data-dunia]` per world) shows only the rooms of the open world plus one button to the other
-  (`.dok-tukar`). Top: the little waterfall (front page), level (`#hudStats`, opens Peta), gear. Never list both worlds at once: play should not see the work menu.
+### Three islands and the frame (js/ruang.js, js/bingkai.js — since 1.33; replaces the two docks of 1.29)
+The app is three islands in a row, left to right: **Belajar** (`learn`), **Mata Jitu** (the waterfall, `depan`), **Kerja** (`kerja`, the camp). `PULAU3` in `js/ruang.js` holds the
+order. The same file is the single source for the worlds (**Main** = `learn`, with `home` = Rimba parked since 1.32; **Kerja** = `kerja`, then the rooms `radar`, `peta`, `read`,
+`files`), room names, and which addresses live inside another room (`kanvas` in `files`, `lesson` in `learn`, …). **Aku** (`settings`) sits behind the gear. The fruit game and
+Ngobrol live on the waterfall; the full Ngobrol room `#/ngobrol` (Buku Kenangan, Rahasia) is opened from the chat's book button.
+- No bottom dock (Ejak: "dont use any button on the bottom"). Top left: two island buttons (`nav.hud-pulau` in index.html holds three links `a[data-pulau]`, two are shown).
+  `jalanKeluar(hash, terakhir)` decides which: on Belajar = Mata Jitu + Kerja; on Kerja = Belajar + Mata Jitu; in a Kerja room = Mata Jitu + Kerja; inside Belajar (notebook,
+  themes) = Belajar + Mata Jitu; on Aku and anything else = Mata Jitu + the world opened last. Top right: level (`#hudStats`, opens Peta) and gear. All hidden in a lesson.
+- The rooms of Kerja are opened from the camp picture (click a place, or drop a plushie on it), never from a menu bar. Never list play and work side by side.
 - `app.dataset.rupa` says which kind of page is open: `depan` (waterfall), `dunia` (island map, camp), `rimba`, `pelajaran`, `ruang` (everything else).
 - A room (`ruang`) is one slab of ground: grass lip on top, soil strata below, wooden name sign (`js/tempat.js`), content on cream paper. Buttons, tabs and cards take their shape from
   `css/bingkai.css`, which loads after every page's own css. New pages should need no new button styles.
-- A held plushie can be dropped on the dock, the lesson stones and the camp's signs (`tautan()` in js/pindah.js).
+- A held plushie can be dropped on an island button (they jump there), on a lesson stone (its card opens; event `fromodyssey:batu`) and on the camp's places (`tautan()` in js/pindah.js).
 - Old addresses never go away; `#/kanvas`, `#/ngobrol`, `#/radar/ringkas`, `#/radar/cari` open as before.
-- Adding a room: one entry in `SISI`/`NAMA`, one line in the dock in index.html with an icon in `assets/dunia/ikon/`, one `case` in js/app.js, optionally a sign in `PAPAN`
-  (js/tempat.js). `tests/pindah.test.mjs` fails if they disagree.
+- Adding a room: one entry in `SISI`/`NAMA`, a place on the camp picture (`LETAK` in js/kerja.js, `POS` in js/dunia-data.js) or a link from an existing room, one `case` in
+  js/app.js, optionally a sign in `PAPAN` (js/tempat.js). `tests/pindah.test.mjs` fails if `js/ruang.js` and index.html disagree.
 
 ### The waterfall hub (js/depan.js, js/obrol.js, js/obrol-bot.js, js/mata-jitu/ulah.js — since 1.32)
 The front page is the centre of the app. Ejak's rule for it: streamlined, but still a game.
@@ -167,6 +170,23 @@ The front page is the centre of the app. Ejak's rule for it: streamlined, but st
   "nanti"; not connected and not approved yet). History is shared with `#/ngobrol` (key `fromodyssey.ngobrol`, shape untouched). New keys: `fromodyssey.obrol` (engine), `fromodyssey.lokal`.
 - The sky painting (`js/mata-jitu/seni.js`) answers touch: `sentuh(x, y, kuat)` releases a ripple ring; the gold streak replaces the colour under it (never adds), so it cannot burn white.
 - Game rules stay as before: no lives, clock, score, record or streak; leaving costs nothing; sound only after she chooses it.
+
+### Living on the islands (js/hinggap.js, js/pintu.js, js/asisten.js — since 1.33)
+On Belajar and Kerja the plushies do not stand in the corners of the screen: they live on the island. In rooms, lessons and Aku they still stand in the bottom corners.
+- A page with an island announces where they stand: `hinggap({ ngunguk: {x, y}, cegu: {x, y}, lebar, kunci }, { cara })`, in document px (`js/hinggap.js`, pure, no page or plushie
+  inside it). `js/asisten.js` moves them (`body.hinggap`, CSS variables `--hg-*` in css/asisten.css). `cara`: `diam` (placed), `geser` (only the layout moved), `lompat` (another
+  stone on the same island), `terbang` (another island). `hinggap(null)` sends them back to the corners.
+- Belajar: behind the chosen stone, Ngunguk left and Cegu right, never covering a stone (`diBelakangBatu`, guarded by tests/hinggap.test.mjs). The island in the middle of the screen
+  is theirs: on a laptop the arrows, wheel, drag and dots change it, on a phone scrolling does. Kerja: on the camp lawn (`BERDIRI` in js/kerja.js). Their width follows the island's
+  width (`LEBAR`); Ngunguk stays .68 of Cegu.
+- Jumping between the three islands (`js/pintu.js`): `bukakan(ke)` plays a short prelude on the waterfall (Belajar: Ngunguk hops about happily; Kerja: Cegu calmly puts him down),
+  then the address changes and `lompati(dari, ke)` slides the world sideways while both fly across and land on their spots. The sky painting stands still; the waterfall slides
+  with a feathered edge. Arriving at the waterfall they leave through the top and splash into the pool from the side they came from (`ulah.datang(dari)`). With reduced motion or
+  "Langsung" the page is simply there. Every other move (rooms, lessons, Aku) is still carried by `js/pindah.js`; there the plushie that does not carry flies to its new spot.
+- Three tempos of a click (`ketuk()` in js/asisten.js; in lessons and Rimba a click keeps its single old meaning): one calm click = the usual suggestion; two quick ones (400 ms) =
+  a line of their own, without buttons; three or more = expressions and a giggle (`TINGKAH`, `GELI`).
+- Thrown plushies bounce inside the screen (floor = its bottom edge) and hop back to the island after 2.6 s, or at once when the map scrolls or the island changes.
+- Stumbling (js/sandung.js) starts from their spots on the island and ends there; a fall ends on the bottom edge of the screen.
 
 ### Islands and camp (js/pulau.js, js/kerja.js, js/hidup.js, js/langit.js — since 1.29)
 - `#/learn` is an archipelago: one island per unit (`PULAU` in js/dunia-data.js; Claude themes use the island `tema`), one stepping stone per lesson along the island's path

@@ -4,16 +4,18 @@
 //   Kerja  urusan serius: Kemah (#/kerja) membuka ke Peluang, Peta, Baca, Berkas. Kanvas (lemari artifak) ada di dalam Berkas.
 //   Aku    profil dan setelan; pintunya gir kecil di atas, bukan dunia ketiga.
 //
-// Sejak 1.29 tidak ada menu samping: dok di bawah hanya memuat ruang di dunia yang sedang dibuka, plus satu tombol ke dunia satunya (js/bingkai.js).
-// Menambah ruang (misalnya satu permainan lagi di Main): tulis di SISI dan NAMA di sini, tambah satu baris di dok index.html (ikonnya di
-// assets/dunia/ikon/), satu `case` di js/app.js, dan kalau mau papan nama: PAPAN di js/tempat.js.
-// tests/pindah.test.mjs menjaga supaya index.html dan berkas ini tetap sama.
+// Sejak 1.33 tidak ada dok di bawah. Dunianya tiga pulau berjajar, kiri ke kanan: Belajar, Mata Jitu (air terjun, js/depan.js), Kerja (Kemah).
+// Ngunguk & Cegu melompat dari satu pulau ke pulau lain (js/pintu.js), dan di kiri atas selalu ada dua tombol: pulau yang bisa dilompati dari
+// halaman ini (jalanKeluar di bawah; tombolnya di index.html, dipilih js/bingkai.js). Ruang-ruang Kerja dibuka dari Kemah: posnya diketuk, atau
+// salah satu dari mereka ditaruh di situ (js/kerja.js, js/pindah.js).
+// Menambah ruang di Kerja: tulis di SISI dan NAMA di sini, satu pos di gambar Kemah (scripts/dunia/kemah.py, js/dunia-data.js), satu `case` di
+// js/app.js, dan kalau mau papan nama: PAPAN di js/tempat.js. tests/pindah.test.mjs menjaga supaya index.html dan berkas ini tetap sama.
 //
 // Alamat lama tidak pernah dihapus (#/kanvas, #/ngobrol, #/radar/…): tautan di dialog, di Drive, dan di percakapan Claude tetap jalan.
 //
 // Rimba (#/home), rumah lama Ngunguk & Cegu, disimpan dulu sejak 1.32: tidak ada di dok, dan alamatnya membuka air terjun (DISIMPAN di js/app.js).
-// Halamannya tidak dihapus. Mengembalikannya: tambahkan 'home' ke `ruang` Main dan `home: 'Rimba'` ke NAMA di sini, satu baris dok di index.html
-// (ikonnya assets/dunia/ikon/rimba.webp), lalu kosongkan DISIMPAN.
+// Halamannya tidak dihapus. Mengembalikannya: tambahkan 'home' ke `ruang` Main dan `home: 'Rimba'` ke NAMA di sini, beri ia pintu (misalnya
+// kapsul kelima di air terjun, js/depan.js; ikonnya assets/dunia/ikon/rimba.webp), lalu kosongkan DISIMPAN.
 
 export const SISI = [
   { id: 'main', nama: 'Main', ikon: '🪁', ke: 'learn', ruang: ['learn'] },
@@ -31,6 +33,21 @@ export const URUT = SISI.flatMap(s => s.ruang.includes(s.ke) ? s.ruang : [s.ke, 
 export const sisiDari = page => SISI.find(s => s.ke === page || s.ruang.includes(page)) || null;
 /** Apakah `page` meja depan sebuah sisi (bukan salah satu ruangnya)? Dari meja, masuk ke ruang = masuk lebih dalam. */
 export const mejaDari = page => { const s = sisiDari(page); return s && s.ke !== page && !s.ruang.includes(s.ke) ? s.ke : null; };
+
+/** Tiga pulau, kiri ke kanan seperti letaknya di dunia; nama yang tampil di tombolnya. Melompat ke yang di kiri = ke kiri. */
+export const PULAU3 = ['learn', 'depan', 'kerja'];
+export const NAMA_PULAU = { learn: 'Belajar', depan: 'Mata Jitu', kerja: 'Kerja' };
+/** Alamat → pulaunya kalau alamat itu memang muka sebuah pulau (#/learn, #/depan, #/kerja), selain itu null. */
+export const pulauDari = hash => { const [a, b] = String(hash || '').replace(/^#\/?/, '').split('/'), p = a || 'depan'; return PULAU3.includes(p) && !b ? p : null; };
+/** Dua tombol pulau di kiri atas: ke mana bisa melompat dari halaman ini, kiri ke kanan. `terakhir` = dunia yang terakhir dibuka ('main' | 'kerja'),
+    dipakai halaman yang bukan milik keduanya (Aku, Buku Perjalanan). Di air terjun sendiri bilah atas tidak tampil. */
+export function jalanKeluar(hash, terakhir = 'main') {
+  const p = pulauDari(hash); if (p === 'learn') return ['depan', 'kerja']; if (p === 'kerja') return ['learn', 'depan'];
+  const s = sisiDari(tempat(hash).page);
+  if (s && s.id === 'main') return ['learn', 'depan'];                  // di dalam Belajar: pelajaran, catatan, tema
+  if (s && s.id === 'kerja') return ['depan', 'kerja'];                 // di salah satu ruang Kerja: pulang ke Kemah, atau ke air terjun
+  return terakhir === 'kerja' ? ['depan', 'kerja'] : ['learn', 'depan'];
+}
 
 /** Dua bagian Berkas: berkas di Drive dan lemari artifak (alamatnya tetap #/kanvas). */
 export const tabBerkas = kini => `<nav class="tabs" aria-label="Bagian Berkas">${[['files', 'Berkasku'], ['kanvas', 'Lemari artifak']].map(([k, l]) => `<a href="#/${k}"${k === kini ? ' class="on" aria-current="page"' : ''}>${l}</a>`).join('')}</nav>`;

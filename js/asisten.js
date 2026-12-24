@@ -15,6 +15,7 @@ import { JOKES } from './jokes.js';
 import { buatDunia, tepiLayar } from './badan.js';
 import { Rumah } from './rumah.js';
 import { Kawan } from './kawan.js';
+import { hinggapKini } from './hinggap.js';
 
 const KEY = 'fromodyssey.asisten';
 const pref = () => { try { return JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (_) { return {}; } };
@@ -26,6 +27,10 @@ const HIDE_ON = ['ngobrol', 'depan'];   // v1.8: di halaman Ngobrol keduanya sud
 const COACH_ON = ['lesson'];   // v1.6: di pemutar pelajaran mereka jadi teman belajar (seperti burung hantu Duolingo)
 
 let A = null;     // the single widget instance
+// v1.33 tiga tempo ketukan: satu ketukan tenang = usul seperti biasa; dua ketukan cepat = celotehnya sendiri; tiga atau lebih = tingkah dan ekspresi
+const TEMPO = 400, TENANG = 300, CELOTEH = ['fact', 'joke', 'cheer', 'poke'];
+const TINGKAH = { ngunguk: ['spin', 'raspberry', 'wiggle', 'cheer', 'tailflick', 'peek'], cegu: ['earflap', 'tilt', 'wag', 'paw', 'nod', 'slowblink'] };
+const GELI = { ngunguk: ['Hihi, geli!', 'Lagi, lagi!', 'Wkwk!', 'Aduh, Kak!', 'Muter, ah!'], cegu: ['Oh. Geli.', 'Hm. Hm.', 'Oyi, oyi.', 'Pelan, ya.', 'Hehe.'] };
 
 /** Yang mereka tahu tentang hari ini (nama, jam, peluang teratas, tenggat terdekat, pelajaran berikutnya, bacaan hari ini): bahan untuk say() di pustaka.
  *  Dipakai dialog pojok di sini dan jawaban Bot di kotak obrolan halaman depan (js/obrol.js). */
@@ -100,7 +105,7 @@ class Asisten {
       onDiam: () => { this.el.classList.remove('melayang'); this.rig.setState('idle'); if (this.rumah && this.rumah.panggung && this.rumah.dekat()) return; this.seru('diam', 0.6); this.rig.fidget(this.who === 'cegu' ? 'nod' : 'cheer'); },
       onPulang: () => this.el.classList.remove('melayang'),
     });
-    this.$('.as-stage').addEventListener('click', () => this.tap());
+    this.$('.as-stage').addEventListener('click', () => this.ketuk(this));
     this.$('.as-x').addEventListener('click', () => this.close());
     this.$('.as-swap').addEventListener('click', () => this.swap());
     this.$('.as-tuck').addEventListener('click', () => this.tuck(true));
@@ -129,10 +134,14 @@ class Asisten {
     window.addEventListener('fromodyssey:panggung', e => this.stageFor(e.detail && e.detail.el));
     window.addEventListener('fromodyssey:panggung-ganti', e => this.emerge(e.detail && e.detail.refresh));
     window.addEventListener('fromodyssey:pelajaran', e => this.coachSay(e.detail || {}));
+    window.addEventListener('fromodyssey:hinggap', e => this.hinggap(e.detail || {}));
+    // di pulau: begitu halamannya digulir, yang sedang tergeletak jauh dari pulaunya langsung melompat pulang
+    window.addEventListener('scroll', () => { if (document.body.classList.contains('hinggap')) this.kePulau(); }, { passive: true });
     this.io = new IntersectionObserver(es => es.forEach(en => { this.stageVisible = en.intersectionRatio > 0.35; this.place(); }), { threshold: [0, 0.35, 0.7] });
     if (tucked) this.tuck(true, true);
     const st = document.querySelector('.rimba-panggung');
     if (st) this.stageFor(st);
+    if (hinggapKini()) this.hinggap({ t: hinggapKini(), cara: 'diam' });      // asisten dimuat sesudah halamannya: tempat berdirinya sudah diumumkan
     this.greetSoon();   // greet from the very start, also when they first appear in the home painting
     this.kick();
   }
@@ -156,9 +165,61 @@ class Asisten {
   }
   bangun(who) { const m = this.models = this.models || {}; return m[who] || (m[who] = buildGraph(CHARACTERS[who], { quality: phone() ? 0.5 : 0.7 })); }
   /** Yang di pojok seberang diketuk: sekarang ia yang bicara. Tempat berdiri mereka tidak berubah, jadi yang terlihat hanya gelembungnya pindah. */
-  tukar() {
+  tukar(lalu = () => this.tap()) {
     const k = this.kawan, w = k.who, lama = this.who, r = this.rig; this.close(); this.el.classList.remove('big', 'melayang'); this.el.classList.add('small', 'bertukar'); k.el.classList.add('bertukar'); this.badan.rumah(); k.badan.rumah();
-    setPref({ who: w }); this.load(w, k.rig); k.ganti(lama, r); this.view.draw(this.rig.pose); void this.el.offsetWidth; for (const e of [this.el, k.el]) e.classList.remove('bertukar'); this.kick(); this.tap();
+    setPref({ who: w }); this.load(w, k.rig); k.ganti(lama, r); this.view.draw(this.rig.pose); void this.el.offsetWidth; for (const e of [this.el, k.el]) e.classList.remove('bertukar'); this.kick(); lalu();
+  }
+
+  /* ---------- v1.33 hinggap: di Belajar dan Kerja rumah mereka di pulaunya, bukan di pojok layar (js/hinggap.js, css/asisten.css body.hinggap) ---------- */
+  hinggap({ t, cara = 'terbang' } = {}) {
+    const B = document.body, akar = document.documentElement.style, semua = [this, this.kawan].filter(o => o && o.badan);
+    const tampak = o => !o.el.hidden && !this.tucked && !['away', 'coach', 'docked', 'stage'].some(k => this.el.classList.contains(k)) && !B.classList.contains('pindah-' + o.who);
+    const dulu = semua.map(o => { const r = tampak(o) && o.el.querySelector('.as-stage').getBoundingClientRect(); return r && r.width ? { x: r.left + r.width / 2, y: r.bottom } : null; });
+    if (t) for (const [k, v] of [['nx', t.ngunguk.x], ['ny', t.ngunguk.y], ['cx', t.cegu.x], ['cy', t.cegu.y], ['w', t.lebar]]) akar.setProperty('--hg-' + k, v.toFixed(1) + 'px');
+    B.classList.toggle('hinggap', !!t);
+    if (cara === 'geser') return;      // hanya tata letaknya yang bergeser (gambar baru termuat, layar diputar): rumahnya ikut, badan dan gelembungnya tidak diganggu
+    if (this.open && cara !== 'diam') this.close();
+    semua.forEach((o, i) => {
+      const b = o.badan; b.o.pulangSetelah = t ? 2600 : o === this && this.el.classList.contains('coach') ? 1500 : 7000;
+      if (b.dipegang) return;                                        // sedang dipegang: dilepas nanti, pulangnya ke rumah yang baru
+      b.rumah(); o.el.classList.remove('melayang');
+      if (cara === 'diam' || !dulu[i] || reduced()) return;
+      b.taruh(dulu[i].x, dulu[i].y); if (b.dirumah) return;
+      o.el.classList.add('melayang'); o.rig.setState('happy'); if (cara !== 'lompat') o.rig.fidget(o.who === 'cegu' ? 'earflap' : 'cheer');
+      b.pulang({ cara: cara === 'lompat' ? 'lompat' : 'terbang' }).then(sampai => { if (sampai) { b.remas(.7); if (o.rig.state === 'happy') o.rig.setState('idle'); } });
+    });
+    this.kick();
+  }
+  /** Yang sedang tergeletak jauh dari pulaunya melompat pulang sekarang juga. */
+  kePulau() { for (const o of [this, this.kawan]) { const b = o && o.badan; if (b && !b.berhenti && !b.sibuk && !b.dirumah && !b.ditahan && !o.el.hidden) { o.el.classList.add('melayang'); b.pulang({ cara: 'lompat' }); } } }      // ditahan = sedang menunggu di atas layar sampai halaman lama pergi (js/pindah.js)
+
+  /* ---------- v1.33 tiga tempo ketukan (o = this atau this.kawan) ---------- */
+  ketuk(o) {
+    if (this.el.classList.contains('coach') || this.el.classList.contains('docked')) return o === this ? this.tap() : this.tukar();      // di pelajaran dan di lukisan: seperti dulu
+    const now = performance.now(); if (o !== this.ketukSiapa || now - (this.ketukAt || 0) > TEMPO) this.ketukN = 0;
+    this.ketukSiapa = o; this.ketukAt = now; const n = ++this.ketukN; clearTimeout(this.ketukT);
+    this.lastInput = now; o.rig.poke(); if (o.rig.state === 'sleep') o.rig.setState('idle'); this.kick();
+    if (n === 1) this.ketukT = setTimeout(() => (o === this ? this.tap() : this.tukar()), TENANG);
+    else if (n === 2) this.ketukT = setTimeout(() => this.celoteh(o), TENANG);
+    else this.tingkah(o, n);
+  }
+  /** Dua ketukan cepat: ia mengatakan sesuatu dari dirinya sendiri (fakta, lelucon, penyemangat), tanpa tombol; hilang sendiri. */
+  celoteh(o) {
+    if (o !== this && this.kawan) return this.tukar(() => this.celoteh(this));
+    const n = ++this.tapN; this.showId++; if (this.typeDone) this.typeDone();
+    this.queue = this.queue.then(async () => {
+      if (n !== this.tapN || this.tucked) return;
+      const ctx = await this.ctx(), jenis = CELOTEH[Math.floor(Math.random() * CELOTEH.length)], l = say(this.who, jenis, ctx) || say(this.who, 'poke', ctx);
+      if (n !== this.tapN || !l) return;
+      await this.show({ ...l, actions: null, sekilas: true, ms: Math.max(4500, 2200 + l.text.length * 55) });
+    }).catch(e => console.warn('asisten', e));
+  }
+  /** Tiga ketukan atau lebih: tidak bicara, hanya bertingkah. Tiap ketukan berikutnya tingkah yang lain. */
+  tingkah(o, n) {
+    if (this.open) this.close(); this.tapN++;
+    const g = TINGKAH[o.who], k = GELI[o.who]; o.rig.setState('happy'); o.rig.fidget(g[(n - 3) % g.length]); o.badan.remas(.5 + Math.min(.4, n * .05));
+    if (n === 3 || Math.random() < .45) serukan(o.el.querySelector('.as-seru'), k[Math.floor(Math.random() * k.length)]);
+    clearTimeout(o.tingkahT); o.tingkahT = setTimeout(() => { if (o.rig.state === 'happy' && !o.badan.sibuk) o.rig.setState('idle'); }, 1700); this.kick();
   }
 
   /* ---------- badan empuk: tepi layar, seruan, dan pulang sebelum bicara ---------- */
@@ -274,7 +335,7 @@ class Asisten {
       await new Promise(res => setTimeout(res, 350)); if (id !== this.showId) return;
       as.hidden = false; r.fidget('whisper'); r.say(line.aside, { speaker: 'top' }); await this.type(as, line.aside); if (id !== this.showId) return;
     }
-    if (line.coach || this.el.classList.contains('coach')) { clearTimeout(this.closeT); this.closeT = setTimeout(() => { if (id === this.showId) this.close(); }, line.ms || 6000); return; }
+    if (line.coach || line.sekilas || this.el.classList.contains('coach')) { clearTimeout(this.closeT); this.closeT = setTimeout(() => { if (id === this.showId) this.close(); }, line.ms || 6000); return; }
     const list = [...(line.actions || []), { label: 'Apa lagi?', act: 'tap' }];
     acts.innerHTML = list.map(a => a.href ? `<button type="button" class="as-act" data-href="${esc(a.href)}">${esc(a.label)}</button>` : `<button type="button" class="as-act soft" data-act="${esc(a.act)}">${esc(a.label)}</button>`).join('');
     this.armAutoClose();
@@ -357,7 +418,7 @@ class Asisten {
   route(page) {
     const hide = HIDE_ON.includes(page), coach = COACH_ON.includes(page);
     this.el.classList.toggle('away', hide);
-    this.badan.o.pulangSetelah = coach ? 1500 : 7000;   // di pelajaran cepat kembali, supaya tidak menutupi jawaban
+    this.badan.o.pulangSetelah = coach ? 1500 : document.body.classList.contains('hinggap') ? 2600 : 7000;   // di pelajaran cepat kembali, supaya tidak menutupi jawaban; di pulau: lihat hinggap()
     if (hide || coach) { this.badan.rumah(); this.el.classList.remove('melayang'); }
     this.el.classList.toggle('coach', coach); if (this.kawan) this.kawan.atur(); document.body.classList.toggle('lesson-coach', coach && !this.tucked);
     if (!coach && this.growT) this.grow('small');

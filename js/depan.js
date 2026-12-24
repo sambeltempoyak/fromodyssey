@@ -2,14 +2,14 @@
 //   ketuk sekali     yang diketuk melonjak dan bertingkah
 //   seret            ia terbawa jari; dilepas cepat = dilempar, memantul di dalam kotak layar, lalu pulang sendiri (js/mata-jitu/ulah.js)
 //   ketuk dua kali   keduanya berkumpul di rakit dan bertanya; empat kapsul mengitari mereka: Main, Belajar, Kerja, Ngobrol
-// Main = menangkap buah di sini juga · Belajar dan Kerja = diantar js/pintu.js · Ngobrol = kotak obrolan yang melayang di atas air terjun (js/obrol.js).
+// Main = menangkap buah di sini juga · Belajar dan Kerja = mereka melompat ke pulau itu (js/pintu.js) · Ngobrol = kotak obrolan yang melayang di atas air terjun (js/obrol.js).
 // Papan ketik: Tab ke salah satu dari mereka lalu Enter membuka kapsulnya; Esc menutup. Tanpa WebGL: kapsulnya langsung tampil di atas gambar diam.
 // Dunianya milik js/latar.js, karena tetap mengalir di belakang halaman lain.
 import { latar, aset } from './latar.js';
 import { S, save, serukan } from './util.js';
 import { kurangiGerak } from './badan.js';
 import { siapkan } from './pindah.js';
-import { bukakan } from './pintu.js';
+import { bukakan, dariMana } from './pintu.js';
 import { TEMUAN } from './duet.js';
 import { units } from './tema.js';
 import { Rig } from '../lib/ngunguk-cegu/rig.js';
@@ -61,7 +61,10 @@ export function mountDepan(app, awal = '') {
   latar.nyalakan(p => { if (hidup) kabar.textContent = p < 1 ? `Menuju Mata Jitu ${Math.round(p * 100)}%` : ''; }).then(async d => {
     kabar.textContent = ''; if (!hidup) return; if (!d) { tanpaBoneka(); return; }
     const { Ulah } = await import('./mata-jitu/ulah.js'); if (!hidup) return;
-    ulah = new Ulah(d, { ngunguk: new Rig('ngunguk', { reducedMotion: tenang }), cegu: new Rig('cegu', { reducedMotion: tenang }) }, { reduksi: tenang }); api.ulah = ulah; ulah.padaKabar = (w, apa, kuat) => { if (apa === 'pantul' || apa === 'duduk') riakBadan(w, kuat); seru(w, apa, kuat); }; lebar(); d.mode('beranda'); d.turunKe = 0; ulah.datang(); latar.depan(isi); el.classList.add('siap'); if (!menu.hidden || obrolan) ulah.kumpul(obrolan ? dekatObrol() : dekatMenu());
+    ulah = new Ulah(d, { ngunguk: new Rig('ngunguk', { reducedMotion: tenang }), cegu: new Rig('cegu', { reducedMotion: tenang }) }, { reduksi: tenang }); api.ulah = ulah; ulah.padaKabar = (w, apa, kuat) => { if (apa === 'pantul' || apa === 'duduk') riakBadan(w, kuat); seru(w, apa, kuat); }; lebar(); d.mode('beranda'); d.turunKe = 0; latar.depan(isi);
+    // datang melompat dari Belajar atau Kerja (js/pintu.js): mereka keluar dulu lewat atas layar, baru tercebur di sini dari sisi itu
+    const dari = dariMana(), tiba = () => { if (!hidup) return; ulah.datang(dari); el.classList.add('siap'); if (!menu.hidden || obrolan) ulah.kumpul(obrolan ? dekatObrol() : dekatMenu()); };
+    if (dari) { d.dekatKe = d.dekat = 0; ulah.sembunyi.add('ngunguk'); ulah.sembunyi.add('cegu'); setTimeout(tiba, 430); } else tiba();      // kameranya sudah di tempat sebelum air terjunnya tampak
   });
   const lebar = () => { if (ulah) { ulah.lebar = Math.max(.26, Math.min(.62, innerWidth / innerHeight * 1.05 - .1)); } ukurKapsul(); if (ulah) ulah.kotak = { l: 4, t: 4, r: innerWidth - 4, b: Math.min(innerHeight - 8, lantai + 15) }; };      // lantai kotaknya = bibir atas ajakan di bawah: mereka mendarat di situ, tidak pernah jatuh keluar layar
   // tanpa dunia 3D tidak ada permainan buah: kapsul Main dilepas, tiga sisanya langsung tampil
@@ -136,7 +139,7 @@ export function mountDepan(app, awal = '') {
     if (el.classList.contains('berangkat') || api.memuat) return;
     if (ke === 'main') return tangkapBuah();
     if (ke === 'ngobrol') return ngobrol();
-    el.classList.add('berangkat'); bukakan(ke === 'belajar' ? 'main' : 'kerja', { ulah, latar });
+    el.classList.add('berangkat'); bukakan(ke, { ulah });
   }
 
   /* ---------- menyentuh latarnya: riak di kolam dan di lukisan cahaya ---------- */

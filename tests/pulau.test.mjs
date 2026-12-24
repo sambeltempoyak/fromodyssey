@@ -36,7 +36,7 @@ assert.ok(nyala / N > 2 && nyala / N < 4.5 && gelap / N < .03, `${(nyala / N).to
 for (const x of ['kemah.webp', 'kemah-k.webp', 'kemah-d.webp', 'papan.webp', 'rumput.webp', 'kayu.webp']) ada(x);
 assert.deepEqual(Object.keys(POS).filter(n => n !== 'unggun').sort(), ['baca', 'berkas', 'peluang', 'peta']); assert.equal(SISI.find(s => s.id === 'kerja').ruang.length, 4);
 for (const n of ['peluang', 'peta', 'baca', 'berkas']) { ada(`kemah/${n}.webp`); const [x, y, w, h] = POS[n].kotak; assert.ok(x > 0 && y > 0 && x + w < 1 && y + h < 1, n); }
-// ikon di dok dan papan nama
+// ikon di tombol pulau dan papan nama
 for (const [, n] of Object.values(PAPAN)) ada(`ikon/${n}.webp`);
 for (const m of readFileSync(new URL('../index.html', import.meta.url), 'utf8').matchAll(/assets\/dunia\/([\w/-]+\.webp)/g)) ada(m[1]);
 // seluruh dunia tetap wajar; yang diunduh hanya pulau yang tampak, satu ukuran saja

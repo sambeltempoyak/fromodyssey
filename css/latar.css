@@ -1,4 +1,4 @@
-/* 1.24: air terjun di belakang semua halaman (js/latar.js), halaman depan (js/depan.js), dan pintunya (js/pintu.js) */
+/* 1.24: air terjun di belakang semua halaman (js/latar.js), halaman depan (js/depan.js), dan sejak 1.33 lompatan antarpulau (js/pintu.js) */
 html.ada-latar{background:#17524E;
   --saring:linear-gradient(180deg,rgba(7,56,58,.74) 0%,rgba(16,92,90,.50) 34%,rgba(226,168,108,.44) 74%,rgba(255,205,150,.74) 100%)}
 html.ada-latar[data-theme=dark]{background:#0B2A2A;
@@ -105,10 +105,17 @@ body.di-depan{overflow:hidden}
 .mengobrol :is(.dp-nama,.dp-setelan){opacity:0;pointer-events:none}
 @media (min-width:821px){.ob-pesan{font-size:15.5px}.ob-atas{padding-top:14px}.ob-form{padding-bottom:18px}}
 
-/* ---------- pintu: halamannya sebagai lembar utuh selama ia masuk ---------- */
-main.pt-lembar{position:relative;height:100vh;height:100dvh;min-height:0!important;overflow:hidden;will-change:transform;box-shadow:0 0 60px rgba(4,30,30,.5);background:#1A6F66}
-html main.pt-lembar::after{content:'';position:absolute;z-index:5;background-color:#A97B45}
-html main.pt-ayun::after{top:0;bottom:0;right:0;width:13px;background:repeating-linear-gradient(180deg,rgba(60,34,10,.4) 0 2px,transparent 2px 74px),linear-gradient(90deg,#7A5427,#D9AE6C 45%,#8A6232)}
-html main.pt-turun::after{left:0;right:0;bottom:0;height:16px;background:repeating-linear-gradient(90deg,rgba(60,34,10,.4) 0 2px,transparent 2px 74px),linear-gradient(180deg,#D9AE6C,#A97B45 55%,#6D4A22)}
+/* ---------- 1.33: melompat dari pulau ke pulau (js/pintu.js). Langitnya diam di bawah; air terjunnya bergeser di atasnya dengan tepi yang memudar ---------- */
+/* selama bergeser tidak ada yang dipotong di tepi halaman: pulau tetangga ikut lewat utuh, dan layarnya sendiri tidak bisa tergulir ke samping */
+html.lompat-pulau,html.lompat-pulau body{overflow-x:hidden;overflow-x:clip}      /* clip di keduanya: yang lewat di luar layar tidak ikut dihitung sebagai lebar halaman (di HP lebar itu menggeser bilah atas) */
+html.lompat-pulau main{overflow-x:visible}
+html.lompat-air #langit{z-index:-2}
+html.lompat-air #latar{will-change:transform}
+html.lompat-air #latar .lt-saring{opacity:0;transition:none}
+#latar:is(.lp-kiri,.lp-kanan){-webkit-mask-size:125% 100%;mask-size:125% 100%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat}
+#latar.lp-kiri{-webkit-mask-image:linear-gradient(90deg,transparent,#000 20%);mask-image:linear-gradient(90deg,transparent,#000 20%);-webkit-mask-position:100% 0;mask-position:100% 0}
+#latar.lp-kanan{-webkit-mask-image:linear-gradient(270deg,transparent,#000 20%);mask-image:linear-gradient(270deg,transparent,#000 20%);-webkit-mask-position:0 0;mask-position:0 0}
+.pd-lama.pd-lompat{background:none;box-shadow:none;overflow:visible clip}
+.pd-lompat>*{overflow-x:visible}
 @media (prefers-reduced-motion:reduce){.dp-kapsul img,.dp-ajak{transition:none}.dp-obrol,.ob-pesan,.ob-titik i{animation:none}#latar canvas,.lt-saring{transition:none}}
 @media print{#latar{display:none}}
