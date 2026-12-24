@@ -5,6 +5,10 @@ Aplikasi untuk Berta: radar PhD berdana & hibah riset, jalur belajar antropologi
 Saudara dari Cornelieur (arsitektur sama: situs statis + robot harian + Apps Script + scout mingguan). Panduan rawat: README.md. Kontrak desain: docs/SPEC.md.
 
 
+## 1.37.1 · 24 Des 2026 — Claude Ejak: lima buah yang terpotong lurus dibulatkan
+- Bambangan, kecapi, kasturi, lobi-lobi, dan pandan Beguin tampak seperti teriris, karena foto aslinya habis di tepi itu. Sekarang tepinya lengkung (`BULAT` di `scripts/koleksi/pasang.py`).
+  Berlaku di rumah kaca, kartu, dan permainan petik buah. Ukuran gambarnya sama, id dan data tidak berubah.
+
 ## 1.37 · 24 Des 2026 — Claude Ejak: rumah kaca dan akuarium panjang di Koleksi; cerita, sumber, dan tombol Claude untuk 100 jenis
 - **Kenapa** (permintaan Ejak): kalau semuanya sudah terbuka akuariumnya tidak boleh sesak, bibitnya tampak di rumah kaca, air, daun, dan cahayanya bergerak tanpa memakan
   memori; dan tiap ikan serta buah punya satu paragraf fakta, tautan sumbernya, dan satu tombol yang membukanya di Claude Berta sendiri.

@@ -6,6 +6,7 @@
 - `sumber.json`: pemotret, lisensi, dan alamat tiap foto. Hanya lisensi yang membolehkan pengubahan (tanpa ND), dan kreditnya selalu tampil di kartu.
 - `potong.py`: menggunting ikan atau buah dari fotonya. Modelnya ISNet (`isnet-general-use.onnx` dari rilis proyek rembg di GitHub); tidak disimpan di repo.
 - `pasang.py <folder guntingan> [id …]`: membalik ikannya supaya menghadap kanan, mengecilkan ke 360 px, memadatkan warnanya, menulis `assets/koleksi/` dan `js/koleksi-data.js`.
+  Buah yang terpotong lurus karena fotonya habis di situ dibulatkan tepinya (`BULAT`, satu atau beberapa lengkung per buah): periksa dengan mata, di atas latar hijau.
 
 ## Mengganti atau menambah satu
 1. Cari fotonya di iNaturalist atau Wikimedia Commons (lisensi CC0, BY, BY-SA, BY-NC, atau BY-NC-SA), gunting dengan `potong.py`.
