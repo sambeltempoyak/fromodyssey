@@ -34,7 +34,7 @@ body.di-depan{overflow:hidden}
 .memilih .dp-ajak{background:rgba(9,52,52,.86)}
 .bermain .dp-ajak,.berangkat .dp-ajak,.mengobrol .dp-ajak{opacity:0}
 
-/* 1.32: empat kapsul yang mengitari Ngunguk & Cegu. Letaknya ditulis js/depan.js setiap bingkai (transform), jadi di sini hanya rupanya. */
+/* 1.32: kapsul-kapsul yang mengitari Ngunguk & Cegu. Letaknya ditulis js/depan.js setiap bingkai (transform), jadi di sini hanya rupanya. */
 .dp-menu{position:absolute;inset:0;z-index:3;pointer-events:none}
 .dp-menu[hidden]{display:none}
 .dp-kapsul{position:absolute;left:0;top:0;display:flex;align-items:center;gap:7px;height:50px;padding:0 20px 0 4px;border:0;border-radius:999px;pointer-events:auto;cursor:pointer;white-space:nowrap;will-change:transform;
@@ -47,6 +47,10 @@ body.di-depan{overflow:hidden}
 .dp-kapsul[data-ke=belajar]{--k1:#D6F57A;--k2:#5FCB6B;--kt:#0E3B1A}
 .dp-kapsul[data-ke=kerja]{--k1:#9CF3E2;--k2:#2FB7B0;--kt:#06373A}
 .dp-kapsul[data-ke=ngobrol]{--k1:#FFD0B4;--k2:#FF7F8E;--kt:#5A0F23}
+.dp-kapsul[data-ke=koleksi]{--k1:#E7D2FF;--k2:#A98AF0;--kt:#2B1260}
+.dp-kapsul[data-ke=buah]{--k1:#FFE27A;--k2:#FF9A3C;--kt:#4A1E00}
+.dp-kapsul[data-ke=ikan]{--k1:#B5F0FF;--k2:#45B4E6;--kt:#06304A}
+.dp-kapsul[data-ke=balik]{--k1:#F6F1DF;--k2:#D6CBA6;--kt:#3A3216}
 .dp-kapsul:active img{transform:scale(.88)}
 @media (hover:hover){.dp-kapsul:hover{filter:brightness(1.06) saturate(1.1)}.dp-kapsul:hover img{transform:scale(1.14) rotate(-7deg)}}
 .berangkat .dp-menu{opacity:0;transition:opacity .28s}

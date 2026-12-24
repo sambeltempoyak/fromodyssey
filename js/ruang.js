@@ -1,6 +1,6 @@
 // Dua dunia (sejak 1.23): Main dan Kerja, ditambah Aku. Ini satu-satunya tempat susunan aplikasi ditulis.
 //
-//   Main   bermain: Belajar (kepulauan pelajaran). Permainan buah dan Ngobrol ada di air terjun (js/depan.js), di luar kedua dunia ini.
+//   Main   bermain: Belajar (kepulauan pelajaran) dan Koleksi (#/koleksi, sejak 1.34: ruang bibit dan akuarium, js/ruang-koleksi.js). Permainan buah dan Ngobrol ada di air terjun (js/depan.js), di luar kedua dunia ini.
 //   Kerja  urusan serius: Kemah (#/kerja) membuka ke Peluang, Peta, Baca, Berkas. Kanvas (lemari artifak) ada di dalam Berkas.
 //   Aku    profil dan setelan; pintunya gir kecil di atas, bukan dunia ketiga.
 //
@@ -18,12 +18,12 @@
 // kapsul kelima di air terjun, js/depan.js; ikonnya assets/dunia/ikon/rimba.webp), lalu kosongkan DISIMPAN.
 
 export const SISI = [
-  { id: 'main', nama: 'Main', ikon: '🪁', ke: 'learn', ruang: ['learn'] },
+  { id: 'main', nama: 'Main', ikon: '🪁', ke: 'learn', ruang: ['learn', 'koleksi'] },
   { id: 'kerja', nama: 'Kerja', ikon: '🧭', ke: 'kerja', ruang: ['radar', 'peta', 'read', 'files'] },
   { id: 'aku', nama: 'Aku', ikon: '🌺', ke: 'settings', ruang: [] },
 ];
 export const NAMA = {
-  learn: 'Belajar', kerja: 'Kemah', radar: 'Peluang', peta: 'Peta', read: 'Baca', files: 'Berkas', settings: 'Aku',
+  learn: 'Belajar', koleksi: 'Koleksi', kerja: 'Kemah', radar: 'Peluang', peta: 'Peta', read: 'Baca', files: 'Berkas', settings: 'Aku',
 };
 /** Halaman yang tinggal di dalam ruang lain. */
 export const INDUK = { lesson: 'learn', kanvas: 'files', perjalanan: 'settings', connect: 'settings' };
@@ -37,12 +37,14 @@ export const mejaDari = page => { const s = sisiDari(page); return s && s.ke !==
 /** Tiga pulau, kiri ke kanan seperti letaknya di dunia; nama yang tampil di tombolnya. Melompat ke yang di kiri = ke kiri. */
 export const PULAU3 = ['learn', 'depan', 'kerja'];
 export const NAMA_PULAU = { learn: 'Belajar', depan: 'Mata Jitu', kerja: 'Kerja' };
-/** Alamat → pulaunya kalau alamat itu memang muka sebuah pulau (#/learn, #/depan, #/kerja), selain itu null. */
-export const pulauDari = hash => { const [a, b] = String(hash || '').replace(/^#\/?/, '').split('/'), p = a || 'depan'; return PULAU3.includes(p) && !b ? p : null; };
+/** Tempat yang dilompati, kiri ke kanan. Koleksi ada di sebelah kiri Belajar dan tidak punya tombol pulau sendiri: pintunya kapsul Koleksi di air terjun. */
+export const LOMPAT = ['koleksi', ...PULAU3];
+/** Alamat → tempatnya kalau alamat itu memang muka sebuah pulau (#/koleksi, #/learn, #/depan, #/kerja), selain itu null. */
+export const pulauDari = hash => { const [a, b] = String(hash || '').replace(/^#\/?/, '').split('/'), p = a || 'depan'; return LOMPAT.includes(p) && !b ? p : null; };
 /** Dua tombol pulau di kiri atas: ke mana bisa melompat dari halaman ini, kiri ke kanan. `terakhir` = dunia yang terakhir dibuka ('main' | 'kerja'),
     dipakai halaman yang bukan milik keduanya (Aku, Buku Perjalanan). Di air terjun sendiri bilah atas tidak tampil. */
 export function jalanKeluar(hash, terakhir = 'main') {
-  const p = pulauDari(hash); if (p === 'learn') return ['depan', 'kerja']; if (p === 'kerja') return ['learn', 'depan'];
+  const p = pulauDari(hash); if (p === 'learn') return ['depan', 'kerja']; if (p === 'kerja' || p === 'koleksi') return ['learn', 'depan'];
   const s = sisiDari(tempat(hash).page);
   if (s && s.id === 'main') return ['learn', 'depan'];                  // di dalam Belajar: pelajaran, catatan, tema
   if (s && s.id === 'kerja') return ['depan', 'kerja'];                 // di salah satu ruang Kerja: pulang ke Kemah, atau ke air terjun

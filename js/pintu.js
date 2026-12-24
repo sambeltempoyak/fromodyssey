@@ -1,6 +1,6 @@
 // Melompat dari pulau ke pulau (sejak 1.33; sebelumnya berkas ini "pintu" halaman depan, 1.24).
 //
-// Tiga pulau berjajar dari kiri ke kanan: Belajar · Mata Jitu · Kerja (PULAU3 di js/ruang.js). Berpindah di antara ketiganya = dunianya bergeser
+// Tempatnya berjajar dari kiri ke kanan: Koleksi · Belajar · Mata Jitu · Kerja (LOMPAT di js/ruang.js). Berpindah di antara ketiganya = dunianya bergeser
 // ke samping dan Ngunguk & Cegu melompat menyeberang, lalu mendarat di tempat mereka berdiri di pulau tujuan (js/hinggap.js):
 //   dari air terjun (kapsul Belajar / Kerja)   mereka beraksi dulu di kolam (Belajar: girang; Kerja: tenang), lalu melompat
 //   dari tombol pulau di kiri atas              mereka langsung melompat
@@ -8,13 +8,13 @@
 // Langit di belakangnya (js/langit.js) diam di tempat; yang bergeser pulau dan kartu-kartunya. Air terjun (#latar) bergeser dengan tepi yang memudar.
 //
 // Seperti di js/pindah.js: halaman baru sudah jadi dan utuh, yang digerakkan hanya transform-nya. Kurangi gerak atau "Langsung" = tanpa gerak.
-//   bukakan('belajar' | 'kerja', { ulah })             dari kapsul di halaman depan (js/depan.js)
+//   bukakan('belajar' | 'koleksi' | 'kerja', { ulah }) dari kapsul di halaman depan (js/depan.js)
 //   lompati(dari, ke, { latar, langit })               dipanggil js/app.js di antara dua halaman → { jalan(), selesai(), langit? }
 //                                                      undefined = bukan urusan berkas ini: js/pindah.js (foto) yang mengantar
 //   dariMana() → -1 | 0 | 1                            untuk js/depan.js: mereka sedang datang ke air terjun dari kiri, tidak sedang melompat, atau dari kanan
 import { panggung, pojok, sapa, potret, tr, kulit, caraPindah, akhiri } from './pindah.js';
 import { kurangiGerak } from './badan.js';
-import { PULAU3, pulauDari } from './ruang.js';
+import { LOMPAT, pulauDari } from './ruang.js';
 
 const hp = () => matchMedia('(max-width: 820px)').matches;
 const jepit = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), halus = u => u * u * (3 - 2 * u), antara = (u, a, b) => jepit((u - a) / (b - a)), campur = (a, b, u) => a + (b - a) * u;
@@ -61,7 +61,7 @@ const jongkok = me => Promise.all(Object.keys(me.ikut).map(w => { const a = { ..
 
 /* ---------- berangkat dari air terjun: beraksi dulu, lalu alamatnya diganti ---------- */
 export async function bukakan(ke, { ulah }) {
-  const hash = '#/' + (ke === 'belajar' ? 'learn' : 'kerja'); if (kini) return;
+  const hash = '#/' + (ke === 'belajar' ? 'learn' : ke); if (kini) return;
   const p = !diam() && ulah ? panggung() : null;
   if (!p || p.ikut) { location.hash = hash; return; }
   await ulah.kumpul(); if (kini || p.ikut || !document.body.classList.contains('di-depan')) return;
@@ -70,7 +70,7 @@ export async function bukakan(ke, { ulah }) {
   document.body.classList.add('sedang-pindah'); ulah.sembunyi.add('cegu'); ulah.sembunyi.add('ngunguk'); naik(me, L);
   try {
     const n = { ...L.ngunguk }, c = { ...L.cegu };
-    if (ke === 'belajar') {      // girang: Ngunguk meloncat turun dari kepala Cegu dan berputar di atas kolam, Cegu melonjak dua kali di rakitnya
+    if (ke !== 'kerja') {      // girang: Ngunguk meloncat turun dari kepala Cegu dan berputar di atas kolam, Cegu melonjak dua kali di rakitnya
       pakai('ngunguk', 'girang'); p.aktor.cegu.rig.fidget('earflap');
       const loncat = async (nama, ms, o) => { const q = ulah.titik(nama); await lompat(p, 'ngunguk', { x: jepit(q.x, me.c * .3, innerWidth - me.c * .3), y: q.y, s: n.s * 1.12 }, ms, o); if (me.mati) throw 0; ulah.cebur(nama, 1); };
       gerak(p, 'cegu', 860, u => { const g = Math.abs(Math.sin(Math.PI * 2 * u)); return { ...c, y: c.y - me.c * c.s * .16 * g, sy: 1 + .07 * g, sx: 1 - .04 * g }; });
@@ -103,7 +103,7 @@ export function lompati(dariHash, keHash, alat = {}) {
   akhiri();
   if (diam()) { if (lanjut) batal(lanjut); return { jalan() {}, selesai() {} }; }
   let p = lanjut ? lanjut.p : null; if (!lanjut) { try { p = panggung(); } catch (_) { p = null; } if (p && p.ikut) p = null; }
-  const me = lanjut || baru(p, {}); Object.assign(me, { dari, ke, arah: Math.sign(PULAU3.indexOf(ke) - PULAU3.indexOf(dari)), alat }); kini = me;
+  const me = lanjut || baru(p, {}); Object.assign(me, { dari, ke, arah: Math.sign(LOMPAT.indexOf(ke) - LOMPAT.indexOf(dari)), alat }); kini = me;
   if (!lanjut && p) {
     const L = {}, ulah = dari === 'depan' ? ulahDepan() : null;
     for (const w of ['cegu', 'ngunguk']) { const q = dari === 'depan' ? dariAir(me, ulah, w) : dariPulau(me, w); if (q) { L[w] = q; if (ulah) ulah.sembunyi.add(w); } }

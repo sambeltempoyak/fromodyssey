@@ -1,0 +1,68 @@
+"""Pasang gambar Koleksi: guntingan foto → assets/koleksi/{ikan,buah}/<id>.png dan js/koleksi-data.js.
+
+  python3 scripts/koleksi/pasang.py <folder guntingan>          pasang semuanya
+  python3 scripts/koleksi/pasang.py <folder guntingan> botia    pasang satu saja (js/koleksi-data.js selalu ditulis ulang)
+  python3 scripts/koleksi/pasang.py -                           tulis ulang js/koleksi-data.js saja (misalnya sesudah mengubah urutan)
+
+Isinya di daftar.py, kredit fotonya di sumber.json. Cara membuat guntingannya: BACA-AKU.md.
+"""
+import json, sys
+from pathlib import Path
+import numpy as np
+
+sys.dont_write_bytecode = True
+SINI = Path(__file__).resolve().parent; AKAR = SINI.parent.parent; sys.path.insert(0, str(SINI))
+from daftar import IKAN, BUAH  # noqa: E402
+
+SISI = 360                                                              # sisi terpanjang, piksel
+HAPUS = {'durian': (.70, 0, 1, .24), 'lobi-lobi': (0, 0, 1, .24)}       # kotak yang dihapus (jari tangan, daun kabur), pecahan lebar/tinggi
+PUCAT = {'jambu-bol'}                                                   # pantulan pucat di tepinya dibuang
+
+
+def baca(teks, jenis):
+    isi = []
+    for baris in filter(str.strip, teks.strip().splitlines()):
+        i, nama, latin, asal, e, status, berkas, hadap, cat = (x.strip() for x in baris.split('|'))
+        assert e in 'EA' and hadap in 'LR', baris
+        isi.append(dict(jenis=jenis, id=i, nama=nama, latin=latin, asal=asal, endemik=e == 'E', status='' if status == '-' else status, berkas=berkas, balik=hadap == 'L', cat=cat))
+    return isi
+
+
+def pasang(x, folder):
+    from PIL import Image, ImageOps
+    from scipy import ndimage as nd
+    im = Image.open(folder / f"{x['berkas']}.png").convert('RGBA')
+    if x['balik']: im = ImageOps.mirror(im)
+    if HAPUS.get(x['id']):
+        a, b, c, d = HAPUS[x['id']]; w, h = im.size; im.paste((0, 0, 0, 0), (int(a * w), int(b * h), int(c * w), int(d * h)))
+    alfa = np.asarray(im.getchannel('A')); ys, xs = np.where(alfa > 24); im = im.crop((xs.min(), ys.min(), xs.max() + 1, ys.max() + 1))
+    im.thumbnail((SISI, SISI), Image.LANCZOS)
+    if max(im.size) < SISI * .7: f = SISI * .7 / max(im.size); im = im.resize((round(im.width * f), round(im.height * f)), Image.LANCZOS)
+    # warna di balik piksel yang tembus dibuat nol, lalu dipadatkan ke 256 warna (tepi lembutnya ikut)
+    a = np.array(im)
+    if x['id'] in PUCAT: c = a[..., :3].astype(float); jenuh = (c.max(-1) - c.min(-1)) / (c.max(-1) + 1); isi = nd.gaussian_filter(nd.binary_fill_holes(nd.binary_opening(jenuh > .45, iterations=4)).astype(float), 1.2); a[..., 3] = np.minimum(a[..., 3], isi * 255)
+    a[a[..., 3] < 6] = 0
+    o = AKAR / 'assets/koleksi' / x['jenis'] / f"{x['id']}.png"; o.parent.mkdir(parents=True, exist_ok=True)
+    Image.fromarray(a, 'RGBA').quantize(256, method=Image.Quantize.FASTOCTREE, dither=Image.Dither.FLOYDSTEINBERG).save(o, optimize=True)
+    return o.stat().st_size
+
+
+def tulis(ikan, buah):
+    sumber = json.loads((SINI / 'sumber.json').read_text('utf-8')); q = lambda s: json.dumps(s, ensure_ascii=False)
+    def baris(x):
+        k = sumber[x['berkas']]
+        return f"  {{ id: {q(x['id'])}, nama: {q(x['nama'])}, latin: {q(x['latin'])}, asal: {q(x['asal'])}, endemik: {'true' if x['endemik'] else 'false'}, status: {q(x['status'])}, cat: {q(x['cat'])}, foto: {q(k['foto'])}, lisensi: {q(k['lisensi'])}, url: {q(k['url'])} }},"
+    (AKAR / 'js/koleksi-data.js').write_text('\n'.join([
+        '// DIBUAT OLEH scripts/koleksi/pasang.py dari scripts/koleksi/daftar.py. Ubah di sana, bukan di sini.',
+        '// Urut dari yang paling umum dan sederhana ke yang paling langka dan indah. endemik: true = di alam hanya ada di Indonesia.',
+        'export const IKAN = [', *map(baris, ikan), '];', 'export const BUAH = [', *map(baris, buah), '];', '']), 'utf-8')
+
+
+if __name__ == '__main__':
+    ikan, buah = baca(IKAN, 'ikan'), baca(BUAH, 'buah'); semua = ikan + buah
+    assert len({(x['jenis'], x['id']) for x in semua}) == len(semua), 'id kembar'
+    tulis(ikan, buah)
+    if sys.argv[1] != '-':
+        besar = [pasang(x, Path(sys.argv[1])) for x in semua if len(sys.argv) < 3 or x['id'] in sys.argv[2:]]
+        print(len(besar), 'gambar,', sum(besar) // 1024, 'KB, terbesar', max(besar) // 1024, 'KB')
+    print(len(ikan), 'ikan,', len(buah), 'buah; endemik', sum(x['endemik'] for x in ikan), 'dan', sum(x['endemik'] for x in buah))

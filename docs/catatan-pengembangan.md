@@ -5,6 +5,22 @@ Aplikasi untuk Berta: radar PhD berdana & hibah riset, jalur belajar antropologi
 Saudara dari Cornelieur (arsitektur sama: situs statis + robot harian + Apps Script + scout mingguan). Panduan rawat: README.md. Kontrak desain: docs/SPEC.md.
 
 
+## 1.34 · 24 Des 2026 — Claude Ejak: Tangkap Ikan, ruang Koleksi, 50 ikan dan 50 buah yang terbuka seiring pelajaran
+- **Kenapa** (permintaan Ejak): permainan kedua di Mata Jitu, dan hadiah yang tumbuh dari belajar.
+- **Main bertanya lagi**: kapsul Main membuka tiga kapsul: Petik buah, Tangkap ikan, Kembali (`MAINAN` di `js/depan.js`).
+- **Tangkap Ikan** (`js/mata-jitu/tangkap-ikan.js`): satu gambar contoh di atas, banyak ikan melompat dari kolam-kolam air terjun, Berta mengetuk yang sama. Salah ketuk = ikannya
+  licin dan menyebut namanya. Sepuluh ikan = embernya penuh. Tanpa nyawa, waktu, skor, atau rekor; "Cukup" kapan saja. Papan tik: panah memilih, spasi menangkap.
+- **50 ikan dan 50 buah** (`js/koleksi-data.js`, dibuat `scripts/koleksi/pasang.py` dari `scripts/koleksi/daftar.py`), urut dari yang umum dan sederhana ke yang langka dan indah.
+  Ikannya endemik Indonesia semua. Buahnya 27 endemik; 23 lainnya asli Nusantara tetapi juga tumbuh di negara tetangga, mengisi tempat-tempat awal, dan kartunya berkata
+  "Asli Nusantara", bukan "Endemik". Status IUCN hanya diisi yang sudah dicek. Fotonya berlisensi bebas (iNaturalist, Wikimedia Commons; banyak yang BY-NC, jadi hanya untuk
+  pemakaian nonkomersial), kreditnya di kartu masing-masing dan di `scripts/koleksi/sumber.json`.
+- **Terbuka seiring pelajaran** (`js/koleksi.js`): satu pelajaran selesai = satu ikan dan satu buah, termasuk pelajaran tema. Tiga yang pertama hadiah. Yang sudah selesai langsung
+  dihitung. Hanya membaca progres Berta, tidak pernah menulisnya. Permainan buah sekarang berbuah yang sudah terbuka juga (dulu delapan buah lukisan; daun catatan dan bakso tetap).
+- **Ruang Koleksi** (`#/koleksi`, `js/ruang-koleksi.js`, `css/koleksi.css`): kapsul kelima di air terjun. Ngunguk & Cegu melompat ke sana dan berdiri di papan di antara akuarium dan
+  rak bibit. Ketuk ikan atau buah = kartunya. Pot, bibit, dan dasar akuariumnya dirender `scripts/dunia/koleksi.py`.
+- Isian baru di keadaan aplikasi: `tangkapIkan` (berapa kali main, ikan mana yang pernah tertangkap). Kunci penyimpanan dan isian lama tidak berubah.
+- Uji baru `tests/koleksi.test.mjs`; `tests/pindah.test.mjs` ditambah. Belum dicoba: HP sungguhan (baru layar HP tiruan).
+
 ## 1.33 · 24 Des 2026 — Claude Ejak: tiga pulau (Belajar · Mata Jitu · Kerja); mereka tinggal di pulaunya dan melompat di antaranya; dok di bawah dihapus
 - **Kenapa** (permintaan Ejak, butir 6 dan 7 dari sembilan butirnya; intinya tetap: ramping, tetapi terasa seperti permainan). Ini bagian kedua dari 1.32.
 - **Tiga pulau berjajar**, kiri ke kanan: Belajar, Mata Jitu (air terjun), Kerja (`PULAU3` di `js/ruang.js`). Kapsul Belajar atau Kerja di air terjun: mereka beraksi sebentar

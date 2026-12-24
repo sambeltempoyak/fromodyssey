@@ -171,6 +171,14 @@ The front page is the centre of the app. Ejak's rule for it: streamlined, but st
 - The sky painting (`js/mata-jitu/seni.js`) answers touch: `sentuh(x, y, kuat)` releases a ripple ring; the gold streak replaces the colour under it (never adds), so it cannot burn white.
 - Game rules stay as before: no lives, clock, score, record or streak; leaving costs nothing; sound only after she chooses it.
 
+### Collection and the fish game (js/koleksi.js, js/ruang-koleksi.js, js/mata-jitu/tangkap-ikan.js — since 1.34)
+- One finished lesson (built-in or theme) = one fish and one fruit; the first three are a gift, so both games work before lesson one. `js/koleksi.js` only reads `lessons`; it never writes progress.
+- `js/koleksi-data.js` is generated (`scripts/koleksi/`): 50 fish and 50 fruits, plain and common first, rare and beautiful last. `endemik: true` only if the species lives in the
+  wild in Indonesia alone; other natives are badged "Asli Nusantara" and sit in the early slots. IUCN status only when checked. Photos: reusable licence without ND, credit on every card. Ids never change.
+- Main asks a second question (`MAINAN` in js/depan.js): fruit, fish, or back. Both games use only what is unlocked.
+- Tangkap Ikan: one reference picture, many fish leaping from the pools; ten caught fill the bucket. No fish is in the air for less than 1.5 s; reduced motion makes the leaps low and slow.
+- `#/koleksi` is reached by a jump like an island (`LOMPAT` in js/ruang.js) but is not one of the three islands; the plushies stand on the plank (`.kl-lantai`).
+
 ### Living on the islands (js/hinggap.js, js/pintu.js, js/asisten.js — since 1.33)
 On Belajar and Kerja the plushies do not stand in the corners of the screen: they live on the island. In rooms, lessons and Aku they still stand in the bottom corners.
 - A page with an island announces where they stand: `hinggap({ ngunguk: {x, y}, cegu: {x, y}, lebar, kunci }, { cara })`, in document px (`js/hinggap.js`, pure, no page or plushie

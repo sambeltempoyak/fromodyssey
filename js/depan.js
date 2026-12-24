@@ -1,8 +1,8 @@
 // Halaman depan (#/depan, sejak 1.24): Mata Jitu, dengan Ngunguk & Cegu bermain di sekitar air terjunnya. Sejak 1.32 inilah pusat aplikasinya:
 //   ketuk sekali     yang diketuk melonjak dan bertingkah
 //   seret            ia terbawa jari; dilepas cepat = dilempar, memantul di dalam kotak layar, lalu pulang sendiri (js/mata-jitu/ulah.js)
-//   ketuk dua kali   keduanya berkumpul di rakit dan bertanya; empat kapsul mengitari mereka: Main, Belajar, Kerja, Ngobrol
-// Main = menangkap buah di sini juga · Belajar dan Kerja = mereka melompat ke pulau itu (js/pintu.js) · Ngobrol = kotak obrolan yang melayang di atas air terjun (js/obrol.js).
+//   ketuk dua kali   keduanya berkumpul di rakit dan bertanya; lima kapsul mengitari mereka: Main, Belajar, Kerja, Ngobrol, Koleksi
+// Main = bertanya lagi: petik buah (js/mata-jitu/tangkap.js) atau tangkap ikan (js/mata-jitu/tangkap-ikan.js), keduanya di sini juga · Belajar dan Kerja = mereka melompat ke pulau itu (js/pintu.js) · Koleksi = ruang bibit dan akuarium, juga dilompati (js/ruang-koleksi.js) · Ngobrol = kotak obrolan yang melayang di atas air terjun (js/obrol.js).
 // Papan ketik: Tab ke salah satu dari mereka lalu Enter membuka kapsulnya; Esc menutup. Tanpa WebGL: kapsulnya langsung tampil di atas gambar diam.
 // Dunianya milik js/latar.js, karena tetap mengalir di belakang halaman lain.
 import { latar, aset } from './latar.js';
@@ -12,6 +12,7 @@ import { siapkan } from './pindah.js';
 import { bukakan, dariMana } from './pintu.js';
 import { TEMUAN } from './duet.js';
 import { units } from './tema.js';
+import { terbuka, muatGambar } from './koleksi.js';
 import { Rig } from '../lib/ngunguk-cegu/rig.js';
 
 const GIR = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v2.6M12 18.6v2.6M2.8 12h2.6M18.6 12h2.6M5.5 5.5l1.9 1.9M16.6 16.6l1.9 1.9M18.5 5.5l-1.9 1.9M7.4 16.6l-1.9 1.9"/><circle cx="12" cy="12" r="6.6"/></svg>';
@@ -19,13 +20,22 @@ const catatanBuah = () => { const beres = S().lessons || {}, u = units().filter(
 const ikon = n => new URL(`../assets/dunia/ikon/${n}.webp`, import.meta.url).href;
 const jepit = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), acak = a => a[Math.floor(Math.random() * a.length)];
 
-/** Empat pilihan di halaman depan, urut searah jarum jam dari kiri atas. Menambah permainan atau ruang: tambah satu baris di sini dan satu `case` di pilih(). */
+/** Lima pilihan di halaman depan, urut searah jarum jam dari kiri atas. Menambah permainan atau ruang: tambah satu baris di sini dan satu `case` di pilih(). */
 export const KAPSUL = [
-  { ke: 'main', nama: 'Main', ikon: 'main', ket: 'Main: menangkap buah bersama Ngunguk dan Cegu' },
+  { ke: 'main', nama: 'Main', ikon: 'main', ket: 'Main: petik buah atau tangkap ikan bersama Ngunguk dan Cegu' },
   { ke: 'belajar', nama: 'Belajar', ikon: 'belajar', ket: 'Belajar: kepulauan antropologi' },
   { ke: 'kerja', nama: 'Kerja', ikon: 'kemah', ket: 'Kerja: peluang, peta, baca, dan berkas' },
   { ke: 'ngobrol', nama: 'Ngobrol', ikon: 'ngobrol', ket: 'Ngobrol dengan Ngunguk dan Cegu' },
+  { ke: 'koleksi', nama: 'Koleksi', ikon: 'koleksi', ket: 'Koleksi: ruang bibit dan akuarium' },
 ];
+/** Sesudah Main ditekan (1.34): mau main apa? */
+export const MAINAN = [
+  { ke: 'buah', nama: 'Petik buah', ikon: 'buah', ket: 'Petik buah: Ngunguk melompat, Cegu menangkap' },
+  { ke: 'ikan', nama: 'Tangkap ikan', ikon: 'ikan', ket: 'Tangkap ikan: cari yang sama dengan gambarnya' },
+  { ke: 'balik', nama: 'Kembali', ikon: 'air', ket: 'Kembali ke pilihan sebelumnya' },
+];
+const TANYA_MAIN = ['Petik buah atau tangkap ikan?', 'Ke pohon atau ke sungai, Kak?'];
+const kapsulHTML = d => d.map(k => `<button type="button" class="dp-kapsul" data-ke="${k.ke}" title="${k.ket}" aria-label="${k.ket}"><img src="${ikon(k.ikon)}" alt="" width="96" height="96" draggable="false"><b>${k.nama}</b></button>`).join('');
 const TANYA = ['Mau ngapain kita, Kak?', 'Hari ini ke mana, Kak?', 'Kita mau apa dulu?', 'Pilih satu, Kak!'];
 // seruan pendek di atas kepala mereka (bukan gelembung; hilang sendiri). Suaranya sama dengan saat mereka diseret di halaman lain (js/asisten.js).
 const SERU = {
@@ -43,13 +53,13 @@ export function mountDepan(app, awal = '') {
     ${['cegu', 'ngunguk'].map(w => `<button type="button" class="dp-sentuh" data-w="${w}" aria-label="${w === 'cegu' ? 'Kakak Cegu' : 'Dedek Ngunguk'}. Ketuk dua kali, atau tekan Enter, untuk memilih mau ke mana. Bisa juga diseret."></button><span class="dp-seru" data-w="${w}" aria-hidden="true"><span class="as-seru"></span></span>`).join('')}
     <p class="dp-kabar" role="status"></p>
     <p class="dp-ajak">${AJAK[0]}</p>
-    <div class="dp-menu" role="group" aria-label="Mau ke mana?" hidden>${KAPSUL.map(k => `<button type="button" class="dp-kapsul" data-ke="${k.ke}" title="${k.ket}" aria-label="${k.ket}"><img src="${ikon(k.ikon)}" alt="" width="96" height="96" draggable="false"><b>${k.nama}</b></button>`).join('')}</div>`;
+    <div class="dp-menu" role="group" aria-label="Mau ke mana?" hidden>${kapsulHTML(KAPSUL)}</div>`;
   app.append(el); document.body.classList.add('di-depan');
   const $ = s => el.querySelector(s), menu = $('.dp-menu'), kabar = $('.dp-kabar'), ajak = $('.dp-ajak'), ambil = s => Object.fromEntries([...el.querySelectorAll(s)].map(b => [b.dataset.w, b]));
   const tombol = ambil('.dp-sentuh'), seruan = ambil('.dp-seru'), tenang = kurangiGerak(); let kapsul = [...menu.children];
 
   /* ---------- dunia dan tingkah mereka ---------- */
-  const isi = dt => { if (!ulah) return null; const q = ulah.maju(dt); letakkan(); kitari(dt); if (obrolan) obrolan.bingkai(dt); return q; };
+  const isi = dt => { if (!ulah) return null; const q = ulah.maju(dt); letakkan(); kitari(dt); if (obrolan) obrolan.bingkai(dt); if (main && main.bingkai && main.ikut) main.bingkai(dt); return q; };
   // tombol sentuh dan seruan mengikuti badan mereka; di layar sempit sasarannya tetap paling kecil 64 px
   function letakkan() {
     for (const w in tombol) {
@@ -67,7 +77,7 @@ export function mountDepan(app, awal = '') {
     if (dari) { d.dekatKe = d.dekat = 0; ulah.sembunyi.add('ngunguk'); ulah.sembunyi.add('cegu'); setTimeout(tiba, 430); } else tiba();      // kameranya sudah di tempat sebelum air terjunnya tampak
   });
   const lebar = () => { if (ulah) { ulah.lebar = Math.max(.26, Math.min(.62, innerWidth / innerHeight * 1.05 - .1)); } ukurKapsul(); if (ulah) ulah.kotak = { l: 4, t: 4, r: innerWidth - 4, b: Math.min(innerHeight - 8, lantai + 15) }; };      // lantai kotaknya = bibir atas ajakan di bawah: mereka mendarat di situ, tidak pernah jatuh keluar layar
-  // tanpa dunia 3D tidak ada permainan buah: kapsul Main dilepas, tiga sisanya langsung tampil
+  // tanpa dunia 3D tidak ada permainan: kapsul Main dilepas, sisanya langsung tampil
   const tanpaBoneka = () => { el.classList.add('tanpa-boneka'); const m = menu.querySelector('[data-ke=main]'); if (m) { m.remove(); kapsul = [...menu.children]; } buka(); }, hilang = () => { ulah = null; api.ulah = null; if (main) tutupMain(); tanpaBoneka(); };
   addEventListener('resize', lebar); addEventListener('fromodyssey:latar-hilang', hilang);
 
@@ -109,8 +119,13 @@ export function mountDepan(app, awal = '') {
   /* ---------- kapsul yang mengitari mereka ---------- */
   let sudut = 0, laju = 1, muncul = 0, jam = 0, sendiri = 0, lalu = 0, ukuran = [], lantai = 0, bukaPada = 0;
   const dekatMenu = () => innerWidth < 700 ? .5 : .62, dekatObrol = () => innerWidth < 700 ? .3 : .5;
+  /** Ganti isi kapsulnya: pilihan utama, atau sesudah Main: buah atau ikan. */
+  function isiMenu(daftar, tanya, fokus) {
+    menu.innerHTML = kapsulHTML(daftar); kapsul = [...menu.children]; ukuran = []; sudut = daftar.length === 3 ? Math.PI / 6 : 0; muncul = 0; bukaPada = performance.now(); ukurKapsul(); kitari(0);
+    if (tanya) { ajak.textContent = tanya; if (ulah) ulah.R.ngunguk.say(tanya); } if (fokus) kapsul[0].focus({ preventScroll: true });
+  }
   function ukurKapsul() { ukuran = kapsul.map(k => ({ w: k.offsetWidth || 124, h: k.offsetHeight || 50 })); const r = ajak.getBoundingClientRect(); lantai = r.height ? r.top - 12 : innerHeight - 84; }      // kapsulnya tidak pernah menutupi pertanyaan di bawah
-  /** Letakkan keempat kapsul di lintasan lonjong di sekeliling mereka (atau di tengah layar kalau bonekanya tidak ada). */
+  /** Letakkan kapsul-kapsulnya di lintasan lonjong di sekeliling mereka (atau di tengah layar kalau bonekanya tidak ada). */
   function kitari(dt) {
     if (menu.hidden) return; if (!ukuran.length || !ukuran[0].w) ukurKapsul();
     const W = innerWidth, H = innerHeight, c = ulah && ulah.diLayar('cegu'), n = ulah && ulah.diLayar('ngunguk'), kw = Math.max(...ukuran.map(u => u.w)), kh = ukuran[0].h;
@@ -129,15 +144,18 @@ export function mountDepan(app, awal = '') {
   // tanpa dunia 3D tidak ada yang memanggil isi(): kapsulnya diputar sendiri
   function putarSendiri(now) { sendiri = 0; if (!hidup || ulah || menu.hidden) return; kitari(Math.min(.05, (now - lalu) / 1000)); lalu = now; sendiri = requestAnimationFrame(putarSendiri); }
   const buka = fokus => {
-    if (!menu.hidden || main || obrolan || el.classList.contains('berangkat')) return; menu.hidden = false; el.classList.add('memilih'); sudut = 0; muncul = 0; laju = 1; bukaPada = performance.now(); ukurKapsul(); kitari(0);
+    if (!menu.hidden || main || obrolan || el.classList.contains('berangkat')) return; if (!menu.querySelector('[data-ke=belajar]')) isiMenu(KAPSUL); menu.hidden = false; el.classList.add('memilih'); sudut = 0; muncul = 0; laju = 1; bukaPada = performance.now(); ukurKapsul(); kitari(0);
     if (ulah) { ulah.kumpul(dekatMenu()); const t = acak(TANYA); ajak.textContent = t; ulah.R.ngunguk.say(t); } else { ajak.textContent = 'Mau ke mana?'; if (!sendiri) { lalu = performance.now(); sendiri = requestAnimationFrame(putarSendiri); } }
     if (fokus) kapsul[0].focus({ preventScroll: true });
   };
   const tutup = () => { if (menu.hidden || el.classList.contains('tanpa-boneka')) return; const f = menu.contains(document.activeElement); menu.hidden = true; el.classList.remove('memilih'); ajak.textContent = AJAK[ajakKe]; if (ulah && !obrolan) ulah.bubar(); if (f) tombol.cegu.focus({ preventScroll: true }); };
-  menu.addEventListener('click', e => { const k = e.target.closest('[data-ke]'); if (k && (e.detail === 0 || performance.now() - bukaPada > 320)) pilih(k.dataset.ke); });
-  function pilih(ke) {
+  menu.addEventListener('click', e => { const k = e.target.closest('[data-ke]'); if (k && (e.detail === 0 || performance.now() - bukaPada > 320)) pilih(k.dataset.ke, e.detail === 0); });
+  function pilih(ke, fokus) {
     if (el.classList.contains('berangkat') || api.memuat) return;
-    if (ke === 'main') return tangkapBuah();
+    if (ke === 'main') return isiMenu(MAINAN, acak(TANYA_MAIN), fokus);
+    if (ke === 'balik') return isiMenu(KAPSUL, acak(TANYA), fokus);
+    if (ke === 'buah') return tangkapBuah();
+    if (ke === 'ikan') return tangkapIkan();
     if (ke === 'ngobrol') return ngobrol();
     el.classList.add('berangkat'); bukakan(ke, { ulah });
   }
@@ -157,20 +175,29 @@ export function mountDepan(app, awal = '') {
   }, lepas = () => { if (jari) { jari = null; clearTimeout(lirikT); lirikT = setTimeout(() => latar.dunia?.tengok(0, 0), 900); } }, papan = e => { if (e.key !== 'Escape') return; if (obrolan) tutupObrol(); else tutup(); };
   addEventListener('pointermove', gerak, { passive: true }); addEventListener('pointerup', lepas); addEventListener('pointercancel', lepas); addEventListener('keydown', papan);
 
-  /* ---------- Main: Tangkap, Kak! ---------- */
+  /* ---------- Main: Tangkap, Kak! (petik buah) ---------- */
   async function tangkapBuah() {
-    const d = latar.dunia; if (!d || !ulah || main || api.memuat) return; api.memuat = true; const kumpul = ulah.kumpul(); let m;
-    try { [m] = await Promise.all([import('./mata-jitu/tangkap.js'), kumpul]); } catch (e) { console.warn('tangkap', e); api.memuat = false; return; }
+    const d = latar.dunia; if (!d || !ulah || main || api.memuat) return; api.memuat = true; const kumpul = ulah.kumpul(); let m, isiPohon;
+    try { [m, isiPohon] = await Promise.all([import('./mata-jitu/tangkap.js'), muatGambar('buah', terbuka('buah', S())), kumpul]); } catch (e) { console.warn('tangkap', e); api.memuat = false; return; }
     api.memuat = false; if (!hidup) return; menu.hidden = true; el.classList.remove('memilih'); el.classList.add('bermain'); d.tengok(0, 0); d.dekatKe = 0; latar.isi = 'luar'; const R = ulah.R;
     main = m.tangkap.mount(el, {
-      reduced: tenang, rig: w => R[w], aset, catatan: catatanBuah, emit() {}, close: tutupMain,
+      reduced: tenang, rig: w => R[w], aset, buah: isiPohon, catatan: catatanBuah, emit() {}, close: tutupMain,
       save(k, v) { S()[k] = { ...v }; save(); }, load: k => S()[k] || null,
       stage: () => ({ mode: (x, c) => d.mode(x, c), bingkai: o => d.bingkai(o), draw: (a, b) => d.draw(a, b), cipratan: (x, k) => d.cipratan(x, k), sentuh: (x, y) => d.sentuh(x, y), tengok: (x, y) => d.tengok(x, y), mutu(q) { d.maxDpr = 2 * Math.min(q, latar.mutu); d.pantulan = q > .5; }, dispose() {} }),
     });
     // suaranya mengikuti pilihannya yang terakhir (tombol suara ada di dalam permainan); pertama kali selalu tanpa suara
     main.aksi((S().tangkap || {}).suara === 1 ? 'mulai-suara' : 'mulai-diam');
   }
-  function tutupMain() { if (!main) return; main.destroy(); main = null; el.classList.remove('bermain'); ajak.textContent = AJAK[ajakKe]; if (!hidup) return; if (ulah) { latar.dunia.mode('beranda'); ulah.datang(); } latar.depan(isi); }
+  /* ---------- Main: Tangkap Ikan ---------- */
+  async function tangkapIkan() {
+    const d = latar.dunia; if (!d || !ulah || main || api.memuat) return; api.memuat = true; const kumpul = ulah.kumpul(innerWidth < 700 ? .12 : .5); let m, ikan;
+    try { [m, ikan] = await Promise.all([import('./mata-jitu/tangkap-ikan.js'), muatGambar('ikan', terbuka('ikan', S())), kumpul]); } catch (e) { console.warn('ikan', e); api.memuat = false; return; }
+    api.memuat = false; if (!hidup || !ikan.length) return; menu.hidden = true; el.classList.remove('memilih'); el.classList.add('bermain'); d.tengok(0, 0);
+    main = m.tangkapIkan.mount(el, { ikan, ulah, dunia: d, reduced: tenang, suara: (S().tangkap || {}).suara === 1, close: tutupMain, load: () => S().tangkapIkan || null,
+      save(o) { const { suara, ...lain } = o; if (suara != null) S().tangkap = { ...(S().tangkap || {}), suara }; if (Object.keys(lain).length) S().tangkapIkan = { ...(S().tangkapIkan || {}), ...lain }; save(); } });
+    main.ikut = true;      // digambar bersama dunianya, dari isi()
+  }
+  function tutupMain() { if (!main) return; const ikan = main.ikut; main.destroy(); main = null; el.classList.remove('bermain'); ajak.textContent = AJAK[ajakKe]; if (!hidup) return; if (ulah && ikan) ulah.bubar(); else if (ulah) { latar.dunia.mode('beranda'); ulah.datang(); } latar.depan(isi); }
 
   /* ---------- Ngobrol: kotak obrolan yang melayang ---------- */
   async function ngobrol() {

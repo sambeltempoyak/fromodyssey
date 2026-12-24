@@ -3,6 +3,7 @@ import { renderRadar } from './radar.js';
 import { renderLearn, renderLesson, nextLesson, reviewCount } from './learn.js';
 import { renderRead } from './read.js';
 import { renderKerja } from './kerja.js';
+import { renderKoleksi } from './ruang-koleksi.js';
 import { renderFiles } from './files.js';
 import { renderKanvas } from './kanvas.js';
 import { renderNgobrol } from './ngobrol.js';
@@ -48,11 +49,11 @@ let hashLalu = null;         // halaman yang sedang tampil; dipakai untuk mengan
 const hiasi = jagaTempat(app, () => tempat(location.hash));
 
 // Rupa halaman (css/bingkai.css): 'ruang' = lempeng tanah dengan papan nama; sisanya punya panggungnya sendiri.
-const RUPA = { depan: 'depan', learn: 'dunia', kerja: 'dunia', home: 'rimba', lesson: 'pelajaran' };
+const RUPA = { depan: 'depan', learn: 'dunia', kerja: 'dunia', koleksi: 'dunia', home: 'rimba', lesson: 'pelajaran' };
 // Rimba (#/home) disimpan dulu sejak 1.32: halamannya masih ada di bawah, hanya tidak dibuka. Alamatnya, juga alamat yang tidak dikenal,
 // membuka air terjun. Cara mengembalikannya ada di js/ruang.js.
 const DISIMPAN = ['home'];
-const HALAMAN = ['depan', 'home', 'kerja', 'radar', 'learn', 'peta', 'lesson', 'setup', 'read', 'files', 'kanvas', 'ngobrol', 'connect', 'perjalanan', 'settings'];
+const HALAMAN = ['depan', 'home', 'koleksi', 'kerja', 'radar', 'learn', 'peta', 'lesson', 'setup', 'read', 'files', 'kanvas', 'ngobrol', 'connect', 'perjalanan', 'settings'];
 
 function route() {
   let hash = location.hash.replace(/^#\/?/, '') || 'depan';   // air terjun = pintu depan (1.24)
@@ -77,6 +78,7 @@ function route() {
       case 'depan': scene = mountDepan(app, bukaDiDepan); break;
       case 'home': renderHome(app); break;
       case 'kerja': scene = renderKerja(app); break;
+      case 'koleksi': scene = renderKoleksi(app); break;
       case 'radar': renderRadar(app, sub); break;
       case 'learn': scene = renderLearn(app, sub[0]); break;
       case 'peta': renderPeta(app); break;

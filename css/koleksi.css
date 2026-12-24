@@ -1,0 +1,78 @@
+/* Ruang Koleksi (js/ruang-koleksi.js, 1.34): akuarium, papan tempat Ngunguk & Cegu berdiri, dan rak bibit. */
+.koleksi h2{display:flex;align-items:baseline;gap:10px;margin:0 0 9px;font:600 22px/1.15 var(--serif);color:#FFF9E8;text-shadow:0 2px 0 rgba(4,44,42,.6),0 0 16px rgba(4,44,42,.7)}
+.koleksi h2 small{padding:4px 10px 5px;border-radius:99px;background:#0F4744;color:#FFF9E8;font:700 13px/1 var(--sans);text-shadow:none}
+.koleksi button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}
+
+/* ---------- akuarium ---------- */
+.kl-air{display:flex;flex-direction:column}
+.kl-kaca{position:relative;flex:1;min-height:0;overflow:hidden;border-radius:18px 18px 10px 10px;border:9px solid #8A5A2B;border-top-width:15px;background:linear-gradient(#BDF3EC,#58C9CB 34%,#1C8C99 78%,#136E7E);box-shadow:0 0 0 3px #5E3A17,0 14px 22px rgba(3,40,38,.42),inset 0 0 0 3px rgba(255,255,255,.35)}
+.kl-dasar{position:absolute;left:50%;bottom:-2px;height:58%;min-width:100%;object-fit:cover;object-position:50% 100%;translate:-50% 0;pointer-events:none}
+.kl-sinar{position:absolute;inset:-20% -10%;background:repeating-linear-gradient(104deg,rgba(255,255,255,0) 0 7%,rgba(255,255,255,.20) 10% 12%,rgba(255,255,255,0) 17% 23%);-webkit-mask:linear-gradient(#000,transparent 78%);mask:linear-gradient(#000,transparent 78%);animation:kl-sinar 13s ease-in-out infinite alternate;pointer-events:none}
+.kl-renang{position:absolute;inset:5% 1.5% 13%}
+.kl-ikan{position:absolute;left:0;top:0;width:clamp(74px,17%,132px);min-height:40px;padding:4px 0;border:0;background:none;cursor:pointer;display:grid;place-items:center;will-change:transform}
+.kl-ikan img{display:block;width:100%;max-height:92px;object-fit:contain;filter:drop-shadow(0 5px 4px rgba(4,60,70,.32))}
+@media (hover:hover){.kl-ikan:hover img{filter:drop-shadow(0 0 7px #FFF3C4) brightness(1.08)}}
+.kl-gelembung{position:absolute;left:73%;bottom:18%;width:9px;height:9px;border-radius:50%;background:radial-gradient(circle at 34% 30%,#fff 0 18%,rgba(255,255,255,.28) 30%);box-shadow:-9px 26px 0 -2px rgba(255,255,255,.5),7px 48px 0 -1px rgba(255,255,255,.42),-4px 84px 0 -3px rgba(255,255,255,.55);animation:kl-naik 6s linear infinite;pointer-events:none}
+.kl-pantul{position:absolute;inset:0;background:linear-gradient(112deg,rgba(255,255,255,.26) 0 5%,transparent 5.4% 8%,rgba(255,255,255,.15) 8.4% 10%,transparent 10.4%);pointer-events:none}
+html[data-theme=dark] .kl-kaca{background:linear-gradient(#5DB3B4,#1F7F8B 40%,#0C4E60);border-color:#6B441F}
+html[data-theme=dark] :is(.kl-dasar,.kl-pot){filter:brightness(.78) saturate(.95)}
+@keyframes kl-sinar{to{transform:translateX(7%)}}
+@keyframes kl-naik{0%{transform:translateY(60px);opacity:0}12%{opacity:1}86%{opacity:1}100%{transform:translateY(-230px);opacity:0}}
+
+/* ---------- papan di antaranya ---------- */
+.kl-lantai{position:relative;height:104px;border-radius:12px;background:linear-gradient(rgba(255,226,170,.28),transparent 9px),url(../assets/dunia/kayu.webp) 0 0/420px auto;box-shadow:0 9px 0 #5E3A17,0 20px 22px rgba(3,40,38,.42)}
+
+/* ---------- rak bibit ---------- */
+.kl-bibit{display:flex;flex-direction:column}
+.kl-rak{--tinggi:176px;list-style:none;margin:0;padding:0 10px;display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));grid-auto-rows:var(--tinggi);border-radius:14px;border:9px solid #8A5A2B;border-bottom-width:6px;box-shadow:0 0 0 3px #5E3A17,0 14px 22px rgba(3,40,38,.42);
+  background:linear-gradient(transparent calc(100% - 45px),#C99254 calc(100% - 45px),#A8703A calc(100% - 5px),#5E3A17 calc(100% - 5px)) 0 0/100% var(--tinggi),linear-gradient(rgba(46,26,8,.50),rgba(46,26,8,.16) 40%,rgba(46,26,8,.44) calc(100% - 45px)) 0 0/100% var(--tinggi),url(../assets/dunia/kayu.webp) 0 0/420px auto;background-attachment:local}
+.kl-rak li{position:relative;display:grid;min-width:0}
+.kl-rak button{position:absolute;inset:0;padding:0;border:0;background:none;cursor:pointer}
+.kl-pot{position:absolute;left:50%;bottom:39px;height:130px;translate:-50% 0;transform-origin:50% 100%;transition:transform .22s cubic-bezier(.3,1.6,.5,1);pointer-events:none}
+.kl-buah{position:absolute;left:50%;bottom:98px;width:62px;height:62px;object-fit:contain;translate:-50% 0;filter:drop-shadow(0 0 1px #FFF9E8) drop-shadow(0 4px 4px rgba(20,50,14,.55));transition:transform .22s cubic-bezier(.3,1.6,.5,1);pointer-events:none}
+.kl-rak span{position:absolute;left:3px;right:3px;bottom:5px;height:36px;display:grid;place-content:center;text-align:center;font:700 12.5px/1.15 var(--sans);color:#2E1A08;text-wrap:balance;overflow-wrap:anywhere}
+.kl-tunas span{font-weight:600}
+@media (hover:hover){.kl-rak button:hover .kl-pot{transform:scale(1.05)}.kl-rak button:hover .kl-buah{transform:translateY(-5px) scale(1.14)}}
+.kl-rak button:focus-visible{outline-offset:-5px;border-radius:12px}
+.kl-sisa{margin:14px 0 0;text-align:center;font:600 14px/1.35 var(--sans);color:#FFF9E8;text-shadow:0 1px 0 rgba(4,44,42,.7),0 0 14px rgba(4,44,42,.8)}
+
+/* ---------- kartu ---------- */
+.kl-kartu{box-sizing:border-box;width:min(92vw,400px);max-height:88vh;overflow:auto;padding:16px 20px 20px;border:0;border-radius:24px;background:#FFF9E8;color:#17312E;box-shadow:0 7px 0 #C89B52,0 24px 60px rgba(0,0,0,.45);font:500 15.5px/1.5 var(--sans)}
+.kl-kartu::backdrop{background:rgba(4,30,30,.58)}
+.kl-kartu[open]{animation:kl-muncul .26s cubic-bezier(.3,1.5,.5,1)}
+.kl-foto{display:grid;place-items:center;height:190px;border-radius:16px;background:linear-gradient(#BDF3EC,#4DBFC4)}
+.kl-foto[data-jenis=buah]{background:linear-gradient(#F3F6C9,#B7D873)}
+.kl-foto img{max-width:88%;max-height:164px;object-fit:contain;filter:drop-shadow(0 8px 7px rgba(10,50,40,.35))}
+.kl-kartu h2{margin:14px 0 0;font:600 25px/1.15 var(--serif);color:#17312E}
+.kl-kartu p{margin:9px 0 0}
+.kl-kartu .kl-latin{margin-top:2px;color:#41574F}
+.kl-cap{display:flex;flex-wrap:wrap;gap:7px}
+.kl-cap>*{padding:5px 11px 6px;border-radius:99px;background:#E6E1C6;color:#3A2F12;font:700 13px/1 var(--sans)}
+.kl-cap .endemik{background:#0F4744;color:#FFF9E8}
+.kl-kartu .kl-kredit{font-size:13px;line-height:1.4;color:#4A5A50;overflow-wrap:anywhere}
+.kl-kredit a{color:#0B5A56}
+.kl-kartu .btn{margin-top:14px;width:100%;min-height:46px;border:0;border-radius:14px;background:#0F4744;color:#FFF9E8;font:700 16px/1 var(--sans);cursor:pointer}
+@keyframes kl-muncul{from{transform:translateY(24px) scale(.95);opacity:0}}
+
+/* ---------- laptop: rak di kiri, akuarium dan papannya di kanan ---------- */
+@media (min-width:821px){
+  .koleksi{display:grid;grid-template-columns:minmax(0,45fr) minmax(0,55fr);grid-template-rows:minmax(0,1fr) auto;column-gap:26px;height:100vh;box-sizing:border-box;padding:128px 128px 30px 24px}
+  .koleksi .dn-kepala p{max-width:min(44vw,560px)}
+  .kl-bibit{grid-column:1;grid-row:1/3;min-height:0}
+  .kl-rak{overflow-y:auto;scrollbar-width:thin;scrollbar-color:#C99254 transparent;max-height:100%}
+  .kl-bibit:has(.kl-sisa) .kl-rak{flex:0 1 auto}
+  .kl-air{grid-column:2;grid-row:1;min-height:0;margin-top:-32px}
+  .kl-lantai{grid-column:2;grid-row:2;margin-top:clamp(124px,19vh,184px);height:56px}
+}
+/* ---------- HP: akuarium, papan, lalu rak ---------- */
+@media (max-width:820px){
+  .koleksi{padding:calc(88px + env(safe-area-inset-top)) 14px 44px}
+  .koleksi .dn-kepala p{margin-bottom:14px}
+  .kl-kaca{flex:none;height:min(76vw,44vh)}
+  .kl-ikan{width:clamp(66px,21%,120px)}
+  .kl-lantai{margin:134px 0 40px;height:44px}
+  .kl-rak{--tinggi:164px;padding:0 2px}
+  .kl-pot{height:118px}.kl-buah{bottom:92px;width:58px;height:58px}
+}
+.kl-renang[data-ramai] .kl-ikan{width:clamp(58px,13.5%,104px)}
+@media (prefers-reduced-motion:reduce){.kl-sinar,.kl-gelembung,.kl-kartu[open]{animation:none}.kl-gelembung{display:none}.kl-pot,.kl-buah{transition:none}}

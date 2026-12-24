@@ -42,4 +42,6 @@ for (const h of ['#/learn/buku', '#/learn/tema', '#/lesson/u1l1', '#/radar', '#/
 // tiap ruang Kerja tetap punya pintu: pos di gambar Kemah (js/kerja.js menggambarnya dari SISI)
 assert.deepEqual(SISI.find(s => s.id === 'kerja').ruang, ['radar', 'peta', 'read', 'files']);
 assert.match(html, /<header class="hud"[\s\S]*href="#\/depan"[\s\S]*href="#\/peta"[\s\S]*href="#\/settings"[\s\S]*<\/header>/);
+// ruang Koleksi (1.34): dilompati seperti pulau, letaknya di sisi Belajar, tetapi bukan salah satu dari tiga pulau
+assert.equal(pulauDari('#/koleksi'), 'koleksi'); assert.ok(!PULAU3.includes('koleksi')); assert.deepEqual(jalanKeluar('#/koleksi'), ['learn', 'depan']);
 console.log('pindah: ok');
