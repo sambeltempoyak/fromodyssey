@@ -17,6 +17,7 @@ import { PlushView } from '../lib/ngunguk-cegu/gl.js';
 import { Rig } from '../lib/ngunguk-cegu/rig.js';
 import { kurangiGerak, tepiLayar } from './badan.js';
 import { tempat, mejaDari } from './ruang.js';
+import { latar } from './latar.js';
 
 /* ================= ke mana? (murni; diuji di tests/pindah.test.mjs) ================= */
 /** null = tidak perlu diantar (halaman yang sama, atau hanya ganti bagian di dalamnya). arah = ke mana halaman lama pergi: -1 kiri, 1 kanan. */
@@ -84,18 +85,20 @@ export function siapkan(asisten) {
 }
 
 /* ================= boneka yang sedang tinggal di layar (js/asisten.js) ================= */
-const pojok = w => {
-  const s = [...document.querySelectorAll('.asisten .as-stage, .rm-kawan .as-stage')].find(x => { const a = x.closest('[data-who]'); return a.dataset.who === w && !a.hidden && !a.matches('.away,.stage'); });
+export const pojok = w => {
+  const s = [...document.querySelectorAll('.asisten .as-stage, .rm-kawan .as-stage, .as-kawan .as-stage')].find(x => { const a = x.closest('[data-who]'); return a.dataset.who === w && !a.hidden && !a.matches('.away,.stage'); });
   const r = s && s.getBoundingClientRect(); return r && r.width && r.bottom > 0 && r.top < innerHeight ? { x: r.left + r.width / 2, y: r.bottom, w: r.width } : null;
 };
 let modulAsisten = null;
-const penghuni = () => { try { return modulAsisten && modulAsisten.asistenBadan ? modulAsisten.asistenBadan() : null; } catch (_) { return null; } };
+const penghuni = w => { try { return modulAsisten && modulAsisten.asistenBadan ? modulAsisten.asistenBadan(w) : null; } catch (_) { return null; } };
+/** Panggung dengan kedua boneka, untuk js/pintu.js; dibangun kalau belum ada. null = tidak ada boneka. */
+export const panggung = () => { if (!P) siapkan(); return P; };
 const disembunyikan = () => { const p = document.querySelector('.as-peek'); return !!p && !p.hidden; };
 
 /* ================= gerak: u 0..1 → letak halaman lama dan boneka =================
    A = { l, t, w, h } bidang halaman; lantai = y lantai; c = lebar boneka. x, y boneka = tengah telapak kaki. */
-const tr = (o) => `translate(${o.x.toFixed(1)}px,${o.y.toFixed(1)}px) translate(-50%,-92%) scale(${(o.s ?? 1).toFixed(3)})`;
-const kulit = (o) => `rotate(${(o.r || 0).toFixed(3)}rad) scale(${(o.sx ?? 1).toFixed(3)},${(o.sy ?? 1).toFixed(3)})`;
+export const tr = (o) => `translate(${o.x.toFixed(1)}px,${o.y.toFixed(1)}px) translate(-50%,-92%) scale(${(o.s ?? 1).toFixed(3)})`;
+export const kulit = (o) => `rotate(${(o.r || 0).toFixed(3)}rad) scale(${(o.sx ?? 1).toFixed(3)},${(o.sy ?? 1).toFixed(3)})`;
 const maju = u => { const v = antara(u, 0.1, 1); return v < 0.5 ? 0.5 * (2 * v) ** 2.1 : 1 - 0.5 * (2 - 2 * v) ** 1.7; };
 
 /** Awal perjalanan: dari tempat boneka tinggal (atau dijatuhkan) ia melompat ke tempat kerjanya; a 0..1. */
@@ -191,6 +194,10 @@ export function foto(dari, ke) {
   const r = rute(dari, ke), minta = pesanan && performance.now() - pesanan.at < 1500 ? pesanan : null; pesanan = null;
   const usap = sudahDigeser; sudahDigeser = false;
   if (!r || usap || document.hidden || caraPindah() === 'langsung' || kurangiGerak() || document.body.classList.contains('reading') || !Element.prototype.animate) return null;
+  const q = potret(); return q && new Perjalanan(r, q.A, q.lama, minta);
+}
+/** Foto mati halaman yang sedang tampil, lengkap dengan air terjun di belakangnya: { A: bidangnya, lama: elemennya }. */
+export function potret() {
   const app = document.getElementById('app'); if (!app || !app.firstElementChild) return null;
   const sb = document.getElementById('sidebar'), kiri = sb ? sb.getBoundingClientRect().right : 0, W = document.documentElement.clientWidth;
   const A = { l: Math.max(0, kiri), t: 0, h: innerHeight }; A.w = W - A.l;
@@ -203,8 +210,7 @@ export function foto(dari, ke) {
   isi.querySelectorAll('img').forEach(n => { n.decoding = 'sync'; n.loading = 'eager'; });
   Object.assign(isi.style, { position: 'absolute', left: q.left - A.l + 'px', top: -y + 'px', width: q.width + 'px', margin: 0 });
   Object.assign(lama.style, { left: A.l + 'px', top: 0, width: A.w + 'px', height: A.h + 'px' });
-  lama.append(isi);
-  const t = new Perjalanan(r, A, lama, minta); return t;
+  const air = latar.salinan(); air.style.left = -A.l + 'px'; lama.append(air, isi); return { A, lama };
 }
 
 // cloneNode tidak membawa isi kanvas dan ketikan
@@ -275,7 +281,7 @@ class Perjalanan {
   }
   masukLagi() {      // dari tepi layar yang paling dekat dengan rumahnya
     if (document.querySelector('.asisten.docked')) return;      // di Rimba ia muncul dari lukisan
-    sapa(null, b => { const W = document.documentElement.clientWidth; b.taruh(b.x > W / 2 ? W + b.w : -b.w, b.y); b.pulang({ cara: 'lompat', ms: 420 }); });
+    for (const w of this.siapa) if (this.tinggal.includes(w)) sapa(w, b => { const W = document.documentElement.clientWidth; b.taruh(b.x > W / 2 ? W + b.w : -b.w, b.y); b.pulang({ cara: 'lompat', ms: 420 }); });
   }
   selesai() {
     if (kini === this) kini = null;
@@ -286,7 +292,7 @@ class Perjalanan {
 }
 const potong = (p, A) => p.sisi < 0 ? `polygon(-60px 0px,${p.atas.toFixed(1)}px 0px,${p.bawah.toFixed(1)}px ${A.h}px,-60px ${A.h}px)` : `polygon(${p.atas.toFixed(1)}px 0px,${A.w + 60}px 0px,${A.w + 60}px ${A.h}px,${p.bawah.toFixed(1)}px ${A.h}px)`;
 /** Badan empuk boneka di pojok, kalau sedang ada (js/asisten.js). */
-function sapa(w, f) { const a = penghuni(); if (a && (!w || a.who === w) && !a.badan.dipegang) f(a.badan, a); }
+export function sapa(w, f) { const a = penghuni(w); if (a && (!w || a.who === w) && !a.badan.dipegang) f(a.badan, a); }
 
 /* ================= naik level: kartu kecil dengan keduanya bersorak di atasnya (js/naik.js) ================= */
 /** Tampilkan kedua boneka bersorak berdampingan di atas sebuah kartu. Mengembalikan fungsi penutup, atau null kalau panggung tidak ada / sedang dipakai. */

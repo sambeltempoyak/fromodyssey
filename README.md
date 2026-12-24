@@ -14,6 +14,7 @@ Situs statis (HTML/CSS/ES modules, tanpa build) di GitHub Pages. Pemelihara: Eja
 | Situs | Seluruh aplikasi di browser Berta | akar repo, `js/`, `css/`, `assets/` | GitHub Pages |
 | Robot | Tiap hari membaca feed, menulis `data/opportunities.json` | `scripts/update_radar.py`, `config/sources.json`, `.github/workflows/` | GitHub Actions |
 | Scout | Tiap minggu Claude mencari dan memeriksa peluang, menulis `data/agent-radar.json` dan menyegarkan `data/funders.json` | `docs/weekly-scout-prompt.md`, `config/profil.md` | tugas terjadwal di Claude milik Ejak |
+| Halaman depan | Air terjun Mata Jitu 3D: pilih Main atau Kerja, tangkap buah; airnya mengalir di belakang semua halaman | `js/depan.js`, `js/pintu.js`, `js/latar.js`, `js/kawan.js`, `js/mata-jitu/`, `css/latar.css`, `assets/mata-jitu/` | GitHub Pages |
 | Susunan menu | Tiga pintu: Main (Belajar, Rimba + Ngobrol), Kerja (Meja kerja, Peluang, Peta, Baca, Berkas + Lemari artifak), Aku | `js/ruang.js` (sumbernya), `index.html`, `js/kerja.js`, `css/kerja.css` | GitHub Pages |
 | Kanvas (di dalam Berkas) | Lemari artifak Claude Berta, data di Drive `99 Sistem/artifak.json` (bukan di repo) | `js/kanvas.js`, `js/kanvas-data.js`, `css/kanvas.css` | GitHub Pages + Drive |
 | Server Drive | Menyimpan/membaca berkas di SATU folder Drive, memeriksa login Google, mengambil laman iklan | `apps-script/Code.gs` (ditempel ke akun Google Ejak) | Google Apps Script |

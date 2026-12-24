@@ -26,7 +26,7 @@ export function hiasTempat(app, { asal, page: ruang, dalam }) {
   const h1 = anak(el, 'h1'), eb = anak(el, '.eyebrow'), lede = anak(el, '.lede');
   const t = document.createElement('header'); t.className = 'tempat'; t.dataset.tempat = page;
   t.style.setProperty('--petak', `url("${new URL(`../assets/tempat/${page}.webp`, import.meta.url).href}")`);
-  h1.before(t); t.innerHTML = ruangan(ruang); if (eb) t.append(eb); t.append(h1);
+  h1.before(t); t.innerHTML = '<a class="ke-depan" href="#/depan" aria-label="Kembali ke air terjun" title="Kembali ke air terjun"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16M7 5v9M12 5v11M17 5v9M3 19c1.5-1.4 3-1.4 4.5 0s3 1.4 4.5 0 3-1.4 4.5 0 3 1.4 4.5 0"/></svg></a>' + ruangan(ruang); if (eb) t.append(eb); t.append(h1);
   if (lede) lipat(lede);
 }
 

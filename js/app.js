@@ -15,6 +15,8 @@ import { tempat, sisiDari } from './ruang.js';
 import { foto, catat, siapkan, caraPindah, pilihCara } from './pindah.js';
 import { jagaTempat, ruangan } from './tempat.js';
 import { jagaLevel } from './naik.js';
+import { mountDepan } from './depan.js';
+import * as pintu from './pintu.js';
 
 /* ---- tema: ikut HP / terang / malam ---- */
 const THEME_KEY = 'fromodyssey.theme';
@@ -23,7 +25,7 @@ export function applyTheme() {
   const p = themePref();
   const dark = p === 'dark' || (p === 'auto' && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches);
   document.documentElement.dataset.theme = dark ? 'dark' : 'light';
-  const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = dark ? '#101812' : '#22756E';
+  const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = dark ? '#0B2A2A' : '#17524E';
 }
 const THEME_MSG = { auto: 'Tema: ikut pengaturan HP', dark: 'Mode malam menyala', light: 'Mode terang menyala' };
 applyTheme();
@@ -41,7 +43,7 @@ let hashLalu = null;         // halaman yang sedang tampil; dipakai untuk mengan
 const hiasi = jagaTempat(app, () => tempat(location.hash));
 
 function route() {
-  const hash = location.hash.replace(/^#\/?/, '') || 'learn';   // Belajar = pintu depan (1.15)
+  const hash = location.hash.replace(/^#\/?/, '') || 'depan';   // air terjun = pintu depan (1.24)
   const [page, ...rest] = hash.split('/');
   const t = tempat(hash), ruang = t.i < 0 ? 'home' : t.page, sisi = sisiDari(ruang);
   $$('[data-nav],[data-sisi]').forEach(a => {
@@ -50,7 +52,7 @@ function route() {
     if (on) a.setAttribute('aria-current', a.dataset.nav || sisi.ke === ruang ? 'page' : 'true'); else a.removeAttribute('aria-current');
   });
   let pindah = null;
-  try { if (hashLalu !== null && hashLalu !== hash) pindah = foto(hashLalu, hash); } catch (e) { console.warn('pindah', e); }
+  try { if (hashLalu !== null && hashLalu !== hash) pindah = hashLalu === 'depan' ? pintu.masuk(hash) : page === 'depan' ? pintu.keluar(hashLalu) : foto(hashLalu, hash); } catch (e) { console.warn('pindah', e); }
   hashLalu = hash;
   killScene();
   app.innerHTML = '';
@@ -59,6 +61,7 @@ function route() {
   const sub = rest.map(decodeURIComponent);
   try {
     switch (page) {
+      case 'depan': scene = mountDepan(app); break;
       case 'home': renderHome(app); break;
       case 'kerja': renderKerja(app); break;
       case 'radar': renderRadar(app, sub); break;
@@ -92,8 +95,8 @@ window.addEventListener('fromodyssey:stats', sideStats);
 // Progres dari perangkat lain baru masuk: gambar ulang halaman ini, kecuali Berta sedang di tengah pelajaran,
 // sedang mengetik, atau ada jendela terbuka (nanti ikut tergambar saat ia pindah halaman).
 window.addEventListener('fromodyssey:synced', () => {
-  const page = (location.hash.replace(/^#\/?/, '') || 'learn').split('/')[0];
-  if (['lesson', 'home', 'ngobrol', 'connect', 'kanvas', 'files'].includes(page)) return;
+  const page = (location.hash.replace(/^#\/?/, '') || 'depan').split('/')[0];
+  if (['depan', 'lesson', 'home', 'ngobrol', 'connect', 'kanvas', 'files'].includes(page)) return;
   const a = document.activeElement;
   if (a && (/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) || a.isContentEditable)) return;
   if (document.querySelector('.modal-bg')) return;
@@ -305,11 +308,12 @@ function appCard() {
   }
 }
 
-// Belajar = pintu depan. Ikon di layar utama yang dipasang sebelum 1.15 masih membuka #/home: saat aplikasi dibuka
-// dari ikon itu, arahkan sekali ke Belajar (Rimba tetap bisa dibuka dari menu).
+// Air terjun = pintu depan (1.24). Ikon di layar utama yang dipasang sebelumnya masih membuka #/home atau #/learn: saat aplikasi dibuka
+// dari ikon itu (bukan dimuat ulang), arahkan sekali ke halaman depan. Alamat lain, misalnya tautan ke satu peluang, dibuka apa adanya.
 try {
   const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
-  if (standalone && (!location.hash || location.hash === '#/home')) history.replaceState(null, '', '#/learn');
+  const baru = (performance.getEntriesByType('navigation')[0] || {}).type !== 'reload';
+  if (!location.hash.replace(/^#\/?/, '') || (standalone && baru && ['#/home', '#/learn'].includes(location.hash))) history.replaceState(null, '', '#/depan');
 } catch (_) {}
 route();
 jagaLevel();
@@ -317,12 +321,14 @@ jagaLevel();
 (window.requestIdleCallback || (f => setTimeout(f, 1200)))(() => {
   // Dialog mereka bisa diubah lewat Google Sheets (js/ingatan.js); kalau gagal, kalimat bawaan yang dipakai
   import('./ingatan.js').then(m => m.startIngatan()).catch(e => console.warn('ingatan', e));
-  import('./asisten.js').then(m => { asisten = m; m.mountAsisten(); m.asistenRoute((location.hash.replace(/^#\/?/, '') || 'learn').split('/')[0]); setTimeout(() => siapkan(m), 400); })
+  import('./asisten.js').then(m => { asisten = m; m.mountAsisten(); m.asistenRoute((location.hash.replace(/^#\/?/, '') || 'depan').split('/')[0]); setTimeout(() => siapkan(m), 400); })
     .catch(e => console.warn('asisten', e));
 }, { timeout: 2500 });
 // Jembatan ke Claude milik Berta (klik kanan / tahan lama → "Bawa ke Claude"); juga dimuat belakangan dan boleh gagal.
 (window.requestIdleCallback || (f => setTimeout(f, 1500)))(() => {
-  import('./claude.js').then(m => m.mountClaude()).catch(e => console.warn('claude', e));
+  // di halaman depan belum perlu (dan tipnya akan menutupi air terjun): dipasang setelah halaman pertama dibuka
+  const claude = () => document.body.classList.contains('di-depan') ? addEventListener('hashchange', () => setTimeout(claude, 6000), { once: true }) : import('./claude.js').then(m => m.mountClaude()).catch(e => console.warn('claude', e));
+  claude();
   // Buku Perjalanan: baca catatan baru dari Claude di Drive, lalu tulis ulang bukunya bila ada yang berubah
   import('./perjalanan.js').then(m => m.startPerjalanan()).catch(e => console.warn('perjalanan', e));
 }, { timeout: 3000 });

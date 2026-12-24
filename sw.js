@@ -10,7 +10,8 @@ const CACHE_VERSION = 'v2';   // v2 (11 Dec 2026): own files revalidated on ever
 const SHELL = 'fromodyssey-shell-' + CACHE_VERSION;
 const LIBS = 'fromodyssey-libs-' + CACHE_VERSION;
 const CORE = ['./', 'index.html', 'css/theme.css', 'css/style.css', 'css/scene.css', 'js/app.js', 'js/config.js',
-  'manifest.webmanifest', 'assets/ikon/icon-192.png', 'assets/rimba-kecil.webp'];
+  'manifest.webmanifest', 'assets/ikon/icon-192.png', 'assets/rimba-kecil.webp',
+  'css/latar.css', 'css/mata-jitu.css', 'js/latar.js', 'js/depan.js', 'js/pintu.js', 'assets/mata-jitu/sampul.webp'];
 const LIB_HOSTS = ['cdn.jsdelivr.net', 'fonts.googleapis.com', 'fonts.gstatic.com'];
 const MAX_BYTES = 12 * 1024 * 1024;   // don't keep anything bigger (e.g. a big library bundle)
 const NET_WAIT = 4000;

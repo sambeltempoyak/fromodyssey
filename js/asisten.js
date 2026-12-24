@@ -14,6 +14,7 @@ import { nextLesson } from './learn.js';
 import { JOKES } from './jokes.js';
 import { buatDunia, tepiLayar } from './badan.js';
 import { Rumah } from './rumah.js';
+import { Kawan } from './kawan.js';
 
 const KEY = 'fromodyssey.asisten';
 const pref = () => { try { return JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (_) { return {}; } };
@@ -21,7 +22,7 @@ const setPref = p => { try { localStorage.setItem(KEY, JSON.stringify({ ...pref(
 const reduced = () => !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
 const phone = () => !!(window.matchMedia && matchMedia('(max-width: 820px)').matches);
 const PAGE_LINES = ['radar', 'files', 'read', 'learn', 'kanvas', 'settings'];
-const HIDE_ON = ['ngobrol'];   // v1.8: di halaman Ngobrol keduanya sudah tampil besar
+const HIDE_ON = ['ngobrol', 'depan'];   // v1.8: di halaman Ngobrol keduanya sudah tampil besar; v1.24: di halaman depan mereka bermain di air terjun
 const COACH_ON = ['lesson'];   // v1.6: di pemutar pelajaran mereka jadi teman belajar (seperti burung hantu Duolingo)
 
 let A = null;     // the single widget instance
@@ -37,8 +38,9 @@ export function mountAsisten() {
 }
 export function asistenRoute(page) { if (A) A.route(page); }
 /** v1.18: badan boneka di pojok untuk dipakai modul lain (js/badan.js). null kalau disembunyikan, di pelajaran, atau di Ngobrol. */
-export function asistenBadan() {
+export function asistenBadan(who) {
   if (!A || A.tucked || A.el.classList.contains('coach') || A.el.classList.contains('away')) return null;
+  if (who && who !== A.who) { const k = A.kawan; return k && k.tampil ? { who: k.who, badan: k.badan, rig: k.rig } : null; }
   return { who: A.who, badan: A.badan, rig: A.rig };
 }
 // seruan pendek saat diseret dan dilempar (bukan gelembung; hilang sendiri)
@@ -107,6 +109,7 @@ class Asisten {
 
     this.loop = this.loop.bind(this); this.last = performance.now();
     this.load(who);
+    if (this.view) this.kawan = new Kawan(this);      // v1.24: yang satunya berdiri di pojok seberang
     this.again = again; this.greeted = false;
     window.addEventListener('fromodyssey:panggung', e => this.stageFor(e.detail && e.detail.el));
     window.addEventListener('fromodyssey:panggung-ganti', e => this.emerge(e.detail && e.detail.refresh));
@@ -119,21 +122,28 @@ class Asisten {
     this.kick();
   }
 
-  load(who) {
+  load(who, rig) {
     this.who = who; const w = WHO[who], other = who === 'ngunguk' ? 'cegu' : 'ngunguk';
     this.el.dataset.who = who;
     this.$('.as-name').textContent = `${w.emoji} ${w.name}`;
     const sw = this.$('.as-swap'); sw.textContent = WHO[other].emoji; sw.title = `Panggil ${WHO[other].name}`; sw.setAttribute('aria-label', `Panggil ${WHO[other].name}`);
     this.peek.textContent = w.emoji; this.peek.setAttribute('aria-label', `Panggil ${w.name} lagi`);
-    this.rig = new Rig(who, { reducedMotion: reduced() });
+    this.rig = rig || new Rig(who, { reducedMotion: reduced() });
     Object.assign(this.badan.o, who === 'cegu' ? { massa: 1.5, pantul: 0.48 } : { massa: 1, pantul: 0.62 });   // Cegu lebih berat, Ngunguk lebih membal
     if (this.view) {
       const t0 = performance.now();
-      this.model = buildGraph(CHARACTERS[who], { quality: phone() ? 0.5 : 0.7 });
+      this.model = this.bangun(who);
       this.view.load(this.model); this.view.view.pitch = who === 'cegu' ? 0.14 : 0.08;
       this.buildMs = Math.round(performance.now() - t0);
     } else { const e = this.$('.as-emoji'); e.hidden = false; e.textContent = w.emoji; }
-    this.rig.enter();
+    if (!rig) this.rig.enter();
+    if (this.kawan && !rig) this.kawan.ganti(other);
+  }
+  bangun(who) { const m = this.models = this.models || {}; return m[who] || (m[who] = buildGraph(CHARACTERS[who], { quality: phone() ? 0.5 : 0.7 })); }
+  /** Yang di pojok seberang diketuk: sekarang ia yang bicara. Tempat berdiri mereka tidak berubah, jadi yang terlihat hanya gelembungnya pindah. */
+  tukar() {
+    const k = this.kawan, w = k.who, lama = this.who, r = this.rig; this.close(); this.el.classList.remove('big', 'melayang'); this.el.classList.add('small'); this.badan.rumah(); k.badan.rumah();
+    setPref({ who: w }); this.load(w, k.rig); k.ganti(lama, r); this.view.draw(this.rig.pose); this.kick(); this.tap();
   }
 
   /* ---------- badan empuk: tepi layar, seruan, dan pulang sebelum bicara ---------- */
@@ -173,7 +183,9 @@ class Asisten {
 
   /* sapaan dan kiat halaman: hanya yang pertama tiap kali aplikasi dibuka, dan tidak pernah menyela pelajaran */
   offer(kind, extra = {}) {
-    if (this.offered || document.body.classList.contains('sedang-pindah') || this.open || this.el.classList.contains('coach') || this.el.classList.contains('away')) return;
+    if (this.offered || this.open || this.el.classList.contains('coach')) return;
+    if (this.el.classList.contains('away')) { this.greeted = false; return; }                 // masih di halaman depan: menyapanya nanti, di halaman pertama
+    if (document.body.classList.contains('sedang-pindah')) { clearTimeout(this.offerT); this.offerT = setTimeout(() => this.offer(kind, extra), 900); return; }
     this.offered = true; this.speak(kind, extra, true);
   }
   speak(kind, extra = {}, unasked = false) {
@@ -301,6 +313,7 @@ class Asisten {
       this.close(); this.badan.rumah(); this.el.classList.remove('melayang'); document.body.append(this.el); this.el.classList.remove('docked'); this.badan.o.kelompok = 'pojok'; this.kick();
       if (!this.stage) this.greetSoon();
     }
+    if (this.kawan) this.kawan.atur();
   }
   emerge(refresh) {
     if (!this.el.classList.contains('docked')) return;
@@ -333,7 +346,7 @@ class Asisten {
   }
   tuck(on, silent) {
     this.tucked = on; setPref({ tucked: on }); this.badan.rumah(); this.el.classList.remove('melayang');
-    this.el.hidden = on; this.peek.hidden = !on; document.body.classList.toggle('has-asisten', !on);
+    this.el.hidden = on; this.peek.hidden = !on; if (this.kawan) this.kawan.atur(); document.body.classList.toggle('has-asisten', !on);
     if (!on) { this.place(); this.rig.enter(); this.kick(); if (!silent && !this.el.classList.contains('docked')) this.speak('greet', { again: true }); }
   }
   route(page) {
@@ -341,7 +354,7 @@ class Asisten {
     this.el.classList.toggle('away', hide);
     this.badan.o.pulangSetelah = coach ? 1500 : 7000;   // di pelajaran cepat kembali, supaya tidak menutupi jawaban
     if (hide || coach) { this.badan.rumah(); this.el.classList.remove('melayang'); }
-    this.el.classList.toggle('coach', coach); document.body.classList.toggle('lesson-coach', coach && !this.tucked);
+    this.el.classList.toggle('coach', coach); if (this.kawan) this.kawan.atur(); document.body.classList.toggle('lesson-coach', coach && !this.tucked);
     if (!coach && this.growT) this.grow('small');
     if (hide || this.tucked) return;
     this.kick();
@@ -361,11 +374,11 @@ class Asisten {
     if (!this.rig || this.tucked) return;
     const r = this.canvas.getBoundingClientRect(); if (!r.width) return;
     const x = (e.clientX - (r.left + r.width / 2)) / (window.innerWidth / 2), y = -(e.clientY - (r.top + r.height * 0.35)) / (window.innerHeight / 2);
-    this.rig.look(x * 1.4, y * 1.2);
+    this.rig.look(x * 1.4, y * 1.2); if (this.kawan) this.kawan.lihat(e);
   }
 
   /* ---------- frame loop with an fps governor ---------- */
-  kick() { if (!this.raf && !document.hidden && !this.tucked) { this.last = performance.now(); this.raf = requestAnimationFrame(this.loop); } }
+  kick() { if (this.kawan) this.kawan.kick(); if (!this.raf && !document.hidden && !this.tucked) { this.last = performance.now(); this.raf = requestAnimationFrame(this.loop); } }
   loop(now) {
     this.raf = 0;
     if (document.hidden || this.tucked || this.el.classList.contains('away')) return;

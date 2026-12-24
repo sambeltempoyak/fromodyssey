@@ -14,4 +14,11 @@ for (const [name, t] of Object.entries(T)) {
 }
 // fixed colours: white on the active nav (#22756E) and on the dark toska bits, both themes
 for (const [f, b] of [['#FFFFFF', '#22756E'], ['#FFFFFF', '#17524E'], ['#ECEFE4', '#17403B'], ['#1B2A21', '#EEE6D0']]) { const r = cr(f, b); if (r < 4.5) fail++; console.log(`${r < 4.5 ? 'FAIL' : ' ok '} ${r.toFixed(2).padStart(5)}  ${f} on ${b}`); }
+// 1.24: tulisan langsung di atas lembar tembus pandang (css/latar.css): adegan hitam atau putih → saringan → lembar, di tiap perhentian saringannya
+const LEMBAR = 0.74, campur = (a, b, k) => a.map((v, i) => v * (1 - k) + b[i] * k), heks = c => '#' + c.map(v => Math.round(v).toString(16).padStart(2, '0')).join('');
+const L = {
+  light: { lembar: [242, 238, 226], saring: [[16, 92, 90, .50], [226, 168, 108, .44], [255, 205, 150, .74]], teks: { ink: '#1E2A22', head: '#1A3A2E', muted: '#434B3B', link: '#0F4B46', tanah: '#583F1F', good: '#294C21', warn: '#603B05', bad: '#7A2A17' } },
+  dark: { lembar: [16, 24, 18], saring: [[8, 46, 46, .74], [88, 58, 32, .62], [150, 98, 56, .62]], teks: { ink: '#E6EBDD', head: '#EEF2E6', muted: '#A5B19C', link: '#7FD0C3', tanah: '#CBA77B', good: '#A6CF92', warn: '#E8BE6E', bad: '#F39A80' } },
+};
+for (const [name, t] of Object.entries(L)) for (const [f, w] of Object.entries(t.teks)) { let min = 99; for (const adegan of [0, 255]) for (const [r, g, b, k] of t.saring) min = Math.min(min, cr(w, heks(campur(campur([adegan, adegan, adegan], [r, g, b], k), t.lembar, LEMBAR)))); if (min < 4.5) fail++; console.log(`${min < 4.5 ? 'FAIL' : ' ok '} ${min.toFixed(2).padStart(5)}  ${name} ${f} di atas lembar air terjun`); }
 process.exit(fail ? 1 : 0);
