@@ -10,7 +10,7 @@
 .pintu>img{position:absolute;inset:0;width:100%;height:100%;opacity:0;transform-origin:50% 92%;transition:transform .26s cubic-bezier(.3,1.6,.5,1),opacity .12s;pointer-events:none}
 html[data-theme=dark] .pintu>img{filter:brightness(.70) saturate(.94)}
 .km-papan{position:absolute;left:50%;bottom:calc(100% - 4px);translate:-50% 0;z-index:3;display:grid;grid-template-rows:1fr 1fr;align-items:center;justify-items:center;height:62px;padding:0 33px;isolation:isolate;white-space:nowrap;transition:transform .26s cubic-bezier(.3,1.6,.5,1)}
-.km-papan::before{content:'';position:absolute;inset:0;z-index:-1;border:1px solid transparent;border-image:url(../assets/dunia/papan.webp) 50% 96 fill/50% 32px/0 stretch;filter:drop-shadow(0 5px 5px rgba(20,40,20,.42))}
+.km-papan::before{content:'';position:absolute;inset:0;z-index:-1;background:var(--sela);border:1px solid transparent;border-image:url(../assets/dunia/papan.webp) 50% 96 fill/50% 32px/0 stretch;filter:drop-shadow(0 5px 5px rgba(20,40,20,.42))}
 .km-papan b{font:600 20px/1 var(--serif);padding-top:3px}
 .km-papan small{color:var(--kayu-teks-2);font:600 13px/1 var(--sans);padding-bottom:3px}
 .km-papan .sempit{display:none}
