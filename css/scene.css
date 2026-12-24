@@ -49,7 +49,7 @@ html[data-theme=dark] .rimba-img,html[data-theme=dark] .rimba-geo-host{filter:br
 /* v1.19 rumah Ngunguk & Cegu di dalam lukisan (js/rumah.js): Ngunguk di kiri, Cegu di kanan */
 .rimba-panggung>*{pointer-events:none}
 .asisten.docked,.rm-kawan{position:absolute;inset:auto;bottom:0;width:36%;height:100%}
-.asisten.docked[data-who=ngunguk],.rm-kawan[data-who=ngunguk]{left:0;width:31%;height:80%}
+.asisten.docked[data-who=ngunguk],.rm-kawan[data-who=ngunguk]{left:2%;width:25%;height:64%}      /* .68 dari Cegu, seperti di pojok */
 .asisten.docked[data-who=cegu],.rm-kawan[data-who=cegu]{right:0}
 .rm-kawan{z-index:3}
 .rm-kawan .as-stage{width:100%;height:100%;pointer-events:auto;transition:none}
@@ -71,7 +71,7 @@ html[data-theme=dark] .rimba-img,html[data-theme=dark] .rimba-geo-host{filter:br
 .rm-buah.habis span{opacity:0}
 .rm-kata{position:absolute;bottom:37%;max-width:58%;width:max-content;padding:9px 13px;border-radius:16px;background:var(--card);color:var(--ink);font:600 14.5px/1.4 var(--sans);box-shadow:0 6px 20px rgba(5,15,10,.35)}
 .rm-kata[hidden]{display:none}
-.rm-kata[data-who=ngunguk]{left:3%;bottom:31%}
+.rm-kata[data-who=ngunguk]{left:3%;bottom:25.5%}
 .rm-kata[data-who=cegu]{right:3%;font-weight:500}
 .rm-kata::after{content:'';position:absolute;bottom:-6px;width:13px;height:13px;background:var(--card);transform:rotate(45deg);left:34px;border-radius:0 0 3px 0}
 .rm-kata[data-who=cegu]::after{left:auto;right:42px}

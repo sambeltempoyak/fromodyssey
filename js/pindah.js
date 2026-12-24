@@ -12,7 +12,7 @@
 // app.js:  const t = foto(dari, ke);  …gambar halaman baru…  t && t.jalan();
 // Boneka yang diseret lalu dijatuhkan di menu juga mengantar ke sana (lihat bagian bawah).
 import { buildGraph } from '../lib/ngunguk-cegu/geo.js';
-import { CHARACTERS } from '../lib/ngunguk-cegu/characters.js';
+import { CHARACTERS, SIZE } from '../lib/ngunguk-cegu/characters.js';
 import { PlushView } from '../lib/ngunguk-cegu/gl.js';
 import { Rig } from '../lib/ngunguk-cegu/rig.js';
 import { kurangiGerak, tepiLayar } from './badan.js';
@@ -40,6 +40,8 @@ const jepit = (x, a, b) => Math.max(a, Math.min(b, x));
 const halus = u => u * u * (3 - 2 * u);
 const antara = (u, a, b) => jepit((u - a) / (b - a), 0, 1);
 const LAIN = { ngunguk: 'cegu', cegu: 'ngunguk' };
+/** Besar tubuh yang sebenarnya, Cegu = 1. Tiap boneka selalu memenuhi kanvasnya, jadi bedanya dibuat dari lebar kanvas (sejak 1.31; sama dengan --u di css/asisten.css). */
+export const badan = w => SIZE[w];
 let P = null, kini = null, terakhir = 0, giliran = Math.floor(Math.random() * 3);
 
 class Panggung {
@@ -93,6 +95,10 @@ const penghuni = w => { try { return modulAsisten && modulAsisten.asistenBadan ?
 /** Panggung dengan kedua boneka, untuk js/pintu.js; dibangun kalau belum ada. null = tidak ada boneka. */
 export const panggung = () => { if (!P) siapkan(); return P; };
 const disembunyikan = () => { const p = document.querySelector('.as-peek'); return !!p && !p.hidden; };
+/** Pinjam panggungnya untuk adegan kecil di halaman yang sama (js/sandung.js). null = sedang dipakai, bonekanya disembunyikan, atau Berta memilih "Langsung".
+    Kalau ia pindah halaman di tengah adegan, foto() memanggil adegan.selesai(), jadi panggungnya selalu kembali tepat waktu. */
+export function pinjam(adegan) { if (kini || caraPindah() === 'langsung' || disembunyikan() || !panggung() || P.ikut) return null; kini = adegan; return P; }
+export const kembalikan = adegan => { if (kini === adegan) kini = null; };
 
 /* ================= gerak: u 0..1 → letak halaman lama dan boneka =================
    A = { l, t, w, h } bidang halaman; lantai = y lantai; c = lebar boneka. x, y boneka = tengah telapak kaki. */
@@ -115,7 +121,7 @@ const GERAK = {
       const cegu = { x, y: lantai - hop, r: arah * (0.13 * tekan) + Math.sin(e * kaki * Math.PI) * 0.045, sx: 1 - 0.06 * tekan + 0.03 * (1 - l), sy: 1 + 0.04 * tekan - 0.05 * (1 - l) };
       if (dari) dariRumah(cegu, dari, c, antara(u, 0, 0.2));
       const o = { lama: { x: arah * g, r: arah * tekan * 0.35 }, cegu };
-      if (berdua) { const l2 = Math.abs(Math.sin((e * kaki - 0.22) * Math.PI)); o.ngunguk = { x: x - arah * c * 0.02, y: cegu.y - c * 0.78 - l2 * c * 0.1, s: 0.72, r: arah * 0.1 - Math.sin(e * kaki * Math.PI) * 0.1, sx: 1.04 - 0.08 * l2, sy: 0.96 + 0.08 * l2 }; }
+      if (berdua) { const l2 = Math.abs(Math.sin((e * kaki - 0.22) * Math.PI)); o.ngunguk = { x: x - arah * c * 0.02, y: cegu.y - c * 0.78 - l2 * c * 0.1, s: badan('ngunguk'), r: arah * 0.1 - Math.sin(e * kaki * Math.PI) * 0.1, sx: 1.04 - 0.08 * l2, sy: 0.96 + 0.08 * l2 }; }
       return o;
     } };
   },
@@ -226,7 +232,7 @@ class Perjalanan {
     const { r, A, lama, minta } = this, t0 = performance.now(), cepat = t0 - terakhir < 1600 && !minta; terakhir = t0; kini = this;
     document.body.append(lama); document.body.classList.add('ada-foto');
     lama.addEventListener('pointerdown', () => this.selesai());                       // mengetuk halaman lama = selesaikan sekarang
-    const boneka = P && !cepat && !disembunyikan(), lantai = tepiLayar().bottom, c = hp() ? jepit(A.w * 0.4, 130, 170) : 220;
+    const boneka = P && !cepat && !disembunyikan(), lantai = tepiLayar().bottom;
     let nama = 'geser', siapa = [];
     if (boneka) {
       const tinggal = ['ngunguk', 'cegu'].filter(pojok), utama = minta ? minta.who : null, n = giliran++;
@@ -235,6 +241,7 @@ class Perjalanan {
       siapa = { dorong: ['cegu'], ayun: ['ngunguk'], berdua: ['cegu', 'ngunguk'], angkat: ['cegu'], prosot: ['ngunguk'] }[nama];
       this.tinggal = tinggal;
     }
+    const c = (hp() ? jepit(A.w * 0.4, 130, 170) : 220) * (siapa.length === 1 ? badan(siapa[0]) : 1);      // lebar kanvas; semua gerak di GERAK dihitung dari sini
     this.siapa = siapa; this.c = c; this.lantai = lantai;
     const dari = siapa.length === 1 ? (minta && { x: minta.x, y: Math.min(minta.y, lantai), w: minta.w }) || pojok(siapa[0]) : null;
     // turun di tengah, kecuali yang satunya sedang berdiri di situ
@@ -301,9 +308,9 @@ export function sorak(kartu) {
   if (!P || kini || kurangiGerak()) return null;
   const r = { left: kartu.offsetLeft, top: kartu.offsetTop, width: kartu.offsetWidth };      // letak akhirnya, bukan di tengah animasi muncul
   const c = hp() ? 124 : 156, o = { duration: 760, easing: 'linear', iterations: Infinity }, anim = [], ikut = {};
-  for (const [w, geser, tunda] of [['ngunguk', -0.52, 0], ['cegu', 0.52, 190]]) {
-    ikut[w] = { w: c, hadap: geser < 0 ? 0.25 : -0.25, pose: (p, t) => angkatTangan(p, 1.9, Math.sin(t * 15 + tunda) * 0.35) };
-    const x = r.left + r.width / 2 + geser * c, a = P.aktor[w], F = Array.from({ length: 21 }, (_, i) => { const u = i / 20, h = Math.max(0, Math.sin(u * Math.PI * 1.25)); return { t: tr({ x, y: r.top + c * 0.06 - h * c * 0.2 }), k: kulit({ sx: 1.05 - 0.09 * h, sy: 0.93 + 0.12 * h }) }; });
+  for (const [w, geser, tunda] of [['ngunguk', -0.42, 0], ['cegu', 0.46, 190]]) {
+    const b = c * badan(w); ikut[w] = { w: b, hadap: geser < 0 ? 0.25 : -0.25, pose: (p, t) => angkatTangan(p, 1.9, Math.sin(t * 15 + tunda) * 0.35) };
+    const x = r.left + r.width / 2 + geser * c, a = P.aktor[w], F = Array.from({ length: 21 }, (_, i) => { const u = i / 20, h = Math.max(0, Math.sin(u * Math.PI * 1.25)); return { t: tr({ x, y: r.top + b * 0.06 - h * c * 0.17 }), k: kulit({ sx: 1.05 - 0.09 * h, sy: 0.93 + 0.12 * h }) }; });
     anim.push(a.b.animate(F.map(f => ({ transform: f.t })), { ...o, delay: -tunda }), a.k.animate(F.map(f => ({ transform: f.k })), { ...o, delay: -tunda }));
     document.body.classList.add('pindah-' + w);
   }

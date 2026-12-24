@@ -19,6 +19,17 @@
 body.pindah-ngunguk :is(.asisten,.rm-kawan,.as-kawan)[data-who=ngunguk],body.pindah-cegu :is(.asisten,.rm-kawan,.as-kawan)[data-who=cegu]{opacity:0!important}
 body.pindah-ngunguk :is(.asisten,.rm-kawan,.as-kawan)[data-who=ngunguk] *,body.pindah-cegu :is(.asisten,.rm-kawan,.as-kawan)[data-who=cegu] *{pointer-events:none!important}
 
+/* ---------- tersandung pulau (js/sandung.js) ---------- */
+.pindah.sandung{z-index:28}      /* setinggi boneka di pojok: di belakang dok, di depan pulau */
+.sd-bayang,.sd-debu,.sd-daun,.sd-bintang{position:absolute;pointer-events:none}
+.sd-bayang{border-radius:50%;background:radial-gradient(closest-side,rgba(8,34,30,.42),rgba(8,34,30,0))}
+.sd-debu{border-radius:50%;background:#F6EBCF}
+.sd-daun{width:12px;height:8px;border-radius:90% 8% 90% 8%;box-shadow:inset -2px -1px 0 rgba(40,80,10,.28)}
+.sd-bintang{z-index:3;background:#FFD24A;clip-path:polygon(50% 0,62% 33%,98% 36%,70% 58%,80% 93%,50% 73%,20% 93%,30% 58%,2% 36%,38% 33%)}
+.as-seru.sisi{left:86%;bottom:2%;transform-origin:0 50%}
+.as-seru.sisi.on{animation-name:sd-seru}
+@keyframes sd-seru{0%{opacity:0;transform:translateX(-10px) scale(.7)}18%{opacity:1;transform:translateX(2px) scale(1.06)}70%{opacity:1;transform:none}100%{opacity:0;transform:translateX(6px)}}
+
 /* ---------- jatuhkan boneka di menu ---------- */
 .pd-label{position:fixed;left:50%;top:calc(16px + env(safe-area-inset-top));transform:translateX(-50%);z-index:45;max-width:calc(100vw - 32px);padding:9px 16px;border-radius:999px;background:#17403B;color:#fff;
   font:600 14px/1.3 var(--sans);text-align:center;box-shadow:var(--shadow);pointer-events:none}

@@ -114,6 +114,12 @@ export function toast(msg) {
   t.textContent = msg; t.classList.add('show');
   clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 2600);
 }
+/** Seruan pendek di atas kepala boneka (.as-seru, css/asisten.css). Digeser secukupnya kalau terpotong tepi layar: Ngunguk berdiri tepat di pojok kiri. */
+export function serukan(el, teks) {
+  el.textContent = teks; el.classList.remove('on'); el.style.marginLeft = '';
+  const r = el.getBoundingClientRect(), W = document.documentElement.clientWidth, geser = r.left < 8 ? 8 - r.left : Math.min(0, W - 8 - r.right);
+  if (geser) el.style.marginLeft = geser.toFixed(0) + 'px'; el.classList.add('on');
+}
 
 /** One line in the journey log (Buku Perjalanan → "Jejak terbaru"). Newest first, capped. Caller saves (or not). */
 export function jejak(kind, text) {
