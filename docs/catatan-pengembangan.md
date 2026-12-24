@@ -5,6 +5,12 @@ Aplikasi untuk Berta: radar PhD berdana & hibah riset, jalur belajar antropologi
 Saudara dari Cornelieur (arsitektur sama: situs statis + robot harian + Apps Script + scout mingguan). Panduan rawat: README.md. Kontrak desain: docs/SPEC.md.
 
 
+## 1.28 · 24 Des 2026 — Claude Ejak: cahaya kuning ramping, latar ikut bergeser, lukisan juga di HP
+- **Cahaya** (permintaan Ejak): bulatan jingga diganti seberkas cahaya kuning ramping yang berjalan di sepanjang garis sian, dari kanan ke kiri mengikuti jalur yang digambar Ejak (`garis()` di `js/mata-jitu/seni.js`), sekali tiap 13 detik.
+- **Tetikus:** latarnya bergeser bersama miniatur, dihitung dari kamera seolah letaknya dua satuan di belakang air terjun (`geserLangit` di `dunia.js`). Di HP latarnya ikut saat layar digeser dan saat miniaturnya bergoyang sendiri.
+- **HP:** lukisan yang sama sekarang tampak di balik hutan; pohon belakang dan bingkai daun depan tetap ada.
+- **`seni.js`:** `Seni.gambar(detik, x, y)`, dengan x dan y dalam setengah layar (kanan dan atas positif). `SENI_FUNGSI` untuk dirangkai ke shader lain. Berlaku di semua ukuran layar.
+
 ## 1.27 · 24 Des 2026 — Claude Ejak: tekstur 4K untuk laptop, lembar tekstur dipadatkan
 - **Lembar tekstur (UV) ditata ulang:** daun dulu hanya mengisi 2% gambarnya, sekarang 36%; tanah 19% jadi 41%. Dengan ukuran unduhan yang sama (2K) daunnya sekitar empat kali lebih rinci.
 - **4K dibanding 8K** (permintaan Ejak): cahaya ray tracing dipanggang di 8192 px, lalu diperkecil. 8K 13 MB dan sekitar 680 MB memori grafis, 4K 5 MB dan sekitar 170 MB; di layar laptop hanya 0,6% titik yang bedanya terlihat. Dipakai: 4K.
