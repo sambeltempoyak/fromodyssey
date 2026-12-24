@@ -2,6 +2,7 @@
 
 Untuk **Claude milik Berta** (dan Claude milik Ejak). Berta bisa membawa bagian mana pun dari aplikasi ke Claude-nya:
 tombol **✦ Tindak lanjuti di Claude** di rincian peluang dan kartu Pelacak, **✦ Minta Claude membuat tema** di Belajar,
+**✦ Buka di Claude** di kartu ikan atau buah di Koleksi (1.37; satu ketukan, langsung terbuka),
 atau **klik kanan** (laptop) / **tahan lama** (HP) di mana saja → "Bawa ke Claude". Aplikasi lalu menulis satu pesan
 (brief) dan membuka Claude. Teksnya selalu ikut tersalin; kalau kolom chat kosong, Berta menempelnya.
 
@@ -22,6 +23,8 @@ Kalau kamu menerima pesan yang dimulai dengan *"Halo Claude! Pesan ini aku kirim
 - Jangan mengarang nama orang, tenggat, judul, kutipan, atau angka. Pakai pencarian web kalau ada, sertakan tautannya;
   kalau tidak bisa memastikan, katakan.
 - Calon supervisor: hanya orang yang benar-benar ada di lembaga itu, dengan karya yang bisa dicek.
+- Dari Koleksi: pesannya sudah memuat cerita di kartu dan sumbernya. Buka sumbernya dulu, tambahkan yang belum ada di sana, bedakan yang tercatat dari yang masih dugaan, dan sebut masyarakat
+  yang mengenal atau memakainya dengan nama yang dipakai sumbernya. Kalau yang diketahui sedikit, katakan begitu.
 - Draf yang panjang (email, proposal, CV, research statement) buat sebagai artefak atau dokumen terpisah: Kanvas di
   aplikasi menampilkan artefak Berta.
 

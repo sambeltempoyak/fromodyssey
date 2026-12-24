@@ -2,6 +2,7 @@
 // lalu direntangkan. Air terjunnya sendiri tinggal di halaman depan; di halaman lain ia diistirahatkan supaya laptop tetap dingin.
 //
 //   langit.masuk()    halaman dalam: lukisannya tampil dan mengalir     langit.keluar()   halaman depan: disembunyikan
+//   langit.tutup()    halaman dalam yang punya kanvas selayar penuh sendiri (Koleksi): disembunyikan juga
 //   langit.salinan()  salinan diam untuk "foto" halaman lama (js/pindah.js)
 //
 // Sejak 1.32 lukisannya menjawab sentuhan seperti langit di halaman depan: tiap ketukan atau klik melepas satu cincin riak di bawah jari.
@@ -34,9 +35,11 @@ class Langit {
     if (this.el.hidden) { this.el.hidden = false; if (this.seni.ada) { this.ukur(); this.lukis(); } this.sentuhan = performance.now(); }
     this.bangun();
     // js/latar.js masih menggambar air terjunnya 1,6 detik supaya pintunya mulus; sesudah itu tertutup lukisan ini, jadi biarkan ia istirahat
-    clearTimeout(this.istirahat); this.istirahat = setTimeout(() => { if (!latar.diDepan) latar.isi = 'luar'; }, 1800);
+    clearTimeout(this.istirahat); this.istirahat = setTimeout(() => latar.istirahat(), 1800);
   }
   keluar() { clearTimeout(this.istirahat); this.el.hidden = true; }
+  /** Halaman dalam yang menutup seluruh layar dengan kanvasnya sendiri (js/ruang-koleksi.js): lukisan ini tidak tampak, tetapi air terjunnya tetap diistirahatkan. */
+  tutup() { this.el.hidden = true; }
 
   /** Satu cincin riak di lukisannya, di titik layar (cx, cy). Saat membaca atau kalau gerak dikurangi lukisannya diam, jadi tidak beriak. */
   riak(cx, cy, kuat = 1) {

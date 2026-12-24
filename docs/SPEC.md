@@ -177,7 +177,18 @@ The front page is the centre of the app. Ejak's rule for it: streamlined, but st
   wild in Indonesia alone; other natives are badged "Asli Nusantara" and sit in the early slots. IUCN status only when checked. Photos: reusable licence without ND, credit on every card. Ids never change.
 - Main asks a second question (`MAINAN` in js/depan.js): fruit, fish, or back. Both games use only what is unlocked.
 - Tangkap Ikan: one reference picture, many fish leaping from the pools; ten caught fill the bucket. No fish is in the air for less than 1.5 s; reduced motion makes the leaps low and slow.
-- `#/koleksi` is reached by a jump like an island (`LOMPAT` in js/ruang.js) but is not one of the three islands; the plushies stand on the plank (`.kl-lantai`).
+- `#/koleksi` is reached by a jump like an island (`LOMPAT` in js/ruang.js) but is not one of the three islands; the plushies stand on the plank between the two rooms (`BERDIRI`, `T.yDek`).
+- Since 1.37 the room is one scene on one WebGL canvas (`js/kaca/`): greenhouse on top (`rumah.js`), plank, aquarium below (`air.js`), drawn by `lukis.js`, which knows nothing about the
+  collection. Each half scrolls sideways on its own. What scrolls is an empty native scroller above the canvas (`.kl-gulir`), so touch, wheel, keyboard and screen readers work as usual; the
+  canvas only reads its position. The page itself never scrolls sideways.
+- The tank grows with the collection and runs west to east through six waters (`WILAYAH`). Fish are never crowded and never leave the water; tests/koleksi.test.mjs guards both at six screen sizes.
+- Budget: load a picture only when it is less than .6 screen away, drop it 4 s after it is needed no more (`Gudang` in js/ruang-koleksi.js); about 30 frames a second, full rate only while
+  scrolling, none while a card is open, the tab is hidden, or after five idle minutes. A frame is never skipped while something still has to be drawn (`perlu`), however slow the device is.
+  The waterfall behind every inner page gives its drawing buffers back once it is fully covered (`latar.istirahat()`); the textures stay, so the first frame after returning is complete.
+- Reduced motion or data saver: a still picture, redrawn only when scrolled. No WebGL: plain lazy images (`tanpaKaca()`).
+- Every card has one paragraph with its source (`scripts/koleksi/cerita.py` writes `js/koleksi-cerita.js`, loaded with the first card). Only what the linked source says; where little is known
+  the text says so; communities are named as the source names them. "✦ Buka di Claude" (`askSpecies()`) opens a new chat in her own Claude in one tap and always copies the text as well,
+  because prefilling through the address is not something Claude documents. `#/koleksi/ikan/<id>` and `#/koleksi/buah/<id>` open one card, and only if it is unlocked.
 
 ### Living on the islands (js/hinggap.js, js/pintu.js, js/asisten.js — since 1.33)
 On Belajar and Kerja the plushies do not stand in the corners of the screen: they live on the island. In rooms, lessons and Aku they still stand in the bottom corners.

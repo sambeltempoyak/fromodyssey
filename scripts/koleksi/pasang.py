@@ -17,6 +17,16 @@ from daftar import IKAN, BUAH  # noqa: E402
 SISI = 360                                                              # sisi terpanjang, piksel
 HAPUS = {'durian': (.70, 0, 1, .24), 'lobi-lobi': (0, 0, 1, .24)}       # kotak yang dihapus (jari tangan, daun kabur), pecahan lebar/tinggi
 PUCAT = {'jambu-bol'}                                                   # pantulan pucat di tepinya dibuang
+# buah yang terpotong lurus karena fotonya habis di situ: tepinya dibulatkan. Tiap lengkung = (tengah x, y, jari-jari mendatar x, y, jari-jari ke tepinya x, y, dari, sampai derajat),
+# dalam piksel gambar jadinya. Yang dibuang: semua di atas (atau di bawah) lengkungnya; kalau jari-jari mendatarnya negatif, hanya sudutnya
+BULAT = {
+    'bambangan': [(164, 180, 164, 0, 0, -180, 0, 180), (185, 180, -185, 0, 0, 165, 0, 90)],
+    'kecapi': [(180, 185, 180, 0, 0, 108, 0, 180)],
+    'kasturi': [(174, 65, 151, 27, -20, -59, 0, 180)],
+    'lobi-lobi': [(66, 17, 53, 0, 0, -17, 0, 180), (147, 52, 52, 0, 0, -48, 33, 130), (228, 48, 45, 0, 0, -48, 0, 149)],
+    'pandan-beguin': [(107, 40, 67, 0, 0, -40, 0, 180)],
+}
+KULIT = {'kecapi': (166, 98, 46)}                                       # buah yang terbelah: tepi barunya diberi warna kulit, bukan sekadar digelapkan
 
 
 def baca(teks, jenis):
@@ -26,6 +36,20 @@ def baca(teks, jenis):
         assert e in 'EA' and hadap in 'LR', baris
         isi.append(dict(jenis=jenis, id=i, nama=nama, latin=latin, asal=asal, endemik=e == 'E', status='' if status == '-' else status, berkas=berkas, balik=hadap == 'L', cat=cat))
     return isi
+
+
+def bulatkan(a, id):
+    """Tepi yang terpotong lurus jadi lengkung, dengan bayangan tipis di sepanjang tepi barunya. a (RGBA) diubah di tempat."""
+    from PIL import Image, ImageDraw
+    from scipy import ndimage as nd
+    h, w = a.shape[:2]; m = Image.new('L', (w * 4, h * 4)); d = ImageDraw.Draw(m)
+    for cx, cy, ax, ay, vx, vy, dari, ke in BULAT[id]:
+        T = np.radians(np.linspace(dari, ke, 90)); L = [(cx + ax * np.cos(t) + vx * np.sin(t), cy + ay * np.cos(t) + vy * np.sin(t)) for t in T]
+        luar = [(x, y + 6 * vy) for x, y in (L[-1], L[0])] if ax > 0 else [(cx + 4 * (x - cx), cy + 4 * (y - cy)) for x, y in reversed(L)]
+        d.polygon([(x * 4, y * 4) for x, y in L + luar], fill=255)
+    buang = np.asarray(m.resize((w, h), Image.BOX)) / 255.; dekat = np.exp(-nd.distance_transform_edt(buang < .5) / 7.)[..., None]; warna = a[..., :3].astype(float)
+    warna = warna + (np.array(KULIT[id]) - warna) * np.minimum(1, dekat * 1.3) if id in KULIT else warna * (1 - .38 * dekat)
+    a[..., :3] = warna.round(); a[..., 3] = (a[..., 3] * (1 - buang)).round()
 
 
 def pasang(x, folder):
@@ -41,6 +65,7 @@ def pasang(x, folder):
     # warna di balik piksel yang tembus dibuat nol, lalu dipadatkan ke 256 warna (tepi lembutnya ikut)
     a = np.array(im)
     if x['id'] in PUCAT: c = a[..., :3].astype(float); jenuh = (c.max(-1) - c.min(-1)) / (c.max(-1) + 1); isi = nd.gaussian_filter(nd.binary_fill_holes(nd.binary_opening(jenuh > .45, iterations=4)).astype(float), 1.2); a[..., 3] = np.minimum(a[..., 3], isi * 255)
+    if x['id'] in BULAT: bulatkan(a, x['id'])
     a[a[..., 3] < 6] = 0
     o = AKAR / 'assets/koleksi' / x['jenis'] / f"{x['id']}.png"; o.parent.mkdir(parents=True, exist_ok=True)
     Image.fromarray(a, 'RGBA').quantize(256, method=Image.Quantize.FASTOCTREE, dither=Image.Dither.FLOYDSTEINBERG).save(o, optimize=True)

@@ -225,10 +225,10 @@ export function potret({ langit = true } = {}) {
   if (langit && salinLangit) lama.append(salinLangit()); lama.append(isi); return { A, lama };
 }
 
-// cloneNode tidak membawa isi kanvas dan ketikan
+// cloneNode tidak membawa isi kanvas dan ketikan. Kanvas WebGL sudah kosong lagi sesudah tampil, jadi pemiliknya melukisnya sekali lagi (kanvas.segar, js/ruang-koleksi.js)
 function salin(a, b) {
   const pilih = 'canvas,input,textarea,select', A = a.querySelectorAll(pilih), B = b.querySelectorAll(pilih);
-  A.forEach((n, i) => { const m = B[i]; if (!m) return; try { if (n.tagName === 'CANVAS') { if (n.width && n.height) m.getContext('2d').drawImage(n, 0, 0); } else if (n.type !== 'file') { m.value = n.value; m.checked = n.checked; } } catch (_) {} });
+  A.forEach((n, i) => { const m = B[i]; if (!m) return; try { if (n.tagName === 'CANVAS') { if (n.segar) n.segar(); if (n.width && n.height) m.getContext('2d').drawImage(n, 0, 0); } else if (n.type !== 'file') { m.value = n.value; m.checked = n.checked; } } catch (_) {} });
 }
 
 class Perjalanan {
