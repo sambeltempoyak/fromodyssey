@@ -5,6 +5,21 @@ Aplikasi untuk Berta: radar PhD berdana & hibah riset, jalur belajar antropologi
 Saudara dari Cornelieur (arsitektur sama: situs statis + robot harian + Apps Script + scout mingguan). Panduan rawat: README.md. Kontrak desain: docs/SPEC.md.
 
 
+## 1.31 · 24 Des 2026 — Claude Ejak: Ngunguk benar-benar lebih kecil dari Cegu, dan sesekali mereka tersandung pulau
+- **Kenapa** (permintaan Ejak): sebagai pendamping mereka tampak sama besar, padahal Ngunguk adiknya; dan ia mau mereka sesekali tersandung pulau di Belajar.
+- **Ukuran:** tiap boneka selalu memenuhi kanvasnya, jadi besarnya ditentukan lebar kanvas. Sekarang semua ukuran di `css/asisten.css` ditulis untuk Cegu lalu dikali `--u`
+  (Cegu 1, Ngunguk .68 = `SIZE` di `lib/ngunguk-cegu/characters.js`). Berlaku di pojok, di pelajaran, waktu bicara, di Rimba (`css/scene.css`), waktu mengantar halaman dan naik level
+  (`badan()` di `js/pindah.js`), dan waktu Ngunguk mengayun pintu dari air terjun (`js/pintu.js`; dulu ia membesar sampai menyamai Cegu di rakit).
+  Yang bicara tetap membesar, tetapi Ngunguk tidak pernah menyamai Cegu yang sedang diam di pojok sebelah.
+- **Tersandung** (`js/sandung.js`, dipasang `js/pulau.js`), tiga adegan: Ngunguk meloncat ke tepi pulau, oleng, bergelantungan di rumputnya, lalu jatuh terduduk; Cegu terbang sambil
+  senyum dan menabrak pulaunya (di HP dengan kepala, dari bawah), pulaunya bergoyang dan daunnya rontok; Ngunguk tersangkut lalu dijemput Cegu dan pulang di atas kepalanya.
+- **Kejutan, bukan gangguan:** yang pertama 6 sampai 11 detik sesudah peta dibuka, berikutnya satu setengah sampai empat menit sekali, dan hanya kalau Berta sedang diam (tidak ada balon,
+  jendela, atau tetikus di atas batu). Bonekanya tidak menangkap ketukan; sentuhan pertama menyudahi adegannya. Tidak ada kalau gerak dikurangi, bonekanya disembunyikan, atau pindah
+  halaman "Langsung". Tidak ada yang disimpan.
+- Panggungnya dipinjam dari `js/pindah.js` (`pinjam()`, `kembalikan()`). Seruan pendek mereka tidak lagi terpotong tepi layar (`serukan()` di `js/util.js`).
+- Uji baru: `node tests/sandung.test.mjs`. `tests/sentuh.cjs` tidak lagi gagal kalau buah yang diseret kebetulan lewat di depan mulut mereka dan dimakan.
+- Titik kembali: komit 1.30 (`06739fa`).
+
 ## 1.30 · 24 Des 2026 — Claude Ejak: pulau dan Kemah lebih tajam dan bertekstur, kunang-kunang di Belajar
 - **Kenapa** (permintaan Ejak): tekstur pulaunya terlalu rendah; dan ia mau sedikit kunang-kunang, hanya di pulau yang sedang di layar.
 - **Tekstur:** permukaannya ditulis ulang di `scripts/dunia/rupa.py`: lapisan tanah dengan akar dan kerikil, kulit kayu beralur dan berlumut, kapur yang retak, jalan berpasir, urat daun,

@@ -8,7 +8,7 @@ import { Duo } from '../lib/ngunguk-cegu/duo.js';
 import { Rig } from '../lib/ngunguk-cegu/rig.js';
 import { say, WHO } from '../lib/ngunguk-cegu/lines.js';
 import { coachBeat } from '../lib/ngunguk-cegu/coach.js';
-import { S, today, daysLeft, esc } from './util.js';
+import { S, today, daysLeft, esc, serukan } from './util.js';
 import { topOpportunities, newCount } from './radar.js';
 import { nextLesson } from './learn.js';
 import { JOKES } from './jokes.js';
@@ -37,11 +37,12 @@ export function mountAsisten() {
   return A;
 }
 export function asistenRoute(page) { if (A) A.route(page); }
-/** v1.18: badan boneka di pojok untuk dipakai modul lain (js/badan.js). null kalau disembunyikan, di pelajaran, atau di Ngobrol. */
+/** v1.18: boneka di pojok untuk dipakai modul lain: { who, badan (js/badan.js), rig, kata(teks) }. null kalau disembunyikan, di pelajaran, atau di Ngobrol. */
 export function asistenBadan(who) {
   if (!A || A.tucked || A.el.classList.contains('coach') || A.el.classList.contains('away')) return null;
-  if (who && who !== A.who) { const k = A.kawan; return k && k.tampil ? { who: k.who, badan: k.badan, rig: k.rig } : null; }
-  return { who: A.who, badan: A.badan, rig: A.rig };
+  const isi = o => ({ who: o.who, badan: o.badan, rig: o.rig, kata: t => { serukan(o.el.querySelector('.as-seru'), t); A.kick(); } });
+  if (who && who !== A.who) return A.kawan && A.kawan.tampil ? isi(A.kawan) : null;
+  return isi(A);
 }
 // seruan pendek saat diseret dan dilempar (bukan gelembung; hilang sendiri)
 const SERU = {
@@ -142,8 +143,8 @@ class Asisten {
   bangun(who) { const m = this.models = this.models || {}; return m[who] || (m[who] = buildGraph(CHARACTERS[who], { quality: phone() ? 0.5 : 0.7 })); }
   /** Yang di pojok seberang diketuk: sekarang ia yang bicara. Tempat berdiri mereka tidak berubah, jadi yang terlihat hanya gelembungnya pindah. */
   tukar() {
-    const k = this.kawan, w = k.who, lama = this.who, r = this.rig; this.close(); this.el.classList.remove('big', 'melayang'); this.el.classList.add('small'); this.badan.rumah(); k.badan.rumah();
-    setPref({ who: w }); this.load(w, k.rig); k.ganti(lama, r); this.view.draw(this.rig.pose); this.kick(); this.tap();
+    const k = this.kawan, w = k.who, lama = this.who, r = this.rig; this.close(); this.el.classList.remove('big', 'melayang'); this.el.classList.add('small', 'bertukar'); k.el.classList.add('bertukar'); this.badan.rumah(); k.badan.rumah();
+    setPref({ who: w }); this.load(w, k.rig); k.ganti(lama, r); this.view.draw(this.rig.pose); void this.el.offsetWidth; for (const e of [this.el, k.el]) e.classList.remove('bertukar'); this.kick(); this.tap();
   }
 
   /* ---------- badan empuk: tepi layar, seruan, dan pulang sebelum bicara ---------- */
@@ -163,8 +164,7 @@ class Asisten {
   }
   seru(jenis, peluang, who = this.who, s = this.$('.as-seru')) {
     const t = performance.now(); if (Math.random() > peluang || (jenis !== 'angkat' && t - (this.seruAt || 0) < 700)) return; this.seruAt = t;
-    const a = SERU[who][jenis]; s.textContent = a[Math.floor(Math.random() * a.length)];
-    s.classList.remove('on'); void s.offsetWidth; s.classList.add('on');
+    const a = SERU[who][jenis]; serukan(s, a[Math.floor(Math.random() * a.length)]);
   }
   async pulangDulu() { if (!this.badan.dirumah) { await this.badan.pulang(); this.el.classList.remove('melayang'); } }
 

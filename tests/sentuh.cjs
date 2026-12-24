@@ -2,12 +2,13 @@
 const {chromium,devices}=require('playwright');(async()=>{const b=await chromium.launch({args:['--use-angle=swiftshader']});
 const c=await b.newContext({...devices['Pixel 7']});const p=await c.newPage();let gagal=0;const er=[];p.on('pageerror',e=>er.push(e.stack));
 const cdp=await c.newCDPSession(p);const T=(type,x,y)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:type==='touchEnd'?[]:[{x,y}]});
-const pos=s=>p.evaluate(s=>{const r=document.querySelector(s).getBoundingClientRect();return [Math.round(r.x+r.width/2),Math.round(r.y+r.height/2)]},s);
+const pos=s=>p.evaluate(s=>{const e=document.querySelector(s);if(!e)return null;const r=e.getBoundingClientRect();return [Math.round(r.x+r.width/2),Math.round(r.y+r.height/2)]},s);
 async function drag(nama,s,hold=0,lift=true){await p.waitForTimeout(300);const [x,y]=await pos(s);
  await p.evaluate(()=>{window.__e=[];if(!window.__p){window.__p=1;for(const n of ['pointercancel','lostpointercapture','contextmenu'])addEventListener(n,e=>__e.push(n+':'+(e.target.className&&e.target.className.baseVal===undefined?e.target.tagName+'.'+e.target.className:'')),true)}});
  await T('touchStart',x,y);if(hold)await p.waitForTimeout(hold);const s0=await p.evaluate(()=>scrollY);
  for(let i=1;i<=12;i++){await T('touchMove',x+(x>200?-1:1)*i*12,y-i*14);await p.waitForTimeout(16)}await p.waitForTimeout(120);
  const m=await pos(s),held=await p.evaluate(()=>!!document.querySelector('.dipegang'));if(lift)await T('touchEnd');
+ if(!m&&nama==='buah'){console.log('buah dimakan di jalan (jarinya lewat di depan mulut mereka)');return}
  if(!held||Math.hypot(m[0]-(x+(x>200?-1:1)*144),m[1]-(y-168))>60)gagal++;console.log(nama,'awal',[x,y],'jari',[x+(x>200?-1:1)*144,y-168],'boneka',m,'dipegang',held,'scroll',await p.evaluate(()=>scrollY)-s0,await p.evaluate(()=>__e));}
 for(const [h,ss] of [['#/files',['.asisten .as-stage']],['#/home',['.asisten .as-stage','.rm-kawan .as-stage']]]){
  await p.goto('http://localhost:8123/'+h);await p.waitForTimeout(6000);

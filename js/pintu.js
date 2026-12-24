@@ -6,7 +6,7 @@
 // Seperti di js/pindah.js: halamannya sendiri sudah jadi dan utuh, yang digerakkan hanya transform-nya. Kurangi gerak, "Langsung", atau tanpa boneka = memudar singkat.
 //   bukakan('main' | 'kerja', { ulah, latar })   dari tombol pilihan
 //   masuk(hash) / keluar(hash) → { jalan(), selesai() }   dipanggil js/app.js di antara dua halaman
-import { panggung, pojok, sapa, potret, tr, kulit, caraPindah } from './pindah.js';
+import { badan, panggung, pojok, sapa, potret, tr, kulit, caraPindah } from './pindah.js';
 import { kurangiGerak, tepiLayar } from './badan.js';
 import { SISI, sisiDari, tempat } from './ruang.js';
 
@@ -51,10 +51,10 @@ export async function bukakan(sisi, { ulah, latar }) {
   const naik = ws => { for (const w of ws) { me.letak[w] = awal(w); me.ikut[w] = { w: me.c, hadap: 0 }; ulah.sembunyi.add(w); } p.nyalakan(me.ikut); for (const w of ws) { const a = p.aktor[w]; a.b.style.transform = tr(me.letak[w]); a.k.style.transform = ''; } };
   try {
     if (sisi === 'main') {
-      naik(['ngunguk']); pakai('ngunguk', 'girang'); ulah.R.cegu.setState('happy'); const loncat = async (nama, ms, o) => { const q = ulah.titik(nama); await lompat(p, 'ngunguk', { x: jepit(q.x, me.c * .3, innerWidth - me.c * .3), y: q.y, s: Math.min(1, me.letak.ngunguk.s * 1.14) }, ms, o); if (me.mati) throw 0; ulah.cebur(nama, 1); };
+      naik(['ngunguk']); pakai('ngunguk', 'girang'); ulah.R.cegu.setState('happy'); const s0 = me.letak.ngunguk.s, k = me.c * badan('ngunguk'), loncat = async (nama, ms, o) => { const q = ulah.titik(nama); await lompat(p, 'ngunguk', { x: jepit(q.x, me.c * .3, innerWidth - me.c * .3), y: q.y, s: s0 * (nama === 'rakit' ? 1 : 1.12) }, ms, o); if (me.mati) throw 0; ulah.cebur(nama, 1); };
       await loncat('depanKiri', 400, { tinggi: me.c * .5 }); await loncat('depanKanan', 460, { tinggi: me.c * .85, putar: 1 }); await loncat('rakit', 380, { tinggi: me.c * .5 }); if (kini !== me) return;
       const L = tepiKiri(), a = me.letak.ngunguk; await gerak(p, 'ngunguk', 150, u => ({ ...a, sx: 1 + .16 * Math.sin(Math.PI * u * .5), sy: 1 - .2 * Math.sin(Math.PI * u * .5) }));
-      me.engsel = { x: L + me.c * .16, y: innerHeight * .56 }; await lompat(p, 'ngunguk', { ...me.engsel, s: .9 }, 480, { tinggi: me.c * .7, remas: .05 }); pakai('ngunguk', 'gelayut');
+      me.engsel = { x: L + k * .22, y: innerHeight * .56 }; await lompat(p, 'ngunguk', { ...me.engsel, s: badan('ngunguk') }, 480, { tinggi: me.c * .7, remas: .05 }); pakai('ngunguk', 'gelayut');
     } else {
       naik(['cegu', 'ngunguk']); pakai('cegu', 'menggendong'); pakai('ngunguk', 'digendong'); const n = { ...me.letak.ngunguk }, c = { ...me.letak.cegu }, sisiX = c.x + me.c * c.s * .82, muat = sisiX + me.c * .3 < innerWidth ? sisiX : c.x - me.c * c.s * .82, arah = Math.sign(muat - c.x);
       gerak(p, 'cegu', 1150, u => ({ ...c, r: arah * .13 * Math.sin(Math.PI * jepit(u * 1.05)), sy: 1 - .04 * Math.sin(Math.PI * u), sx: 1 + .03 * Math.sin(Math.PI * u) }));
@@ -86,10 +86,10 @@ export function keluar(hash) {
 /* ---------- Main: halaman berayun dari kiri ---------- */
 const PER = 1500;
 async function ayunkan(me) {
-  const { p, c } = me, app = document.getElementById('app'), r = app.getBoundingClientRect(), H = innerHeight, W = r.width, L = r.left, tua = H / 2, ms = 1050; app.classList.add('pt-lembar', 'pt-ayun'); menu(ms);
+  const { p } = me, s = badan('ngunguk') * 1.1, c = me.c * s, app = document.getElementById('app'), r = app.getBoundingClientRect(), H = innerHeight, W = r.width, L = r.left, tua = H / 2, ms = 1050; app.classList.add('pt-lembar', 'pt-ayun'); menu(ms);
   app.style.transformOrigin = `0 ${tua}px`; const N = 42, sudut = u => { if (u < .72) return 89 * (1 - (u / .72) ** 2.1); const v = (u - .72) / .28; return 7 * Math.sin(Math.PI * v) * (1 - v * .4); };
   const F = Array.from({ length: N + 1 }, (_, i) => sudut(i / N)); gerakEl(app, F.map(d => ({ transform: `perspective(${PER}px) rotateY(${d.toFixed(2)}deg)` })), ms);
-  const a = { ...me.letak.ngunguk }; await gerak(p, 'ngunguk', ms, u => { const th = sudut(u) * Math.PI / 180, k = PER / (PER + W * Math.sin(th)), g = halus(antara(u, 0, .16)); return { x: campur(a.x, L + W * Math.cos(th) * k - c * .20, g), y: campur(a.y, tua + H * .06 * k + c * .3, g), s: campur(a.s, 1, g), r: .32 * Math.sin(Math.PI * antara(u, .1, .72)) - .30 * Math.sin(Math.PI * antara(u, .72, 1)) }; });
+  const a = { ...me.letak.ngunguk }; await gerak(p, 'ngunguk', ms, u => { const th = sudut(u) * Math.PI / 180, k = PER / (PER + W * Math.sin(th)), g = halus(antara(u, 0, .16)); return { x: campur(a.x, L + W * Math.cos(th) * k - c * .20, g), y: campur(a.y, tua + H * .06 * k + c * .3, g), s: campur(a.s, s, g), r: .32 * Math.sin(Math.PI * antara(u, .1, .72)) - .30 * Math.sin(Math.PI * antara(u, .72, 1)) }; });
   if (kini !== me) return; app.classList.remove('pt-lembar', 'pt-ayun'); pakai('ngunguk', 'girang'); datangkan('cegu'); await pulang(me, 'ngunguk', 620);
 }
 /* ---------- Kerja: halaman ditarik dari atas ---------- */

@@ -1,7 +1,12 @@
 /* Asisten pojok: Dedek Ngunguk & Kakak Cegu (js/asisten.js). Kecil saat diam, besar saat bicara. */
 .asisten{position:fixed;right:max(14px,env(safe-area-inset-right));bottom:calc(14px + env(safe-area-inset-bottom));z-index:28;
-  display:flex;align-items:flex-end;gap:6px;pointer-events:none;--w:104px;--h:120px}
-.asisten.big{--w:176px;--h:204px}
+  display:flex;align-items:flex-end;gap:6px;pointer-events:none;--w:calc(124px*var(--u));--h:calc(143px*var(--u))}
+.asisten.big{--w:calc(176px*var(--u));--h:calc(204px*var(--u))}
+/* v1.31 ukuran badan yang sebenarnya. Boneka selalu memenuhi kanvasnya, jadi yang menentukan besar kecilnya adalah kanvas itu: semua ukuran di bawah ditulis
+   untuk Kakak Cegu lalu dikali --u. Angkanya SIZE di lib/ngunguk-cegu/characters.js: Dedek Ngunguk .68 dari kakaknya. */
+.asisten,.as-kawan{--u:1}
+:is(.asisten,.as-kawan)[data-who=ngunguk]{--u:.68}
+.asisten.big[data-who=ngunguk]:not(.coach){--u:.58}      /* yang bicara membesar, tetapi si adik tidak pernah menyamai kakaknya yang sedang diam di pojok sebelah */
 .asisten.away,.asisten[hidden],body.reading .asisten,body.reading .as-peek{display:none}
 .as-body{position:relative;pointer-events:auto}
 .as-stage{position:relative;width:var(--w);height:var(--h);cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;transition:width .38s cubic-bezier(.3,1.4,.5,1),height .38s cubic-bezier(.3,1.4,.5,1);
@@ -41,8 +46,8 @@
 body.has-asisten main{padding-bottom:160px}
 @keyframes as-pop{from{transform:translateY(8px) scale(.94);opacity:0}to{transform:none;opacity:1}}
 @media (max-width:820px){
-  .asisten{right:6px;bottom:calc(66px + env(safe-area-inset-bottom));--w:72px;--h:84px}
-  .asisten.big{--w:118px;--h:138px}
+  .asisten{right:6px;bottom:calc(66px + env(safe-area-inset-bottom));--w:calc(82px*var(--u));--h:calc(96px*var(--u))}
+  .asisten.big{--w:calc(118px*var(--u));--h:calc(138px*var(--u))}
   .as-bubble{max-width:calc(100vw - var(--w) - 26px);padding:10px 12px}
   .as-text{font-size:14px}
   .as-peek{bottom:calc(150px + env(safe-area-inset-bottom))}
@@ -66,13 +71,13 @@ body.has-asisten main{padding-bottom:160px}
 .asisten.coach .as-bubble{max-width:min(260px,calc(100vw - var(--w) - 40px));padding:10px 12px}
 .asisten.coach .as-x,.asisten.coach .as-acts{display:none}
 .asisten.coach .as-name{margin-right:0}
-.asisten.coach.big{--w:132px;--h:152px}
-@media (max-width:820px){.asisten.coach.big{--w:96px;--h:112px}.asisten.coach .as-text{font-size:13.5px}}
+.asisten.coach.big{--w:calc(144px*var(--u));--h:calc(167px*var(--u))}
+@media (max-width:820px){.asisten.coach{--w:calc(76px*var(--u));--h:calc(88px*var(--u))}.asisten.coach.big{--w:calc(100px*var(--u));--h:calc(116px*var(--u))}.asisten.coach .as-text{font-size:13.5px}}
 
 /* v1.6.1 rayakan: pop = membesar sebentar di pojok; stage = layar penuh sebentar (beruntun, selesai, sempurna), lalu kembali */
-.asisten.coach.pop,.asisten.coach.big.pop{--w:184px;--h:212px}
+.asisten.coach.pop,.asisten.coach.big.pop{--w:calc(188px*var(--u));--h:calc(218px*var(--u))}
 .asisten.stage,.asisten.coach.stage,.asisten.coach.big.stage{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;pointer-events:auto;
-  --w:min(84vw,60vh);--h:min(97vw,69vh);background:radial-gradient(closest-side,rgba(255,250,238,.95),rgba(255,250,238,.82) 55%,rgba(255,250,238,.6));
+  --w:calc(min(84vw,60vh)*var(--u));--h:calc(min(97vw,69vh)*var(--u));background:radial-gradient(closest-side,rgba(255,250,238,.95),rgba(255,250,238,.82) 55%,rgba(255,250,238,.6));
   animation:as-panggung .38s cubic-bezier(.3,1.4,.5,1)}
 html[data-theme=dark] .asisten.stage{background:radial-gradient(closest-side,rgba(20,32,30,.95),rgba(20,32,30,.82) 55%,rgba(20,32,30,.6))}
 .asisten.stage .as-tools,.asisten.stage .as-x{display:none}
@@ -85,7 +90,7 @@ html[data-theme=dark] .asisten.stage{background:radial-gradient(closest-side,rgb
 .as-confetti i{position:absolute;top:-4%;width:9px;height:14px;border-radius:2px;opacity:.9;animation:as-rain linear both}
 @keyframes as-rain{to{transform:translateY(110vh) rotate(var(--r))}}
 @keyframes as-panggung{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
-@media (max-width:820px){.asisten.coach.pop,.asisten.coach.big.pop{--w:140px;--h:162px}.asisten.coach.stage,.asisten.coach.big.stage{--w:min(84vw,60vh);--h:min(97vw,69vh)}}
+@media (max-width:820px){.asisten.coach.pop,.asisten.coach.big.pop{--w:calc(144px*var(--u));--h:calc(167px*var(--u))}.asisten.coach.stage,.asisten.coach.big.stage{--w:calc(min(84vw,60vh)*var(--u));--h:calc(min(97vw,69vh)*var(--u))}}
 @media (prefers-reduced-motion:reduce){.asisten.stage{animation:none}.as-confetti{display:none}}
 /* v1.12 rayakan berdua: panggung melebar, satu kanvas berisi keduanya */
 .asisten.stage.duo,.asisten.coach.stage.duo,.asisten.coach.big.stage.duo{--w:min(94vw,640px);--h:min(66vw,69vh,420px)}
@@ -122,6 +127,7 @@ html[data-theme=dark] .asisten.stage{background:radial-gradient(closest-side,rgb
 }
 
 /* v1.18 badan empuk: diseret, dilempar, memantul (js/badan.js menulis `translate` di .asisten dan `transform` di .as-kulit) */
+.bertukar .as-stage{transition:none}      /* giliran bicara berpindah: ukurannya langsung ukuran badan masing-masing */
 .as-stage.dipegang{cursor:grabbing}
 .asisten.melayang .as-tools{opacity:0;pointer-events:none}
 .asisten.melayang:not(.docked){z-index:40}
@@ -132,7 +138,7 @@ html[data-theme=dark] .asisten.stage{background:radial-gradient(closest-side,rgb
 @media (prefers-reduced-motion:reduce){.as-seru.on{animation:as-seru-diam 1.1s linear both}@keyframes as-seru-diam{0%,80%{opacity:1}100%{opacity:0}}}
 
 /* v1.24 keduanya di pojoknya masing-masing: Ngunguk kiri bawah, Cegu kanan bawah (js/kawan.js = yang sedang tidak bicara) */
-.as-kawan{position:fixed;right:max(14px,env(safe-area-inset-right));bottom:calc(14px + env(safe-area-inset-bottom));z-index:27;--w:104px;--h:120px}
+.as-kawan{position:fixed;right:max(14px,env(safe-area-inset-right));bottom:calc(14px + env(safe-area-inset-bottom));z-index:27;--w:calc(124px*var(--u));--h:calc(143px*var(--u))}
 .as-kawan[data-who=ngunguk],.asisten[data-who=ngunguk]:not(.docked,.coach){right:auto;left:calc(250px + env(safe-area-inset-left))}
 .as-kawan[hidden],body.reading .as-kawan{display:none}
 .as-kawan.melayang{z-index:40}
@@ -142,7 +148,7 @@ html[data-theme=dark] .asisten.stage{background:radial-gradient(closest-side,rgb
 .asisten[data-who=ngunguk]:not(.docked,.coach) .as-tools{right:auto;left:-4px}
 .asisten:not(.docked) .as-swap{display:none}      /* yang satunya sudah ada: ketuk saja dia */
 @media (max-width:820px){
-  .as-kawan{right:6px;bottom:calc(66px + env(safe-area-inset-bottom));--w:72px;--h:84px}
+  .as-kawan{right:6px;bottom:calc(66px + env(safe-area-inset-bottom));--w:calc(82px*var(--u));--h:calc(96px*var(--u))}
   .as-kawan[data-who=ngunguk],.asisten[data-who=ngunguk]:not(.docked,.coach){left:6px}
   .asisten[data-who=ngunguk]:not(.docked,.coach) .as-tools{left:0;top:-14px}
 }

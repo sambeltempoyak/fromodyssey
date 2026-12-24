@@ -168,8 +168,11 @@ export function bukaDunia(el, o) {
   if (batuBaru && batuKini && !tenang && batuKini.parentNode !== batuBaru.parentNode) setTimeout(() => { if (dunia.isConnected) { pilih(o.kini); geser(U.indexOf(cari.get(o.kini).u)); } }, 2100);
   const ubahUkuran = () => atur(); addEventListener('resize', ubahUkuran); const padam = hidupkan($$('.pl-gambar', laut), { kunang: true, tampak: e => { if (!laptop.matches) return true; const q = e.closest('.pulau'); return q.style.visibility !== 'hidden'; } });
 
+  // sesekali Ngunguk atau Cegu tersandung pulaunya; dimuat belakangan karena cuma hiasan
+  let sandung = null, masih = true; const nanti = tenang ? 0 : setTimeout(() => import('./sandung.js').then(m => { if (masih) sandung = m.jaga(dunia); }).catch(() => {}), 2500);
+
   return {
     ke(id) { const i = U.findIndex(u => u.id === id); if (i >= 0) { pilih(usul(i)); geser(i); } },
-    destroy() { cancelAnimationFrame(raf); clearTimeout(siapkanNanti); mendekat?.disconnect(); removeEventListener('keydown', papan); removeEventListener('resize', ubahUkuran); padam(); },
+    destroy() { masih = false; clearTimeout(nanti); sandung?.henti(); cancelAnimationFrame(raf); clearTimeout(siapkanNanti); mendekat?.disconnect(); removeEventListener('keydown', papan); removeEventListener('resize', ubahUkuran); padam(); },
   };
 }

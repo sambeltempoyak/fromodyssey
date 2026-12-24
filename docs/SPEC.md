@@ -161,10 +161,14 @@ Two worlds: **Main** (play: `learn`, `home`) and **Kerja** (serious work: `kerja
   islands on or near the screen (`data-src`), because `loading="lazy"` fetched all ten at once on phones.
 - Fireflies (js/kunang.js, since 1.30): at most six, only on the island nearest the middle of the screen, drawn by the same shader, so trees hide them and leaves near them light up.
   They fade out before the animation rests and never appear with reduced motion.
+- Stumbling (js/sandung.js, since 1.31): once in a while Ngunguk slips off the island's edge, Cegu bumps into it, or he catches her. A surprise, never an obstacle: the plushies take no
+  taps, a scene starts only while she is idle, and her first touch ends it. Islands share one outline, so `TEBING` (edge points as fractions of the picture) holds for all of them.
 - `js/langit.js` paints the sky behind every inner page with the shader of the front page (`js/mata-jitu/seni.js`) at quarter size, 20 fps, and rests while she reads. The 3D waterfall
   itself runs only on the front page.
 
 ### Characters (lib/ngunguk-cegu — a COPY)
+Size: Ngunguk is .68 of Cegu everywhere (`SIZE` in characters.js). Every plushie is fitted to its own canvas, so the size is the canvas width: `--u` in css/asisten.css, `badan()` in
+js/pindah.js. Never draw them at one size side by side.
 Canonical source: private repo `sambeltempoyak/pawon`, `public/characters/ngunguk-cegu/` (pipeline `design/models/ngunguk-cegu/PROCESS.md`).
 Never edit the copy here; refresh it with `node tools/characters/release.mjs --sync <fromodyssey>/lib/ngunguk-cegu` from Pawon.
 
