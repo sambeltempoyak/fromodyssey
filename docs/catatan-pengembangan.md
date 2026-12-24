@@ -26,6 +26,8 @@ Saudara dari Cornelieur (arsitektur sama: situs statis + robot harian + Apps Scr
 
 **Tambahan sesudah masukan Ejak (bayangannya masih seperti noda, dan jangan merusak Ngunguk, Cegu, dan air terjun):** bayangan pohon sekarang berupa dahan yang masuk dari kiri dengan ranting dan rumpun daun di sepanjangnya, hanya di sisi kiri (`d.bay.batas`, koordinat x dunia), dan **tidak lagi jatuh ke boneka** (`d.bay.boneka = 0`; lebih ringan juga). Semua bisa diatur lewat `d.bay` (ranting, tepi, ukuran, lebat, jauh, angin), kabut lewat `d.kab` (x, y, pekat, lebar, laju), berkas lewat `d.sinarLaju`, `d.sinarKuat`, `d.berkasLaju`. Dua gagasan baru yang **mati bawaan**: pelangi tipis di kabut (`d.pelangi`) dan tepi yang lebih gelap (`d.tepiGelap`). Nilai bawaannya masih pilihan Claude; Ejak sedang memilih lewat penampil percobaan, sesudah itu angkanya dipanggang di sini. Digabung dengan 1.37.1 (Koleksi).
 
+Tombol suara memakai templat gradasi bersama: tingkat 3 `--g-dalam` (di atas gambar), dan tingkat 2 `--g-toska` saat suara menyala; nilai cadangannya ditulis langsung karena variabelnya ditambahkan di perubahan lain. Bayangan dahan kini searah jatuhnya cahaya (kiri bawah ke kanan atas), mengikuti cahaya di lukisan miniaturnya.
+
 ## 1.37.1 · 24 Des 2026 — Claude Ejak: lima buah yang terpotong lurus dibulatkan
 - Bambangan, kecapi, kasturi, lobi-lobi, dan pandan Beguin tampak seperti teriris, karena foto aslinya habis di tepi itu. Sekarang tepinya lengkung (`BULAT` di `scripts/koleksi/pasang.py`).
   Berlaku di rumah kaca, kartu, dan permainan petik buah. Ukuran gambarnya sama, id dan data tidak berubah.

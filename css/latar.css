@@ -23,10 +23,10 @@ body.di-depan{overflow:hidden}
 .dp-setelan svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
 .dp-setelan:hover{background:rgba(9,52,52,.9)}
 /* 1.38: tombol suara air terjun dan rimba, di kiri atas */
-.dp-suara{position:absolute;z-index:3;left:calc(12px + env(safe-area-inset-left));top:calc(12px + env(safe-area-inset-top));width:44px;height:44px;display:grid;place-items:center;padding:0;border-radius:50%;background:rgba(9,52,52,.62);border:1px solid rgba(221,240,234,.38);color:#EAF6F2;cursor:pointer;transition:opacity .4s,background .2s}
+.dp-suara{position:absolute;z-index:3;left:calc(12px + env(safe-area-inset-left));top:calc(12px + env(safe-area-inset-top));width:44px;height:44px;display:grid;place-items:center;padding:0;border-radius:50%;background:var(--g-dalam,linear-gradient(135deg,#0A2E2E,#0F4744 60%,#17605A));border:1px solid rgba(221,240,234,.38);color:#FFF9E8;cursor:pointer;transition:opacity .4s,filter .2s}
 .dp-suara svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.dp-suara:hover{background:rgba(9,52,52,.9)}
-.dp-suara[aria-pressed=true]{background:rgba(20,104,98,.86);border-color:rgba(221,240,234,.7)}
+.dp-suara:hover{filter:brightness(1.15)}
+.dp-suara[aria-pressed=true]{background:var(--g-toska,linear-gradient(135deg,#0F5A4B,#146B66 50%,#1C7E7B));border-color:rgba(221,240,234,.7)}
 .dp-suara[aria-pressed=true] .dp-tiada,.dp-suara[aria-pressed=false] .dp-ada{display:none}
 .tanpa-boneka .dp-suara{display:none}
 .dp-sentuh{position:absolute;left:0;top:0;padding:0;border:0;background:none;border-radius:40%;cursor:grab;touch-action:none;-webkit-tap-highlight-color:transparent}
