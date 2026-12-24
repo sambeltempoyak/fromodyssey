@@ -31,7 +31,7 @@ float rimbun(vec3 w,float rinci){float sisi=1.-smoothstep(bg2.x-.30,bg2.x+.04,w.
 float ta=bg2.z,e=bg1.y,k=1./bg1.z;vec2 q=w.xz+LMATA.xz*((.9-w.y)/LMATA.y);float g=.5+.5*sin(ta*.41+q.x*1.7+2.*sin(ta*.17));
 vec2 s=vec2(sin(ta*.93+q.y*5.3),cos(ta*.71+q.x*4.4))*(.003+.006*g);
 float tajuk=texture2D(N,q*.21+vec2(.31,.17+.012*sin(ta*.23))).a+.19*smoothstep(-.15,-1.05,q.x)-.08,lebat=(.07+.93*smoothstep(.36,.60,tajuk))*bg1.w,cab=0.;
-if(bg1.x>0.){float x=q.x+1.65,yy=q.y+.07*sin(x*4.6+q.y*1.3)-.13*x*sin(q.y*1.1+1.)+.016*g*x*sin(ta*.8+q.y*2.),fi=floor((yy+.9)/.5),dy=mod(yy+.9,.5)-.25,th=mix(.050,.010,clamp(x/1.6,0.,1.));      // dahan-dahan masuk dari kiri, berjarak setengah satuan, melengkung, makin ke ujung makin ramping dan makin bergoyang
+if(bg1.x>0.){vec2 qb=vec2(q.x*.40-q.y*.917,q.x*.917+q.y*.40);float x=qb.x+1.65,yy=qb.y+.07*sin(x*4.6+qb.y*1.3)-.13*x*sin(qb.y*1.1+1.)+.016*g*x*sin(ta*.8+qb.y*2.),fi=floor((yy+.9)/.5),dy=mod(yy+.9,.5)-.25,th=mix(.050,.010,clamp(x/1.6,0.,1.));      // dahan-dahan searah jatuhnya cahaya (matahari di kiri depan, jadi dari kiri bawah ke kanan atas layar), berjarak setengah satuan, melengkung, makin ke ujung makin ramping dan makin bergoyang
 cab=1.-smoothstep(th-.002,th+e*.22+.004,abs(dy));
 float xs=x+fi*.07,u=mod(xs,.24),sg=mod(floor(xs/.24)+fi,2.)*2.-1.,dr=abs(dy*sg-u*1.1)*.67;cab=max(cab,(1.-smoothstep(.006,.013+e*.18,dr))*step(0.,dy*sg));      // ranting kecil, berselang kiri kanan
 lebat=mix(lebat,(1.-smoothstep(.03,.24,abs(dy)))*bg1.w,bg1.x);cab*=bg1.x;}                                                                       // daunnya berkumpul di sepanjang dahan
