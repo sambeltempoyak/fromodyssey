@@ -10,10 +10,12 @@ import * as drive from './drive.js';
 import { mountScene } from './scene.js';
 import { renderAkunCard, connectLink } from './akun.js';
 import { CFG } from './config.js';
-import { renderPeta, hariAktif } from './peta.js';
-import { tempat, sisiDari } from './ruang.js';
+import { renderPeta } from './peta.js';
+import { tempat } from './ruang.js';
 import { foto, catat, siapkan, caraPindah, pilihCara } from './pindah.js';
-import { jagaTempat, ruangan } from './tempat.js';
+import { jagaTempat } from './tempat.js';
+import { tandai, hud } from './bingkai.js';
+import { langit } from './langit.js';
 import { jagaLevel } from './naik.js';
 import { mountDepan } from './depan.js';
 import * as pintu from './pintu.js';
@@ -42,20 +44,20 @@ function killScene() {
 let hashLalu = null;         // halaman yang sedang tampil; dipakai untuk mengantar pindah halaman (js/pindah.js)
 const hiasi = jagaTempat(app, () => tempat(location.hash));
 
+// Rupa halaman (css/bingkai.css): 'ruang' = lempeng tanah dengan papan nama; sisanya punya panggungnya sendiri.
+const RUPA = { depan: 'depan', learn: 'dunia', kerja: 'dunia', home: 'rimba', lesson: 'pelajaran' };
+
 function route() {
   const hash = location.hash.replace(/^#\/?/, '') || 'depan';   // air terjun = pintu depan (1.24)
   const [page, ...rest] = hash.split('/');
-  const t = tempat(hash), ruang = t.i < 0 ? 'home' : t.page, sisi = sisiDari(ruang);
-  $$('[data-nav],[data-sisi]').forEach(a => {
-    const on = a.dataset.nav ? a.dataset.nav === ruang : a.dataset.sisi === sisi.id;
-    a.classList.toggle('on', on);
-    if (on) a.setAttribute('aria-current', a.dataset.nav || sisi.ke === ruang ? 'page' : 'true'); else a.removeAttribute('aria-current');
-  });
+  const t = tempat(hash);
   let pindah = null;
   try { if (hashLalu !== null && hashLalu !== hash) pindah = hashLalu === 'depan' ? pintu.masuk(hash) : page === 'depan' ? pintu.keluar(hashLalu) : foto(hashLalu, hash); } catch (e) { console.warn('pindah', e); }
   hashLalu = hash;
+  tandai(t.i < 0 ? 'home' : t.page);
   killScene();
-  app.innerHTML = '';
+  app.innerHTML = ''; app.dataset.rupa = RUPA[page] && !(page === 'learn' && t.dalam) ? RUPA[page] : 'ruang';
+  if (page === 'depan') langit.keluar(); else langit.masuk();
   document.querySelectorAll('.modal-bg').forEach(m => m.remove());
   window.scrollTo(0, 0);
   const sub = rest.map(decodeURIComponent);
@@ -63,9 +65,9 @@ function route() {
     switch (page) {
       case 'depan': scene = mountDepan(app); break;
       case 'home': renderHome(app); break;
-      case 'kerja': renderKerja(app); break;
+      case 'kerja': scene = renderKerja(app); break;
       case 'radar': renderRadar(app, sub); break;
-      case 'learn': renderLearn(app); break;
+      case 'learn': scene = renderLearn(app, sub[0]); break;
       case 'peta': renderPeta(app); break;
       case 'lesson': renderLesson(app, sub[0]); break;
       case 'setup': location.hash = '#/learn'; return;
@@ -103,17 +105,13 @@ window.addEventListener('fromodyssey:synced', () => {
   const y = window.scrollY; route(); window.scrollTo(0, y);
 });
 
-function sideStats() {
-  const s = S();
-  const el = document.getElementById('sideStats');
-  if (el) el.innerHTML = `<div>🌱 <b>${hariAktif()}/7</b> hari aktif minggu ini</div><div>✦ <b>${s.xp}</b> XP</div><div style="margin-top:8px;opacity:.85">Datamu tersimpan di browser ini${drive.connected && drive.connected() ? ' dan disinkronkan ke Drive' : '. Cadangkan di menu Aku'}.</div>`;
-}
+function sideStats() { hud(); }
 
 /* ---------------- Rimba (#/home): lukisan, rumah Ngunguk & Cegu. Rangkuman kerja yang dulu di bawahnya pindah ke Meja kerja (js/kerja.js) ---------------- */
 function renderHome(el) {
   const nl = nextLesson(), rc = reviewCount();
   el.innerHTML = `
-  <div class="rimba-muka"><div id="scene"></div>${ruangan('home')}</div>
+  <div class="rimba-muka"><div id="scene"></div></div>
   <div class="home-grid" id="home-isi">
     <a class="card leaf rm-kartu" href="#/ngobrol"><span class="lc-ikon" aria-hidden="true">💬</span><span><b class="head">Ngobrol bareng mereka</b><small>Cerita, main tebak-tebakan, atau minta ditemani sebentar.</small></span></a>
     ${nl ? `<a class="card leaf rm-kartu" href="#/lesson/${encodeURIComponent(nl.lesson.id)}"><span class="lc-ikon" aria-hidden="true">${esc(nl.unit.icon || '🪶')}</span><span><b class="head">${esc(nl.lesson.title)}</b><small>${nl.started ? 'Pelajaran yang setengah jalan' : 'Pelajaran berikutnya'}, sekitar 5 menit.${rc ? ` Ada ${rc} soal untuk diulang.` : ''}</small></span></a>`

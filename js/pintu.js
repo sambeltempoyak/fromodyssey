@@ -65,7 +65,7 @@ export async function bukakan(sisi, { ulah, latar }) {
   } catch (e) { if (me.mati) return; console.warn('pintu', e); batal(me);      // sudah pindah ke halaman lain di tengah adegan: jangan ditarik balik
     location.hash = ke; }
 }
-const tepiKiri = () => hp() ? 0 : 236;                            // lebar menu samping (css/style.css)
+const tepiKiri = () => 0;                                         // sejak 1.28 halamannya selebar layar
 
 /** Halaman tujuan sudah tergambar di bawah: kembalikan { jalan } yang membukanya. */
 export function masuk(hash) {
@@ -107,8 +107,11 @@ async function turunkan(me) {
   await Promise.all([pulang(me, 'cegu', 560), tunggu(140).then(() => kini === me && pulang(me, 'ngunguk', 520))]);
 }
 
-/** Menu ikut masuk bersama halamannya. */
-function menu(ms) { const s = document.getElementById('sidebar'), t = document.getElementById('tabbar'), o = { easing: 'cubic-bezier(.2,.8,.3,1)' }; gerakEl(s, [{ transform: 'translateX(-104%)' }, { transform: 'none' }], ms * .6, o); gerakEl(t, [{ transform: 'translateY(110%)' }, { transform: 'none' }], ms * .5, { ...o, delay: ms * .45 }); }
+/** Dok naik dari bawah dan benda kecil di atas turun, bersama halamannya. */
+function menu(ms) {
+  const o = { easing: 'cubic-bezier(.2,.8,.3,1)' }, atas = document.getElementById('hud'), bawah = document.getElementById('tabbar');
+  if (atas) gerakEl(atas, [{ transform: 'translateY(-140%)' }, { transform: 'none' }], ms * .5, { ...o, delay: ms * .5 }); if (bawah) gerakEl(bawah, [{ transform: 'translateY(170%)' }, { transform: 'none' }], ms * .5, { ...o, delay: ms * .45 });
+}
 /** Melompat ke pojoknya sendiri; kalau pojoknya sedang kosong (disembunyikan atau belum dimuat), keluar lewat tepi layar. */
 async function pulang(me, w, ms) {
   const { p, c } = me, ke = pojok(w), kiri = w === 'ngunguk'; await lompat(p, w, ke ? { x: ke.x, y: ke.y - ke.w * .04, s: ke.w / c } : { x: kiri ? tepiKiri() - c : innerWidth + c, y: tepiLayar().bottom, s: .6 }, ms, { tinggi: c * .45 });

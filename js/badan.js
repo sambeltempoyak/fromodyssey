@@ -21,8 +21,9 @@ const halus = u => u * u * (3 - 2 * u);
 export const kurangiGerak = () => !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
 
 export function tepiLayar() {
-  const t = document.getElementById('tabbar'), r = t && t.getClientRects()[0];
-  return { left: 0, top: 0, right: document.documentElement.clientWidth, bottom: r && r.height ? Math.min(r.top, innerHeight) : innerHeight, pegang: innerHeight };
+  const W = document.documentElement.clientWidth, t = document.getElementById('tabbar'), r = t && t.getClientRects()[0];
+  // dok selebar layar (HP) = lantainya; di laptop dok hanya di tengah, jadi lantainya tepi bawah layar
+  return { left: 0, top: 0, right: W, bottom: r && r.height && r.width > W * 0.9 ? Math.min(r.top, innerHeight) : innerHeight, pegang: innerHeight };
 }
 
 /** Pegas teredam: x menuju target. */
