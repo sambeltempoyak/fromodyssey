@@ -1,4 +1,4 @@
-// alam.js — suara Mata Jitu (1.37): air terjun yang berubah-ubah dan penghuni rimba, seluruhnya dihitung di tempat. Tidak ada berkas suara yang diunduh.
+// alam.js — suara Mata Jitu (1.38): air terjun yang berubah-ubah dan penghuni rimba, seluruhnya dihitung di tempat. Tidak ada berkas suara yang diunduh.
 // Diam sampai nyalakan() dipanggil dari sentuhan (peramban memang melarang suara sebelum itu).
 //
 //   alam.nyalakan() → true kalau berbunyi · alam.matikan() · alam.jalan
@@ -11,7 +11,7 @@
 //   Ketiga lapis pertama naik turun sendiri-sendiri dengan dua ayunan lambat yang tidak pernah bertemu, dan sesekali "embusan" acak, jadi tidak pernah terdengar berulang.
 // Penghuni (semua dari osilator pendek, dijadwalkan acak, digeser kiri-kanan, diberi gema hutan): jangkrik, tonggeret, kodok, kicau, tekukur, ungko di kejauhan, tokek.
 //   Siang: kicau, tonggeret, tekukur, ungko (pagi). Senja dan malam: jangkrik rapat, kodok, tokek. Jamnya jam di perangkat Berta.
-// rakit(ctx, tujuan) dan jadwal(sampai) bisa dipakai di OfflineAudioContext untuk menguji (lihat docs/catatan-pengembangan.md 1.37).
+// rakit(ctx, tujuan) dan jadwal(sampai) bisa dipakai di OfflineAudioContext untuk menguji (lihat docs/catatan-pengembangan.md 1.38).
 
 const AIR = .42, HEWAN = 1.8;      // seberapa keras airnya dan penghuninya (diukur dari render luring: air sekitar -27 dB, kicau sekitar 13 dB di atas air di pitanya)
 const acak = (a, b) => a + Math.random() * (b - a), pilih = a => a[Math.floor(Math.random() * a.length)], jepit = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));

@@ -18,7 +18,7 @@ const UM = `uniform float t;uniform vec3 eye;
 vec3 ke(vec3 c){return pow(max(c,0.),vec3(1./2.2));}vec3 dari(vec3 c){return pow(c,vec3(2.2));}
 vec3 udara(vec3 c,vec3 w){float d=length(eye-w)-JAUH;float f=clamp(d*.24,0.,.26);c=mix(c,vec3(.40,.68,.66),f);      // udara lembap: yang jauh memucat
 float m=exp(-dot((w-vec3(-.02,-.22,-.24))*vec3(2.6,3.4,4.),(w-vec3(-.02,-.22,-.24))*vec3(2.6,3.4,4.)));return mix(c,vec3(.74,.85,.85),m*.17);}
-// 1.37 · bayangan daun yang bergerak, tajam: titiknya digeser searah matahari sampai setinggi tajuk, jadi bayangannya jatuh miring dan patah di tiap undakan seperti bayangan sungguhan.
+// 1.38 · bayangan daun yang bergerak, tajam: titiknya digeser searah matahari sampai setinggi tajuk, jadi bayangannya jatuh miring dan patah di tiap undakan seperti bayangan sungguhan.
 // Bayangannya bukan noda derau, melainkan helai daun sungguhan: empat lapis petak, tiap petak satu ranting berdaun tiga (bentuk daun runcing dari persamaan), tepinya tegas. Satu bacaan derau
 // (tajuk) hanya menentukan di mana daunnya lebat: di tengah tajuk hampir rapat dengan celah-celah matahari, di luar tajuk tinggal satu dua helai. Tiap ranting bergoyang sendiri ditiup angin. 0 = teduh, 1 = kena matahari.
 float acak1(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
@@ -31,7 +31,7 @@ float tajuk=texture2D(N,q*.21+vec2(.31,.17+.012*sin(t*.23))).a+.19*smoothstep(-.
 vec2 q2=vec2(q.x*.8+q.y*.6,q.y*.8-q.x*.6),q3=vec2(q.x*.5-q.y*.866,q.y*.5+q.x*.866);
 float d=max(max(ranting(q+s,6.3,lebat,g),ranting(q2-s,9.1,lebat,g)),max(ranting(q3+s*1.5,13.7,lebat*.9,g),ranting(q2*1.9+s*2.+.37,10.3,lebat*.8*rinci,g)));
 return 1.-d;}      // rinci 0 = tanpa lapis terkecil (untuk kain boneka)
-// 1.37 · cahaya sian yang dipantulkan kolam di kanan bawah ke kiri atas: beriak seperti jaring cahaya di bawah jembatan, makin lemah makin tinggi dari air
+// 1.38 · cahaya sian yang dipantulkan kolam di kanan bawah ke kiri atas: beriak seperti jaring cahaya di bawah jembatan, makin lemah makin tinggi dari air
 const vec3 SIAN=vec3(.16,.93,.90),KE_KOLAM=vec3(.6247,-.5844,.5180);
 float jaring(vec3 w){vec2 q=vec2(w.x+w.z*.6,w.y*1.3-w.z*.4)*1.7;return min(texture2D(N,q+vec2(t*.021,t*.034)).b,texture2D(N,q*1.23+vec2(-t*.027,t*.019)+.41).b);}`;
 const S = {
@@ -131,7 +131,7 @@ float an=s.x*6.283,vx=.05+.13*s.y;w=vec3(b.x,yb,b.y)+vec3(cos(an)*vx*u,(.30+.34*
 w+=(X*c.x+Y*c.y)*z;gl_Position=VP*vec4(w,1.);}`,
     `precision mediump float;varying vec2 q;varying float al,jn;void main(){float r=dot(q,q);if(r>1.)discard;float a=jn<.5?pow(1.-r,1.5):smoothstep(1.,.25,r);vec3 c=jn>1.5&&jn<2.5?vec3(1.,.93,.62):vec3(.95,.99,.97);a*=al;float tambah=jn>1.5&&jn<2.5?0.:1.;gl_FragColor=vec4(c*a,a*tambah);}`],
   sinar: [`attribute vec3 p;attribute vec2 u;uniform mat4 VP;varying vec2 v;void main(){v=u;gl_Position=VP*vec4(p,1.);}`,
-    // 1.37 · beberapa berkas ramping, bukan satu pita lebar: bergeser pelan, bernapas, dan berkedip waktu daun lewat di celahnya. Cahayanya sebagian menggantikan
+    // 1.38 · beberapa berkas ramping, bukan satu pita lebar: bergeser pelan, bernapas, dan berkedip waktu daun lewat di celahnya. Cahayanya sebagian menggantikan
     // warna di bawahnya (alfa > 0), jadi air terjun yang sudah putih tidak ikut terbakar.
     `precision mediump float;varying vec2 v;uniform sampler2D N;uniform float t;void main(){float x=v.x+(v.y-.5)*(v.x-.5)*.12;
 float pita=texture2D(N,vec2(x*.37+t*.0042,.52+t*.0031)).a*1.15-texture2D(N,vec2(x*1.9-t*.011,.21+t*.002)).a*.38;
@@ -139,7 +139,7 @@ float celah=texture2D(N,vec2(x*.9+.3,t*.023+v.y*.05)).b,napas=.62+.38*sin(t*.29+
 float a=smoothstep(.40,.72,pita)*(1.-.78*smoothstep(.42,.86,celah))*napas;
 a*=smoothstep(0.,.3,v.y)*smoothstep(1.,.35,v.y)*smoothstep(0.,.22,v.x)*smoothstep(1.,.78,v.x)*.24;
 gl_FragColor=vec4(mix(vec3(1.,.90,.64),vec3(.70,.96,.86),v.y)*a,a*.7);}`],
-  // 1.37 · lapisan kedua di atas boneka (pustakanya sendiri tidak diubah): cahaya sian dari kolam di kanan bawah, dan bayangan daun yang lewat di badan mereka.
+  // 1.38 · lapisan kedua di atas boneka (pustakanya sendiri tidak diubah): cahaya sian dari kolam di kanan bawah, dan bayangan daun yang lewat di badan mereka.
   // Keluarannya: rgb = cahaya yang ditambahkan, a = seberapa teduh; dicampur dengan (ONE, SRC_ALPHA).
   kain: [`attribute vec3 p,n;attribute vec4 c;uniform mat4 M,VP,KD;uniform mat3 NM;varying vec3 vn,vw,w;varying vec4 vc;void main(){vec4 q=M*vec4(p,1.);vw=q.xyz;w=(KD*q).xyz;vn=NM*n;vc=c;gl_Position=VP*q;}`,
     `varying vec3 vn,vw,w;varying vec4 vc;uniform vec3 mata,arahSian;uniform float teduh,sian;${NOISE}UMUM

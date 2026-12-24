@@ -22,7 +22,7 @@ body.di-depan{overflow:hidden}
 .dp-setelan{position:absolute;z-index:3;right:calc(12px + env(safe-area-inset-right));top:calc(12px + env(safe-area-inset-top));width:44px;height:44px;display:grid;place-items:center;border-radius:50%;background:rgba(9,52,52,.62);border:1px solid rgba(221,240,234,.38);color:#EAF6F2;transition:opacity .4s}
 .dp-setelan svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
 .dp-setelan:hover{background:rgba(9,52,52,.9)}
-/* 1.37: tombol suara air terjun dan rimba, di kiri atas */
+/* 1.38: tombol suara air terjun dan rimba, di kiri atas */
 .dp-suara{position:absolute;z-index:3;left:calc(12px + env(safe-area-inset-left));top:calc(12px + env(safe-area-inset-top));width:44px;height:44px;display:grid;place-items:center;padding:0;border-radius:50%;background:rgba(9,52,52,.62);border:1px solid rgba(221,240,234,.38);color:#EAF6F2;cursor:pointer;transition:opacity .4s,background .2s}
 .dp-suara svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .dp-suara:hover{background:rgba(9,52,52,.9)}

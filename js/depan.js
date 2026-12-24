@@ -172,7 +172,7 @@ export function mountDepan(app, awal = '') {
     el.classList.add('berangkat'); bukakan(ke, { ulah });
   }
 
-  /* ---------- suara air terjun dan rimba (js/mata-jitu/alam.js, 1.37): diam sampai Berta menyalakannya; pilihannya diingat ---------- */
+  /* ---------- suara air terjun dan rimba (js/mata-jitu/alam.js, 1.38): diam sampai Berta menyalakannya; pilihannya diingat ---------- */
   const tSuara = $('.dp-suara'), mauSuara = () => (S().alam || {}).suara === 1, geserBunyi = x => jepit(x / innerWidth * 2 - 1, -1, 1) * .8;
   const pasangSuara = ya => { const jadi = ya ? alam.nyalakan() : (alam.matikan(), false); tSuara.setAttribute('aria-pressed', jadi ? 'true' : 'false'); return jadi; };
   // peramban hanya mengizinkan suara sesudah sentuhan: kalau kunjungan lalu suaranya menyala, sentuhan pertama di sini menyalakannya lagi
