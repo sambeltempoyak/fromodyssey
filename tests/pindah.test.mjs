@@ -24,8 +24,12 @@ assert.deepEqual([tempat('#/ngobrol').page, tempat('#/ngobrol').dalam], ['home',
 for (const r of URUT) { assert.equal(SISI.filter(s => s.ke === r || s.ruang.includes(r)).length, 1, r); assert.ok(NAMA[r], r); }
 for (const r of Object.values(INDUK)) assert.ok(URUT.includes(r), r);
 assert.equal(sisiDari('peta').id, 'kerja'); assert.equal(mejaDari('peta'), 'kerja'); assert.equal(mejaDari('kerja'), null); assert.equal(mejaDari('home'), null);
-// menu di index.html harus sama dengan js/ruang.js: menu samping memuat semua ruang, menu bawah tiga pintu
+// dok di index.html harus sama dengan js/ruang.js: tiap dunia memuat ruangnya sendiri (Kerja diawali Kemah), plus satu tombol ke dunia satunya; Aku lewat gir di atas
 const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
-assert.deepEqual([...html.matchAll(/href="#\/(\w+)" data-nav="(\w+)"/g)].map(m => [m[1], m[2]]), URUT.map(r => [r, r]));
-assert.deepEqual([...html.matchAll(/href="#\/(\w+)" data-sisi="(\w+)"><span>[^<]+<\/span>([^<]+)</g)].map(m => m.slice(1)), SISI.map(s => [s.ke, s.id, s.nama]));
+const dok = Object.fromEntries([...html.matchAll(/<div class="dok"[^>]*data-dunia="(\w+)"[^>]*>([\s\S]*?)<\/div>/g)].map(m => [m[1], [...m[2].matchAll(/href="#\/(\w+)" data-nav="(\w+)"[^>]*>[\s\S]*?<span>([^<]+)<\/span>/g)].map(x => x.slice(1))]));
+for (const s of SISI.filter(s => s.id !== 'aku')) {
+  assert.deepEqual(dok[s.id], (s.ruang.includes(s.ke) ? s.ruang : [s.ke, ...s.ruang]).map(r => [r, r, NAMA[r]]), `dok ${s.id}`);
+  assert.match(html, new RegExp(`href="#/${s.ke}"[^>]*data-sisi="${s.id}"[^>]*>[\\s\\S]*?<span>${s.nama}</span>`), `tombol ke ${s.nama}`);
+}
+assert.match(html, /<header class="hud"[\s\S]*href="#\/depan"[\s\S]*href="#\/peta"[\s\S]*href="#\/settings"[\s\S]*<\/header>/);
 console.log('pindah: ok');

@@ -8,6 +8,7 @@ import { randomJoke } from './jokes.js';
 import { connected as driveConnected, autoSyncOn } from './drive.js';
 import { mountTanggap, keepAnswer } from './tanggap.js';
 import { bukaDunia } from './pulau.js';
+import { PULAU } from './dunia-data.js';
 
 const GRADED = new Set(['mcq', 'fill', 'order']);
 // Ngunguk/Cegu menemani pelajaran (js/asisten.js mendengarkan): mulai, benar, beruntun, meleset, refleksi, selesai.
@@ -90,7 +91,7 @@ export function renderLearn(el, sub) {
 function renderBuku(el) {
   const refl = reflections();
   el.innerHTML = `
-  <div class="eyebrow">Belajar</div><h1>Catatan lapanganmu dari pelajaran</h1>
+  <div class="eyebrow">Belajar</div><h1>Catatan lapanganmu</h1>
   <p class="lede">Saat pelajaran mengajakmu merenung, jawabanmu disimpan di sini. Kamu bisa minta tanggapan Ngunguk dan Cegu, membahasnya dengan Claude-mu, atau mengunduh semuanya.</p>
   <div class="row between bk-atas"><a class="back" href="#/learn">← Kepulauan</a>${refl.length ? '<button class="btn soft" id="dlNotes" type="button">⬇ Unduh semua (.md)</button>' : ''}</div>
   ${refl.length ? `<div class="notebook" id="notebook">${refl.map(r => `
@@ -122,7 +123,7 @@ function renderBuku(el) {
 function renderTema(el) {
   const themes = claudeThemes(), kePulau = id => { tujuan = id; location.hash = '#/learn'; };
   el.innerHTML = `
-  <div class="eyebrow">Belajar</div><h1>Pulau yang sedang kamu butuhkan</h1>
+  <div class="eyebrow">Belajar</div><h1>Pulau yang kamu butuhkan</h1>
   <p class="lede">Bentuknya sama dengan pulau lain: pelajaran pendek, soal, refleksi, bacaan. Kemajuanmu di tiap tema tersimpan seperti biasa, juga kalau temanya diperbarui.</p>
   <a class="back" href="#/learn">← Kepulauan</a>
   <div class="tm-langkah">
@@ -214,6 +215,12 @@ function inProgress() {
   }).filter(Boolean).sort((a, b) => (b.sv.at || 0) - (a.sv.at || 0));
 }
 
+/** Pulau tempat pelajaran ini berada, tampak di sisi kiri layar yang lebar. */
+function pulauPelajaran(id) {
+  const u = id && units().find(x => x.lessons.some(l => l.id === id)); if (!u) return '';
+  return `<div class="ls-pulau" aria-hidden="true"><img src="${new URL(`../assets/dunia/pulau/${PULAU[u.id] || 'tema'}-k.webp`, import.meta.url).href}" alt=""><span class="pl-papan"><span>${esc(u.title)}</span></span></div>`;
+}
+
 export async function renderLesson(el, id) {
   let lesson, isReview = id === 'review';
   if (isReview) {
@@ -257,7 +264,7 @@ export async function renderLesson(el, id) {
     clearTimeout(draftTimer); draftTimer = setTimeout(save, 700);
   };
 
-  el.innerHTML = `<div class="lesson">
+  el.innerHTML = `<div class="lesson">${pulauPelajaran(isReview ? null : id)}
     <div class="lesson-top"><a href="#/learn" title="Keluar dari pelajaran" aria-label="Keluar dari pelajaran">✕</a><div class="progress" role="progressbar" aria-label="Kemajuan pelajaran"><i id="lp" style="width:0%"></i></div><span class="muted" id="lcount"></span></div>
     <div class="lesson-title muted">${esc(lesson.title)}${saved ? ` <span class="resume-note">· lanjut dari langkah ${saved.pos + 1} <button class="linkish" id="restartBtn" type="button">mulai dari awal</button></span>` : ''}</div>
     <div id="stepBox"></div>

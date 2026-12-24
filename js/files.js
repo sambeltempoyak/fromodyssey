@@ -225,7 +225,7 @@ export async function renderFiles(el, sub) {
   const st = { view: /pohon|folder/i.test(sub || '') ? 'pohon' : 'pintar', cat: 'all', project: 'all', q: '', open: new Set(['']) };
   el.innerHTML = `
     <div class="eyebrow">Berkas</div>
-    <h1>Taruh di sini, nanti kutata.</h1>
+    <h1>Taruh saja, nanti kutata</h1>
     <p class="lede">CV, ijazah, catatan lapangan, rekaman, foto, bacaan: unggah apa saja. Aku coba menebak jenisnya, <b>menanyakan dulu</b> sebelum menyimpan, lalu menaruhnya di folder Google Drive yang tepat. Kamu juga boleh menata ulang langsung di Drive; aplikasi ini tinggal mengikuti.</p>
     ${tabBerkas('files')}
     <div id="fStatus"></div>

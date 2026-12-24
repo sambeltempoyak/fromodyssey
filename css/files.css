@@ -10,9 +10,6 @@
 @media (max-width:560px){.filecard{grid-template-columns:auto 1fr}.fc-acts{grid-column:1/-1}.fc-acts .btn:first-child{flex:1}}
 
 .fl-bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:22px 0 4px}
-.fl-bar .seg{display:inline-flex;border:1px solid var(--line);border-radius:12px;overflow:hidden}
-.fl-bar .seg button{min-height:44px;padding:0 16px;border:0;background:transparent;color:var(--ink);font:inherit;font-weight:600;cursor:pointer}
-.fl-bar .seg button.on{background:var(--indigo);color:#fff}
 .fl-sync{font-size:12.5px}
 .fl-chips{margin:10px 0;gap:6px;flex-wrap:wrap;align-items:center}
 .fl-chips .chip{min-height:36px}
@@ -38,3 +35,10 @@
 .ak-manual{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}
 .ak-manual summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600}
 .ak-gbtn{margin:8px 0}
+
+/* 1.29: berkas sebagai isi peti: petak-petak, dan tempat menaruhnya sebuah kotak kayu terbuka */
+main .dropzone{border:0;border-radius:20px;padding:34px 26px;background:var(--kotak);box-shadow:inset 0 0 0 11px #A8703A,inset 0 0 0 13px #5C3815,inset 0 22px 18px 6px rgba(60,30,5,.16),0 7px 0 #5C3815}
+main .dropzone.hover{background:var(--water);box-shadow:inset 0 0 0 11px var(--daun-b),inset 0 0 0 13px var(--daun-bibir),0 7px 0 var(--daun-bibir)}
+main .filecard{margin:0;border:2px solid var(--kotak-tepi);border-bottom-width:5px;border-radius:18px;background:var(--kotak);box-shadow:none}
+.fc-ico{border-radius:14px;background:var(--lempeng);box-shadow:inset 0 0 0 2px var(--kotak-tepi)}
+#fList:has(.filecard){display:grid;grid-template-columns:repeat(auto-fill,minmax(min(420px,100%),1fr));gap:12px}

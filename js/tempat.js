@@ -1,4 +1,4 @@
-// Kepala tiap ruang (sejak 1.28): papan kayu bernama ruangnya, berdiri di atas rumput di samping satu benda dari dunia itu
+// Kepala tiap ruang (sejak 1.29): papan kayu bernama ruangnya, berdiri di atas rumput di samping satu benda dari dunia itu
 // (assets/dunia/ikon/, dirender dengan ray tracing). Dipasang dari luar (js/app.js) pada tiga bagian pembuka yang sudah ada di tiap halaman:
 // .eyebrow, h1, .lede. Halamannya sendiri tidak perlu tahu. Pengantar yang panjang pindah ke balik tombol "?".
 // Pulau pelajaran, Kemah, Rimba, pelajaran, dan rincian punya pembukanya sendiri, jadi dibiarkan.

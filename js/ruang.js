@@ -4,7 +4,7 @@
 //   Kerja  urusan serius: Kemah (#/kerja) membuka ke Peluang, Peta, Baca, Berkas. Kanvas (lemari artifak) ada di dalam Berkas.
 //   Aku    profil dan setelan; pintunya gir kecil di atas, bukan dunia ketiga.
 //
-// Sejak 1.28 tidak ada menu samping: dok di bawah hanya memuat ruang di dunia yang sedang dibuka, plus satu tombol ke dunia satunya (js/bingkai.js).
+// Sejak 1.29 tidak ada menu samping: dok di bawah hanya memuat ruang di dunia yang sedang dibuka, plus satu tombol ke dunia satunya (js/bingkai.js).
 // Menambah ruang (misalnya satu permainan lagi di Main): tulis di SISI dan NAMA di sini, tambah satu baris di dok index.html (ikonnya di
 // assets/dunia/ikon/), satu `case` di js/app.js, dan kalau mau papan nama: PAPAN di js/tempat.js.
 // tests/pindah.test.mjs menjaga supaya index.html dan berkas ini tetap sama.

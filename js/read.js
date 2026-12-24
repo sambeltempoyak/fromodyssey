@@ -284,7 +284,7 @@ export function renderRead(el, sub = []) {
   bindGlossTip();
   if (sub[0] === 'paper') return reader(el, decodeKey(sub.slice(1).join('/')));
   const tab = sub[0] || '';
-  el.innerHTML = `<div class="eyebrow">Ruang baca</div><h1>Baca jurnal, pelan-pelan saja</h1>
+  el.innerHTML = `<div class="eyebrow">Ruang baca</div><h1>Jurnal, pelan-pelan saja</h1>
   <p class="lede">Cari makalah di OpenAlex (jutaan artikel ilmu sosial dan humaniora, gratis), dapatkan ringkasan singkat, dan ketuk istilah antropologi untuk penjelasannya. Alon-alon asal kelakon.</p>
   <div class="tabs">${TABS.map(([k, l]) => `<a href="#/read${k ? '/' + k : ''}" class="${k === tab ? 'on' : ''}">${l}</a>`).join('')}</div><div id="readBody"></div>`;
   const body = $('#readBody', el);

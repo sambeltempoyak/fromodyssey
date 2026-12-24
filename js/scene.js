@@ -18,7 +18,6 @@ export function mountScene(el) {
 
   el.classList.add('rimba-hero');
   el.innerHTML = `
-    <div class="rimba-backdrop" aria-hidden="true" style="background-image:url(${IMG})"></div>
     <div class="rimba" data-mode="cat">
       <img class="rimba-img" src="${IMG}" alt="${ALT}" decoding="async" fetchpriority="high">
       <div class="rimba-geo-host" hidden></div>
@@ -28,12 +27,10 @@ export function mountScene(el) {
     <div class="rimba-ctl" role="group" aria-label="Mode lukisan">
       <button type="button" class="rimba-mode" aria-pressed="false"></button>
       <button type="button" class="rimba-refresh" aria-label="Hidupkan semua satwa" title="Hidupkan semua satwa" hidden>↻</button>
-    </div>
-    <a class="rimba-down" href="#home-isi" aria-label="Gulir ke rangkuman hari ini">⌄</a>`;
+    </div>`;
 
   const root = el.querySelector('.rimba'), img = root.querySelector('.rimba-img'), host = root.querySelector('.rimba-geo-host');
   const btn = el.querySelector('.rimba-mode'), ref = el.querySelector('.rimba-refresh'), stage = root.querySelector('.rimba-panggung');
-  el.querySelector('.rimba-down').onclick = e => { e.preventDefault(); document.getElementById('home-isi')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
 
   function label() {
     btn.innerHTML = mode === 'cat' ? '<span aria-hidden="true">✨</span> Animasi' : '<span aria-hidden="true">🎨</span> Cat air';

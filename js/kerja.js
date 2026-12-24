@@ -1,73 +1,82 @@
-// Meja kerja (#/kerja, sejak 1.23): muka sisi Kerja. Isinya yang dulu ada di bawah lukisan Rimba, dirapatkan supaya muat kira-kira dua layar HP:
-// empat pintu berlukisan ke ruangnya, langkah lamaran berikutnya, peluang yang paling cocok, dan satu bacaan.
+// Kemah (#/kerja): muka dunia Kerja. Sampai 1.28 namanya "Meja kerja". Satu gambar perkemahan (assets/dunia/kemah.webp, dirender dengan ray tracing)
+// dengan empat pos yang bisa dimasuki: papan = Peluang, meja peta = Peta, ayunan = Baca, peti = Berkas. Di sekelilingnya: langkah lamaran
+// berikutnya, peluang yang paling cocok, dan satu bacaan.
 import { S, save, esc, $, $$, fmtDate, daysLeft } from './util.js';
 import { topOpportunities, nextTrackerSteps, newCount } from './radar.js';
 import { paperOfDay } from './read.js';
 import { questAktif } from './peta.js';
 import { VERDICT } from './analyze.js';
 import { NAMA, SISI } from './ruang.js';
+import { POS } from './dunia-data.js';
+import { hidupkan } from './hidup.js';
 
+const aset = n => new URL('../assets/dunia/' + n, import.meta.url).href;
 const sapaan = () => { const h = new Date().getHours(); return h < 11 ? 'Selamat pagi' : h < 15 ? 'Selamat siang' : h < 19 ? 'Selamat sore' : 'Selamat malam'; };
 const kelasPri = p => p >= 68 ? 'p-top' : p >= 50 ? 'p-good' : p >= 34 ? 'p-maybe' : 'p-low';
-const petak = page => new URL(`../assets/tempat/${page}.webp`, import.meta.url).href;
+const LETAK = { radar: 'peluang', peta: 'peta', read: 'baca', files: 'berkas' };      // pos mana di gambarnya
 
-/** Satu baris kabar di tiap pintu. Hanya dari data yang sudah ada di browser; tidak menunggu apa pun. */
+/** Kabar di papan tiap pos: [lengkap, singkat untuk HP]. Hanya dari data yang sudah ada di browser; tidak menunggu apa pun. */
 function kabar(page) {
   const s = S();
-  if (page === 'radar') { const n = newCount(); return n ? `${n} baru minggu ini` : 'PhD, hibah, fellowship'; }
-  if (page === 'peta') { const q = questAktif().length; return q ? `${q} quest berjalan` : 'jalanmu ke PhD'; }
-  if (page === 'read') { const n = (s.papers || []).filter(p => p.status === 'to-read').length; return n ? `${n} menunggu dibaca` : 'jurnal dan PDF'; }
-  return 'catatan, CV, artifak';
+  if (page === 'radar') { const n = newCount(); return n ? [`${n} baru minggu ini`, `${n} baru`] : ['PhD, hibah, fellowship', 'PhD, hibah']; }
+  if (page === 'peta') { const q = questAktif().length; return q ? [`${q} quest berjalan`, `${q} quest`] : ['jalanmu ke PhD', 'ke PhD']; }
+  if (page === 'read') { const n = (s.papers || []).filter(p => p.status === 'to-read').length; return n ? [`${n} menunggu dibaca`, `${n} antre`] : ['jurnal dan PDF', 'jurnal, PDF']; }
+  return ['catatan, CV, artifak', 'CV, artifak'];
 }
-
-// bagian petak yang tampak di pintu: wajah satwanya
-const LETAK = { radar: '74%', peta: '100%', read: '92%', files: '70%' };
+const tulisKabar = page => { const [a, b] = kabar(page); return `<span class="lebar">${esc(a)}</span><span class="sempit" aria-hidden="true">${esc(b)}</span>`; };
+const persen = v => (v * 100).toFixed(2) + '%';
 
 let giliran = 0;      // jawaban yang datang sesudah halaman berganti diabaikan
 export function renderKerja(el) {
   const s = S(), low = s.energy === 'low', steps = nextTrackerSteps(low ? 1 : 3), ini = ++giliran;
   const ruang = SISI.find(x => x.id === 'kerja').ruang;
-  el.innerHTML = `
-  <div class="eyebrow">${new Date().toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long' })}</div>
-  <h1>${sapaan()}${s.profile.name ? ',<br>' + esc(s.profile.name) : ''}.</h1>
-  <nav class="pintu-pintu" aria-label="Ruang di Kerja">${ruang.map(r => `
-    <a class="pintu" href="#/${r}" data-nama="${NAMA[r]}" style="--petak:url('${petak(r)}');--letak:${LETAK[r]}"><b>${NAMA[r]}</b><small>${esc(kabar(r))}</small></a>`).join('')}</nav>
-  <div class="kj-isi">
-  <section class="card leaf" aria-labelledby="kjLangkah">
-    <div class="row between"><h2 id="kjLangkah" style="margin:0">Langkah berikutnya</h2>
-      <div class="energy" role="group" aria-label="Energi hari ini">
-        <button type="button" data-energy="low" class="${low ? 'on' : ''}" aria-pressed="${low}">🐢 Kura-kura<small>satu langkah</small></button>
-        <button type="button" data-energy="normal" class="${low ? '' : 'on'}" aria-pressed="${!low}">🪶 Enggang<small>tiga langkah</small></button>
-      </div></div>
-    <div class="kj-langkah">${steps.length ? steps.map(st => `<a class="check" href="#/radar/pelacak/${encodeURIComponent(st.id)}"><span class="pill-n"${st.days == null ? '' : ` title="${st.days < 0 ? 'tenggat sudah lewat' : `${st.days} hari lagi`}"`}>${st.days == null ? '•' : st.days < 0 ? '!' : st.days}</span><span><b>${esc(st.step)}</b><small>${esc(st.title)}${st.deadline ? ' · tenggat ' + fmtDate(st.deadline) : ''}</small></span></a>`).join('')
-      : (s.tracker || []).length ? '<div class="empty">Semua langkah lamaranmu sudah dicentang. Hebat, istirahat dulu.</div>'
-      : '<div class="empty">Belum ada lamaran yang dipantau. Lacak satu peluang, nanti dipecah jadi langkah-langkah kecil.</div>'}</div>
+  const pos = r => { const n = LETAK[r], [x, y, w, h] = POS[n].kotak; return `<a class="pintu" href="#/${r}" data-nama="${NAMA[r]}" data-pos="${n}" style="left:${persen(x)};top:${persen(y)};width:${persen(w)};height:${persen(h)}" draggable="false">
+    <img src="${aset(`kemah/${n}.webp`)}" alt="" draggable="false"><span class="km-papan"><b>${NAMA[r]}</b><small>${tulisKabar(r)}</small></span></a>`; };
+  el.innerHTML = `<div class="dunia kemah">
+  <header class="dn-kepala"><h1>${sapaan()}${s.profile.name ? ', ' + esc(s.profile.name) : ''}.</h1><p>${new Date().toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long' })}</p></header>
+  <div class="km-petak">
+    <div class="pl-gambar" data-gambar="kemah"><img src="${aset('kemah.webp')}" srcset="${aset('kemah-k.webp')} 1000w, ${aset('kemah.webp')} 1800w" sizes="(max-width: 820px) 122vw, 56vw" width="1800" height="1548" alt="" draggable="false"></div>
+    <nav class="km-pos" aria-label="Ruang di Kerja">${ruang.map(pos).join('')}</nav>
+  </div>
+  <section class="dn-kartu km-langkah" aria-labelledby="kjLangkah">
+    <h2 id="kjLangkah">Langkah berikutnya</h2>
+    <div class="seg energi" role="group" aria-label="Energi hari ini">
+      <button type="button" data-energy="low" class="${low ? 'on' : ''}" aria-pressed="${low}" title="Satu langkah saja">🐢 Pelan</button>
+      <button type="button" data-energy="normal" class="${low ? '' : 'on'}" aria-pressed="${!low}" title="Tiga langkah">🪶 Tiga langkah</button>
+    </div>
+    <div class="km-daftar">${steps.length ? steps.map(st => `<a class="check" href="#/radar/pelacak/${encodeURIComponent(st.id)}"><span class="pill-n"${st.days == null ? '' : ` title="${st.days < 0 ? 'tenggat sudah lewat' : `${st.days} hari lagi`}"`}>${st.days == null ? '•' : st.days < 0 ? '!' : st.days}</span><span><b>${esc(st.step)}</b><small>${esc(st.title)}${st.deadline ? ' · tenggat ' + fmtDate(st.deadline) : ''}</small></span></a>`).join('')
+      : (s.tracker || []).length ? '<p class="muted">Semua langkah lamaranmu sudah dicentang. Hebat, istirahat dulu.</p>'
+      : '<p class="muted">Belum ada lamaran yang dipantau. Lacak satu peluang, nanti dipecah jadi langkah-langkah kecil.</p>'}</div>
   </section>
-  <section class="card" aria-labelledby="kjCocok">
-    <div class="row between"><h2 id="kjCocok" style="margin:0">Paling cocok sekarang</h2><a class="btn sm soft" href="#/radar/ringkas" aria-label="Ringkas 5 menit">Ringkas</a></div>
-    <div id="kjPeluang"><p class="muted">Sedang memuat…</p></div>
-  </section>
-  <section class="card dew" aria-labelledby="kjBaca">
-    <div class="eyebrow" id="kjBaca">Bacaan hari ini</div>
-    <div id="kjBacaan"><p class="muted">Mencari satu bacaan akses terbuka sesuai minatmu…</p></div>
-  </section>
+  <div class="km-kanan">
+    <section class="dn-kartu" aria-labelledby="kjCocok">
+      <div class="row between"><h2 id="kjCocok">Paling cocok</h2><a class="btn sm soft" href="#/radar/ringkas" aria-label="Ringkas 5 menit">Ringkas</a></div>
+      <div id="kjPeluang" class="km-daftar"><p class="muted">Sedang memuat…</p></div>
+    </section>
+    <section class="dn-kartu km-baca" aria-labelledby="kjBaca">
+      <h2 id="kjBaca">Bacaan hari ini</h2>
+      <div id="kjBacaan"><p class="muted">Mencari satu bacaan akses terbuka sesuai minatmu…</p></div>
+    </section>
+  </div>
   </div>`;
 
-  $$('[data-energy]', el).forEach(b => b.onclick = () => { if (S().energy === b.dataset.energy) return; S().energy = b.dataset.energy; save(); renderKerja(el); $(`[data-energy=${b.dataset.energy}]`, el).focus({ preventScroll: true }); });
+  $$('[data-energy]', el).forEach(b => b.onclick = () => { if (S().energy === b.dataset.energy) return; S().energy = b.dataset.energy; save(); padam(); padam = renderKerja(el).destroy; $(`[data-energy=${b.dataset.energy}]`, el).focus({ preventScroll: true }); });
 
   const masih = () => ini === giliran && el.contains($('#kjPeluang', el));
   topOpportunities(low ? 1 : 3).catch(() => []).then(list => {
     if (!masih()) return;
-    const p = $('.pintu[href="#/radar"] small', el); if (p) p.textContent = kabar('radar');
+    const p = $('.pintu[href="#/radar"] small', el); if (p) p.innerHTML = tulisKabar('radar');
     $('#kjPeluang', el).innerHTML = list.length ? list.map(o => {
       const V = VERDICT[o.an?.verdict] || VERDICT.low, tutup = o.an?.deadline || o.deadline, n = daysLeft(tutup);
       return `<a class="kj-baris" href="#/radar/item/${encodeURIComponent(o.id)}"><span class="pri ${kelasPri(o.priority)}" title="Prioritas untukmu, dari 99">${o.priority}</span>
         <span><b>${esc(o.title)}</b><small>${V.icon} ${esc(V.label)} · ${esc(o.org || o.source || '')}${tutup ? ` · tutup ${fmtDate(tutup)}${n != null && n >= 0 && n <= 30 ? ` (${n} hari lagi)` : ''}` : ''}</small></span></a>`; }).join('')
-      : '<div class="empty">Belum ada peluang terkumpul. Begitu robot harian berjalan, yang cocok muncul di sini.</div>';
+      : '<p class="muted">Belum ada peluang terkumpul. Begitu robot harian berjalan, yang cocok muncul di sini.</p>';
   });
   paperOfDay().catch(() => null).then(p => {
     if (!masih()) return;
     $('#kjBacaan', el).innerHTML = p ? `<a class="kj-baca" href="#/read/paper/${encodeURIComponent(p.key)}"><b>${esc(p.title)}</b><small>${esc(p.journal || '')}${p.year ? ' · ' + esc(p.year) : ''}</small></a>`
-      : '<p style="margin:0">Belum bisa menjangkau sumber bacaan sekarang. <a href="#/read">Cari sendiri di Baca</a>.</p>';
+      : '<p class="muted">Belum bisa menjangkau sumber bacaan sekarang. <a href="#/read">Cari sendiri di Baca</a>.</p>';
   });
+  let padam = hidupkan($$('.pl-gambar', el));
+  return { destroy: () => padam() };
 }

@@ -1,4 +1,4 @@
-// Bingkai aplikasi (sejak 1.28): dok kayu di bawah dan tiga benda kecil di atas (air terjun, level, gir). Menggantikan menu samping.
+// Bingkai aplikasi (sejak 1.29): dok kayu di bawah dan tiga benda kecil di atas (air terjun, level, gir). Menggantikan menu samping.
 // Dok hanya menampilkan ruang di dunia yang sedang dibuka, Main atau Kerja, dan satu tombol ke dunia satunya. Isinya ditulis di index.html,
 // susunannya di js/ruang.js.
 import { S, $$, esc } from './util.js';

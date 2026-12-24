@@ -1,11 +1,11 @@
-/* 1.28 Bingkai: dok kayu, benda kecil di atas, dan "lempeng tanah" tempat isi tiap ruang berdiri.
+/* 1.29 Bingkai: dok kayu, benda kecil di atas, dan "lempeng tanah" tempat isi tiap ruang berdiri.
    Dimuat sesudah semua gaya halaman, jadi di sinilah bentuk tombol, kartu, dan tab yang berlaku. Warna baru hanya untuk kayu, tanah, dan rumput. */
 :root{
   --lempeng:#FAF4E3; --lempeng-tepi:#EBDDB9; --kotak:#FFFEF8; --kotak-tepi:#E6D9B6;
   --tanah-1:#C28C4E; --tanah-2:#996633; --tanah-3:#6C4520;
   --kayu:#E9B262; --kayu-teks:#3A2109; --kayu-teks-2:#4E2E0D; --bibir:#C89B52;
   --daun-a:#A5D64A; --daun-b:#7DB52E; --daun-bibir:#50801B; --daun-teks:#1C2F08;
-  --air-a:#2C8F85; --air-b:#1E6C65; --air-bibir:#114844;
+  --air-a:#29877D; --air-b:#1E6C65; --air-bibir:#114844;
 }
 html[data-theme=dark]{
   --lempeng:#17221B; --lempeng-tepi:#26362C; --kotak:#1D2A21; --kotak-tepi:#31443A;
@@ -18,7 +18,7 @@ html[data-theme=dark]{
 .langit{position:fixed;inset:0;height:100vh;height:100lvh;z-index:-1;overflow:hidden;pointer-events:none;background:linear-gradient(160deg,#0F5A47 0%,#1C8F86 38%,#5CC9C2 66%,#1E7C5E 100%)}
 .langit[hidden]{display:none}
 .langit canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
-.langit::after{content:'';position:absolute;inset:0;background:radial-gradient(120% 90% at 50% 40%,transparent 55%,rgba(4,44,42,.42)),linear-gradient(0deg,rgba(4,44,42,.44),transparent 34%)}
+.langit::after{content:'';position:absolute;inset:0;background:radial-gradient(120% 90% at 50% 40%,transparent 55%,rgba(4,44,42,.42)),linear-gradient(0deg,rgba(4,44,42,.44),transparent 34%),linear-gradient(180deg,rgba(4,44,42,.46),transparent 25%)}
 html[data-theme=dark] .langit::after{background:linear-gradient(rgba(3,20,22,.62),rgba(3,20,22,.70))}
 main.pt-lembar>.langit{position:absolute;height:100%}
 .pd-lama>.langit{position:absolute;width:100vw;height:100%;z-index:0}
@@ -123,7 +123,7 @@ body[data-dunia=main] .dok-tukar[data-sisi=kerja],body[data-dunia=kerja] .dok-tu
 
 main .card{border:2px solid var(--kotak-tepi);border-bottom-width:6px;border-radius:24px;background-color:var(--kotak);box-shadow:none;padding:20px}
 main .card.leaf{border-radius:24px}
-main .card.dew{background:var(--dew)}main .card.water,main .tema-card{background:var(--water)}
+main .card.dew{background:var(--dew)}main .card.water{background:var(--water)}
 main .stat{border:2px solid var(--kotak-tepi);border-bottom-width:5px;border-radius:20px;background:var(--kotak);padding:10px 16px}
 main details:not(.card details){border-width:2px;border-color:var(--kotak-tepi);border-radius:18px;background:var(--kotak)}
 main .notice{border-radius:18px;padding:14px 18px}
@@ -173,11 +173,11 @@ main hr,.terrace{height:4px;border-radius:9px;background:var(--lempeng-tepi)}
   main[data-rupa=ruang]::after{left:0;right:0;height:50px;background-size:652px 50px;background-position:30% 100%}
   .tempat{height:calc(192px + env(safe-area-inset-top));margin-bottom:24px;gap:0}
   .tp-benda{width:98px;height:98px;margin:0 -4px -4px -8px}
-  .tp-papan{flex:0 1 auto;height:76px;min-width:0;padding:0 26px 0 24px;margin-bottom:36px}
+  .tp-papan{flex:0 1 auto;height:76px;min-width:0;padding:0 22px 0 20px;margin-bottom:36px}
   .tp-papan::before{border-image-width:50% 36px}
   .tp-papan::after{bottom:-32px;height:38px}
   .tp-nama{font-size:24px}
-  .tempat h1{font-size:19px;max-width:calc(100vw - 226px)}
+  .tempat h1{font-size:18.5px;max-width:calc(100vw - 214px)}
   .tp-tanya{width:44px;height:44px;margin:0 0 52px 6px}
   .lede.kertas{margin-top:-6px;font-size:14.5px}
 
@@ -197,6 +197,7 @@ main hr,.terrace{height:4px;border-radius:9px;background:var(--lempeng-tepi)}
   main .card{padding:16px;border-radius:20px}
   .tabs{gap:8px}
   .tabs a{flex:1 1 auto;justify-content:center;padding:8px 10px 9px;font-size:14px}
+  .tabs:has(>:nth-child(5)){gap:6px}.tabs:has(>:nth-child(5)) a{padding-inline:7px;font-size:13.5px}
 }
 @media (max-width:360px){.tabbar a span{font-size:11.5px;padding:3px 4px 4px}.tabbar .dok-tukar{flex-basis:64px}}
 @media (prefers-reduced-motion:reduce){.tabbar a,.tabbar a img,.hud a{transition:none}}

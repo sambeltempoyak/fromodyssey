@@ -65,7 +65,7 @@ export async function bukakan(sisi, { ulah, latar }) {
   } catch (e) { if (me.mati) return; console.warn('pintu', e); batal(me);      // sudah pindah ke halaman lain di tengah adegan: jangan ditarik balik
     location.hash = ke; }
 }
-const tepiKiri = () => 0;                                         // sejak 1.28 halamannya selebar layar
+const tepiKiri = () => 0;                                         // sejak 1.29 halamannya selebar layar
 
 /** Halaman tujuan sudah tergambar di bawah: kembalikan { jalan } yang membukanya. */
 export function masuk(hash) {

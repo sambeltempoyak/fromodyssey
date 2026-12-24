@@ -17,7 +17,6 @@ import { PlushView } from '../lib/ngunguk-cegu/gl.js';
 import { Rig } from '../lib/ngunguk-cegu/rig.js';
 import { kurangiGerak, tepiLayar } from './badan.js';
 import { tempat, mejaDari } from './ruang.js';
-import { langit } from './langit.js';
 
 /* ================= ke mana? (murni; diuji di tests/pindah.test.mjs) ================= */
 /** null = tidak perlu diantar (halaman yang sama, atau hanya ganti bagian di dalamnya). arah = ke mana halaman lama pergi: -1 kiri, 1 kanan. */
@@ -196,6 +195,9 @@ export function foto(dari, ke) {
   if (!r || usap || document.hidden || caraPindah() === 'langsung' || kurangiGerak() || document.body.classList.contains('reading') || !Element.prototype.animate) return null;
   const q = potret(); return q && new Perjalanan(r, q.A, q.lama, minta);
 }
+let salinLangit = null;
+/** js/app.js menitipkan salinan langitnya ke sini, supaya berkas ini tetap bisa dimuat tanpa layar (tests/pindah.test.mjs). */
+export const titipLangit = f => { salinLangit = f; };
 /** Foto mati halaman yang sedang tampil, lengkap dengan langit di belakangnya: { A: bidangnya, lama: elemennya }. */
 export function potret() {
   const app = document.getElementById('app'); if (!app || !app.firstElementChild) return null;
@@ -209,7 +211,7 @@ export function potret() {
   isi.querySelectorAll('img').forEach(n => { n.decoding = 'sync'; n.loading = 'eager'; });
   Object.assign(isi.style, { position: 'absolute', left: q.left - A.l + 'px', top: -y + 'px', width: q.width + 'px', margin: 0 });
   Object.assign(lama.style, { left: A.l + 'px', top: 0, width: A.w + 'px', height: A.h + 'px' });
-  lama.append(langit.salinan(), isi); return { A, lama };
+  if (salinLangit) lama.append(salinLangit()); lama.append(isi); return { A, lama };
 }
 
 // cloneNode tidak membawa isi kanvas dan ketikan

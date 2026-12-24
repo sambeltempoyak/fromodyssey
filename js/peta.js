@@ -7,6 +7,7 @@ import { allLessons } from './tema.js';
 import * as drive from './drive.js';
 import { JENIS, RAK, rapikan, susun, kelompok, bingkai, bekalTeks } from './peta-data.js';
 import { INDONESIA, TETANGGA, proyeksi } from './nusantara.js';
+import { potret } from './debat.js';
 
 // Profil lengkap dari Drive, dicadangkan di browser ini supaya halaman langsung terisi dan tetap terbuka saat luring.
 const FILE = drive.DIR.sys + '/peta-profil.json';
@@ -53,18 +54,6 @@ export function questAktif() {
     .sort((a, b) => (daysLeft(a.deadline) ?? 9999) - (daysLeft(b.deadline) ?? 9999));
 }
 
-/** Pita kecil di atas Belajar: level, runtutan, quest aktif. */
-export function gameStrip() {
-  const lv = level(), q = questAktif().length;
-  return `<a class="game-strip" href="#/peta" aria-label="Buka peta perjalanan">
-    <span class="gs-lv">Lv ${lv.n}</span>
-    <span class="gs-bar" aria-hidden="true"><i style="width:${lv.isi}%"></i></span>
-    <span class="gs-txt">${lv.isi}/100 XP</span>
-    <span class="gs-chip" title="hari aktif dalam 7 hari terakhir">🌱 ${hariAktif()}/7<span class="gs-lebar"> hari</span></span>
-    <span class="gs-chip" title="quest aktif">⚔ ${q}<span class="gs-lebar"> quest</span></span>
-    <span class="gs-go">Peta →</span></a>`;
-}
-
 /* ---------- halaman ---------- */
 const TAB = { jalur: '🥾 Jalur', lapangan: '🏕 Lapangan', bekal: '🧺 Bekal' };
 let tab = 'jalur', fokus = null;   // diingat selama aplikasi terbuka
@@ -78,7 +67,7 @@ function gambar(el) {
   const lv = level(), p = peta(), aktif = questAktif();
   el.innerHTML = `
   <div class="eyebrow">Peta perjalanan</div>
-  <h1>Menuju puncak: ${esc(p.puncak)}</h1>
+  <h1>Menuju ${esc(p.puncak)}</h1>
   <div class="statline peta-stats">
     <div class="stat"><b>Lv ${lv.n}</b><small>${lv.isi}/100 XP ke Lv ${lv.n + 1}</small></div>
     <div class="stat"><b>🏕 ${p.lapangan.length}</b><small>tempat turun lapangan</small></div>
@@ -127,6 +116,7 @@ function isiJalur(box, el) {
   $('#petaUbah', box).onclick = () => editor(() => gambar(el));
   $$('[data-lap]', box).forEach(b => b.onclick = () => { fokus = b.dataset.lap; buka(el, 'lapangan'); $('.peta-tab', el).scrollIntoView({ block: 'start' }); });
 
+  potret().then(f => { const i = $('.pt-sini .pt-ikon', box); if (f && i) { i.textContent = ''; i.style.backgroundImage = `url(${f.ngunguk})`; } }).catch(() => {});      // Ngunguk menunggu di "kamu di sini"
   // jalur digambar menyusuri ikon, jadi ikut memanjang saat kartu dibuka
   const kotak = $('.jalur-kotak', box), svg = $('.jalur-svg', box);
   const tarik = () => {

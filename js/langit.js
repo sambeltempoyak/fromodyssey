@@ -1,4 +1,4 @@
-// Latar halaman dalam (sejak 1.28): lukisan cahaya yang sama dengan langit di halaman depan (js/mata-jitu/seni.js), dilukis di kanvas kecil
+// Latar halaman dalam (sejak 1.29): lukisan cahaya yang sama dengan langit di halaman depan (js/mata-jitu/seni.js), dilukis di kanvas kecil
 // lalu direntangkan. Air terjunnya sendiri tinggal di halaman depan; di halaman lain ia diistirahatkan supaya laptop tetap dingin.
 //
 //   langit.masuk()    halaman dalam: lukisannya tampil dan mengalir     langit.keluar()   halaman depan: disembunyikan

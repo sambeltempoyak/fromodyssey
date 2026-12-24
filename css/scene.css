@@ -1,36 +1,50 @@
-/* Beranda "Rimba" (v1.5): halaman masuk imersif. Hanya lukisan; dua mode (cat air / animasi). Lihat js/scene.js */
-#scene.rimba-hero{--hh:calc(100svh - 56px);position:relative;display:grid;place-items:center;height:var(--hh);min-height:420px;
-  margin:-28px calc(-1 * clamp(16px,4vw,44px)) 26px;overflow:hidden;isolation:isolate;background:#16241d}
-.rimba-backdrop{position:absolute;inset:-40px;background:center/cover no-repeat;filter:blur(28px) saturate(1.05) brightness(.82);transform:scale(1.08);z-index:0}
-.rimba-hero::after{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
-  background:radial-gradient(70% 60% at 50% 45%,transparent 40%,rgba(14,26,20,.45) 100%)}
-.rimba{position:relative;z-index:1;width:min(100%,calc((var(--hh) - 28px) * .75));aspect-ratio:1200/1600;border-radius:18px;overflow:visible;
-  box-shadow:0 2px 6px rgba(10,20,15,.25),0 24px 60px rgba(5,15,10,.45);-webkit-tap-highlight-color:transparent;user-select:none}
-.rimba-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;border-radius:18px}
+/* Rimba (#/home): lukisan Ejak dalam bingkai kayu di antara dua pulau, dengan dua mode (cat air / animasi). Lihat js/scene.js.
+   Kepala halaman dan kartu lempengnya memakai kelas dari css/pulau.css. */
+main[data-rupa=rimba],body.has-asisten main[data-rupa=rimba]{padding:0}
+.rimba-hero{position:relative;z-index:2}
+.rimba{position:relative;aspect-ratio:1200/1600;border-radius:14px;overflow:visible;-webkit-tap-highlight-color:transparent;user-select:none;
+  box-shadow:0 0 0 3px #6A411A,0 0 0 15px #C98F4A,0 0 0 18px #7A4E22,0 14px 0 18px #5C3815,0 34px 46px 10px rgba(3,34,32,.5)}
+.rimba::before{content:'';position:absolute;inset:-15px;z-index:0;border-radius:24px;pointer-events:none;background:linear-gradient(100deg,rgba(255,240,190,.55),transparent 24% 62%,rgba(74,40,10,.4));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;padding:12px}
+.rb-pulau{position:absolute;pointer-events:none}
+html[data-theme=dark] .rb-pulau{filter:brightness(.66) saturate(.92)}
+.rm-kartu{display:block;text-decoration:none}
+.rm-kartu h2{margin:4px 0 0;font:600 22px/1.2 var(--serif);letter-spacing:-.01em;color:var(--head)}
+.rm-kartu .btn{pointer-events:none}
+.rimba-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;border-radius:14px}
 .rimba-img[hidden]{display:none}
-.rimba-geo-host{position:absolute;inset:0;border-radius:18px;overflow:hidden}
+.rimba-geo-host{position:absolute;inset:0;border-radius:14px;overflow:hidden}
 .rimba-geo-host[hidden]{display:none}
 .rimba-geo-host canvas{width:100%!important;height:auto!important;display:block}
 html[data-theme=dark] .rimba-img,html[data-theme=dark] .rimba-geo-host{filter:brightness(.72) saturate(.92)}
 .rimba-credit{position:absolute;left:12px;top:8px;z-index:3;font:500 15px 'Caveat',cursive;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.6);opacity:.85;pointer-events:none}
 /* panggung: tempat Ngunguk / Cegu keluar dari lukisan (diisi js/asisten.js) */
 .rimba-panggung{position:absolute;left:3%;right:3%;bottom:1.5%;height:34%;z-index:4;pointer-events:none}
-.rimba-panggung.keluar{overflow:hidden;border-radius:0 0 18px 0}
-.rimba-ctl{position:absolute;z-index:5;left:50%;bottom:16px;transform:translateX(-50%);display:flex;gap:8px}
-.rimba-ctl button{border:1px solid rgba(255,255,255,.35);border-radius:999px;min-height:42px;padding:0 16px;background:rgba(16,30,24,.55);color:#F2EEE2;
-  font:600 14px var(--sans);cursor:pointer;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);box-shadow:0 4px 14px rgba(0,0,0,.25)}
-.rimba-ctl button:hover{background:rgba(16,30,24,.72);transform:translateY(-1px)}
-.rimba-ctl .rimba-refresh{width:42px;padding:0;font-size:19px}
+.rimba-panggung.keluar{overflow:hidden;border-radius:0 0 14px 0}
+.rimba-ctl{display:flex;gap:10px}
+.rimba-ctl button{min-height:44px;padding:8px 17px 9px;border:0;border-radius:16px;background:#FFF9E8;color:#3A2109;font:700 14.5px/1 var(--sans);cursor:pointer;box-shadow:0 4px 0 #C89B52,0 10px 14px rgba(3,40,38,.3);transition:transform .1s}
+.rimba-ctl button:active{transform:translateY(3px)}
+.rimba-ctl .rimba-refresh{width:46px;padding:0;font-size:20px}
 .rimba-ctl button[hidden]{display:none}
-.rimba-down{position:absolute;z-index:5;right:18px;bottom:16px;width:42px;height:42px;border-radius:999px;display:grid;place-items:center;text-decoration:none;
-  color:#F2EEE2;background:rgba(16,30,24,.45);border:1px solid rgba(255,255,255,.3);font-size:22px;line-height:1}
-@media (max-width:820px){
-  #scene.rimba-hero{--hh:calc(100svh - 70px - env(safe-area-inset-bottom));margin:-16px -14px 20px}
-  .rimba{width:min(calc(100% - 20px),calc((var(--hh) - 90px) * .75))}
-  .rimba-ctl{bottom:12px}.rimba-down{right:12px;bottom:12px}
+@media (min-width:821px){
+  .rimba-dunia{cursor:auto;--t:calc(100vh - 176px)}
+  #scene.rimba-hero{position:absolute;left:50%;top:42px;height:var(--t);transform:translateX(-50%)}
+  .rimba{height:100%;width:auto}
+  .rimba-ctl{position:absolute;left:calc(120px - 50vw + 50%);top:56px;white-space:nowrap}
+  .rimba-dunia.dunia>.rm-kartu{top:auto;bottom:98px;width:clamp(230px,20vw,290px)}
+  .rimba-dunia.dunia>.rm-kartu.kiri{left:calc(50% - var(--t)*.375 - 54px);right:auto;transform:translateX(-100%)}
+  .rimba-dunia.dunia>.rm-kartu.kanan{right:auto;left:calc(50% + var(--t)*.375 + 54px)}
+  .rb-pulau{top:calc(50% + 14px);width:min(41vw,80vh);transform:translate(-50%,-50%)}
+  .rb-pulau.kiri{left:calc(50% - var(--t)*.375 - 150px)}
+  .rb-pulau.kanan{left:calc(50% + var(--t)*.375 + 150px)}
 }
-@media (min-width:821px){.rimba-ctl{bottom:18px}}
-@media (prefers-reduced-motion:reduce){.rimba-ctl button:hover{transform:none}}
+@media (min-width:821px) and (max-width:1180px){.rimba-dunia.dunia>.rm-kartu{width:212px;padding:14px 14px 10px}.rimba-dunia.dunia>.rm-kartu.kiri{left:calc(50% - var(--t)*.375 - 34px)}.rimba-dunia.dunia>.rm-kartu.kanan{left:calc(50% + var(--t)*.375 + 34px)}}
+@media (max-width:820px){
+  .rimba-dunia{padding-bottom:160px}
+  #scene.rimba-hero{display:flex;flex-direction:column;align-items:center;gap:36px;margin:22px 0 28px}
+  .rimba{width:min(calc(100vw - 52px),calc((100svh - 250px)*.75))}
+  .rb-pulau{display:none}
+  .rm-kartu{margin:0 16px 30px}
+}
 
 /* v1.19 rumah Ngunguk & Cegu di dalam lukisan (js/rumah.js): Ngunguk di kiri, Cegu di kanan */
 .rimba-panggung>*{pointer-events:none}
@@ -78,14 +92,32 @@ html[data-theme=dark] .rimba-img,html[data-theme=dark] .rimba-geo-host{filter:br
 .rm-busa{position:absolute}
 .rm-busa i{position:absolute;width:calc(18px*var(--s));height:calc(18px*var(--s));border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,rgba(200,232,242,.6) 60%,rgba(170,210,235,.25));border:1px solid rgba(255,255,255,.85);animation:rm-busa 1.6s ease-out both}
 @keyframes rm-busa{0%{opacity:0;transform:scale(.3)}25%{opacity:1}100%{opacity:0;transform:translateY(-70px) scale(1.2)}}
-.rm-kabut,.rm-kunang{position:absolute;inset:0;border-radius:18px;overflow:hidden}
+.rm-kabut,.rm-kunang{position:absolute;inset:0;border-radius:14px;overflow:hidden}
 .rm-kabut::before{content:'';position:absolute;inset:35% -40% 0;background:radial-gradient(45% 40% at 30% 60%,rgba(255,255,255,.5),transparent),radial-gradient(40% 34% at 70% 75%,rgba(255,255,255,.42),transparent);animation:rm-kabut 26s ease-in-out infinite alternate}
 @keyframes rm-kabut{from{transform:translateX(-8%)}to{transform:translateX(12%)}}
 .rm-kunang i{position:absolute;width:6px;height:6px;border-radius:50%;background:#F7E9A0;box-shadow:0 0 10px 4px rgba(247,233,160,.6);animation:rm-kunang 7s ease-in-out infinite alternate}
 @keyframes rm-kunang{0%{opacity:0;transform:none}30%{opacity:.95}60%{opacity:.15}100%{opacity:.9;transform:translate(26px,-34px)}}
-@media (min-width:821px){.rm-alat{bottom:76px}}
 @media (prefers-reduced-motion:reduce){.rm-temuan span,.rm-kabut::before,.rm-kunang i,.rm-kata.on{animation:none}.rm-kunang i{opacity:.8}}
-/* halaman Ngobrol: panggungnya sudut yang sama di lukisan */
-.ngb .ngb-stage{background:linear-gradient(rgba(12,26,20,.08),rgba(12,26,20,.28)),url(../assets/rimba.webp) center 88%/cover}
-.ngb .ngb-char figcaption{background:var(--card);border-radius:0 0 12px 12px;margin:0 -8px -10px;padding:6px 8px 10px}
-html[data-theme=dark] .ngb .ngb-stage{background:linear-gradient(rgba(8,18,14,.42),rgba(8,18,14,.55)),url(../assets/rimba.webp) center 88%/cover}
+/* halaman Ngobrol (lib/ngunguk-cegu/ngobrol): panggungnya sudut yang sama di lukisan; di laptop panggung di kiri, obrolan di kanan */
+main .ngb{--ngb-card:var(--kotak);--ngb-paper:var(--lempeng);--ngb-line:var(--kotak-tepi);max-width:none;padding:0}
+main .ngb-stage{background:linear-gradient(rgba(12,26,20,.08),rgba(12,26,20,.28)),url(../assets/rimba.webp) center 88%/cover;border:0;border-radius:16px;box-shadow:0 0 0 3px #6A411A,0 0 0 11px #C98F4A,0 0 0 14px #7A4E22,0 8px 0 14px #5C3815;margin:14px 14px 20px}
+html[data-theme=dark] main .ngb-stage{background:linear-gradient(rgba(8,18,14,.42),rgba(8,18,14,.55)),url(../assets/rimba.webp) center 88%/cover}
+main .ngb-char figcaption{background:var(--kotak);margin:0 -8px -10px;padding:8px 8px 12px}
+main .ngb-char.on figcaption{border-top-color:#FFC93C}
+main :is(.ngb-btn,.ngb-mode button,.ngb-mem-tabs button){border:0;border-radius:16px;min-height:46px;padding:8px 16px 9px;background:var(--dew);color:var(--ink);font-weight:700;font-size:14.5px;box-shadow:0 4px 0 color-mix(in srgb,var(--dew) 78%,#7A5427);transition:transform .08s}
+main :is(.ngb-btn,.ngb-mode button,.ngb-mem-tabs button):active{transform:translateY(3px)}
+main .ngb-mode{padding:0 0 5px;gap:8px;background:none}
+main :is(.ngb-mode,.ngb-mem-tabs) button[aria-selected=true]{background:linear-gradient(180deg,var(--daun-a),var(--daun-b));color:var(--daun-teks);box-shadow:inset 0 2px 0 rgba(255,255,255,.35),0 4px 0 var(--daun-bibir)}
+main .ngb-send{padding-inline:26px;background:linear-gradient(180deg,#FFD45A,#F2AE2E);color:#3A2109;box-shadow:inset 0 2px 0 rgba(255,255,255,.5),0 4px 0 #B87413}
+main .ngb-chat{border:2px solid var(--kotak-tepi);border-bottom-width:6px;border-radius:24px;padding:16px}
+@media (min-width:821px){main .ngb-head{min-height:50px;margin:-64px 0 0 124px}}
+@media (min-width:1100px){
+  main .ngb{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:8px 26px;align-items:start}
+  main :is(.ngb-head,.ngb-banner){grid-column:1/-1}
+  main .ngb-stage{grid-area:3/1;grid-template-rows:clamp(170px,calc(100vh - 552px),420px) auto}
+  main .ngb-meters{flex-wrap:nowrap;gap:7px}main .ngb-meters .ngb-bar{width:clamp(22px,2.4vw,38px)}
+  main .ngb-acts{flex-wrap:nowrap;gap:7px}main .ngb-acts .ngb-btn{flex:1 1 auto;padding-inline:6px;font-size:13.5px;white-space:nowrap}
+  main .ngb-acts{grid-area:4/1}main .ngb-tray{grid-area:5/1}
+  main .ngb-chat{grid-area:3/2/6/3;align-self:stretch;contain:size;margin:0 0 6px}      /* setinggi panggung dan tombolnya, isinya bergulir di dalam */
+  main .ngb-log{flex:1 1 0;max-height:none;min-height:0}
+}
