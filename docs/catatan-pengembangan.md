@@ -5,6 +5,11 @@ Aplikasi untuk Berta: radar PhD berdana & hibah riset, jalur belajar antropologi
 Saudara dari Cornelieur (arsitektur sama: situs statis + robot harian + Apps Script + scout mingguan). Panduan rawat: README.md. Kontrak desain: docs/SPEC.md.
 
 
+## 1.26 · 24 Des 2026 — Claude Ejak: hutan di HP, lukisan cahaya di laptop
+- **Latar miniatur** (permintaan Ejak): di HP (lebar ≤ 820 px atau tinggi ≤ 500 px) hutan 1.24 kembali. Di laptop latarnya lukisan cahaya yang mengalir, seluruhnya dari kode: hijau, toska, sian, dengan satu cahaya jingga-kuning kecil yang melintas. `hutan.webp` hanya diunduh HP.
+- **`js/mata-jitu/seni.js`** baru: shader lukisannya, plus kelas `Seni` supaya halaman lain bisa memakainya tanpa memuat dunia 3D. Gagasan dari paper-design/shaders (Apache 2.0) dan alexharri.com/blog/webgl-gradients, kodenya ditulis sendiri.
+- Gerak dikurangi: lukisannya diam. Gambar sampul: `sampul.webp` (hutan) untuk HP, `sampul-lebar.webp` (lukisan) untuk laptop.
+
 ## 1.25 · 24 Des 2026 — Claude Ejak: langit gradasi, riak ikut terasering
 - **Latar miniatur** (permintaan Ejak): hutannya diganti gradasi dari kode, hijau tua → toska → sian → oranye (`langit` di `js/mata-jitu/dunia.js`), bergeser pelan. Bingkai daun dan `hutan.webp` dihapus; gambar diam `sampul*.webp` dibuat ulang.
 - **Riak air:** dulu jaraknya dihitung mendatar saja, jadi cincinnya menembus ke kolam di atas dan di bawahnya. Sekarang tiap riak menyimpan tinggi kolamnya (`CY`), tinggal di kolam itu, dan mereda di bibir batu kapur. Pantulan dari bibirnya tidak disimulasikan.

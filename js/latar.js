@@ -13,13 +13,14 @@ import { kurangiGerak } from './badan.js';
 
 export const aset = n => new URL('../assets/mata-jitu/' + n, import.meta.url).href;
 const hp = () => Math.min(innerWidth, innerHeight) <= 820;
+const ponsel = matchMedia('(max-width: 820px), (max-height: 500px)');      // HP: hutan di balik miniatur; laptop: lukisan cahaya
 const hemat = () => !!(navigator.connection && navigator.connection.saveData) || (navigator.deviceMemory || 8) <= 3;
 const DIAM = 25e3, KOSONG = {};
 
 class Latar {
   constructor() {
     const el = this.el = document.createElement('div'); el.id = 'latar'; el.setAttribute('aria-hidden', 'true');
-    el.innerHTML = '<picture><source media="(min-aspect-ratio: 1/1)" srcset="' + aset('sampul-lebar.webp') + '"><img alt="" src="' + aset('sampul.webp') + '"></picture><canvas></canvas><div class="lt-saring"></div>';
+    el.innerHTML = '<picture><source media="(min-width: 821px) and (min-height: 501px)" srcset="' + aset('sampul-lebar.webp') + '"><img alt="" src="' + aset('sampul.webp') + '"></picture><canvas></canvas><div class="lt-saring"></div>';
     document.body.prepend(el); document.documentElement.classList.add('ada-latar');
     this.kanvas = el.querySelector('canvas'); this.dunia = null; this.janji = null; this.isi = null; this.diDepan = false; this.sentuhan = this.gulir = 0; this.mutu = 1; this.lambat = 0;
     this.putar = this.putar.bind(this);
@@ -37,8 +38,9 @@ class Latar {
       const { Dunia } = await import('./mata-jitu/dunia.js'); let d;
       try { d = new Dunia(this.kanvas, { aset, kecil: hemat(), reduksi: kurangiGerak() }); for (const w of ['ngunguk', 'cegu']) d.add(w, buildGraph(CHARACTERS[w], { quality: hp() ? .8 : 1 }), { scale: sizeScale(w) }); }
       catch (e) { console.warn('latar: tanpa WebGL', e); return null; }
+      d.latarHutan(ponsel.matches); ponsel.addEventListener('change', () => d.latarHutan(ponsel.matches).then(() => { this.sekali = true; this.bangun(); }).catch(e => console.warn('hutan', e)));
       d.padaHilang = () => { this.padam(); };
-      await d.muat(maju); document.fonts && document.fonts.ready.then(() => d.papanNama()); this.dunia = d; this.pasangMutu(); this.sekali = true; this.bangun();
+      await d.muat(maju); await d.latarHutan(d.hutan).catch(() => {}); document.fonts && document.fonts.ready.then(() => d.papanNama()); this.dunia = d; this.pasangMutu(); this.sekali = true; this.bangun();
       return d;
     })().catch(e => { console.warn('latar', e); this.janji = null; return null; });
   }
