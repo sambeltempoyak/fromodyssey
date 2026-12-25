@@ -5,6 +5,14 @@ Aplikasi untuk Berta: radar PhD berdana & hibah riset, jalur belajar antropologi
 Saudara dari Cornelieur (arsitektur sama: situs statis + robot harian + Apps Script + scout mingguan). Panduan rawat: README.md. Kontrak desain: docs/SPEC.md.
 
 
+## 1.41.1 · 25 Des 2026 — Claude Ejak: logo baru, daun teratai bertulis "from Odyssey" dengan bunga teratai
+- **Kenapa** (permintaan Ejak): logo dengan daun teratai, tulisan "from Odyssey" di dalam daunnya, bunga teratai di kanan atas, dan bayangan bergradasi hijau tema.
+- Dilukis dari kode: `node scripts/lukis/logo.mjs` menulis `assets/ikon/icon-192.png`, `icon-512.png`, `icon-maskable-512.png`, `apple-touch-icon.png`, dan `favicon.svg`. Hurufnya huruf aplikasinya
+  (Caveat untuk "from", Newsreader untuk "Odyssey"); latar ikonnya `--g-toska`. Warna daun dan bunganya warna gambar, bukan warna tombol, jadi di luar templat gradien.
+- Ikon tab (`favicon.svg`) terlalu kecil untuk tulisan: daun dan bunganya saja. `index.html` sekarang menunjuk berkas itu.
+- Yang sudah memasang aplikasinya di HP mungkin masih melihat ikon lama; Android menggantinya sendiri dalam beberapa hari, iPhone baru sesudah dipasang ulang ke layar utama.
+- Belum dipasang di layar muat: bagian itu sedang dikerjakan sesi lain.
+
 ## 1.41 · 24 Des 2026 — Claude Ejak: rupa baru ruang Koleksi; air terjun tidak lagi memenuhi ingatan HP
 - **Kenapa** (permintaan Ejak): rupa 1.37 "seems like an old ps1 game with low texture and bad ray tracing", terlalu terang, kayunya jelek, daun dan latarnya mengalihkan mata dari buahnya; rujukannya
   rumah kaca di Plants vs. Zombies. Dan: apakah ingatan yang dipakainya berat untuk HP, bisakah diringankan.

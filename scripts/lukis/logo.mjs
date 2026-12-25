@@ -1,0 +1,58 @@
+// Logo fromodyssey: daun teratai dengan tulisan "from Odyssey" di dalamnya, bunga teratai di kanan atas, bayangan bergradasi hijau tema.
+// node scripts/lukis/logo.mjs   → assets/ikon/icon-192.png, icon-512.png, icon-maskable-512.png, apple-touch-icon.png, favicon.svg
+// Hurufnya Caveat dan Newsreader (huruf aplikasinya), diambil dari Google Fonts waktu melukis; hasilnya gambar, jadi aplikasinya tidak bergantung padanya.
+import { writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { studio, AKAR } from './alat.mjs';
+
+const HURUF = 'https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Newsreader:opsz,wght@6..72,600&display=block';
+const TOSKA = ['#0F5A4B', '#146B66', '#1C7E7B'];      // --g-toska, latar ikonnya
+const f = v => v.toFixed(1);
+
+/** Daun: lingkaran yang sedikit tak rata dengan satu belahan, urat-uratnya berpangkal di ujung belahan itu. */
+function daun(cx, cy, r, { arah = -128, lebar = 5, dalam = .34 } = {}) {
+  const a0 = arah * Math.PI / 180, s = lebar * Math.PI / 180, n = 96, ax = cx + r * (1 - dalam) * Math.cos(a0), ay = cy + r * (1 - dalam) * Math.sin(a0);
+  let d = `M${f(ax)} ${f(ay)}`;
+  for (let i = 0; i <= n; i++) { const t = a0 + s + (2 * Math.PI - 2 * s) * i / n, w = r * (1 + .007 * Math.sin(t * 5 + 1) + .004 * Math.sin(t * 9)); d += `L${f(cx + w * Math.cos(t))} ${f(cy + w * Math.sin(t))}`; }
+  let urat = ''; const nu = 11;
+  for (let i = 0; i < nu; i++) { const t = a0 + s + .25 + (2 * Math.PI - 2 * s - .5) * i / (nu - 1), ex = cx + r * .93 * Math.cos(t), ey = cy + r * .93 * Math.sin(t); urat += `M${f(ax)} ${f(ay)}Q${f((ax + ex) / 2 + 6 * Math.cos(t + 1.57))} ${f((ay + ey) / 2 + 6 * Math.sin(t + 1.57))} ${f(ex)} ${f(ey)}`; }
+  return { d: d + 'Z', urat };
+}
+
+/** Bunga dilihat dari atas: tiga lingkar kelopak (merah muda ke krem), tengahnya emas. */
+function bunga(x, y, k, id, putar = 12) {
+  const kelopak = (p, w) => `M0 0C${w} ${f(-p * .35)} ${f(w * .8)} ${f(-p * .8)} 0 ${-p}C${f(-w * .8)} ${f(-p * .8)} ${-w} ${f(-p * .35)} 0 0Z`;
+  const lingkar = (n, p, w, geser, isi) => Array.from({ length: n }, (_, i) => `<path d="${kelopak(p, w)}" transform="rotate(${f(geser + i * 360 / n)})" fill="${isi}" stroke="#D98A8E" stroke-opacity=".35" stroke-width=".6"/>`).join('');
+  return `<g transform="translate(${x} ${y}) scale(${k}) rotate(${putar})"><g transform="translate(5 7)" opacity=".55">${Array.from({ length: 9 }, (_, i) => `<path d="${kelopak(40, 12)}" transform="rotate(${i * 40})" fill="#0A3432"/>`).join('')}</g>
+${lingkar(9, 40, 12, 0, `url(#k1${id})`)}${lingkar(9, 31, 10.5, 20, `url(#k2${id})`)}${lingkar(7, 21, 8, 8, `url(#k3${id})`)}
+<circle r="8.5" fill="url(#e${id})"/><g fill="#B8690F">${Array.from({ length: 8 }, (_, i) => `<circle r="1.1" cx="${f(5 * Math.cos(i * .785))}" cy="${f(5 * Math.sin(i * .785))}"/>`).join('')}</g></g>`;
+}
+
+/**
+ * Logonya, di kotak 256 x 256. tulisan: dengan "from Odyssey" (kalau kecil sekali, daun dan bunganya saja).
+ * gelap: di atas latar toska/gelap bayangannya lebih gelap dari latarnya; di atas kertas bayangannya gradasi toska.
+ */
+export function logo({ id = 'a', tulisan = true, gelap = false } = {}) {
+  const cx = 125, cy = 135, p = daun(cx, cy, 100), lin = (n, w, x2 = 1, y2 = 1, lain = '') => `<linearGradient id="${n}${id}" x1="0" y1="0" x2="${x2}" y2="${y2}"${lain}>${w.map(([o, c, a = 1]) => `<stop offset="${o}" stop-color="${c}" stop-opacity="${a}"/>`).join('')}</linearGradient>`;
+  const kel = (n, p, a, b) => lin(n, [[0, a], [1, b]], 0, -p, ' gradientUnits="userSpaceOnUse"');
+  return `<defs>${lin('l', [[0, '#E4F2B4'], [.5, '#A9D9A0'], [1, '#5DB7A4']])}${lin('s', gelap ? [[0, '#0A2E2E', 0], [.55, '#0A2E2E', .55], [1, '#061E1E', .85]] : [[0, '#0A3432'], [.55, '#1C7E7B'], [1, '#4FB3A2']])}
+${kel('k1', 40, '#FFF4EC', '#F2A7B0')}${kel('k2', 31, '#FFFAF2', '#F7C3C4')}${kel('k3', 21, '#FFE9B0', '#FFFDF4')}${lin('e', [[0, '#FFE08A'], [.48, '#FFC24A'], [1, '#F59B3D']])}</defs>
+<path d="${p.d}" fill="url(#s${id})" transform="translate(13 17)"/><path d="${p.d}" fill="url(#l${id})"/>
+<path d="${p.urat}" fill="none" stroke="#FFFEF8" stroke-opacity=".45" stroke-width="1.6" stroke-linecap="round"/>
+${tulisan ? `<text x="${cx - 54}" y="${cy - 12}" font-family="Caveat" font-size="38" font-weight="700" fill="#0F5A4B">from</text><text x="${cx}" y="${cy + 36}" text-anchor="middle" font-family="Newsreader" font-size="47" font-weight="600" fill="#0A2E2E" letter-spacing="-.5">Odyssey</text>` : ''}
+${bunga(cx + 70, cy - 76, tulisan ? 1 : 1.25, id)}`;
+}
+
+const latar = id => `<defs><linearGradient id="t${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${TOSKA[0]}"/><stop offset=".5" stop-color="${TOSKA[1]}"/><stop offset="1" stop-color="${TOSKA[2]}"/></linearGradient></defs>`;
+/** Ikon persegi: latar toska penuh, logonya di tengah. isi = bagian sisi yang dipakai logonya (maskable: 0,7 supaya selamat dari potongan bulat). */
+const ikon = (id, isi = .94, tulisan = true) => { const k = isi, g = 256 * (1 - k) / 2; return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">${latar(id)}<rect width="256" height="256" fill="url(#t${id})"/><g transform="translate(${f(g - 2 * k)} ${f(g - 6 * k)}) scale(${k})">${logo({ id, tulisan, gelap: true })}</g></svg>`; };
+
+if (process.argv[1] && process.argv[1].endsWith('logo.mjs')) await studio(async p => {
+  const DAFTAR = [['icon-512.png', 512, .94], ['icon-192.png', 192, .94], ['icon-maskable-512.png', 512, .70], ['apple-touch-icon.png', 180, .94]];
+  await p.setContent(`<link href="${HURUF}" rel="stylesheet"><style>body{margin:0}div{display:block;line-height:0}svg{display:block}</style>` + DAFTAR.map(([n, z, isi], i) => `<div id="i${i}" style="width:${z}px;height:${z}px">${ikon('i' + i, isi)}</div>`).join(''), { waitUntil: 'networkidle' });
+  const ada = await p.evaluate(async () => { await Promise.all([document.fonts.load('700 38px Caveat'), document.fonts.load('600 47px Newsreader')]); return document.fonts.check('700 38px Caveat') && document.fonts.check('600 47px Newsreader'); });
+  if (!ada) throw new Error('huruf Caveat/Newsreader tidak termuat: ikon tidak ditulis');
+  for (const [i, [n, z]] of DAFTAR.entries()) { await (await p.$('#i' + i)).screenshot({ path: join(AKAR, 'assets/ikon', n) }); console.log('assets/ikon/' + n, z + ' px'); }
+  // ikon tab: terlalu kecil untuk tulisan, jadi daun dan bunganya saja, sudutnya membulat
+  writeFileSync(join(AKAR, 'assets/ikon/favicon.svg'), ikon('f', .9, false).replace('<rect width="256" height="256"', '<rect width="256" height="256" rx="56"').replace(/\n/g, '') + '\n'); console.log('assets/ikon/favicon.svg');
+});
