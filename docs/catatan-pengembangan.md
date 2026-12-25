@@ -9,6 +9,7 @@ Saudara dari Cornelieur (arsitektur sama: situs statis + robot harian + Apps Scr
 - **Kenapa** (permintaan Ejak): logo dengan daun teratai, tulisan "from Odyssey" di dalam daunnya, bunga teratai di kanan atas, dan bayangan bergradasi hijau tema.
 - Dilukis dari kode: `node scripts/lukis/logo.mjs` menulis `assets/ikon/icon-192.png`, `icon-512.png`, `icon-maskable-512.png`, `apple-touch-icon.png`, dan `favicon.svg`. Hurufnya huruf aplikasinya
   (Caveat untuk "from", Newsreader untuk "Odyssey"); latar ikonnya `--g-toska`. Warna daun dan bunganya warna gambar, bukan warna tombol, jadi di luar templat gradien.
+- Sesudah dilihat Ejak (11:30 UTC): "from" dan "Odyssey" rata tengah; bayangannya hijau tua ke toska, jatuh ke kiri, dan makin jauh dari daunnya makin buram (dua belas lapis, bukan satu bayangan rata).
 - Ikon tab (`favicon.svg`) terlalu kecil untuk tulisan: daun dan bunganya saja. `index.html` sekarang menunjuk berkas itu.
 - Yang sudah memasang aplikasinya di HP mungkin masih melihat ikon lama; Android menggantinya sendiri dalam beberapa hari, iPhone baru sesudah dipasang ulang ke layar utama.
 - **Layar pemuat**: logonya (`assets/ikon/logo.webp`) tampil di tengah selama air terjunnya dimuat, lalu memudar; juga di layar pemulih 1.42 (`.lt-logo` di `css/latar.css`, `js/latar.js`, `js/jaga.js`).
