@@ -17,12 +17,14 @@ from daftar import IKAN, BUAH  # noqa: E402
 SISI = 360                                                              # sisi terpanjang, piksel
 HAPUS = {'durian': (.70, 0, 1, .24), 'lobi-lobi': (0, 0, 1, .24)}       # kotak yang dihapus (jari tangan, daun kabur), pecahan lebar/tinggi
 PUCAT = {'jambu-bol'}                                                   # pantulan pucat di tepinya dibuang
+PADAT = {'kepel'}                                                       # isinya ikut tembus pandang di guntingannya: dipadatkan, tepinya tetap lembut
 # buah yang terpotong lurus karena fotonya habis di situ: tepinya dibulatkan. Tiap lengkung = (tengah x, y, jari-jari mendatar x, y, jari-jari ke tepinya x, y, dari, sampai derajat),
 # dalam piksel gambar jadinya. Yang dibuang: semua di atas (atau di bawah) lengkungnya; kalau jari-jari mendatarnya negatif, hanya sudutnya
 BULAT = {
     'bambangan': [(164, 180, 164, 0, 0, -180, 0, 180), (185, 180, -185, 0, 0, 165, 0, 90)],
     'kecapi': [(180, 185, 180, 0, 0, 108, 0, 180)],
     'kasturi': [(174, 65, 151, 27, -20, -59, 0, 180)],
+    'kepel': [(205, 80, -53, 0, 0, -80, 90, 180)],
     'lobi-lobi': [(66, 17, 53, 0, 0, -17, 0, 180), (147, 52, 52, 0, 0, -48, 33, 130), (228, 48, 45, 0, 0, -48, 0, 149)],
     'pandan-beguin': [(107, 40, 67, 0, 0, -40, 0, 180)],
 }
@@ -65,6 +67,7 @@ def olah(x, folder, sisi=SISI):
     if max(im.size) < SISI * .7: f = SISI * .7 / max(im.size); im = im.resize((round(im.width * f), round(im.height * f)), Image.LANCZOS)
     a = np.array(im); k = max(im.size) / min(SISI, max(SISI * .7, asli))
     if x['id'] in PUCAT: c = a[..., :3].astype(float); jenuh = (c.max(-1) - c.min(-1)) / (c.max(-1) + 1); isi = nd.gaussian_filter(nd.binary_fill_holes(nd.binary_opening(jenuh > .45, iterations=round(4 * k))).astype(float), 1.2 * k); a[..., 3] = np.minimum(a[..., 3], isi * 255)
+    if x['id'] in PADAT: a[..., 3] = np.clip((a[..., 3].astype(float) - 30) * 255 / 90, 0, 255).round()
     if x['id'] in BULAT: bulatkan(a, x['id'], k)
     a[a[..., 3] < 6] = 0      # warna di balik piksel yang tembus dibuat nol
     return a
