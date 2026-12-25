@@ -5,7 +5,7 @@ Aplikasi untuk Berta: radar PhD berdana & hibah riset, jalur belajar antropologi
 Saudara dari Cornelieur (arsitektur sama: situs statis + robot harian + Apps Script + scout mingguan). Panduan rawat: README.md. Kontrak desain: docs/SPEC.md.
 
 
-## 1.42.1 · 25 Des 2026 — Claude Ejak: logo baru, daun teratai bertulis "from Odyssey" dengan bunga teratai
+## 1.43.1 · 25 Des 2026 — Claude Ejak: logo baru, daun teratai bertulis "from Odyssey" dengan bunga teratai
 - **Kenapa** (permintaan Ejak): logo dengan daun teratai, tulisan "from Odyssey" di dalam daunnya, bunga teratai di kanan atas, dan bayangan bergradasi hijau tema.
 - Dilukis dari kode: `node scripts/lukis/logo.mjs` menulis `assets/ikon/icon-192.png`, `icon-512.png`, `icon-maskable-512.png`, `apple-touch-icon.png`, dan `favicon.svg`. Hurufnya huruf aplikasinya
   (Caveat untuk "from", Newsreader untuk "Odyssey"); latar ikonnya `--g-toska`. Warna daun dan bunganya warna gambar, bukan warna tombol, jadi di luar templat gradien.
@@ -19,6 +19,22 @@ Saudara dari Cornelieur (arsitektur sama: situs statis + robot harian + Apps Scr
 - **Layar pemuat**: logonya (`assets/ikon/logo.webp`) tampil di tengah selama air terjunnya dimuat, lalu memudar; juga di layar pemulih 1.42 (`.lt-logo` di `css/latar.css`, `js/latar.js`, `js/jaga.js`).
   Selama logonya tampil, nama polos "fromodyssey" di atas halaman depan disembunyikan (hanya rupanya; judulnya tetap ada untuk pembaca layar), lalu kembali bersama air terjunnya.
   Di hari istimewa sapaannya yang tampil dan logonya menyingkir; di HP rebah (tinggi di bawah 520 px) logonya tidak dipasang.
+
+## 1.43 · 25 Des 2026 — Claude Ejak: Koleksi punya tampilan Rak, dan tiap jenis punya dua kartu dengan sumber dan satu makalah
+- **Kenapa** (permintaan Ejak, sesudah rupa 1.41 "it's nice"): dua tampilan, ruangannya dan daftarnya. Daftarnya rak yang digulir, berisi pot buah dan lukisan ikan berbingkai. Pot membuka kartu buahnya dan foto
+  pohonnya; lukisan membuka kartu ikannya dan rumahnya. Masing-masing dengan sumbernya dan satu makalah yang paling dekat dan banyak dirujuk, dengan tautannya.
+- **Ruang | Rak** di sebelah judul Koleksi; pilihannya diingat di perangkat itu (kunci lokal baru `fromodyssey.koleksi`, tidak ikut ke Drive). Rak (`js/rak-koleksi.js`): buah lalu ikan menurut urutan pelajaran, tanda
+  "Pelajaran 11–20" tiap sepuluh pelajaran tempat Ngunguk & Cegu berdiri, penyaring Semua / Buah / Ikan, dan yang belum terbuka hanya sampai akhir puluhannya. Isinya `<img>` biasa: seluruh rak sekitar 1,6 MB.
+  Gambarnya dari pot, daun, buah, dan ikan yang sama dengan ruangannya (`scripts/lukis/rak.mjs`), jadi keduanya terasa satu tempat.
+- **Dua kartu** (`js/kartu-koleksi.js`), sama dari kedua tampilan. HP: berjajar dan digeser; laptop: berdampingan. Buah: buahnya, lalu pohonnya (atau rumpunnya, semaknya, palemnya, menurut wujudnya). Ikan: ikannya, lalu
+  rumahnya. Isinya data (`scripts/koleksi/kartu.py`, `foto_rumah.tsv`): 50 tanaman, 28 perairan, 78 foto baru, dan 172 makalah; judul, penulis, dan jumlah rujukannya dari Crossref (Des 2026).
+- **Yang jujur dikatakan di kartunya**: beberapa foto bukan tempat atau jenis itu persis (Singkil, Sebuku, Muna, Triton, Ayamaru, cupak, bunga bangkai Jawa), dan untuk jenis yang jarang diteliti makalahnya tentang
+  kerabat atau marganya. Kalau kelak ada foto yang lebih tepat dan boleh dipakai: ganti barisnya di `foto_rumah.tsv`, lalu hapus kalimatnya di `kartu.py`.
+- Tombol ✦ Buka di Claude dan klik kanan sekarang membawa isi kedua kartu beserta makalahnya. Tanpa WebGL halamannya langsung rak. Tanpa internet: yang pernah dibuka tetap tampil, yang belum tidak menjadi gambar pecah.
+- Delapan guntingan ikan dan buah dibersihkan dari serpihan di tepinya. Gambar `bibit_*.webp` (pengganti rumah kaca tanpa WebGL) dihapus.
+- **Diuji** di Chromium: keseratus kartu dilihat di laptop, sebagian di empat ukuran HP, siang dan malam; papan ketik, penyaring, bolak-balik sepuluh kali, tautan langsung, tanpa WebGL, kartu grafis yang hilang, kurangi gerak,
+  dan tanpa internet. **Belum dicoba di HP sungguhan** dan di akun Claude yang sungguh masuk.
+- `tests/koleksi.test.mjs` dan `tests/contrast.mjs` diperluas. Titik kembali: `ce62bf3` (1.42). Id, urutan, dan kemajuan Berta tidak berubah.
 
 ## 1.42 · 25 Des 2026 — Claude Ejak: aplikasi yang macet sesudah ditinggal sekarang memulihkan dirinya sendiri
 - **Kenapa** (Ejak, dari aplikasi Android): sesudah aplikasinya ditinggal lalu dibuka lagi, halamannya kadang macet; ia harus keluar dan membukanya dari awal. Permintaannya: tampilkan saja layar pemuatnya lagi.

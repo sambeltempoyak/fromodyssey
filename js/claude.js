@@ -10,7 +10,7 @@ import { profileLines, briefSection, BOOK_NAME, NOTES_DIR } from './perjalanan.j
 import { NOTE_SPEC, NOTE_MARK } from './perjalanan-format.js';
 import { oppById } from './radar.js';
 import { VERDICT, APPLICANT, TYPE_LABEL } from './analyze.js';
-import { DAFTAR, STATUS } from './koleksi.js';
+import { DAFTAR, STATUS, muatIsi, kartuDua } from './koleksi.js';
 import { UNITS } from './lessons.js';
 import { allLessons, units, findTheme, claudeThemes } from './tema.js';
 import { TEMA_SPEC, TEMA_DELIVERY, temaToJson } from './tema-format.js';
@@ -241,7 +241,7 @@ function bridge() {
       { match: '.reader-ov', get: (el, t) => readerContext(t) },
       { match: '.filecard[data-id], .tr-row[data-kind="file"][data-id]', get: el => fileContext(el) },
       { match: '.paper[data-key]', get: el => paperContext(el) },
-      { match: '.koleksi [data-jenis][data-i]', get: async el => { const x = DAFTAR[el.dataset.jenis][+el.dataset.i]; return x ? speciesContext(el.dataset.jenis, x, (await import('./koleksi-cerita.js')).CERITA[x.id]) : null; } },
+      { match: '.koleksi [data-jenis][data-i]', get: async el => { const x = DAFTAR[el.dataset.jenis][+el.dataset.i]; return x ? speciesContext(el.dataset.jenis, x, await muatIsi().catch(() => null)) : null; } },
     ],
   });
   return B;
@@ -281,21 +281,28 @@ export function discussReflection(key) {
   ctx.intents.forEach(i => { i.back = back; });
   return bridge().open(ctx, { intent: 'bahas' });
 }
-/* ---------------- koleksi (1.37) ---------------- */
-function speciesContext(jenis, x, cerita) {
-  const ikan = jenis === 'ikan', [isi, ...s] = cerita || [];
+/* ---------------- koleksi (1.37, kedua kartunya sejak 1.43) ---------------- */
+/** D = isi kartunya (muatIsi() di js/koleksi.js), atau null kalau belum sempat diunduh. */
+function speciesContext(jenis, x, D) {
+  const ikan = jenis === 'ikan', sections = [];
+  if (D) {
+    const kartu = (heading, isi, sumber, [doi, kata]) => {
+      const [judul, oleh, tahun, di] = D.MAKALAH[doi], tautan = sumber.map((s, k) => k % 2 ? '' : `${s}: ${sumber[k + 1]}`).filter(Boolean).join('\n');
+      sections.push({ heading, body: `${isi}\n\nSumber:\n${tautan}\n\nSatu penelitian: ${oleh} (${tahun}). ${judul}. ${di}. https://doi.org/${doi}\n${kata}` });
+    };
+    const [cerita, ...sumber] = D.CERITA[x.id], q = kartuDua(D, x.id);
+    kartu(`Kartu pertama: ${x.nama}`, cerita, sumber, D.KARTU[x.id].makalah); kartu(`Kartu kedua: ${q.judul}`, `${q.teks}${q.juga ? ' ' + q.juga : ''}`, q.sumber, q.makalah);
+  }
   return {
     kind: 'koleksi', label: ikan ? 'Ikan di Koleksi' : 'Buah di Koleksi', title: `${x.nama} (${x.latin})`, page: 'Koleksi', link: appLink(`#/koleksi/${jenis}/${x.id}`),
-    fields: [['Nama ilmiah', x.latin], ['Rumahnya', x.asal], ['Keberadaannya', x.endemik ? 'endemik Indonesia' : 'asli Nusantara, tetapi juga tumbuh di negeri lain'], x.status ? ['Daftar Merah IUCN', STATUS[x.status]] : null,
-      s.length ? ['Sumber cerita di kartunya', [0, 2].filter(k => s[k]).map(k => `${s[k]}: ${s[k + 1]}`).join('\n')] : null].filter(Boolean),
-    sections: isi ? [{ heading: 'Cerita di kartunya', body: isi }] : [],
-    baseIntents: false, defaultIntent: 'kenali',
+    fields: [['Nama ilmiah', x.latin], ['Asalnya', x.asal], ['Keberadaannya', x.endemik ? 'endemik Indonesia' : 'asli Nusantara, tetapi juga tumbuh di negeri lain'], x.status ? ['Daftar Merah IUCN', STATUS[x.status]] : null].filter(Boolean),
+    sections, baseIntents: false, defaultIntent: 'kenali',
     intents: [{ id: 'kenali', icon: ikan ? '🐟' : '🌱', label: 'Kenali lebih jauh', menuLabel: 'Kenali lebih jauh di Claude',
-      ask: `Aku baru membuka kartu ${x.nama} (${x.latin}) di ruang Koleksi, dan ingin mengenalnya lebih jauh. Buka dulu sumbernya kalau bisa. Lalu ceritakan yang penting dan belum ada di kartunya: bagaimana ia hidup, masyarakat mana yang mengenal, menamai, menjaga, atau memakainya, dan apa yang mengancamnya. Bedakan yang tercatat di sumber dari yang masih dugaan, sertakan tautannya, dan katakan terus terang kalau yang diketahui memang sedikit. Sesudah itu tanyakan sisi mana yang ingin kudalami.` }],
+      ask: `Aku baru membuka kartu ${x.nama} (${x.latin}) di ruang Koleksi, dan ingin mengenalnya lebih jauh. Buka dulu sumber dan penelitiannya kalau bisa. Lalu ceritakan yang penting dan belum ada di kartunya: bagaimana ia hidup, masyarakat mana yang mengenal, menamai, menjaga, atau memakainya, dan apa yang mengancamnya${ikan ? ' dan rumahnya' : ''}. Bedakan yang tercatat di sumber dari yang masih dugaan, sertakan tautannya, dan katakan terus terang kalau yang diketahui memang sedikit. Sesudah itu tanyakan sisi mana yang ingin kudalami.` }],
   };
 }
-/** Koleksi → kartu ikan atau buah → "✦ Buka di Claude": satu ketukan, langsung terbuka. cerita = isi js/koleksi-cerita.js untuk jenis itu, atau null. */
-export function askSpecies(jenis, x, cerita) { return bridge().open(speciesContext(jenis, x, cerita), { intent: 'kenali', go: true }); }
+/** Koleksi → kartu ikan atau buah → "✦ Buka di Claude": satu ketukan, langsung terbuka. D = isi kartunya, atau null. */
+export function askSpecies(jenis, x, D) { return bridge().open(speciesContext(jenis, x, D), { intent: 'kenali', go: true }); }
 
 /** Halaman Perjalanan → "Sambungkan ke Gudang-ku": pesan sekali jalan untuk Claude Berta. */
 export const SETTINGS_LINE = `Untuk obrolan tentang PhD, hibah, lamaran, belajar, atau pesan dari fromodyssey: baca dulu berkas Google Drive “${BOOK_NAME}” (entitas fromodyssey di Gudang-ku). Setelah obrolan yang menghasilkan keputusan, rencana, atau kemajuan, tulis satu catatan BARU di folder “catatan” di sebelahnya, mengikuti format di bagian akhir buku itu.`;

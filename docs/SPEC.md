@@ -187,13 +187,18 @@ The front page is the centre of the app. Ejak's rule for it: streamlined, but st
 - The sky painting (`js/mata-jitu/seni.js`) answers touch: `sentuh(x, y, kuat)` releases a ripple ring; the gold streak replaces the colour under it (never adds), so it cannot burn white.
 - Game rules stay as before: no lives, clock, score, record or streak; leaving costs nothing; sound only after she chooses it.
 
-### Collection and the fish game (js/koleksi.js, js/ruang-koleksi.js, js/mata-jitu/tangkap-ikan.js — since 1.34)
+### Collection and the fish game (js/koleksi.js, js/ruang-koleksi.js, js/rak-koleksi.js, js/kartu-koleksi.js, js/mata-jitu/tangkap-ikan.js — since 1.34)
 - One finished lesson (built-in or theme) = one fish and one fruit; the first three are a gift, so both games work before lesson one. `js/koleksi.js` only reads `lessons`; it never writes progress.
 - `js/koleksi-data.js` is generated (`scripts/koleksi/`): 50 fish and 50 fruits, plain and common first, rare and beautiful last. `endemik: true` only if the species lives in the
   wild in Indonesia alone; other natives are badged "Asli Nusantara" and sit in the early slots. IUCN status only when checked. Photos: reusable licence without ND, credit on every card. Ids never change.
 - Main asks a second question (`MAINAN` in js/depan.js): fruit, fish, or back. Both games use only what is unlocked.
 - Tangkap Ikan: one reference picture, many fish leaping from the pools; ten caught fill the bucket. No fish is in the air for less than 1.5 s; reduced motion makes the leaps low and slow.
 - `#/koleksi` is reached by a jump like an island (`LOMPAT` in js/ruang.js) but is not one of the three islands; the plushies stand on the plank between the two rooms (`BERDIRI`, `T.yDek`).
+- Two views since 1.43, switched next to the title and remembered on the device (`fromodyssey.koleksi`: `ruang` or `rak`, not synced). **Ruang** is the room below. **Rak** is a wooden shelf that scrolls
+  down: fruit n in its pot, then fish n in a picture frame, in the order of the lessons. Always an odd number per board (3, 5, 7: `kolom()`), so pots and frames alternate both ways. Every ten lessons
+  start with a sign, and the plushies stand there. What is still locked shows only to the end of the current ten: a sprouting pot, an empty frame, "Pelajaran 17". No canvas and no clock: plain lazy
+  `<img>`, one small picture per species (`assets/koleksi/rak/`) drawn by `scripts/lukis/rak.mjs` from the same pots, leaves, fruit and fish as the room, so both views stay one place. The board is one
+  picture repeated per row, so the row height must be whole pixels. The look rules below hold for the shelf too.
 - Since 1.37 the room is one scene on one WebGL canvas (`js/kaca/`): greenhouse on top (`rumah.js`), plank, aquarium below (`air.js`), drawn by `lukis.js`, which knows nothing about the
   collection. Each half scrolls sideways on its own. What scrolls is an empty native scroller above the canvas (`.kl-gulir`), so touch, wheel, keyboard and screen readers work as usual; the
   canvas only reads its position. The page itself never scrolls sideways.
@@ -211,9 +216,16 @@ The front page is the centre of the app. Ejak's rule for it: streamlined, but st
   laptop). `pulih()` puts them back when the way home is pressed; nothing is drawn until they are all there. The list must match `Dunia.muat()`: tests/latar.test.mjs guards it.
 - Lost graphics memory (Android takes it back while the app is in the background, since 1.42): js/jaga.js notices a dead canvas, a screen that no longer paints or a waterfall that stands still, shows the
   loading screen and reloads the same page. It waits while something could be lost (`tunda()`, `RINGAN`) and stops after two reloads in three minutes.
-- Reduced motion or data saver: a still picture, redrawn only when scrolled. No WebGL: plain lazy images (`tanpaKaca()`).
-- Every card has one paragraph with its source (`scripts/koleksi/cerita.py` writes `js/koleksi-cerita.js`, loaded with the first card). Only what the linked source says; where little is known
-  the text says so; communities are named as the source names them. "✦ Buka di Claude" (`askSpecies()`) opens a new chat in her own Claude in one tap and always copies the text as well,
+- Reduced motion or data saver: a still picture, redrawn only when scrolled. No WebGL: the shelf, without the switch and without changing her
+  remembered choice (`tanpaKaca()`). A canvas that is thrown away must leave the page in the same step, or js/jaga.js takes it for a dead one.
+- A picture that cannot be loaded (no internet) is never a broken icon: on the shelf its place stays empty until the connection is back, on a card the frame says so in one sentence.
+- **Two cards for every species**, the same from both views (Ejak, 25 Dec, since 1.43; `js/kartu-koleksi.js`): fruit and its plant (the tab says what it really is: Pohonnya, Rumpunnya, Semaknya, Palemnya,
+  Tanamannya), fish and its home water. Phone: next to each other, swiped; laptop: both at once. Every card carries a photo, one paragraph, its source, **one paper** and the photo credit.
+- What the cards may say: only what the linked source says, and where little is known the text says so; communities are named as the source names them. If the photo shows another water or a relative, the
+  text or the caption says so. The paper is the one closest to that card, and among equally close ones the most cited; the sentence about it follows its abstract; if it is about a relative or the genus,
+  the sentence says that. Title, authors and citation count come from Crossref, with the month they were read (`KUTIPAN`). First cards: `scripts/koleksi/cerita.py`; second cards and all papers:
+  `scripts/koleksi/kartu.py`; both files load with the first card. Photos (`assets/koleksi/pohon/`, `habitat/`) are only cropped and made smaller, reusable licence without ND, no faces.
+- "✦ Buka di Claude" (`askSpecies()`) opens a new chat in her own Claude in one tap and always copies the text as well,
   because prefilling through the address is not something Claude documents. `#/koleksi/ikan/<id>` and `#/koleksi/buah/<id>` open one card, and only if it is unlocked.
 
 ### Living on the islands (js/hinggap.js, js/pintu.js, js/asisten.js — since 1.33)

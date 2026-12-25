@@ -176,7 +176,7 @@ class Asisten {
     const tampak = o => !o.el.hidden && !this.tucked && !['away', 'coach', 'docked', 'stage'].some(k => this.el.classList.contains(k)) && !B.classList.contains('pindah-' + o.who);
     const dulu = semua.map(o => { const r = tampak(o) && o.el.querySelector('.as-stage').getBoundingClientRect(); return r && r.width ? { x: r.left + r.width / 2, y: r.bottom } : null; });
     if (t) for (const [k, v] of [['nx', t.ngunguk.x], ['ny', t.ngunguk.y], ['cx', t.cegu.x], ['cy', t.cegu.y], ['w', t.lebar]]) akar.setProperty('--hg-' + k, v.toFixed(1) + 'px');
-    B.classList.toggle('hinggap', !!t);
+    B.classList.toggle('hinggap', !!t); B.classList.toggle('balon-bawah', !!(t && t.balon === 'bawah'));
     if (cara === 'geser') return;      // hanya tata letaknya yang bergeser (gambar baru termuat, layar diputar): rumahnya ikut, badan dan gelembungnya tidak diganggu
     if (this.open && cara !== 'diam') this.close();
     semua.forEach((o, i) => {

@@ -1,18 +1,17 @@
 // Gambar ruang Koleksi (#/koleksi): meja, pot, sepuluh bentuk tanaman, tunas, papan, dan isi akuariumnya. Semuanya dilukis di seni.mjs.
 //
-//   NODE_PATH=$(npm root -g) node scripts/lukis/koleksi.mjs [rumah] [air] [tanaman] [biasa]      tanpa nama: semuanya
+//   NODE_PATH=$(npm root -g) node scripts/lukis/koleksi.mjs [rumah] [air] [tanaman]      tanpa nama: semuanya
 //
 //   assets/dunia/kaca/rumah.webp   meja dan bibirnya, papan di antara kedua ruang, tiga pot, tunas, pohon dan belukar kabur di balik kaca
 //   assets/dunia/kaca/air.webp     batu, kayu, tumbuhan air, serasah, siput, udang, dan siluet jauhnya
 //   assets/dunia/kaca/tn-*.webp    satu berkas per bentuk tanaman: lapis di belakang buah (b) dan di depannya (d)
-//   assets/dunia/koleksi/bibit_*.webp   tanaman utuh di potnya, untuk perangkat tanpa WebGL
 //   js/kaca/peta.js                letak tiap potongan
 //
 // Siluet jauh dilukis putih: warnanya diberikan saat digambar (js/kaca/), jadi siang, malam, dan keenam airnya memakai gambar yang sama.
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import * as S from './seni.mjs';
-import { studio, lembar, simpan, svg, AKAR } from './alat.mjs';
+import { studio, lembar, svg, AKAR } from './alat.mjs';
 const { U, KAYU, acak, daun, grad, kabur, batu, pita, roset, campur } = S;
 
 const mau = process.argv.slice(2), perlu = n => !mau.length || mau.includes(n);
@@ -60,7 +59,6 @@ await studio(async p => {
   ], { mutu: .92 });
   if (perlu('air')) J.AIR = await lembar(p, 'assets/dunia/kaca/air.webp', [...Object.entries(DI_AIR).map(([n, isi]) => ({ n, isi: def(isi), kotak: [-260, -230, 260, 70], k: AIR / 100, r: AIR })), ...Object.entries(JAUH).map(([n, isi]) => ({ n, isi, kotak: [-330, -290, 330, 90], k: .44, r: 44 }))], { mutu: .92 });
   if (perlu('tanaman')) { J.TANAMAN = {}; for (const [n, f] of Object.entries(S.TANAMAN)) { const [b, d] = f(), q = await lembar(p, `assets/dunia/kaca/tn-${n}.webp`, [['b', b], ['d', d]].map(([n, isi]) => ({ n, isi: def(isi), kotak: [-420, -460, 420, 110], k: TAJAM / U, r: TAJAM })), { mutu: .90 }); J.TANAMAN[n] = { w: q.w, h: q.h, ...q.isi }; } }
-  if (perlu('biasa')) for (const [n, b] of [['a', 'rimbun'], ['b', 'mangga'], ['c', 'sirip']]) { const [bl, dp] = S.TANAMAN[b](); await simpan(p, `assets/dunia/koleksi/bibit_${n}.webp`, 396, 330, [{ svg: svg(396, 330, def(`${S.pot(n)}<g transform="translate(0,${-S.TANAH})">${bl}${dp}</g>`), '-300 -490 600 500'), x: 0, y: 0, w: 396, h: 330 }], { mutu: .88 }); }
 });
 const j = x => JSON.stringify(x); writeFileSync(PETA, `// DIBUAT OLEH scripts/lukis/koleksi.mjs. Ubah di sana, bukan di sini.
 // Tiap potongan: [x, y, lebar, tinggi, asal-x, asal-y, px per satuan] dalam px lembarnya.

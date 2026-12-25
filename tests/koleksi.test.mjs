@@ -2,9 +2,11 @@
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { IKAN, BUAH } from '../js/koleksi-data.js';
-import { MODAL, DAFTAR, STATUS, ukuran, berapa, terbuka } from '../js/koleksi.js';
+import { MODAL, DAFTAR, STATUS, ukuran, berapa, terbuka, kartuDua } from '../js/koleksi.js';
 import { MUAT, lengkung, irama, berikutnya, urutanCari } from '../js/mata-jitu/tangkap-ikan.js';
 import { CERITA } from '../js/koleksi-cerita.js';
+import { KARTU, TEMPAT, MAKALAH, KUTIPAN } from '../js/koleksi-kartu.js';
+import { kolom, susunRak } from '../js/rak-koleksi.js';
 import { RUMAH, AIR, TANAMAN } from '../js/kaca/peta.js';
 import { FOTO } from '../js/kaca/foto.js';
 import { WILAYAH, susunAir, renang, wilayahDi, acuan, geserUntuk } from '../js/kaca/air.js';
@@ -48,13 +50,32 @@ for (const [id, [isi, ...sumber]] of Object.entries(CERITA)) {
   assert.ok(sumber.length === 2 || sumber.length === 4, id); for (let k = 0; k < sumber.length; k += 2) { assert.ok(sumber[k].length > 2, id); assert.match(sumber[k + 1], /^https:\/\/[^\s"<>]+$/, id); }
 }
 
+// kartu keduanya: tiap buah punya pohonnya sendiri, tiap ikan punya satu tempat hidup; semuanya bersumber, berfoto dengan lisensi yang boleh, dan punya satu makalah
+const ukuranWebp = n => { const b = readFileSync(new URL(n, akar)); if (b.toString('latin1', 12, 16) === 'VP8X') return [b.readUIntLE(24, 3) + 1, b.readUIntLE(27, 3) + 1, b.length]; assert.equal(b.toString('latin1', 12, 16), 'VP8 ', n); return [b.readUInt16LE(26) & 16383, b.readUInt16LE(28) & 16383, b.length]; };
+const berkasDi = f => readdirSync(new URL(f, akar)).map(n => n.replace(/\.webp$/, '')).sort(), D = { CERITA, KARTU, TEMPAT, MAKALAH }, dirujuk = new Set();
+const makalah = ([doi, isi], di) => { assert.ok(MAKALAH[doi], `${di}: ${doi} tidak ada di MAKALAH`); dirujuk.add(doi); assert.ok(isi.length > 15 && !/[—<>]/.test(isi), di); };
+assert.deepEqual(Object.keys(KARTU).sort(), [...IKAN, ...BUAH].map(x => x.id).sort()); assert.match(KUTIPAN, /^Crossref, /);
+for (const x of [...IKAN, ...BUAH]) {
+  const k = KARTU[x.id], q = kartuDua(D, x.id), ikan = IKAN.includes(x); makalah(k.makalah, x.id); assert.equal(!!k.tempat, ikan, x.id); assert.equal(!!k.dua, !ikan, x.id); assert.ok(q && q.judul && q.teks.length > 60 && !/[—<>]/.test(q.teks), x.id); if (!ikan) assert.match(q.tab, /nya$/, x.id);
+  assert.ok(q.sumber.length >= 2 && q.sumber.length % 2 === 0 && q.sumber.every((s, i) => i % 2 ? /^https:\/\/[^\s"<>]+$/.test(s) : s.length > 2), `${x.id}: sumber`); makalah(q.makalah, x.id);
+  const [berkas, ket, pembuat, lisensi, url, r] = q.foto, [w, h, berat] = ukuranWebp(`assets/koleksi/${berkas}.webp`); assert.ok(ket && pembuat, x.id); assert.match(lisensi, /^(CC0|Domain publik|CC BY(-NC)?(-SA)?( \d\.\d( IGO)?)?)$/, x.id); assert.match(url, /^https:\/\/(www\.inaturalist\.org|commons\.wikimedia\.org)\//, x.id);
+  assert.ok(Math.abs(w / h - r) < .006, `${x.id}: bentuk fotonya ${w} x ${h}, tercatat ${r}`); assert.ok(Math.max(w, h) <= 820 && berat < 220e3, `${x.id}: fotonya ${berat}`);
+}
+for (const [doi, [judul, oleh, tahun, di, n]] of Object.entries(MAKALAH)) { assert.match(doi, /^10\.\d{4,}\/\S+$/); assert.ok(judul && oleh && di && tahun > 1900 && tahun < 2030 && n >= 0 && !/<|&\w+;/.test(judul), doi); assert.ok(dirujuk.has(doi), `${doi} tidak dipakai kartu mana pun`); }
+assert.deepEqual(berkasDi('assets/koleksi/pohon/'), BUAH.map(x => x.id).sort()); assert.deepEqual(berkasDi('assets/koleksi/habitat/'), Object.keys(TEMPAT).sort());
+
+// raknya: berselang-seling buah dan ikan, tiap sepuluh pelajaran satu tanda, dan yang belum terbuka hanya sampai akhir puluhannya
+{ const R = n => susunRak(IKAN.slice(0, n), BUAH.slice(0, n)); assert.deepEqual([359, 390, 820, 1180].map(kolom), [3, 3, 5, 7]);
+  for (const n of [3, 10, 14, 49, 50]) { const L = R(n), isi = L.filter(q => q.x), akhir = Math.min(50, (Math.floor(n / 10) + 1) * 10); assert.equal(isi.length, n * 2); assert.equal(L.filter(q => q.kunci).length, (akhir - n) * 2, n); assert.equal(L.filter(q => q.tanda).length, akhir / 10); assert.deepEqual(isi.slice(0, 4).map(q => q.jenis + q.i), ['buah0', 'ikan0', 'buah1', 'ikan1']); }
+  assert.ok(susunRak(IKAN, BUAH, 'ikan').every(q => q.tanda || q.jenis === 'ikan')); assert.equal(susunRak(IKAN, BUAH, 'buah').filter(q => q.x).length, 50);
+  assert.deepEqual(berkasDi('assets/koleksi/rak/'), [...IKAN, ...BUAH].map(x => x.id).concat('bingkai-kosong', 'tunas-a', 'tunas-b', 'tunas-c').sort()); }
+
 // gambar rumah kaca dan akuarium: berkasnya seukuran petanya, dan tiap potongan ada di dalamnya
 const webp = n => { const b = readFileSync(new URL(`assets/dunia/kaca/${n}.webp`, akar)); assert.equal(b.toString('latin1', 12, 16), 'VP8X', n); return [b.readUIntLE(24, 3) + 1, b.readUIntLE(27, 3) + 1]; };
 for (const [n, P, isi] of [['rumah', RUMAH, Object.values(RUMAH.isi)], ['air', AIR, Object.values(AIR.isi)], ...Object.entries(TANAMAN).map(([b, P]) => ['tn-' + b, P, [P.b, P.d]])]) {
   assert.deepEqual(webp(n), [P.w, P.h], n); assert.ok(P.w <= 2048 && P.h <= 2048, n); for (const [x, y, w, h, , , px] of isi) assert.ok(x >= 0 && y >= 0 && x + w <= P.w && y + h <= P.h && px > 0, n);
 }
 // yang tampil di ruangannya lukisan dari foto itu: satu berkas kecil per jenis, seukuran petanya
-const ukuranWebp = n => { const b = readFileSync(new URL(n, akar)); assert.equal(b.toString('latin1', 12, 16), 'VP8X', n); return [b.readUIntLE(24, 3) + 1, b.readUIntLE(27, 3) + 1, b.length]; };
 for (const j of ['ikan', 'buah']) {
   assert.deepEqual(Object.keys(FOTO[j]).sort(), DAFTAR[j].map(x => x.id).sort()); assert.equal(readdirSync(new URL(`assets/koleksi/lukis/${j}/`, akar)).length, 50, j);
   for (const [id, [w, h]] of Object.entries(FOTO[j])) { const [a, b, berat] = ukuranWebp(`assets/koleksi/lukis/${j}/${id}.webp`); assert.deepEqual([a, b], [w, h], id); assert.ok(Math.max(w, h) <= 324 && berat < 30e3, `${id}: ${w} x ${h}, ${berat}`); }
