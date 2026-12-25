@@ -85,6 +85,6 @@ export function jaga(latar) {
 /** Layar pemuat yang menutupi yang macet sampai halamannya dimuat ulang: sama rupanya dengan "Menuju Mata Jitu". */
 function tabir() {
   const el = document.createElement('div'); el.className = 'jaga-tabir'; el.setAttribute('role', 'status');
-  el.innerHTML = `<img src="${new URL('../assets/mata-jitu/sampul.webp', import.meta.url).href}" alt=""><p class="dp-kabar">${halaman0() ? 'Menuju Mata Jitu…' : 'Sebentar, ya…'}</p>`; document.body.append(el);
+  el.innerHTML = `<img src="${new URL('../assets/mata-jitu/sampul.webp', import.meta.url).href}" alt=""><div class="lt-logo"></div><p class="dp-kabar">${halaman0() ? 'Menuju Mata Jitu…' : 'Sebentar, ya…'}</p>`; document.body.append(el);
 }
 const halaman0 = () => /^#?\/?(depan.*)?$/.test(location.hash);
