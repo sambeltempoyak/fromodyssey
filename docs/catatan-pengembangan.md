@@ -12,6 +12,8 @@ Saudara dari Cornelieur (arsitektur sama: situs statis + robot harian + Apps Scr
 - Ikon tab (`favicon.svg`) terlalu kecil untuk tulisan: daun dan bunganya saja. `index.html` sekarang menunjuk berkas itu.
 - Yang sudah memasang aplikasinya di HP mungkin masih melihat ikon lama; Android menggantinya sendiri dalam beberapa hari, iPhone baru sesudah dipasang ulang ke layar utama.
 - **Layar pemuat**: logonya (`assets/ikon/logo.webp`) tampil di tengah selama air terjunnya dimuat, lalu memudar; juga di layar pemulih 1.42 (`.lt-logo` di `css/latar.css`, `js/latar.js`, `js/jaga.js`).
+  Selama logonya tampil, nama polos "fromodyssey" di atas halaman depan disembunyikan (hanya rupanya; judulnya tetap ada untuk pembaca layar), lalu kembali bersama air terjunnya.
+  Di hari istimewa sapaannya yang tampil dan logonya menyingkir; di HP rebah (tinggi di bawah 520 px) logonya tidak dipasang.
 
 ## 1.42 · 25 Des 2026 — Claude Ejak: aplikasi yang macet sesudah ditinggal sekarang memulihkan dirinya sendiri
 - **Kenapa** (Ejak, dari aplikasi Android): sesudah aplikasinya ditinggal lalu dibuka lagi, halamannya kadang macet; ia harus keluar dan membukanya dari awal. Permintaannya: tampilkan saja layar pemuatnya lagi.
