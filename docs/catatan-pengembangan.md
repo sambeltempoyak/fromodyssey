@@ -5,13 +5,27 @@ Aplikasi untuk Berta: radar PhD berdana & hibah riset, jalur belajar antropologi
 Saudara dari Cornelieur (arsitektur sama: situs statis + robot harian + Apps Script + scout mingguan). Panduan rawat: README.md. Kontrak desain: docs/SPEC.md.
 
 
-## 1.41.1 · 25 Des 2026 — Claude Ejak: logo baru, daun teratai bertulis "from Odyssey" dengan bunga teratai
+## 1.42.1 · 25 Des 2026 — Claude Ejak: logo baru, daun teratai bertulis "from Odyssey" dengan bunga teratai
 - **Kenapa** (permintaan Ejak): logo dengan daun teratai, tulisan "from Odyssey" di dalam daunnya, bunga teratai di kanan atas, dan bayangan bergradasi hijau tema.
 - Dilukis dari kode: `node scripts/lukis/logo.mjs` menulis `assets/ikon/icon-192.png`, `icon-512.png`, `icon-maskable-512.png`, `apple-touch-icon.png`, dan `favicon.svg`. Hurufnya huruf aplikasinya
   (Caveat untuk "from", Newsreader untuk "Odyssey"); latar ikonnya `--g-toska`. Warna daun dan bunganya warna gambar, bukan warna tombol, jadi di luar templat gradien.
 - Ikon tab (`favicon.svg`) terlalu kecil untuk tulisan: daun dan bunganya saja. `index.html` sekarang menunjuk berkas itu.
 - Yang sudah memasang aplikasinya di HP mungkin masih melihat ikon lama; Android menggantinya sendiri dalam beberapa hari, iPhone baru sesudah dipasang ulang ke layar utama.
-- Belum dipasang di layar muat: bagian itu sedang dikerjakan sesi lain.
+- **Layar pemuat**: logonya (`assets/ikon/logo.webp`) tampil di tengah selama air terjunnya dimuat, lalu memudar; juga di layar pemulih 1.42 (`.lt-logo` di `css/latar.css`, `js/latar.js`, `js/jaga.js`).
+
+## 1.42 · 25 Des 2026 — Claude Ejak: aplikasi yang macet sesudah ditinggal sekarang memulihkan dirinya sendiri
+- **Kenapa** (Ejak, dari aplikasi Android): sesudah aplikasinya ditinggal lalu dibuka lagi, halamannya kadang macet; ia harus keluar dan membukanya dari awal. Permintaannya: tampilkan saja layar pemuatnya lagi.
+- **Sebab yang ditemukan**: Android boleh mengambil kembali ingatan kartu grafis selama aplikasinya di belakang. Semua kanvas WebGL lalu mati; `latar.padam()` membuang air terjunnya dan tidak ada yang
+  membangunnya lagi. Rupanya: Mata Jitu tinggal gambar buram tanpa Ngunguk dan Cegu, langit Belajar menjadi putih. Ini sudah ada sebelum 1.41.
+- **`js/jaga.js` (baru)** mengenali tiga tanda macet: kanvas yang mati (langsung), layar yang tidak menggambar sama sekali (4 detik), air terjun yang tidak bergerak (12 detik; pemuatan yang tidak maju: 25 detik).
+  Lalu layar pemuat menutupi yang macet, halamannya dimuat ulang di alamat yang sama, dan gulirannya dikembalikan.
+- **Yang sedang dikerjakan tidak hilang**: di pelajaran, ruang baca, berkas, dan halaman lain yang berisian, atau selagi ada tulisan yang belum terkirim atau kartu terbuka, pemuatan ulangnya menunggu.
+  Hanya layar yang benar-benar mati yang dimuat ulang di mana pun. Halaman baru yang aman untuk dimuat ulang: tambahkan ke `RINGAN`.
+- Paling banyak dua kali dalam tiga menit; sesudah itu gambar diamnya yang tampil. Kapan dan sebab pulih terakhir tampil di Aku → Tentang (kunci lokal baru `fromodyssey.jaga`, tidak ikut ke Drive).
+- `js/latar.js`: kartu grafis yang hilang selagi air terjunnya dimuat tidak lagi dianggap berhasil.
+- **Diuji** di Chromium (HP dan laptop): proses grafisnya dimatikan sungguhan, layar mati, air terjun berhenti, pelajaran, tulisan yang belum terkirim, batas dua kali, dan 32 detik sesudah kembali secara biasa
+  (tidak memuat ulang). **Belum dicoba di HP Android sungguhan.** Kalau masih macet dan Aku → Tentang tidak mencatat apa-apa, sebabnya di luar halaman (seluruh prosesnya dibekukan Android).
+- Uji baru: `tests/jaga.test.mjs`. Titik kembali: `f7eb4b1` (1.41).
 
 ## 1.41 · 24 Des 2026 — Claude Ejak: rupa baru ruang Koleksi; air terjun tidak lagi memenuhi ingatan HP
 - **Kenapa** (permintaan Ejak): rupa 1.37 "seems like an old ps1 game with low texture and bad ray tracing", terlalu terang, kayunya jelek, daun dan latarnya mengalihkan mata dari buahnya; rujukannya

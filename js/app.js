@@ -21,6 +21,7 @@ import { latar } from './latar.js';
 import { jagaLevel } from './naik.js';
 import { mountDepan } from './depan.js';
 import * as pintu from './pintu.js';
+import { jaga, terakhirPulih } from './jaga.js';
 
 titipLangit(() => langit.salinan());
 
@@ -150,6 +151,7 @@ function renderSettings(el) {
   const s = S();
   s.customKeywords = s.customKeywords || []; s.projects = s.projects || [];
   if (!drive.connected()) laciBuka.add('akun');
+  const pulih = terakhirPulih();
   el.innerHTML = `
   <div class="eyebrow">Aku</div><h1>Profil &amp; setelan</h1>
   <p class="lede">Kata-kata di sini menentukan peluang mana yang naik ke atas dan bacaan apa yang muncul. Semuanya tersimpan di browser ini, dan di Drive-mu kalau tersambung.</p>
@@ -199,7 +201,8 @@ function renderSettings(el) {
       <p class="muted">Menghapus pelajaran, XP, pantauan, catatan refleksi, dan bacaan tersimpan di browser ini. Berkas di Drive tidak tersentuh, dan kalau sinkron menyala, progres yang tersimpan di Drive akan kembali lagi ke sini.</p>
       <button class="btn danger" id="reset" type="button">Hapus semuanya</button>`)}
     ${laci('tentang', 'Tentang', `fromodyssey v${esc((CFG && CFG.VERSION) || '1')}`, `
-      <p class="muted" style="margin:0;font-size:14px">Rimba kecil untuk mencari beasiswa PhD dan hibah riset, belajar antropologi, membaca, dan menyimpan berkas. Peluang dikumpulkan robot harian dari sumber publik dan si pengintai mingguan; bacaan dari indeks akses terbuka. Dibuat bersama Claude. Pelan-pelan, sampai juga.</p>`)}
+      <p class="muted" style="margin:0;font-size:14px">Rimba kecil untuk mencari beasiswa PhD dan hibah riset, belajar antropologi, membaca, dan menyimpan berkas. Peluang dikumpulkan robot harian dari sumber publik dan si pengintai mingguan; bacaan dari indeks akses terbuka. Dibuat bersama Claude. Pelan-pelan, sampai juga.</p>${pulih ? `
+      <p class="muted" style="margin:8px 0 0;font-size:13px">Terakhir pulih sendiri sesudah macet: ${esc(new Date(pulih.pada).toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' }))} (${esc(pulih.sebab)}).</p>` : ''}`)}
   </div></div>`;
   $$('[data-laci]', el).forEach(d => d.addEventListener('toggle', () => { if (d.open) laciBuka.add(d.dataset.laci); else laciBuka.delete(d.dataset.laci); }));
   const nilai = (id, t) => { const n = $(`[data-laci=${id}]>summary small`, el); if (n) n.textContent = t; };
@@ -329,6 +332,7 @@ try {
   const baru = (performance.getEntriesByType('navigation')[0] || {}).type !== 'reload';
   if (!location.hash.replace(/^#\/?/, '') || (standalone && baru && ['#/home', '#/learn'].includes(location.hash))) history.replaceState(null, '', '#/depan');
 } catch (_) {}
+jaga(latar);      // dipasang sebelum halaman pertama: aplikasi yang macet sesudah ditinggal memuat ulang dirinya
 route();
 jagaLevel();
 // Asisten pojok (Ngunguk & Cegu): dimuat belakangan supaya Rimba tampil dulu; kalau gagal, aplikasi tetap jalan.

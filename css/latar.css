@@ -12,6 +12,11 @@ html.ada-latar body{background:none}
 #latar.lepas{visibility:hidden}      /* 1.41: teksturnya sudah dikembalikan dan langit menutupinya: gambar diamnya tidak perlu dibuka juga */
 .lt-saring{position:absolute;inset:0;background:var(--saring);transition:opacity 1.1s}
 #latar.jernih .lt-saring{opacity:0}
+/* 1.42.1: logonya (daun teratai "from Odyssey", scripts/lukis/logo.mjs) di layar pemuat: tampil selama air terjunnya dimuat, lalu memudar */
+.lt-logo{--lg:min(52vw,230px,34vh);position:absolute;left:50%;top:calc(44% - var(--lg)/2 - 34px);width:var(--lg);aspect-ratio:1;transform:translate(-50%,-50%);background:url(../assets/ikon/logo.webp) center/contain no-repeat;opacity:0;transition:opacity .8s}
+#latar.jernih:not(.hidup) .lt-logo,.jaga-tabir .lt-logo{opacity:1}
+@media (max-height:520px){.lt-logo{display:none}}      /* HP rebah: tidak ada tempat di antara nama dan kabarnya */
+body:has(.menyapa) #latar .lt-logo{visibility:hidden}      /* hari istimewa: sapaannya yang tampil */
 
 /* Halaman lain: lihat css/bingkai.css. Air terjunnya hanya di halaman depan; yang di belakang halaman lain js/langit.js. */
 .lt-salin canvas,.lt-salin img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
@@ -118,5 +123,10 @@ html.lompat-air #latar .lt-saring{opacity:0;transition:none}
 #latar.lp-kanan{-webkit-mask-image:linear-gradient(270deg,transparent,#000 20%);mask-image:linear-gradient(270deg,transparent,#000 20%);-webkit-mask-position:0 0;mask-position:0 0}
 .pd-lama.pd-lompat{background:none;box-shadow:none;overflow:visible clip}
 .pd-lompat>*{overflow-x:visible}
-@media (prefers-reduced-motion:reduce){.dp-kapsul img,.dp-ajak{transition:none}.dp-obrol,.ob-pesan,.ob-titik i{animation:none}#latar canvas,.lt-saring{transition:none}}
+@media (prefers-reduced-motion:reduce){.dp-kapsul img,.dp-ajak{transition:none}.dp-obrol,.ob-pesan,.ob-titik i{animation:none}#latar canvas,.lt-saring,.lt-logo{transition:none}}
 @media print{#latar{display:none}}
+
+/* 1.42: aplikasi yang macet sesudah ditinggal (js/jaga.js): kanvas yang mati disembunyikan, lalu layar pemuatnya menutupi semuanya sampai dimuat ulang */
+canvas.kanvas-mati{visibility:hidden}
+.jaga-tabir{position:fixed;inset:0;z-index:2147483000;overflow:hidden;background:#17524E}
+.jaga-tabir img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:blur(6px);transform:scale(1.04)}

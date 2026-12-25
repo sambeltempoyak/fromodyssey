@@ -1,5 +1,5 @@
 // Logo fromodyssey: daun teratai dengan tulisan "from Odyssey" di dalamnya, bunga teratai di kanan atas, bayangan bergradasi hijau tema.
-// node scripts/lukis/logo.mjs   → assets/ikon/icon-192.png, icon-512.png, icon-maskable-512.png, apple-touch-icon.png, favicon.svg
+// node scripts/lukis/logo.mjs   → assets/ikon/icon-192.png, icon-512.png, icon-maskable-512.png, apple-touch-icon.png, favicon.svg, logo.webp (layar pemuat)
 // Hurufnya Caveat dan Newsreader (huruf aplikasinya), diambil dari Google Fonts waktu melukis; hasilnya gambar, jadi aplikasinya tidak bergantung padanya.
 import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -53,6 +53,12 @@ if (process.argv[1] && process.argv[1].endsWith('logo.mjs')) await studio(async 
   const ada = await p.evaluate(async () => { await Promise.all([document.fonts.load('700 38px Caveat'), document.fonts.load('600 47px Newsreader')]); return document.fonts.check('700 38px Caveat') && document.fonts.check('600 47px Newsreader'); });
   if (!ada) throw new Error('huruf Caveat/Newsreader tidak termuat: ikon tidak ditulis');
   for (const [i, [n, z]] of DAFTAR.entries()) { await (await p.$('#i' + i)).screenshot({ path: join(AKAR, 'assets/ikon', n) }); console.log('assets/ikon/' + n, z + ' px'); }
+  // layar pemuat: logonya saja di atas gambar, tembus pandang; dipotret sebagai png lalu dijadikan webp di halaman yang sama
+  await p.setViewportSize({ width: 600, height: 600 });
+  await p.evaluate(s => { document.body.innerHTML = `<div id="lg" style="width:512px;height:512px">${s}</div>`; }, `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256"><g transform="translate(-2 -6)">${logo({ id: 'lg', gelap: true })}</g></svg>`);
+  const png = (await (await p.$('#lg')).screenshot({ omitBackground: true })).toString('base64');
+  const webp = await p.evaluate(async b => { const i = new Image(); i.src = 'data:image/png;base64,' + b; await i.decode(); const k = document.createElement('canvas'); k.width = k.height = 512; k.getContext('2d').drawImage(i, 0, 0); return k.toDataURL('image/webp', .9).split(',')[1]; }, png);
+  writeFileSync(join(AKAR, 'assets/ikon/logo.webp'), Buffer.from(webp, 'base64')); console.log('assets/ikon/logo.webp', (webp.length * .75 / 1024).toFixed(0) + ' KB');
   // ikon tab: terlalu kecil untuk tulisan, jadi daun dan bunganya saja, sudutnya membulat
   writeFileSync(join(AKAR, 'assets/ikon/favicon.svg'), ikon('f', .9, false).replace('<rect width="256" height="256"', '<rect width="256" height="256" rx="56"').replace(/\n/g, '') + '\n'); console.log('assets/ikon/favicon.svg');
 });
