@@ -19,6 +19,7 @@ Saudara dari Cornelieur (arsitektur sama: situs statis + robot harian + Apps Scr
 - **Layar pemuat**: logonya (`assets/ikon/logo.webp`) tampil di tengah selama air terjunnya dimuat, lalu memudar; juga di layar pemulih 1.42 (`.lt-logo` di `css/latar.css`, `js/latar.js`, `js/jaga.js`).
   Selama logonya tampil, nama polos "fromodyssey" di atas halaman depan disembunyikan (hanya rupanya; judulnya tetap ada untuk pembaca layar), lalu kembali bersama air terjunnya.
   Di hari istimewa sapaannya yang tampil dan logonya menyingkir; di HP rebah (tinggi di bawah 520 px) logonya tidak dipasang.
+
 ## 1.43.1 · 25 Des 2026 — Claude Ejak: buah kepel tidak lagi tembus pandang
 - Separuh buah kepel di guntingannya ikut tembus pandang sejak 1.34, dan tampak sebagai bercak kelabu di kartu, di rumah kaca, dan di raknya. Dipadatkan di `scripts/koleksi/pasang.py` (`PADAT`), lalu lukisan dan
   potnya dibuat ulang. Kelima puluh buah dilihat lagi satu per satu di atas latar hijau: yang lain utuh.
