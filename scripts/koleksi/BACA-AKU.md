@@ -12,7 +12,9 @@
 - `sumber.json`: pemotret, lisensi, dan alamat tiap foto. Hanya lisensi yang membolehkan pengubahan (tanpa ND), dan kreditnya selalu tampil di kartu.
 - `potong.py`: menggunting ikan atau buah dari fotonya. Modelnya ISNet (`isnet-general-use.onnx` dari rilis proyek rembg di GitHub); tidak disimpan di repo.
 - `pasang.py <folder guntingan> [id …]`: membalik ikannya supaya menghadap kanan, mengecilkan ke 360 px, memadatkan warnanya, menulis `assets/koleksi/` dan `js/koleksi-data.js`.
-  Buah yang terpotong lurus karena fotonya habis di situ dibulatkan tepinya (`BULAT`, satu atau beberapa lengkung per buah): periksa dengan mata, di atas latar hijau.
+  Buah yang terpotong lurus karena fotonya habis di situ dibulatkan tepinya (`BULAT`, satu atau beberapa lengkung per buah), dan yang isinya ikut tembus pandang dipadatkan (`PADAT`): periksa dengan mata,
+  di atas latar hijau. Delapan gambar dibersihkan tangan dari serpihan di tepinya sesudah dipasang (1.43: beri-emas, durian, honje-matahari, pinang-yaki, rambutan, cupang-enisae, cupang-jawa, gobi-hitam):
+  memasangnya ulang mengembalikan serpihannya.
 
 - `lukis.py <folder guntingan> [id …]`: versi lukisnya untuk rumah kaca dan akuarium (`assets/koleksi/lukis/`, dan ukurannya di `js/kaca/foto.js`): butirannya dihaluskan, terangnya didekatkan, cahayanya
   dari kiri atas. Fotonya sendiri tidak diganti: itu yang tampil di kartu. Lukisannya karya turunan, jadi lisensinya ikut fotonya (yang SA tetap SA), dan kalimat kredit di kartunya menyebut pengolahan ini.

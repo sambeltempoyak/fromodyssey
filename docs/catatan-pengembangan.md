@@ -5,6 +5,10 @@ Aplikasi untuk Berta: radar PhD berdana & hibah riset, jalur belajar antropologi
 Saudara dari Cornelieur (arsitektur sama: situs statis + robot harian + Apps Script + scout mingguan). Panduan rawat: README.md. Kontrak desain: docs/SPEC.md.
 
 
+## 1.43.1 · 25 Des 2026 — Claude Ejak: buah kepel tidak lagi tembus pandang
+- Separuh buah kepel di guntingannya ikut tembus pandang sejak 1.34, dan tampak sebagai bercak kelabu di kartu, di rumah kaca, dan di raknya. Dipadatkan di `scripts/koleksi/pasang.py` (`PADAT`), lalu lukisan dan
+  potnya dibuat ulang. Kelima puluh buah dilihat lagi satu per satu di atas latar hijau: yang lain utuh.
+
 ## 1.43 · 25 Des 2026 — Claude Ejak: Koleksi punya tampilan Rak, dan tiap jenis punya dua kartu dengan sumber dan satu makalah
 - **Kenapa** (permintaan Ejak, sesudah rupa 1.41 "it's nice"): dua tampilan, ruangannya dan daftarnya. Daftarnya rak yang digulir, berisi pot buah dan lukisan ikan berbingkai. Pot membuka kartu buahnya dan foto
   pohonnya; lukisan membuka kartu ikannya dan rumahnya. Masing-masing dengan sumbernya dan satu makalah yang paling dekat dan banyak dirujuk, dengan tautannya.
