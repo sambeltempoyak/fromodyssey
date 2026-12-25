@@ -209,6 +209,8 @@ The front page is the centre of the app. Ejak's rule for it: streamlined, but st
   Every picture is shrunk to the size it is shown at before it goes to the graphics chip, in strips, on a plain 2D canvas. Names are drawn at the density of the canvas, so they stay sharp on a slow phone.
   The waterfall behind every inner page gives its drawing buffers back once it is fully covered (`latar.istirahat()`), and since 1.41 its large textures too (`lepas()`, 1.5 s later on a phone, 6 s on a
   laptop). `pulih()` puts them back when the way home is pressed; nothing is drawn until they are all there. The list must match `Dunia.muat()`: tests/latar.test.mjs guards it.
+- Lost graphics memory (Android takes it back while the app is in the background, since 1.42): js/jaga.js notices a dead canvas, a screen that no longer paints or a waterfall that stands still, shows the
+  loading screen and reloads the same page. It waits while something could be lost (`tunda()`, `RINGAN`) and stops after two reloads in three minutes.
 - Reduced motion or data saver: a still picture, redrawn only when scrolled. No WebGL: plain lazy images (`tanpaKaca()`).
 - Every card has one paragraph with its source (`scripts/koleksi/cerita.py` writes `js/koleksi-cerita.js`, loaded with the first card). Only what the linked source says; where little is known
   the text says so; communities are named as the source names them. "✦ Buka di Claude" (`askSpecies()`) opens a new chat in her own Claude in one tap and always copies the text as well,

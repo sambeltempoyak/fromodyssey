@@ -120,3 +120,8 @@ html.lompat-air #latar .lt-saring{opacity:0;transition:none}
 .pd-lompat>*{overflow-x:visible}
 @media (prefers-reduced-motion:reduce){.dp-kapsul img,.dp-ajak{transition:none}.dp-obrol,.ob-pesan,.ob-titik i{animation:none}#latar canvas,.lt-saring{transition:none}}
 @media print{#latar{display:none}}
+
+/* 1.42: aplikasi yang macet sesudah ditinggal (js/jaga.js): kanvas yang mati disembunyikan, lalu layar pemuatnya menutupi semuanya sampai dimuat ulang */
+canvas.kanvas-mati{visibility:hidden}
+.jaga-tabir{position:fixed;inset:0;z-index:2147483000;overflow:hidden;background:#17524E}
+.jaga-tabir img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:blur(6px);transform:scale(1.04)}

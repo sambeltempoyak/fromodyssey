@@ -47,7 +47,8 @@ class Latar {
       catch (e) { console.warn('latar: tanpa WebGL', e); return null; }
       d.latarHutan(ponsel.matches); ponsel.addEventListener('change', () => d.latarHutan(ponsel.matches).then(() => { this.sekali = true; this.bangun(); }).catch(e => console.warn('hutan', e)));
       d.padaHilang = () => { this.padam(); };
-      await d.muat(maju); await d.latarHutan(d.hutan).catch(() => {}); document.fonts && document.fonts.ready.then(() => d.papanNama()); this.dunia = d; this.pasangMutu(); this.sekali = true; this.bangun(); this.pertajam();
+      await d.muat(maju); await d.latarHutan(d.hutan).catch(() => {}); if (d.hilang) return null;      // kartu grafisnya hilang selagi dimuat: js/jaga.js yang memulihkan
+      document.fonts && document.fonts.ready.then(() => d.papanNama()); this.dunia = d; this.pasangMutu(); this.sekali = true; this.bangun(); this.pertajam();
       return d;
     })().catch(e => { console.warn('latar', e); this.janji = null; return null; });
   }
