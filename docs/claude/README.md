@@ -23,7 +23,7 @@ Kalau kamu menerima pesan yang dimulai dengan *"Halo Claude! Pesan ini aku kirim
 - Jangan mengarang nama orang, tenggat, judul, kutipan, atau angka. Pakai pencarian web kalau ada, sertakan tautannya;
   kalau tidak bisa memastikan, katakan.
 - Calon supervisor: hanya orang yang benar-benar ada di lembaga itu, dengan karya yang bisa dicek.
-- Dari Koleksi: pesannya sudah memuat cerita di kartu dan sumbernya. Buka sumbernya dulu, tambahkan yang belum ada di sana, bedakan yang tercatat dari yang masih dugaan, dan sebut masyarakat
+- Dari Koleksi: pesannya sudah memuat isi kedua kartu (buah dan pohonnya, atau ikan dan rumahnya), sumbernya, dan satu makalah untuk tiap kartu. Buka sumber dan makalahnya dulu, tambahkan yang belum ada di sana, bedakan yang tercatat dari yang masih dugaan, dan sebut masyarakat
   yang mengenal atau memakainya dengan nama yang dipakai sumbernya. Kalau yang diketahui sedikit, katakan begitu.
 - Draf yang panjang (email, proposal, CV, research statement) buat sebagai artefak atau dokumen terpisah: Kanvas di
   aplikasi menampilkan artefak Berta.

@@ -26,7 +26,7 @@ const GAMBAR = [
   ['learn.css', '.note', 'garis buku tulis'], ['learn.css', '.reflect', 'garis buku tulis'], ['pindah.css', '.sd-bayang', 'bayangan'],
   ['pulau.css', '.dn-titik', 'titik setengah terisi dan tanda tambah (tepi tegas, satu warna)'], ['radar.css', '.sh-item::before', 'paku payung'], ['kanvas.css', '.kv-board', 'kertas bertitik'],
   ['scene.css', '.rimba', 'bingkai lukisan'], ['scene.css', '.rm-', 'busa dan kabut di lukisan Rimba'], ['scene.css', '.ngb-stage', 'peredup lukisan'], ['style.css', '.rd-body hr', 'garis sawah'],
-  ['asisten.css', '.as-shadow', 'bayangan'], ['asisten.css', '.asisten.stage', 'cahaya panggung perayaan'], ['koleksi.css', '.tanpa-gl', 'papan dan kaca kalau WebGL tidak ada'],
+  ['asisten.css', '.as-shadow', 'bayangan'], ['asisten.css', '.asisten.stage', 'cahaya panggung perayaan'],
   ['sapaan.css', '', 'sapaan hari istimewa: Ejak minta warnanya mengikuti adegannya'],
 ];
 const rapikan = t => t.replace(/\/\*[\s\S]*?\*\//g, m => m.replace(/[^\n]/g, ' ')).replace(/url\((?:"[^"]*"|'[^']*'|[^)]*)\)/g, m => 'url(' + ' '.repeat(Math.max(0, m.length - 5)) + ')');

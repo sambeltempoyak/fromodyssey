@@ -21,6 +21,8 @@ const BENTUK = Object.fromEntries(Object.entries(DAUN).flatMap(([b, isi]) => isi
 export const bentukDari = id => BENTUK[id] || 'rimbun';
 /** Buahnya di antara daun belakang dan daun depan: tinggi tengahnya di atas tanah pot, dalam satuan. Sisi terpanjangnya selalu sama, jadi semuanya sama mudah dilihat. */
 const TENGAH = { bangkai: .653, pandan: .587, palem: .587, jahe: .573 }, BIASA = .56, BESAR = .815, TEGAK = { 'bunga-bangkai': [-.27, .055] };      // TEGAK: fotonya miring. Tongkolnya diputar sampai berdiri, lalu diturunkan ke tangkainya
+/** Letak buahnya di tanamannya: { tengah: tinggi tengahnya di atas tanah pot, besar: sisi terpanjangnya, miring: radian }, dalam satuan. Dipakai juga oleh scripts/lukis/rak.mjs. */
+export const letakBuah = id => { const [miring, turun] = TEGAK[id] || [0, 0]; return { tengah: (TENGAH[bentukDari(id)] || BIASA) - turun, besar: BESAR, miring }; };
 
 /** Letak pot ke-i, dan panjang mejanya untuk n pot. */
 export const letakPot = i => TEPI + (i + .5) * JARAK;
@@ -61,7 +63,7 @@ export function lukisRumah(L, T, cam, t, A, K) {
     L.benda(G, pot, x, yM, { s: s * besar, rona: terang }); if (M) L.benda(M, Q.b, x, yT, daun);
     const f = A.buah[id], F = FOTO.buah[id], q = Math.sin(t * g.laju + g.fase - .25) * daun.kuat * .30, u = f ? Math.min(1, (t - f.sejak) * 2.6) : 0;
     if (f && M) {
-      const k = BESAR * s * besar * (1 + .04 * tunjuk) * (1 - .10 * Math.pow(1 - u, 3)) / Math.max(F[0], F[1]), [miring, turun] = TEGAK[id] || [0, 0], y = yT - ((TENGAH[b] || BIASA) - turun) * s * besar, a = Math.min(1, u * 1.6);
+      const { tengah, besar: sisi, miring } = letakBuah(id), k = sisi * s * besar * (1 + .04 * tunjuk) * (1 - .10 * Math.pow(1 - u, 3)) / Math.max(F[0], F[1]), y = yT - tengah * s * besar, a = Math.min(1, u * 1.6);
       bayang(x + q + .015 * s, y + .06 * s, F[0] * k * 1.34, F[1] * k * 1.30, .52 * a, [.043, .122, .098]);      // bayangannya di daun belakangnya
       L.benda(f, [0, 0, f.w, f.h, f.w / 2, f.h / 2, 1], x + q, y, { ukuran: [F[0] * k, F[1] * k], putar: q * .010 + miring, rona: Z.buah.map(v => v * (1 + .05 * tunjuk)), alfa: a });
     }

@@ -3,10 +3,11 @@
 // Halaman yang punya pulau mengumumkan tempat berdiri mereka lewat hinggap(); js/asisten.js yang memindahkan bonekanya (css/asisten.css:
 // body.hinggap). Berkas ini tidak tahu apa-apa soal halaman atau boneka, jadi bisa dimuat tanpa layar (tests/hinggap.test.mjs).
 //
-//   hinggap({ ngunguk: { x, y }, cegu: { x, y }, lebar, kunci }, { cara })
+//   hinggap({ ngunguk: { x, y }, cegu: { x, y }, lebar, kunci, balon }, { cara })
 //       x, y  = tengah tepi bawah kanvas boneka, px dari sudut kiri atas dokumen (bukan layar), jadi ikut tergulung bersama pulaunya
 //       lebar = lebar kanvas Kakak Cegu dalam px (Ngunguk = lebar * ADIK)
 //       kunci = nama tempatnya ('3:u3l2', 'kemah'); halaman yang memakainya untuk tahu apakah mereka pindah atau hanya tata letaknya bergeser
+//       balon = 'bawah': balon katanya di bawah mereka (laptop: di bawah kakinya, HP: di bawah layar), karena mereka sedang berdiri di atas (js/rak-koleksi.js)
 //       cara  = 'diam' (langsung di sana) | 'lompat' (ke batu lain di pulau yang sama) | 'terbang' (satu lompatan besar ke pulau lain)
 //   hinggap(null)            kembali ke pojok layar
 //   hinggapKini()            yang terakhir diumumkan (asisten dimuat belakangan dan menanyakannya sekali)
