@@ -19,32 +19,51 @@ function daun(cx, cy, r, { arah = -128, lebar = 5, dalam = .34 } = {}) {
   return { d: d + 'Z', urat };
 }
 
-/** Bunga dilihat dari atas: tiga lingkar kelopak (merah muda ke krem), tengahnya emas. */
-function bunga(x, y, k, id, putar = 12) {
+const campur = (a, b, u) => '#' + [1, 3, 5].map(k => Math.round(parseInt(a.slice(k, k + 2), 16) * (1 - u) + parseInt(b.slice(k, k + 2), 16) * u).toString(16).padStart(2, '0')).join('');
+const DALAM = .5;      // seberapa jauh warna tulisannya lebih dalam dari daunnya (0 = persis sama: tinggal tepinya yang terbaca)
+const DAUN = ['#E4F2B4', '#A9D9A0', '#5DB7A4'];      // warna daunnya, terang di kiri atas
+
+/**
+ * Bayangan yang sama untuk daun dan bunganya: jatuh ke kiri, hijau tua di dekat bendanya lalu toska, dan makin jauh makin buram
+ * (N lapis, tiap lapis lebih jauh dan lebih buram), bukan satu bayangan rata. rupa = isi svg benda itu (fill-nya currentColor); jauh, buram = lapis terjauhnya.
+ * → [filter untuk <defs>, lapisannya]
+ */
+function bayangan(rupa, id, { gelap, N = 12, dekat = [-6, 5], jauh = [-40, 16], buram = 11, pekat = [.55, .22] }) {
+  const warna = gelap ? ['#04181A', '#0A3432'] : ['#0A3432', '#35AE9C']; let saring = '', lapis = '';
+  for (let i = N - 1; i >= 0; i--) { const u = i / (N - 1); saring += `<filter id="${id}${i}" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="${f(.3 + buram * u * u)}"/></filter>`;
+    lapis += `<g color="${campur(warna[0], warna[1], u)}" opacity="${f(pekat[0] + (pekat[1] - pekat[0]) * u)}" filter="url(#${id}${i})" transform="translate(${f(dekat[0] + (jauh[0] - dekat[0]) * u)} ${f(dekat[1] + (jauh[1] - dekat[1]) * u)})">${rupa}</g>`; }
+  return [saring, lapis];
+}
+
+/** Bunga dilihat dari atas: tiga lingkar kelopak (merah muda ke krem), tengahnya emas. Bayangannya seperti bayangan daunnya, lebih pendek karena bunganya lebih kecil. → [filter, gambarnya] */
+function bunga(x, y, k, id, gelap, putar = 12) {
   const kelopak = (p, w) => `M0 0C${w} ${f(-p * .35)} ${f(w * .8)} ${f(-p * .8)} 0 ${-p}C${f(-w * .8)} ${f(-p * .8)} ${-w} ${f(-p * .35)} 0 0Z`;
-  const lingkar = (n, p, w, geser, isi) => Array.from({ length: n }, (_, i) => `<path d="${kelopak(p, w)}" transform="rotate(${f(geser + i * 360 / n)})" fill="${isi}" stroke="#D98A8E" stroke-opacity=".35" stroke-width=".6"/>`).join('');
-  return `<g transform="translate(${x} ${y}) scale(${k}) rotate(${putar})"><g transform="translate(-6 6)" opacity=".5" filter="url(#bk${id})">${Array.from({ length: 9 }, (_, i) => `<path d="${kelopak(40, 12)}" transform="rotate(${i * 40})" fill="#0A3432"/>`).join('')}</g>
+  const lingkar = (n, p, w, geser, isi) => Array.from({ length: n }, (_, i) => `<path d="${kelopak(p, w)}" transform="rotate(${f(geser + i * 360 / n + putar)})" fill="${isi}" stroke="#D98A8E" stroke-opacity=".35" stroke-width=".6"/>`).join('');
+  const [saring, lapis] = bayangan(Array.from({ length: 9 }, (_, i) => `<path d="${kelopak(40, 12)}" transform="rotate(${i * 40 + putar})" fill="currentColor"/>`).join(''), 'bb' + id, { gelap, N: 8, dekat: [-2.5, 2], jauh: [-17, 8], buram: 4.5, pekat: [.5, .2] });
+  return [saring, `<g transform="translate(${x} ${y}) scale(${k})">${lapis}
 ${lingkar(9, 40, 12, 0, `url(#k1${id})`)}${lingkar(9, 31, 10.5, 20, `url(#k2${id})`)}${lingkar(7, 21, 8, 8, `url(#k3${id})`)}
-<circle r="8.5" fill="url(#e${id})"/><g fill="#B8690F">${Array.from({ length: 8 }, (_, i) => `<circle r="1.1" cx="${f(5 * Math.cos(i * .785))}" cy="${f(5 * Math.sin(i * .785))}"/>`).join('')}</g></g>`;
+<circle r="8.5" fill="url(#e${id})"/><g fill="#B8690F">${Array.from({ length: 8 }, (_, i) => `<circle r="1.1" cx="${f(5 * Math.cos(i * .785))}" cy="${f(5 * Math.sin(i * .785))}"/>`).join('')}</g></g>`];
 }
 
 /**
  * Logonya, di kotak 256 x 256. tulisan: dengan "from Odyssey" (kalau kecil sekali, daun dan bunganya saja).
- * gelap: di atas latar toska/gelap bayangannya lebih gelap dari latarnya; di atas kertas bayangannya gradasi toska.
+ * gelap: di atas latar toska/gelap bayangannya lebih gelap dari latarnya; di atas kertas bayangannya hijau tua ke toska.
+ * Di belakang tulisannya urat daunnya memudar, supaya garisnya tidak memotong huruf.
+ * Tulisan dan urat daunnya sewarna dengan daunnya (selangkah lebih dalam) dan timbul seperti tulang daun: tepi kiri atasnya kena cahaya, tepi kanan bawahnya teduh.
  */
-export function logo({ id = 'a', tulisan = true, gelap = false } = {}) {
-  const cx = 141, cy = 135, p = daun(cx, cy, 100, { arah: -138 }), lin = (n, w, x2 = 1, y2 = 1, lain = '') => `<linearGradient id="${n}${id}" x1="0" y1="0" x2="${x2}" y2="${y2}"${lain}>${w.map(([o, c, a = 1]) => `<stop offset="${o}" stop-color="${c}" stop-opacity="${a}"/>`).join('')}</linearGradient>`;
-  const kel = (n, p, a, b) => lin(n, [[0, a], [1, b]], 0, -p, ' gradientUnits="userSpaceOnUse"');
-  // bayangan: jatuh ke kiri, hijau tua di dekat daunnya lalu toska, dan makin jauh makin buram (dua belas lapis, tiap lapis lebih jauh dan lebih buram), bukan satu bayangan rata
-  const N = 12, warna = gelap ? ['#04181A', '#0A3432'] : ['#0A3432', '#35AE9C'], campur = (a, b, u) => '#' + [1, 3, 5].map(k => Math.round(parseInt(a.slice(k, k + 2), 16) * (1 - u) + parseInt(b.slice(k, k + 2), 16) * u).toString(16).padStart(2, '0')).join('');
-  let saring = `<filter id="bk${id}" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="1.6"/></filter>`, bayang = '';
-  for (let i = N - 1; i >= 0; i--) { const u = i / (N - 1); saring += `<filter id="b${i}${id}" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="${f(.3 + 11 * u * u)}"/></filter>`; bayang += `<path d="${p.d}" fill="${campur(warna[0], warna[1], u)}" fill-opacity="${f(.55 - .33 * u)}" filter="url(#b${i}${id})" transform="translate(${f(-6 - 34 * u)} ${f(5 + 11 * u)})"/>`; }
-  return `<defs>${lin('l', [[0, '#E4F2B4'], [.5, '#A9D9A0'], [1, '#5DB7A4']])}${saring}
+export function logo({ id = 'a', tulisan = true, gelap = false, dalam = DALAM } = {}) {
+  const cx = 141, cy = 135, r = 100, p = daun(cx, cy, r, { arah: -138 }), lin = (n, w, lain = ' x1="0" y1="0" x2="1" y2="1"') => `<linearGradient id="${n}${id}"${lain}>${w.map(([o, c]) => `<stop offset="${o}" stop-color="${c}"/>`).join('')}</linearGradient>`;
+  const kel = (n, p, a, b) => lin(n, [[0, a], [1, b]], ` x1="0" y1="0" x2="0" y2="${-p}" gradientUnits="userSpaceOnUse"`);
+  const [sd, bd] = bayangan(`<path d="${p.d}" fill="currentColor"/>`, 'bd' + id, { gelap }), [sb, gb] = bunga(cx + 68, cy - 76, tulisan ? 1 : 1.25, id, gelap);
+  // timbul: salinan terang digeser ke kiri atas, salinan teduh ke kanan bawah, lalu mukanya; mukanya gradasi daun itu sendiri, dibentang selebar daunnya supaya tiap huruf mengikuti warna di bawahnya
+  const TERANG = '#FBFFE6', TEDUH = '#1B6B5E', timbul = (buat, t = 1) => buat(`transform="translate(${f(-.9 * t)} ${f(-1 * t)})"`, TERANG, .9) + buat(`transform="translate(${f(1 * t)} ${f(1.2 * t)})"`, TEDUH, .7) + buat('', `url(#m${id})`, 1);
+  const huruf = (isi, y, lain) => timbul((geser, warna, pekat) => `<text x="${cx}" y="${y}" text-anchor="middle" ${lain} ${geser} fill="${warna}" fill-opacity="${pekat}">${isi}</text>`);
+  const urat = `<path d="${p.urat}" transform="translate(-.6 -.7)" fill="none" stroke="${TERANG}" stroke-opacity=".6" stroke-width="1.5" stroke-linecap="round"/><path d="${p.urat}" transform="translate(.7 .8)" fill="none" stroke="${TEDUH}" stroke-opacity=".3" stroke-width="1.5" stroke-linecap="round"/><path d="${p.urat}" fill="none" stroke="url(#m${id})" stroke-opacity=".55" stroke-width="1.5" stroke-linecap="round"/>`;
+  return `<defs>${lin('l', DAUN.map((c, i) => [i / 2, c]))}${lin('m', DAUN.map((c, i) => [i / 2, campur(c, '#0C4A43', dalam)]), ` gradientUnits="userSpaceOnUse" x1="${cx - r}" y1="${cy - r}" x2="${cx + r}" y2="${cy + r}"`)}${sd}${sb}<filter id="tk${id}" x="-30%" y="-50%" width="160%" height="200%"><feGaussianBlur stdDeviation="7"/></filter><mask id="t${id}" maskUnits="userSpaceOnUse" x="0" y="0" width="300" height="300"><rect width="300" height="300" fill="#fff"/><ellipse cx="${cx}" cy="${cy + 6}" rx="84" ry="36" fill="#000" fill-opacity=".8" filter="url(#tk${id})"/></mask>
 ${kel('k1', 40, '#FFF4EC', '#F2A7B0')}${kel('k2', 31, '#FFFAF2', '#F7C3C4')}${kel('k3', 21, '#FFE9B0', '#FFFDF4')}${lin('e', [[0, '#FFE08A'], [.48, '#FFC24A'], [1, '#F59B3D']])}</defs>
-<g transform="translate(30 16) scale(.86)">${bayang}<path d="${p.d}" fill="url(#l${id})"/>
-<path d="${p.urat}" fill="none" stroke="#FFFEF8" stroke-opacity=".45" stroke-width="1.6" stroke-linecap="round"/>
-${tulisan ? `<text x="${cx}" y="${cy - 12}" text-anchor="middle" font-family="Caveat" font-size="38" font-weight="700" fill="#0F5A4B">from</text><text x="${cx}" y="${cy + 36}" text-anchor="middle" font-family="Newsreader" font-size="47" font-weight="600" fill="#0A2E2E" letter-spacing="-.5">Odyssey</text>` : ''}
-${bunga(cx + 68, cy - 76, tulisan ? 1 : 1.25, id)}</g>`;
+<g transform="translate(30 16) scale(.86)">${bd}<path d="${p.d}" fill="url(#l${id})"/><g${tulisan ? ` mask="url(#t${id})"` : ''}>${urat}</g>
+${tulisan ? huruf('from', cy - 9, 'font-family="Caveat" font-size="38" font-weight="700"') + huruf('Odyssey', cy + 32, 'font-family="Newsreader" font-size="44" font-weight="600" letter-spacing="-.5"') : ''}
+${gb}</g>`;
 }
 
 const latar = id => `<defs><linearGradient id="t${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${TOSKA[0]}"/><stop offset=".5" stop-color="${TOSKA[1]}"/><stop offset="1" stop-color="${TOSKA[2]}"/></linearGradient></defs>`;
