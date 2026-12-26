@@ -6,8 +6,10 @@
 //
 // Urutannya pelajaran: buah ke-n lalu ikan ke-n. Tiap sepuluh pelajaran ada satu petak bertulisan "Pelajaran 11–20" tempat Ngunguk & Cegu berdiri; mereka
 // melompat ke petak yang sedang tampak. Yang belum terbuka hanya diperlihatkan sampai akhir puluhannya: pot yang baru bertunas dan bingkai yang masih kosong.
+// Tiap yang belum terbuka menyebut apa yang membukanya (sejak 1.44): yang tinggal ditangkap bercahaya dan bertombol toska ke permainannya; yang lain menyebut
+// berapa pelajaran lagi, dan membuka Belajar kalau ditekan. Yang paling akhir tertangkap bercahaya lembut, seperti di permainannya.
 import { esc, $, $$, toast } from './util.js';
-import { DAFTAR } from './koleksi.js';
+import { DAFTAR, ajakBuka, jalanBuka } from './koleksi.js';
 import { hinggap, KAKI } from './hinggap.js';
 import { potDari } from './kaca/rumah.js';
 
@@ -18,12 +20,12 @@ export const PULUHAN = 10;
 export const kolom = w => w < 560 ? 3 : w < 900 ? 5 : 7;
 
 /**
- * Isi raknya, berurutan: { tanda: [1, 10] } lalu { jenis, i, x } atau { jenis, i, kunci: true } (i = urutan di daftarnya, pelajaran ke-(i+1)).
- * ikan, buah = yang sudah terbuka; saring = 'semua' | 'buah' | 'ikan'.
+ * Isi raknya, berurutan: { tanda: [1, 10] } lalu { jenis, i, x } atau { jenis, i, perlu } (i = pelajaran ke-(i+1); perlu = apa yang membukanya, js/koleksi.js: sisa()).
+ * ikan, buah = yang sudah terbuka; sisa = { ikan, buah } yang belum; saring = 'semua' | 'buah' | 'ikan'.
  */
-export function susunRak(ikan, buah, saring = 'semua') {
-  const isi = { ikan, buah }, J = saring === 'semua' ? ['buah', 'ikan'] : [saring], n = Math.max(...J.map(j => isi[j].length)), N = Math.max(...J.map(j => DAFTAR[j].length)), akhir = Math.min(N, (Math.floor(n / PULUHAN) + 1) * PULUHAN), L = [];
-  for (let i = 0; i < akhir; i++) { if (i % PULUHAN === 0) L.push({ tanda: [i + 1, Math.min(N, i + PULUHAN)] }); for (const jenis of J) if (i < DAFTAR[jenis].length) L.push(i < isi[jenis].length ? { jenis, i, x: isi[jenis][i] } : { jenis, i, kunci: true }); }
+export function susunRak(ikan, buah, sisa, saring = 'semua') {
+  const isi = { ikan, buah }, J = saring === 'semua' ? ['buah', 'ikan'] : [saring], tunggu = j => sisa[j].filter(q => q.perlu === 'tangkap').length, n = Math.max(...J.map(j => isi[j].length + tunggu(j))), N = Math.max(...J.map(j => DAFTAR[j].length)), akhir = Math.min(N, (Math.floor(n / PULUHAN) + 1) * PULUHAN), L = [];
+  for (let i = 0; i < akhir; i++) { if (i % PULUHAN === 0) L.push({ tanda: [i + 1, Math.min(N, i + PULUHAN)] }); for (const jenis of J) { const x = isi[jenis][i], q = sisa[jenis][i - isi[jenis].length]; if (x) L.push({ jenis, i, x }); else if (q) L.push({ jenis, i, perlu: q.perlu }); } }
   return L;
 }
 
@@ -31,16 +33,16 @@ const SARING = [['semua', 'Semua'], ['buah', 'Buah'], ['ikan', 'Ikan']];
 let saring = 'semua';      // diingat selama aplikasinya terbuka
 
 /** Pasang di dalam wadah. → { tunjukkan(jenis, i), destroy() } */
-export function pasangRak({ akar, panggung, ikan, buah, kartu, diam, penuhi, fokus, awal }) {
+export function pasangRak({ akar, panggung, ikan, buah, sisa, emas, kartu, diam, penuhi, fokus, awal }) {
   const isi = { ikan, buah }; if (fokus && saring !== 'semua' && saring !== fokus.jenis) saring = 'semua';
   panggung.innerHTML = `<div class="kl-pilih rk-saring" role="radiogroup" aria-label="Yang ditampilkan">${SARING.map(([k, n]) => `<button type="button" role="radio" data-saring="${k}">${n}${isi[k] ? ` <small aria-label="${isi[k].length} dari ${DAFTAR[k].length}">${isi[k].length}/${DAFTAR[k].length}</small>` : ''}</button>`).join('')}</div>
   <div class="rk-lemari"><ul class="rk-rak" aria-label="Rak koleksi"></ul></div>`;
   const pemilih = $('.rk-saring', panggung), rak = $('.rk-rak', panggung), lemari = $('.rk-lemari', panggung), henti = new AbortController(), di = { signal: henti.signal }; let u = 100, tempat = -1, balon = '', mati = false, tungguT = 0;
 
-  const petak = q => q.tanda ? `<li class="rk-tanda"><h2><small>Pelajaran</small> ${q.tanda[0]}–${q.tanda[1]}</h2></li>`
-    : q.kunci ? `<li class="rk-kunci" data-rupa="${q.jenis}"><img src="${gambar(q.jenis === 'buah' ? 'tunas-' + potDari(q.i) : 'bingkai-kosong')}" alt="" loading="lazy" decoding="async" draggable="false"><span><i class="sr-only">Belum terbuka: ${q.jenis} dari </i>Pelajaran ${q.i + 1}</span></li>`
-      : `<li data-rupa="${q.jenis}"><button type="button" tabindex="-1" data-jenis="${q.jenis}" data-i="${q.i}"><img src="${gambar(q.x.id)}" alt="" loading="lazy" decoding="async" draggable="false"><span>${esc(q.x.nama).replace(/\S+-\S+/g, '<i class="rk-utuh">$&</i>')}<i class="sr-only">, ${q.jenis}</i></span></button></li>`;
-  const tulis = () => { rak.innerHTML = susunRak(ikan, buah, saring).map(petak).join(''); const b = $('button', rak); if (b) b.tabIndex = 0; $$('button', pemilih).forEach(b => { const on = b.dataset.saring === saring; b.setAttribute('aria-checked', String(on)); b.tabIndex = on ? 0 : -1; }); tempat = -1; };
+  const lukisan = n => `<img src="${gambar(n)}" alt="" loading="lazy" decoding="async" draggable="false">`, kunci = q => `<li class="rk-kunci${q.perlu === 'tangkap' ? ' rk-tunggu' : ''}" data-rupa="${q.jenis}"><a href="${jalanBuka(q.jenis, q.perlu)}" tabindex="-1" draggable="false">${lukisan(q.jenis === 'buah' ? 'tunas-' + potDari(q.i) : 'bingkai-kosong')}<span><i class="sr-only">Belum terbuka, ${q.jenis}: </i>${ajakBuka(q.jenis, q.perlu)}</span></a></li>`;
+  const petak = q => q.tanda ? `<li class="rk-tanda"><h2><small>Pelajaran</small> ${q.tanda[0]}–${q.tanda[1]}</h2></li>` : q.perlu ? kunci(q)
+    : `<li data-rupa="${q.jenis}"${q.x.id === emas[q.jenis] ? ' class="rk-emas"' : ''}><button type="button" tabindex="-1" data-jenis="${q.jenis}" data-i="${q.i}">${lukisan(q.x.id)}<span>${esc(q.x.nama).replace(/\S+-\S+/g, '<i class="rk-utuh">$&</i>')}<i class="sr-only">, ${q.jenis}</i></span></button></li>`;
+  const tulis = () => { rak.innerHTML = susunRak(ikan, buah, sisa, saring).map(petak).join(''); const b = $('button', rak); if (b) b.tabIndex = 0; $$('button', pemilih).forEach(b => { const on = b.dataset.saring === saring; b.setAttribute('aria-checked', String(on)); b.tabIndex = on ? 0 : -1; }); tempat = -1; };
 
   /** Ukurannya dihitung dari lebar halaman, dibulatkan ke px penuh: papannya diulang setinggi satu baris, jadi satu baris yang tidak bulat makin lama makin meleset. */
   const ukur = () => { const W = rak.clientWidth || innerWidth, kol = kolom(W); u = W / kol / 1.17; for (const [k, v] of [['--u', u.toFixed(2) + 'px'], ['--kol', kol], ['--baris', Math.round(u * 2.05) + 'px']]) akar.style.setProperty(k, v); };
@@ -62,14 +64,14 @@ export function pasangRak({ akar, panggung, ikan, buah, kartu, diam, penuhi, fok
   const bergulir = () => { clearTimeout(tungguT); tungguT = setTimeout(() => { berdiri(); cobaLagi(); }, 170); };      // sesudah layarnya berhenti: mereka tidak ikut mengejar guliran yang cepat
 
   /* ---------- memilih ---------- */
-  const satu = b => { $$('button[tabindex="0"]', rak).forEach(q => { q.tabIndex = -1; }); b.tabIndex = 0; };
+  const semua = () => $$('li>:is(button,a)', rak), satu = b => { $$('[tabindex="0"]', rak).forEach(q => { q.tabIndex = -1; }); b.tabIndex = 0; };
   const saringKe = ke => { if (ke === saring) return; saring = ke; tulis(); const atas = lemari.getBoundingClientRect().top; if (atas < 0) scrollBy({ top: atas - innerHeight * .16, behavior: 'instant' }); berdiri(diam ? 'diam' : 'lompat'); };
   pemilih.addEventListener('click', e => { const b = e.target.closest('[data-saring]'); if (b) saringKe(b.dataset.saring); });
   pemilih.addEventListener('keydown', e => { const k = SARING.findIndex(s => s[0] === saring), ke = { ArrowRight: k + 1, ArrowDown: k + 1, ArrowLeft: k - 1, ArrowUp: k - 1 }[e.key]; if (ke === undefined) return; e.preventDefault(); saringKe(SARING[(ke + SARING.length) % SARING.length][0]); $('[tabindex="0"]', pemilih).focus({ preventScroll: true }); });
   rak.addEventListener('click', e => { const b = e.target.closest('[data-jenis][data-i]'); if (b) { satu(b); kartu.buka(b.dataset.jenis, +b.dataset.i); } });
   /** Satu perhentian Tab untuk seluruh raknya; panah berpindah di dalamnya, ke atas dan ke bawah menurut letaknya di papan. */
   rak.addEventListener('keydown', e => {
-    const b = e.target.closest('[data-jenis][data-i]'); if (!b) return; const B = $$('button', rak), i = B.indexOf(b), r = b.getBoundingClientRect(); let ke = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: B.length - 1 }[e.key];
+    const b = e.target.closest('li>:is(button,a)'); if (!b) return; const B = semua(), i = B.indexOf(b), r = b.getBoundingClientRect(); let ke = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: B.length - 1 }[e.key];
     if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { const s = e.key === 'ArrowDown' ? 1 : -1; let dekat = Infinity; ke = i; B.forEach((q, k) => { const p = q.getBoundingClientRect(), dy = (p.top - r.top) * s; if (dy < 4) return; const d = dy * 4 + Math.abs(p.left - r.left); if (d < dekat) { dekat = d; ke = k; } }); }
     if (ke === undefined) return; e.preventDefault(); const t = B[jepit(ke, 0, B.length - 1)]; satu(t); keTampak(t); t.focus({ preventScroll: true });
   });

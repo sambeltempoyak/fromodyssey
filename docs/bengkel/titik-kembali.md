@@ -21,3 +21,4 @@ push, lalu isi kolom "Dikembalikan?".
 | 2026-12-24 | komit `806b91b` di `main` (tanpa cabang) | 1.37.1 | Satu templat gradien untuk seluruh aplikasi, papan kayu dilukis ulang | — (permintaan Ejak) | belum |
 | 2026-12-24 | komit `391c307` di `main` (tanpa cabang) | 1.40 | Rupa baru ruang Koleksi (latar tenang, gambar lukis), dan air terjun yang melepas teksturnya selama halaman lain terbuka | — (permintaan Ejak) | belum |
 | 2026-12-25 | komit `ce62bf3` di `main` (tanpa cabang) | 1.42 | Koleksi: tampilan Rak di samping Ruang, dan dua kartu untuk tiap jenis (buah dan pohonnya, ikan dan rumahnya) dengan sumber dan satu makalah | — (permintaan Ejak) | belum |
+| 2026-12-26 | komit `4611f4e` di `main` (tanpa cabang) | 1.43.2 | Yang baru di Koleksi harus ditangkap dulu di Petik buah dan Tangkap ikan; bagian baru `koleksi` di progresnya | — (permintaan Ejak) | belum |

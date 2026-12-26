@@ -10,6 +10,7 @@ import { mountTanggap, keepAnswer } from './tanggap.js';
 import { bukaDunia } from './pulau.js';
 import { PULAU } from './dunia-data.js';
 import { benda } from './tempat.js';
+import { menunggu, tetapkan } from './koleksi.js';
 
 const GRADED = new Set(['mcq', 'fill', 'order']);
 // Ngunguk/Cegu menemani pelajaran (js/asisten.js mendengarkan): mulai, benar, beruntun, meleset, refleksi, selesai.
@@ -24,6 +25,11 @@ function syncHint() {
   if (on) return '<p class="muted sync-ok">☁ Tersimpan ke Drive-mu dan Buku Perjalanan.</p>';
   return `<p class="sync-hint">📱 Progres ini baru tersimpan di perangkat ini. ${signed ? 'Nyalakan <b>Sinkronkan progresku</b>' : '<b>Masuk dengan Google</b>'} di <a href="#/settings">Aku</a> supaya ikut ke Drive, perangkat lain, dan Buku Perjalanan.</p>`;
 }
+/* Tiap pelajaran baru melepas satu buah dan satu ikan ke permainannya (js/koleksi.js). Mengulang pelajaran, tiga yang pertama, dan sesudah semuanya lepas: tidak ada kabar. */
+const tungguan = () => menunggu('buah', S()).length + menunggu('ikan', S()).length;
+const BARU_DI_MAIN = `<div class="lepas-baru"><i class="lb-buah"></i><i class="lb-ikan"></i>
+  <p><b>Ada yang baru di Main!</b> Satu buah dan satu ikan baru mulai muncul di sana. Tandanya bercahaya. Tangkap, lalu mereka tinggal di Koleksimu.</p>
+  <span><a class="btn" href="#/depan/buah">Petik buah</a><a class="btn" href="#/depan/ikan">Tangkap ikan</a></span></div>`;
 const isDone = id => !!S().lessons[id]?.done;
 function isOpen(lesson) {
   const u = units().find(u => u.lessons.some(l => l.id === lesson.id));
@@ -283,7 +289,9 @@ export async function renderLesson(el, id) {
     const xp = 10 + correct * 2;
     addXP(xp);
     forget();
+    const lepas = tungguan();
     if (!isReview) {
+      tetapkan(S());      // js/koleksi.js: yang sudah jadi milik Berta dicatat dulu, supaya buah dan ikan yang dilepas pelajaran ini menunggu ditangkap, tidak langsung terbuka
       const prev = S().lessons[lesson.id];
       S().lessons[lesson.id] = { done: true, best: Math.max(pct, prev?.best || 0), at: today() };
       lesson.steps.forEach((s, i) => {
@@ -301,6 +309,7 @@ export async function renderLesson(el, id) {
       <h2>${isReview ? 'Ulangan selesai' : 'Pelajaran selesai'}</h2>
       <div class="xp">+${xp} XP</div>
       <p class="muted">${questions ? `${correct} dari ${questions} benar di percobaan pertama (${pct}%).` : ''} ${pct < 60 ? 'Yang meleset akan kembali di "Ulang sebentar", begitulah cara ingatan menempel.' : 'Bagus sekali, pelan-pelan tapi sampai.'}</p>
+      ${tungguan() > lepas ? BARU_DI_MAIN : ''}
       ${syncHint()}
       <div class="joke-done"><span class="hand">sambil istirahat…</span><p>${esc(randomJoke())}</p></div>
     </div>

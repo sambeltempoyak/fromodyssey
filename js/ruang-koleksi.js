@@ -2,7 +2,7 @@
 //   Ruang   rumah kaca untuk bibit di atas, akuarium panjang di bawah, dan papan di antaranya tempat Ngunguk & Cegu berdiri: berkas ini
 //   Rak     pot buah dan lukisan ikan berbingkai di rak yang digulir ke bawah: js/rak-koleksi.js (sejak 1.43)
 //   Kartu   buah dan pohonnya, ikan dan rumahnya: js/kartu-koleksi.js
-// Isinya yang sudah terbuka (js/koleksi.js). Pintunya kapsul Koleksi di air terjun (js/depan.js); mereka melompat ke sini lewat js/pintu.js.
+// Isinya yang sudah terbuka (js/koleksi.js); yang belum menyebut sendiri apa yang membukanya: petik buahnya, tangkap ikannya, atau berapa pelajaran lagi. Pintunya kapsul Koleksi di air terjun (js/depan.js); mereka melompat ke sini lewat js/pintu.js.
 // Tampilan yang terakhir dipilih diingat di fromodyssey.koleksi. Tanpa WebGL hanya ada Rak.
 //
 // Kedua ruang satu adegan di satu kanvas WebGL (js/kaca/), dan masing-masing digeser sendiri ke kiri dan ke kanan. Yang digeser
@@ -19,7 +19,8 @@
 //   - kurangi gerak atau hemat data: gambar diam yang hanya dilukis ulang kalau digeser
 //   - pindah ke Rak: kanvasnya dibuang seluruhnya bersama isinya
 import { S, esc, $, $$, toast } from './util.js';
-import { DAFTAR, terbuka, ukuran } from './koleksi.js';
+import { DAFTAR, terbuka, sisa, terbaru, ajakBuka, jalanBuka, langkahBerikut } from './koleksi.js';
+import { cahaya } from './mata-jitu/baru.js';
 import { kurangiGerak } from './badan.js';
 import { pasangKartu } from './kartu-koleksi.js';
 import { pasangRak } from './rak-koleksi.js';
@@ -83,16 +84,18 @@ function percik(L) {
   return Object.assign(L.tekstur(k), { sorot: [0, 0, 64, 64, 32, 32, 1], gelembung: [66, 2, 60, 60, 30, 30, 1] });
 }
 
-/** Nama buah di bibir meja (tulisan krem saja), dan nama ikan yang ditunjuk (pil gelap). Digambar di kanvas kecil, serapat kanvas ruangannya. → { ...tekstur, lebar, tinggi } dalam px css */
-function tulisan(L, meja, teks, { px, maks, pil }) {
+/** Nama buah di bibir meja (tulisan krem saja), nama ikan yang ditunjuk (pil gelap), dan yang bisa ditekan (tekan: toska dengan bibirnya, sama dengan .btn). Digambar di kanvas
+ *  kecil, serapat kanvas ruangannya. → { ...tekstur, lebar, tinggi } dalam px css */
+function tulisan(L, meja, teks, { px, maks, pil, tekan }) {
   const r = L.rapat, c = meja.getContext('2d'), huruf = () => { c.font = `${pil ? 700 : 600} ${px * r}px "Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif`; c.textAlign = 'center'; c.textBaseline = 'alphabetic'; }; huruf();
   const lebar = t => c.measureText(t).width / r, kata = teks.split(' '); let baris = [teks];
   if (lebar(teks) > maks && kata.length > 1) { let j = Infinity; for (let i = 1; i < kata.length; i++) { const b = [kata.slice(0, i).join(' '), kata.slice(i).join(' ')], m = Math.max(...b.map(lebar)); if (m < j) { j = m; baris = b; } } }
   const px2 = pil ? 13 : 3, py = pil ? 7 : 2, lj = px * 1.14, w = Math.ceil(Math.max(...baris.map(lebar)) + px2 * 2), h = Math.ceil(baris.length * lj + py * 2), q = h / 2;
   meja.width = Math.ceil((w + 4) * r); meja.height = Math.ceil((h + 5) * r); c.setTransform(r, 0, 0, r, 0, 0);
-  if (pil) { c.beginPath(); c.arc(2 + q, 2 + q, q, Math.PI / 2, Math.PI * 1.5); c.arc(2 + w - q, 2 + q, q, -Math.PI / 2, Math.PI / 2); c.closePath(); c.fillStyle = '#0D403E'; c.fill(); }
+  const bentuk = (turun, isi, j = Math.min(q, 17)) => { c.beginPath(); c.moveTo(2 + j, 2 + turun); for (const [a, b, d, e] of [[2 + w, 2, 2 + w, 2 + h], [2 + w, 2 + h, 2, 2 + h], [2, 2 + h, 2, 2], [2, 2, 2 + w, 2]]) c.arcTo(a, b + turun, d, e + turun, j); c.closePath(); c.fillStyle = isi; c.fill(); };
+  if (tekan) { const m = (w + h) / 4, g = c.createLinearGradient(2 + w / 2 - m, 2 + q - m, 2 + w / 2 + m, 2 + q + m); g.addColorStop(0, '#0F5A4B'); g.addColorStop(.5, '#146B66'); g.addColorStop(1, '#1C7E7B'); bentuk(3, '#0A3432'); bentuk(0, g); c.strokeStyle = 'rgba(255,249,232,.34)'; c.lineWidth = 1.5; c.stroke(); } else if (pil) bentuk(0, '#0D403E');
   c.setTransform(1, 0, 0, 1, 0, 0); huruf(); const tulis = (warna, dy) => { c.fillStyle = warna; baris.forEach((b, i) => c.fillText(b, (2 + w / 2) * r, (2 + py + dy + (i + .80) * lj) * r)); };
-  if (!pil) { c.shadowColor = 'rgba(34,14,2,.85)'; c.shadowBlur = 2.4 * r; tulis('rgba(34,14,2,.9)', 1); c.shadowBlur = 0; c.shadowColor = 'transparent'; } tulis(pil ? '#FFF9E8' : '#FBF0D9', 0);
+  if (!pil) { c.shadowColor = 'rgba(34,14,2,.85)'; c.shadowBlur = 2.4 * r; tulis('rgba(34,14,2,.9)', 1); c.shadowBlur = 0; c.shadowColor = 'transparent'; } tulis(tekan ? '#FFFDF4' : pil ? '#FFF9E8' : '#FBF0D9', 0);
   return Object.assign(L.tekstur(meja), { lebar: meja.width / r, tinggi: meja.height / r });
 }
 
@@ -102,10 +105,9 @@ const terakhir = () => { try { return localStorage.getItem(PILIHAN) === 'rak' ? 
 const TAMPIL = [['ruang', 'Ruang', 'M4 20.5V11a8 8 0 0 1 16 0v9.5zM12 3v17.5M4 12.5h16'], ['rak', 'Rak', 'M4 3v18M20 3v18M4 11h16M4 19.5h16M7.8 11V6.6h4.4V11M13.4 19.5v-4.2h3.4v4.2']];
 
 export function renderKoleksi(el, sub = [], { langit } = {}) {
-  const st = S(), ikan = terbuka('ikan', st), buah = terbuka('buah', st), belajar = ukuran(st), penuh = ikan.length === DAFTAR.ikan.length && buah.length === DAFTAR.buah.length;
-  const ajakan = penuh ? 'Semuanya sudah terbuka. Lengkap!' : belajar < 3 ? 'Tiga yang pertama hadiah. Mulai pelajaran keempat, tiap pelajaran membuka ikan dan buah baru.' : 'Tiap pelajaran membuka satu ikan dan satu buah.';
+  const st = S(), ikan = terbuka('ikan', st), buah = terbuka('buah', st), kurang = { ikan: sisa('ikan', st), buah: sisa('buah', st) }, emas = { ikan: (terbaru('ikan', st) || {}).id, buah: (terbaru('buah', st) || {}).id };
   el.innerHTML = `<div class="dunia koleksi">
-  <header class="dn-kepala"><h1>Koleksi</h1><div class="kl-pilih kl-tampil" role="radiogroup" aria-label="Tampilan koleksi">${TAMPIL.map(([k, nama, d]) => `<button type="button" role="radio" data-tampil="${k}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>${nama}</button>`).join('')}</div><p>${esc(ajakan)}</p></header>
+  <header class="dn-kepala"><h1>Koleksi</h1><div class="kl-pilih kl-tampil" role="radiogroup" aria-label="Tampilan koleksi">${TAMPIL.map(([k, nama, d]) => `<button type="button" role="radio" data-tampil="${k}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>${nama}</button>`).join('')}</div><p>${esc(langkahBerikut(st))}</p></header>
   <div class="kl-panggung"></div></div>
   <dialog class="kl-kartu" aria-labelledby="klNama" data-claude-off></dialog>`;
   const akar = $('.koleksi', el), panggung = $('.kl-panggung', el), pemilih = $('.kl-tampil', el), diam = kurangiGerak() || !!(navigator.connection && navigator.connection.saveData);
@@ -113,7 +115,7 @@ export function renderKoleksi(el, sub = [], { langit } = {}) {
   const kartu = pasangKartu($('.kl-kartu', el), { ikan, buah }, { tutup: (jenis, i) => { if (kini) kini.tunjukkan(jenis, i); } });
   // langit halaman dalam (js/langit.js) dan air terjun di bawahnya tertutup penuh oleh halaman ini, jadi keduanya disembunyikan; kembali saat halaman ini ditinggalkan
   const penuhi = () => { clearTimeout(langitT); if (langit) langitT = setTimeout(() => { if (mati) return; if (document.documentElement.classList.contains('lompat-pulau')) return penuhi(); langit.tutup(); document.documentElement.classList.add('koleksi-penuh'); }, 700); };
-  const isi = { akar, panggung, ikan, buah, kartu, diam, penuhi, tanpaKaca: () => { pemilih.hidden = true; ganti('rak', { simpan: false }); } };
+  const isi = { akar, panggung, ikan, buah, sisa: kurang, emas, kartu, diam, penuhi, tanpaKaca: () => { pemilih.hidden = true; ganti('rak', { simpan: false }); } };
   /** Ganti tampilan. Kanvas WebGL yang dibuang keluar dari halaman di langkah yang sama: js/jaga.js mengira kanvas yang mati di halaman = aplikasinya macet. */
   function ganti(ke, { fokus = null, awal = false, simpan = !awal } = {}) {
     if (ke === mode || mati) return; if (kini) { kini.destroy(); panggung.textContent = ''; }
@@ -128,15 +130,17 @@ export function renderKoleksi(el, sub = [], { langit } = {}) {
   let fokus = null;
   if (sub[0] && sub[1]) {
     try { history.replaceState(null, '', '#/koleksi'); } catch (_) {}
-    const jenis = sub[0] === 'buah' ? 'buah' : 'ikan', i = isi[jenis].findIndex(x => x.id === sub[1]); if (i >= 0) { fokus = { jenis, i }; bukaT = setTimeout(() => kartu.buka(jenis, i), 500); } else if (DAFTAR[jenis].some(x => x.id === sub[1])) toast('Yang ini belum terbuka. Lanjut belajar, ya.');
+    const jenis = sub[0] === 'buah' ? 'buah' : 'ikan', i = isi[jenis].findIndex(x => x.id === sub[1]); if (i >= 0) { fokus = { jenis, i }; bukaT = setTimeout(() => kartu.buka(jenis, i), 500); } else { const q = kurang[jenis].find(q => q.x.id === sub[1]); if (q) toast(`Yang ini belum terbuka. ${ajakBuka(jenis, q.perlu)}${q.perlu === 'tangkap' ? ' di Main dulu' : ''}, ya.`); }
   }
   ganti(terakhir(), { fokus, awal: true });
   return { destroy() { mati = true; clearTimeout(langitT); clearTimeout(bukaT); kartu.hancur(); kini.destroy(); document.documentElement.classList.remove('koleksi-penuh'); if (langit) langit.masuk(); hinggap(null); } };
 }
 
 /** Tampilan Ruang: rumah kaca dan akuarium. → { tunjukkan(jenis, i), destroy() } */
-function pasangRuang({ akar: ruang, panggung, ikan, buah, kartu, diam, penuhi, tanpaKaca, fokus, awal }) {
+function pasangRuang({ akar: ruang, panggung, ikan, buah, sisa, emas, kartu, diam, penuhi, tanpaKaca, fokus, awal }) {
   const nI = DAFTAR.ikan.length, nB = DAFTAR.buah.length, tombol = (jenis, x, i) => `<li><button type="button" tabindex="${i ? -1 : 0}" data-jenis="${jenis}" data-i="${i}" aria-label="${esc(x.nama)}"></button></li>`;
+  // yang belum terbuka: semua yang menunggu ditangkap, dan yang berikutnya sesudah itu. Tunasnya sebanyak yang dipajang mejanya (susun() di bawah)
+  const siap = j => sisa[j].filter(q => q.perlu === 'tangkap').length, tamu = sisa.ikan.slice(0, siap('ikan') + 1).map(q => ({ id: q.x.id, perlu: q.perlu })), kunci = (jenis, perlu, i) => `<li class="kl-kunci"><a href="${jalanBuka(jenis, perlu)}" tabindex="-1" draggable="false" data-i="${i}" aria-label="Belum terbuka, ${jenis}: ${ajakBuka(jenis, perlu)}"></a></li>`;
   panggung.innerHTML = `<canvas class="kl-kanvas" aria-hidden="true"></canvas>
   <section class="kl-rumah" aria-labelledby="klBuah">
     <div class="kl-gulir" data-ruang="rumah"><ul class="kl-isi">${buah.map((x, i) => tombol('buah', x, i)).join('')}</ul></div>
@@ -145,7 +149,7 @@ function pasangRuang({ akar: ruang, panggung, ikan, buah, kartu, diam, penuhi, t
   </section>
   <section class="kl-air" aria-labelledby="klIkan">
     <div class="kl-lantai"><h2 id="klIkan">Akuarium <small aria-label="${ikan.length} dari ${nI} ikan">${ikan.length} / ${nI}</small></h2></div>
-    <div class="kl-gulir" data-ruang="air"><ul class="kl-isi">${ikan.map((x, i) => tombol('ikan', x, i)).join('')}</ul></div>
+    <div class="kl-gulir" data-ruang="air"><ul class="kl-isi">${ikan.map((x, i) => tombol('ikan', x, i)).join('')}${tamu.map((q, k) => kunci('ikan', q.perlu, ikan.length + k)).join('')}</ul></div>
     <div class="kl-langkah kl-wilayah"><button type="button" data-langkah="-1" aria-label="Ke wilayah sebelumnya"></button><b aria-live="polite"></b><button type="button" data-langkah="1" aria-label="Ke wilayah berikutnya"></button></div>
   </section>`;
 
@@ -156,13 +160,15 @@ function pasangRuang({ akar: ruang, panggung, ikan, buah, kartu, diam, penuhi, t
   if (!L) { kanvas.remove(); queueMicrotask(tanpaKaca); return { tunjukkan() {}, destroy() {} }; }
 
   /* ---------- letak ---------- */
+  const isiRuang = w => $$('li>:is(button,a)', w);      // yang terbuka dan yang belum, urut
   const susun = () => {
     const R = ruang.getBoundingClientRect(), J = $('.dn-kepala', ruang).getBoundingClientRect(); T = tata(ruang.clientWidth || innerWidth, ruang.clientHeight || innerHeight, J.height ? J.bottom - R.top + 4 : undefined); const lama = { a: KA && KA.panjang > T.w ? gulir.air.scrollLeft / (KA.panjang - T.w) : null, r: KR ? gulir.rumah.scrollLeft / KR.s : null };
     for (const [k, v] of Object.entries({ meja: T.yMeja, dek: T.yDek, tebal: T.dek, air: T.yAir, satuan: T.s })) ruang.style.setProperty('--' + k, v + 'px');
-    const tunas = banyakTunas(buah.length, nB, T.w / T.s); KA = { ...susunAir(ikan, T), tunjuk: KA ? KA.tunjuk : null, riak: [] }; KR = { buah, tunas, tunjuk: KR ? KR.tunjuk : -1, angin: 0, s: T.s };
+    const tunas = banyakTunas(buah.length, nB, T.w / T.s, siap('buah')); KA = { ...susunAir([...ikan, ...tamu], T), emas: emas.ikan, tunjuk: KA ? KA.tunjuk : null, riak: [] };
+    if (!KR || KR.tunas !== tunas) { $$('.kl-kunci', wadah.rumah).forEach(li => li.remove()); wadah.rumah.insertAdjacentHTML('beforeend', sisa.buah.slice(0, tunas).map((q, k) => kunci('buah', q.perlu, buah.length + k)).join('')); } KR = { buah, sisa: sisa.buah, tunas, emas: emas.buah, tunjuk: KR ? KR.tunjuk : -1, angin: 0, s: T.s };
     wadah.rumah.style.width = Math.max(T.w, Math.round(panjangMeja(buah.length + tunas) * T.s)) + 'px'; wadah.air.style.width = Math.max(T.w, KA.panjang) + 'px';
-    $$('button', wadah.rumah).forEach((b, i) => { b.style.left = Math.round((letakPot(i) - JARAK / 2) * T.s) + 'px'; });
-    $$('button', wadah.air).forEach((b, i) => { const f = KA.ikan[i]; b.style.left = Math.round(f.x - f.l / 2) + 'px'; b.style.top = Math.round(f.y - T.yAir - f.h / 2) + 'px'; b.style.width = Math.round(f.l) + 'px'; b.style.height = Math.round(f.h) + 'px'; });
+    isiRuang(wadah.rumah).forEach((b, i) => { b.style.left = Math.round((letakPot(i) - JARAK / 2) * T.s) + 'px'; });
+    isiRuang(wadah.air).forEach((b, i) => { const f = KA.ikan[i]; b.style.left = Math.round(f.x - f.l / 2) + 'px'; b.style.top = Math.round(f.y - T.yAir - f.h / 2) + 'px'; b.style.width = Math.round(f.l) + 'px'; b.style.height = Math.round(f.h) + 'px'; });
     if (lama.a !== null) gulir.air.scrollLeft = lama.a * (KA.panjang - T.w); if (lama.r !== null) gulir.rumah.scrollLeft = lama.r * T.s;
     pil.hidden = KA.wilayah.length < 2; pilMeja.hidden = banyakMeja() < 2; wil = meja = -1; tepi();
   };
@@ -178,7 +184,7 @@ function pasangRuang({ akar: ruang, panggung, ikan, buah, kartu, diam, penuhi, t
   };
 
   /* ---------- gambar yang dekat saja ---------- */
-  const alas = document.createElement('canvas'), pena = alas.getContext('2d', { willReadFrequently: true }), LEBIH = .6, A = { rumah: null, percik: null, bentuk: {}, buah: {}, label: {} }, B = { air: null, percik: null, foto: {}, label: {} }; let G = null;
+  const alas = document.createElement('canvas'), pena = alas.getContext('2d', { willReadFrequently: true }), LEBIH = .6, A = { rumah: null, percik: null, cahaya: null, bentuk: {}, buah: {}, label: {} }, B = { air: null, percik: null, cahaya: null, foto: {}, label: {} }; let G = null;
   /** Dikecilkan ke k kali ukuran berkasnya sebelum masuk ke kartu grafis: ingatannya hanya sebanyak yang tampak. w, h = ukuran berkasnya; teksturnya tetap mengingat itu, jadi petanya tidak berubah.
    *  Dilukis di kanvas biasa (willReadFrequently: tidak lewat kartu grafis) dan dikirim per 160 baris. */
   const susut = (b, w, h, k) => {
@@ -191,12 +197,13 @@ function pasangRuang({ akar: ruang, panggung, ikan, buah, kartu, diam, penuhi, t
   const dekat = () => {
     const camR = gulir.rumah.scrollLeft / T.s, camA = gulir.air.scrollLeft, w = T.w / T.s;
     A.rumah = lembar('rumah', RUMAH, T.s) || (A.rumah && A.rumah.t ? A.rumah : null); B.air = lembar('air', AIR, T.sAir) || (B.air && B.air.t ? B.air : null); A.bentuk = {}; A.buah = {}; B.foto = {}; const namaLama = [A.label, B.label], nama = (mana, id, kunci, muat, jauh) => { const l = namaLama[mana][id]; (mana ? B : A).label[id] = G.minta(kunci + '@' + rapat.toFixed(2), muat, jauh) || (l && l.t ? l : null); }; A.label = {}; B.label = {};      // kanvasnya berganti kerapatan: nama yang lama dipakai sampai yang baru siap
-    const i0 = Math.max(0, Math.floor((camR - w * LEBIH - TEPI) / JARAK)), i1 = Math.min(buah.length - 1, Math.ceil((camR + w * (1 + LEBIH) - TEPI) / JARAK));
+    const i0 = Math.max(0, Math.floor((camR - w * LEBIH - TEPI) / JARAK)), i1 = Math.min(buah.length + KR.tunas - 1, Math.ceil((camR + w * (1 + LEBIH) - TEPI) / JARAK)), ajak = (mana, jenis, id, perlu, isi, jauh) => nama(mana, id, `ajak/${jenis}/${perlu}/${T.s}`, async () => () => tulisan(L, alas, ajakBuka(jenis, perlu), { ...isi, tekan: perlu === 'tangkap', pil: isi.pil || perlu === 'tangkap' }), jauh);
     for (let i = i0; i <= i1; i++) {
-      const x = buah[i], b = bentukDari(x.id), q = Math.abs(letakPot(i) - camR - w / 2) / w, jauh = Math.max(0, q - .5); A.bentuk[b] = lembar('tn-' + b, TANAMAN[b], T.s, jauh); A.buah[x.id] = foto('buah', x.id, T.s * .84, jauh + .01);
+      const jauh = Math.max(0, Math.abs(letakPot(i) - camR - w / 2) / w - .5); if (i >= buah.length) { const { x, perlu } = sisa.buah[i - buah.length]; ajak(0, 'buah', x.id, perlu, { px: perlu === 'tangkap' ? jepit(T.s * .108, 12.5, 14.5) : jepit(T.s * .102, 12, 13.5), maks: T.s * 1.02 }, jauh + .02); continue; }
+      const x = buah[i], b = bentukDari(x.id); A.bentuk[b] = lembar('tn-' + b, TANAMAN[b], T.s, jauh); A.buah[x.id] = foto('buah', x.id, T.s * .84, jauh + .01);
       nama(0, x.id, `nama/${x.id}/${T.s}`, async () => () => tulisan(L, alas, x.nama, { px: jepit(T.s * .108, 12, 14), maks: T.s * 1.02 }), jauh + .02);
     }
-    for (const f of KA.ikan) { if (f.x + f.R + f.l < camA - T.w * LEBIH || f.x - f.R - f.l > camA + T.w * (1 + LEBIH)) continue; B.foto[f.id] = foto('ikan', f.id, f.l * (1 - .24 * f.d), Math.max(0, Math.abs(f.x - camA - T.w / 2) / T.w - .5) + .015); }
+    for (const f of KA.ikan) { if (f.x + f.R + f.l < camA - T.w * LEBIH || f.x - f.R - f.l > camA + T.w * (1 + LEBIH)) continue; B.foto[f.id] = foto('ikan', f.id, f.l * (1 - .24 * f.d), Math.max(0, Math.abs(f.x - camA - T.w / 2) / T.w - .5) + .015); if (f.perlu) ajak(1, 'ikan', f.id, f.perlu, { px: T.hp ? 13.5 : 14.5, maks: f.perlu === 'tangkap' ? 999 : 130, pil: true }, .02); }
     if (KA.tunjuk) { const x = ikan.find(f => f.id === KA.tunjuk); if (x) nama(1, x.id, 'sebut/' + x.id, async () => () => tulisan(L, alas, x.nama, { px: 14, maks: 999, pil: true })); }
   };
 
@@ -230,19 +237,19 @@ function pasangRuang({ akar: ruang, panggung, ikan, buah, kartu, diam, penuhi, t
 
   /* ---------- sentuhan ---------- */
   /** Satu perhentian Tab per ruang; panah kiri dan kanan berpindah di dalamnya. */
-  const pilih = b => { $$('button[tabindex="0"]', b.closest('.kl-isi')).forEach(q => { q.tabIndex = -1; }); b.tabIndex = 0; };
+  const pilih = b => { $$('[tabindex="0"]', b.closest('.kl-isi')).forEach(q => { q.tabIndex = -1; }); b.tabIndex = 0; };
   const tunjuk = (jenis, nilai) => { if (jenis === 'buah') { if (KR.tunjuk !== nilai) { KR.tunjuk = nilai; bangun(); } } else if (KA.tunjuk !== nilai) { KA.tunjuk = nilai; gulir.air.style.cursor = nilai ? 'pointer' : ''; bangun(); } };
   const sentuh = new AbortController(), di = { signal: sentuh.signal };
-  ruang.addEventListener('focusin', e => { const b = e.target.closest('[data-jenis][data-i]'); if (!b || !b.matches(':focus-visible')) return; if (b.dataset.jenis === 'buah') tunjuk('buah', +b.dataset.i); else tunjuk('ikan', ikan[+b.dataset.i].id); lihat(b.dataset.jenis, +b.dataset.i); }, di);
+  ruang.addEventListener('focusin', e => { const b = e.target.closest('.kl-isi [data-i]'); if (!b || !b.matches(':focus-visible')) return; const i = +b.dataset.i, jenis = wadah.rumah.contains(b) ? 'buah' : 'ikan'; tunjuk(jenis, jenis === 'buah' ? i : KA.ikan[i].id); lihat(jenis, i); }, di);
   ruang.addEventListener('focusout', () => { tunjuk('buah', -1); tunjuk('ikan', null); }, di);
   ruang.addEventListener('keydown', e => {
-    const b = e.target.closest('[data-jenis][data-i]'); if (!b) return; const isi = $$('button', b.closest('.kl-isi')), i = +b.dataset.i, ke = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: isi.length - 1 }[e.key]; if (ke === undefined) return;
+    const b = e.target.closest('.kl-isi [data-i]'); if (!b) return; const isi = isiRuang(b.closest('.kl-isi')), i = +b.dataset.i, ke = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: isi.length - 1 }[e.key]; if (ke === undefined) return;
     e.preventDefault(); const t = isi[jepit(ke, 0, isi.length - 1)]; pilih(t); t.focus({ preventScroll: true });
   }, di);
   let seret = null, baruDiseret = 0;
   for (const [nama, g] of Object.entries(gulir)) {
     g.addEventListener('scroll', () => bangun(), { passive: true });
-    g.addEventListener('pointermove', e => { if (e.pointerType !== 'mouse') return; if (seret) return; const r = ruang.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top; if (nama === 'rumah') tunjuk('buah', potDi(T, g.scrollLeft / T.s, buah.length, x, y)); else tunjuk('ikan', ikanDi(T, g.scrollLeft, KA, x, y)); if (now() - sentuhan > 500) bangun(0); }, { passive: true });
+    g.addEventListener('pointermove', e => { if (e.pointerType !== 'mouse') return; if (seret) return; const r = ruang.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top; if (nama === 'rumah') tunjuk('buah', potDi(T, g.scrollLeft / T.s, buah.length + KR.tunas, x, y)); else tunjuk('ikan', ikanDi(T, g.scrollLeft, KA, x, y)); if (now() - sentuhan > 500) bangun(0); }, { passive: true });
     g.addEventListener('pointerleave', () => { if (!seret) { tunjuk('buah', -1); tunjuk('ikan', null); } });
     g.addEventListener('pointerdown', e => {
       laju[nama] = 0; tuju[nama] = null; bangun(); if (e.pointerType !== 'mouse' || e.button) return; seret = { nama, x: e.clientX, awal: g.scrollLeft, t: now(), lx: e.clientX, v: 0, jauh: 0 };
@@ -250,8 +257,8 @@ function pasangRuang({ akar: ruang, panggung, ikan, buah, kartu, diam, penuhi, t
     g.addEventListener('wheel', e => { if (e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return; const maks = g.scrollWidth - g.clientWidth; if (maks < 2 || document.documentElement.scrollHeight > innerHeight + 2) return; e.preventDefault(); laju[nama] = 0; tuju[nama] = jepit((tuju[nama] === null ? g.scrollLeft : tuju[nama]) + e.deltaY * (e.deltaMode ? 32 : 1.15), 0, maks); bangun(); }, { passive: false });
     g.addEventListener('click', e => {
       if (now() - baruDiseret < 60) { e.preventDefault(); return; } const b = e.target.closest('[data-jenis][data-i]'); if (b) { pilih(b); kartu.buka(b.dataset.jenis, +b.dataset.i); return; }
-      if (nama !== 'air') return; const r = ruang.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, id = ikanDi(T, g.scrollLeft, KA, x, y);
-      if (id) { kartu.buka('ikan', ikan.findIndex(f => f.id === id)); return; } if (!diam) { KA.riak.push({ x: x + g.scrollLeft, y, t: jam }); kejutkan(T, KA, x, y); bangun(900); }
+      if (nama !== 'air' || e.target.closest('a')) return; const r = ruang.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, id = ikanDi(T, g.scrollLeft, KA, x, y);
+      if (id) { const q = tamu.find(q => q.id === id); if (q) location.hash = jalanBuka('ikan', q.perlu); else kartu.buka('ikan', ikan.findIndex(f => f.id === id)); return; } if (!diam) { KA.riak.push({ x: x + g.scrollLeft, y, t: jam }); kejutkan(T, KA, x, y); bangun(900); }
     });
   }
   const now = () => performance.now();
@@ -271,10 +278,12 @@ function pasangRuang({ akar: ruang, panggung, ikan, buah, kartu, diam, penuhi, t
   /* ---------- mulai ---------- */
   susun();
   G = new Gudang(L, () => bangun(diam ? 0 : 700));      // cukup lama untuk tumbuhnya, juga kalau kartunya sedang terbuka dan adegannya berhenti
-  ukurKanvas(); A.percik = B.percik = percik(L); kanvas.segar = kosong => { if (mati || L.mati) return; const r = KR, a = KA; if (kosong) { KR = { ...r, buah: [], tunas: 0 }; KA = { ...a, urut: [], hiasan: [] }; } lukis(performance.now()); KR = r; KA = a; };      // untuk scripts/dunia/kabut.cjs: ruangannya saja, tanpa isinya
+  ukurKanvas(); A.percik = B.percik = percik(L); if (emas.buah || emas.ikan || siap('buah') || siap('ikan')) { const C = cahaya(84); A.cahaya = B.cahaya = { aura: L.tekstur(C.aura), sinar: L.tekstur(C.sinar) }; } kanvas.segar = kosong => { if (mati || L.mati) return; const r = KR, a = KA; if (kosong) { KR = { ...r, buah: [], tunas: 0 }; KA = { ...a, urut: [], hiasan: [] }; } lukis(performance.now()); KR = r; KA = a; };      // untuk scripts/dunia/kabut.cjs: ruangannya saja, tanpa isinya
   kanvas.addEventListener('webglcontextlost', e => { e.preventDefault(); if (!mati) tanpaKaca(); });      // js/jaga.js memuat ulang aplikasinya; sampai saat itu, atau kalau itu sudah terlalu sering, raknya yang tampil
-  if (ingat.n === ikan.length && ingat.rumah !== null) { gulir.rumah.scrollLeft = ingat.rumah * T.s; gulir.air.scrollLeft = ingat.air * Math.max(0, KA.panjang - T.w); }
-  else { gulir.rumah.scrollLeft = letakPot(buah.length - 1) * T.s - T.w * (T.hp ? .58 : .62); const f = KA.ikan[ikan.length - 1]; if (f) gulir.air.scrollLeft = f.x - T.w * .5; }
+  // yang pertama tampak: yang menunggu ditangkap, kalau ada; kalau tidak, yang terakhir terbuka, dengan yang berikutnya di sampingnya
+  const potret = [ikan.length, buah.length, siap('ikan'), siap('buah')].join('/');
+  if (ingat.n === potret && ingat.rumah !== null) { gulir.rumah.scrollLeft = ingat.rumah * T.s; gulir.air.scrollLeft = ingat.air * Math.max(0, KA.panjang - T.w); }
+  else { gulir.rumah.scrollLeft = letakPot(buah.length - (siap('buah') ? 0 : 1)) * T.s - T.w * (siap('buah') ? .60 : T.hp && sisa.buah.length ? .40 : .58); const f = KA.ikan[ikan.length - (siap('ikan') ? 0 : 1)]; if (f) gulir.air.scrollLeft = f.x - T.w * .5; }
   camLalu = gulir.rumah.scrollLeft; if (fokus) lihat(fokus.jenis, fokus.i, false); tepi(); bangun(1200); berdiri(awal ? 'diam' : 'terbang');
 
   const ukur = () => { if (mati) return; susun(); ukurKanvas(); bangun(400); berdiri('geser'); };
@@ -286,7 +295,7 @@ function pasangRuang({ akar: ruang, panggung, ikan, buah, kartu, diam, penuhi, t
     /** Sesudah kartunya ditutup: yang tadi dibaca ada di tengah, dan papan ketik melanjutkan dari situ. */
     tunjukkan(jenis, i) { lihat(jenis, i); const b = $(`[data-jenis="${jenis}"][data-i="${i}"]`, panggung); if (b) { pilih(b); b.focus({ preventScroll: true }); } bangun(600); },
     destroy() {
-      ingat.rumah = gulir.rumah.scrollLeft / T.s; ingat.air = KA.panjang > T.w ? gulir.air.scrollLeft / (KA.panjang - T.w) : 0; ingat.n = ikan.length;
+      ingat.rumah = gulir.rumah.scrollLeft / T.s; ingat.air = KA.panjang > T.w ? gulir.air.scrollLeft / (KA.panjang - T.w) : 0; ingat.n = potret;
       mati = true; cancelAnimationFrame(raf); removeEventListener('pointermove', seretG); removeEventListener('pointerup', seretU); removeEventListener('pointercancel', seretU); removeEventListener('fromodyssey:mendarat', mendarat); document.removeEventListener('visibilitychange', tampak); amati.disconnect(); tema.disconnect(); sentuh.abort();
       G.tutup = true; ruang.classList.remove('hidup', 'diseret'); kanvas.remove(); L.hancur(); alas.width = alas.height = 1; berkas.clear();
     },

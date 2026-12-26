@@ -13,6 +13,7 @@ import { BUAH as LUKISAN_BUAH, sprite, taruh, sulur, tajuk, tanah, pakis, payung
 import { clamp, lerp, RNG } from './kuas.js';
 import { Bunyi, JUMLAH_NADA } from './bunyi.js';
 import { KATA, JUDUL_USAI } from './kata.js';
+import { Baru, cahaya, sinari, kilaui, barisBaru } from './baru.js';
 
 const T = 720, TANAH = 96, LEBAR = 0.56, DT = 1 / 120;
 const LUKISAN = { w: 1200, h: 1614, beo: [288, 132, 204, 134], tenggerX: 390, tenggerY: 246 };        // letak beo di lukisan (piksel gambar)
@@ -24,9 +25,11 @@ export const FISIKA = {
   separuh: 0.76, jangkau: 31, cepat: 440, bantu: 60,                         // lebar tangkapan (× U), jangkauan memetik, laju Cegu, laju Cegu kalau tidak disentuh
   goda: 520, jarakGoda: 105,                                                 // Ngunguk berbelok sendiri kalau melihat pisang
 };
-export const MUAT = 12, TUMBUH = 2.2;                                         // isi keranjang · detik sampai sulur yang dipetik berbuah lagi
-// Sejak 1.34 pohonnya berbuah yang sudah terbuka di Koleksi (js/koleksi.js): api.buah = [{ id, nama, latin, img }]. Bakso dan daun catatan tetap dilukis.
-const KOTAK = 50;                                                              // sisi terpanjang gambar buah, satuan panggung
+export const MUAT = 12, TUMBUH = 2.2, PULANG = 1.5;                           // isi keranjang · detik sampai sulur yang dipetik berbuah lagi · detik yang baru terbang pulang dari air
+// Sejak 1.34 pohonnya berbuah yang sudah ada di Koleksi (js/koleksi.js): api.buah = [{ id, nama, latin, img }]. Bakso dan daun catatan tetap dilukis.
+// Sejak 1.44 buah yang baru dilepas pelajarannya ikut tumbuh di sini, jarang dan bercahaya: api.koleksi, js/mata-jitu/baru.js. Ia jadi milik Berta begitu Cegu
+// menangkap Ngunguk yang memeluknya. Kalau mereka tercebur, ia tidak hanyut: ia terbang pulang ke sulurnya.
+const KOTAK = 50, SINAR = 46;                                                  // sisi terpanjang gambar buah, dan jari-jari cahaya yang baru, satuan panggung
 const dariGambar = x => ({ nama: x.nama, img: x.img, lukis(g) { const k = KOTAK / Math.max(x.img.width, x.img.height), w = x.img.width * k, h = x.img.height * k; g.imageSmoothingQuality = 'high'; g.shadowColor = 'rgba(30,42,34,.35)'; g.shadowBlur = 3; g.drawImage(x.img, -w / 2, -h / 2, w, h); } });
 // delapan sulur: [x dalam lebar panggung, dua kemungkinan tinggi dari lumut]. Tidak ada yang bertindihan, dan jalur lontaran di tengah bawah selalu kosong.
 export const SULUR = [[.08, 262, 398], [.2, 318, 440], [.32, 284, 468], [.445, 400, 548], [.57, 452, 508], [.69, 350, 540], [.81, 276, 432], [.93, 344, 496]];
@@ -65,8 +68,9 @@ class Permainan {
     this.qN = new Pegas(260, 0.32); this.qC = new Pegas(200, 0.34); this.miringC = new Pegas(120, 0.5); this.par = new Pegas(18, 1);
     this.jari = null; this.tarikan = null; this.tombol = { kiri: 0, kanan: 0, isi: 0 };
     this.serpih = []; this.gelombang = []; this.jatuhan = []; this.gelinding = []; this.kura = null; this.isi = []; this.lagu = []; this.buah = [];
-    this.beo = { t: -1, angguk: 0 };
+    this.beo = { t: -1, angguk: 0 }; this.pulang = null;
     this.html(); this.ukur(true); this.pasangJari();
+    this.baru = new Baru('buah', api.koleksi, x => { this.BUAH[x.id] = dariGambar(x); this.sp.buah[x.id] = sprite(84, 90, this.K, this.BUAH[x.id].lukis, 42, 46); });
     this.bingkai = this.bingkai.bind(this); this.raf = requestAnimationFrame(this.bingkai);
   }
 
@@ -84,6 +88,7 @@ class Permainan {
           <button type="button" class="tk-cukup" data-a="cukup">Cukup</button>
         </div>
         <section class="tk-kartu" hidden aria-label="Selesai bermain"><div class="tk-gulir"><h2></h2><div class="tk-panen" role="img"></div><button type="button" class="tk-lagu" data-a="dengar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6l10-2v12"/><ellipse cx="6.6" cy="18" rx="2.6" ry="2.1"/><ellipse cx="16.6" cy="16" rx="2.6" ry="2.1"/></svg>Dengar lagunya</button><p class="tk-ket"></p>
+          <div class="tk-baru2" hidden></div>
           <p class="tk-kata" data-who="ngunguk"></p><p class="tk-kata" data-who="cegu"></p>
           <p class="tk-biji"><canvas width="96" height="96" aria-hidden="true"></canvas><span></span></p></div>
           <div class="tk-tombol"><button type="button" class="tk-utama" data-a="lagi">Main lagi</button><button type="button" class="tk-kedua" data-a="selesai">Selesai</button></div></section>
@@ -127,25 +132,30 @@ class Permainan {
     const sp = this.sp = { buah: {} }; for (const k in this.BUAH) sp.buah[k] = sprite(84, 90, K, this.BUAH[k].lukis, 42, 46);
     sp.buah.catatan = sprite(60, 70, K, daunCatatan, 30, 34); sp.payung = sprite(124, 92, K, payung, 62, 38); sp.kb = sprite(100, 100, K, keranjangBelakang, 50, 70); sp.kd = sprite(100, 100, K, keranjangDepan, 50, 70);
     sp.tunas = [0, 1, 2, 3, 4].map(i => sprite(60, 44, K, tunas(i), 30, 38)); sp.sayap = sprite(84, 54, K, sayap, 74, 38); sp.biji = sprite(14, 14, K, biji); sp.not = sprite(26, 30, K, notBalok);
-    sp.helai = [0, 1, 2, 3, 4, 5].map(i => sprite(44, 30, K, helai(i, 24 + (i % 3) * 4), 6, 15));
+    sp.helai = [0, 1, 2, 3, 4, 5].map(i => sprite(44, 30, K, helai(i, 24 + (i % 3) * 4), 6, 15)); sp.cahaya = cahaya(SINAR * K);
     let g = this.g.tepi; g.setTransform(K, 0, 0, K, 0, 0); g.clearRect(0, 0, W, T); if (w > cw - 2) tajuk(g, W);
     this.keranjang = { x: W - 48, y: -26, s: 0.92, q: this.keranjang?.q || new Pegas(240, 0.35) };
-    if (awal) this.c.x = this.n.x = W / 2; else { const f = W / lama; this.c.x *= f; this.n.x *= f; for (const b of this.buah) this.letakkan(b); for (const b of [...this.gelinding, ...this.jatuhan, ...this.serpih, this.kura, this.payungLepas, this.naikDari, this.n.dari]) if (b) b.x *= f; if (this.elUcap) this.lebarUcap = this.elUcap.offsetWidth / this.S; }
+    if (awal) this.c.x = this.n.x = W / 2; else { const f = W / lama; this.c.x *= f; this.n.x *= f; for (const b of this.buah) this.letakkan(b); for (const b of [...this.gelinding, ...this.jatuhan, ...this.serpih, this.kura, this.payungLepas, this.pulang, this.naikDari, this.n.dari]) if (b) b.x *= f; if (this.elUcap) this.lebarUcap = this.elUcap.offsetWidth / this.S; }
   }
   Y(y) { return T - TANAH - y; }                                                                      // tinggi dari lumut → jarak dari atas
   siapkan(g) { g.setTransform(this.K, 0, 0, this.K, 0, 0); g.clearRect(0, 0, this.W, T); }
 
   /* ---------- pohon ---------- */
   jenisAcak() {
+    if (this.baru.giliran(this.adaBaru())) return this.baru.id;
     if (!this.sudahBakso && this.jenis.length > 7 && Math.random() < 0.03) { this.sudahBakso = true; return 'bakso'; }
     const sepi = this.jenis.filter(k => !this.buah.some(b => b.ada && b.jenis === k)); return acak(sepi.length ? sepi : this.jenis);      // sedapat mungkin tiap sulur berbuah lain
   }
   susunBuah() {
     this.buah = []; this.sudahBakso = false; const atas = SULUR.map((_, i) => (i + (this.simpanan.ronde % 2)) % 2);
-    SULUR.forEach((_, i) => this.buah.push(this.letakkan({ i, k: atas[i], jenis: this.jenisAcak(), ada: true, lahir: this.t + 0.3 + ((i * 5) % 8) * 0.1 })));
-    const baru = this.jenis[this.jenis.length - 1]; if (!this.buah.some(b => b.jenis === baru)) this.buah[5].jenis = baru;       // yang paling baru terbuka pasti kelihatan
-    if (!this.simpanan.catatan) this.buah[2].jenis = 'catatan';
+    SULUR.forEach((_, i) => this.buah.push(this.letakkan({ i, k: atas[i], jenis: null, ada: true, lahir: this.t + 0.3 + ((i * 5) % 8) * 0.1 })));
+    for (const [, b] of this.buah.map(b => [Math.random(), b]).sort((p, q) => p[0] - q[0])) b.jenis = this.jenisAcak();
+    // yang terakhir jadi miliknya pasti kelihatan; tempatnya digeser kalau sulur itu sedang dipakai yang baru
+    const bisa = i => this.buah[i].jenis === this.baru.id ? this.buah[i + 1] : this.buah[i], akhir = this.jenis.includes(this.baru.emas) ? this.baru.emas : this.jenis[this.jenis.length - 1]; if (!this.buah.some(b => b.jenis === akhir)) bisa(5).jenis = akhir;
+    if (!this.simpanan.catatan) bisa(2).jenis = 'catatan';
   }
+  /** Yang baru sedang ada di pohon, di pelukan, atau terbang pulang? */
+  adaBaru() { const id = this.baru.id; return !!id && (!!this.pulang || this.n.bawa?.jenis === id || this.buah.some(b => b.ada && b.jenis === id)); }
   tumbuhLagi(b) { this.buah.push(this.letakkan({ i: b.i, k: Math.random() < 0.75 ? 1 - b.k : b.k, jenis: this.jenisAcak(), ada: true, lahir: this.t + TUMBUH })); }
   letakkan(b) {
     const S = SULUR[b.i], r = RNG(b.i * 13 + b.k * 7 + 5)(); b.x = clamp(S[0] * this.W, 26, this.W - 26); b.y = S[1 + b.k]; b.acak = r; b.o ??= 0; b.vo ??= 0; b.p ??= new Pegas(150, 0.3);
@@ -161,7 +171,7 @@ class Permainan {
     this.lesat = 0.95; this.qC.v -= 4; this.stage?.cipratan(this.c.x, 0.7); this.bunyi.lompat(0.8); this.N.setState('happy'); this.C.fidget('nod');
     this.petunjuk('Geser jari. Cegu ikut.', 'Gerakkan tetikus. Cegu ikut.');
   }
-  lagi() { this.$('.tk-kartu').hidden = true; this.kartuTampil = false; this.siul?.henti(); this.isi = []; this.lagu = []; this.catatan = null; this.beo.t = -1; this.beo.sudah = 0; this.susunBuah(); this.naik(); }
+  lagi() { if (this.adaBaru()) this.baru.pulang(); this.baru.ulang(); this.pulang = null; this.$('.tk-kartu').hidden = true; this.kartuTampil = false; this.siul?.henti(); this.isi = []; this.lagu = []; this.catatan = null; this.beo.t = -1; this.beo.sudah = 0; this.susunBuah(); this.naik(); }
   naik() { this.pindah('naik'); this.n.vx = this.n.vy = 0; this.naikDari = { x: this.n.x, y: Math.max(0, this.n.y) }; this.N.setState('idle'); }
   siap() {
     this.n.rz = this.n.vrz = 0; this.N.setState('idle'); this.pindah('siap'); this.$('[data-a=cukup]').disabled = false;
@@ -180,18 +190,18 @@ class Permainan {
     this.mauUsai = false; this.petunjuk(null); this.pindah('usai'); this.kartuTampil = false; this.peluk = null; this.alasan = this.isi.length >= MUAT ? 'penuh' : this.isi.length ? 'cukup' : 'mampir';
     this.C.setState('happy'); this.N.setState('idle'); this.n.dari = { x: this.n.x, y: this.n.y };
     const ronde = this.simpanan.ronde + 1; this.simpan({ ronde });
-    const sisa = this.buah.filter(b => b.ada && b.jenis !== 'catatan' && b.lahir < this.t), dekat = b => Math.abs(b.x - this.W * 0.55) + Math.abs(b.y - 450) * 0.5;                                      // beo mengambil satu, bijinya jatuh ke lumut
+    const sisa = this.buah.filter(b => b.ada && b.jenis !== 'catatan' && b.jenis !== this.baru.id && b.lahir < this.t), dekat = b => Math.abs(b.x - this.W * 0.55) + Math.abs(b.y - 450) * 0.5;                                      // beo mengambil satu, bijinya jatuh ke lumut
     Object.assign(this.beo, { t: 0, buah: sisa.length ? sisa.reduce((a, b) => dekat(b) < dekat(a) ? b : a) : null, xBiji: clamp(this.W * (0.1 + 0.15 * (ronde % 3)), 24, this.W * 0.4), biji: null, tunas: 0, nyanyi: false });
     this.api.emit({ jenis: 'selesai', buah: this.hitung(), lagu: this.lagu.map(x => x.n), catatan: this.catatan?.id ?? null, ronde });
   }
   /** Nama buah yang baru dipetik, sebentar di atas layar, supaya Berta berkenalan dengan buahnya. */
-  sebut(nama) { const e = this.$('.tk-nama'); e.textContent = nama; e.hidden = false; e.classList.remove('muncul'); void e.offsetWidth; e.classList.add('muncul'); clearTimeout(this.namaT); this.namaT = setTimeout(() => { e.hidden = true; }, 1900); }
+  sebut(nama, lama = 1900) { const e = this.$('.tk-nama'); e.textContent = nama; e.hidden = false; e.classList.remove('muncul'); void e.offsetWidth; e.classList.add('muncul'); clearTimeout(this.namaT); this.namaT = setTimeout(() => { e.hidden = true; }, lama); }
   hitung() { const h = {}; for (const j of this.isi) h[j] = (h[j] || 0) + 1; return h; }
   kartu() {
-    if (this.kartuTampil) return; this.kartuTampil = true; const k = this.$('.tk-kartu'), $ = s => k.querySelector(s), kosong = !this.isi.length, kt = kosong ? KATA.mampir : KATA.usai;
+    if (this.kartuTampil) return; this.kartuTampil = true; this.$('.tk-nama').hidden = true; const k = this.$('.tk-kartu'), $ = s => k.querySelector(s), kosong = !this.isi.length, kt = kosong ? KATA.mampir : KATA.usai;
     $('h2').textContent = JUDUL_USAI[this.alasan]; const pan = $('.tk-panen'); pan.textContent = ''; pan.hidden = kosong; pan.setAttribute('aria-label', 'Isi keranjang: ' + Object.entries(this.hitung()).map(([j, n]) => `${n} ${this.BUAH[j].nama}`).join(', '));
     for (const j of this.isi) { const c = document.createElement('canvas'), s = this.sp.buah[j], q = (j === 'durian' ? 74 : 58) * this.K; c.width = c.height = Math.round(58 * this.K); c.getContext('2d').drawImage(s.c, s.ox * this.K - q / 2, s.oy * this.K - q / 2, q, q, 0, 0, c.width, c.height); pan.appendChild(c); }
-    $('.tk-ket').hidden = !kosong; $('.tk-ket').textContent = 'Tidak ada yang dipetik, dan tidak apa-apa.';
+    $('.tk-ket').hidden = !kosong; $('.tk-ket').textContent = 'Tidak ada yang dipetik, dan tidak apa-apa.'; barisBaru($('.tk-baru2'), this.baru);
     $('[data-who=ngunguk]').textContent = acak(kt.n); $('[data-who=cegu]').textContent = this.simpanan.ronde === 1 ? kt.c[0] : acak(kt.c);
     const g = $('.tk-biji canvas').getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, 96, 96); g.setTransform(2.1, 0, 0, 2.1, 48, 82);
     if (this.catatan) { taruh(g, this.sp.buah.catatan, 0, -17, 0.12, 0.74); $('.tk-biji span').textContent = `Daun catatan: “${this.catatan.teks}”`; }
@@ -281,9 +291,11 @@ class Permainan {
   langkahPohon(dt) {                                                                                  // sulur berayun, tersenggol kalau Ngunguk lewat
     const n = this.n, udara = this.fase === 'terbang' || this.fase === 'datang';
     for (const b of this.buah) { if (udara && Math.abs(b.x + b.o - n.x) < 62 && Math.abs(b.y - n.y - this.tN * 0.5) < 60) b.vo += clamp(n.vx, -260, 260) * dt * 2.4; b.vo += (-16 * b.o - 1.5 * b.vo + Math.sin(this.t * 0.9 + b.i * 1.7) * 26) * dt; b.o += b.vo * dt; b.p.maju(0, dt); }
+    if (this.baru.id) for (const b of this.buah) if (b.jenis === this.baru.id && b.ada && !b.sapa && this.t > b.lahir + 0.45) { b.sapa = true; if (this.pulang || this.fase === 'usai') continue; this.bunyi.kilau(); this.ucap(Math.random() < 0.6 ? 'ngunguk' : 'cegu', 'baruMuncul', 1); this.$('.tk-siar').textContent = 'Ada buah baru yang bersinar'; }
     if (this.buah.some(b => !b.ada && b.habis < this.t - 1.1)) this.buah = this.buah.filter(b => b.ada || b.habis >= this.t - 1.1);
   }
   langkahBenda(dt) {
+    if (this.pulang && (this.pulang.t += dt) > PULANG) { const p = this.pulang; this.pulang = null; this.gelombang.push({ x: p.ke.x, y: p.ke.y, t: 0 }); }
     for (const s of this.serpih) { s.t += dt; s.vy -= s.g * dt; s.vx *= 1 - 1.6 * dt; s.vy *= 1 - (s.seret ?? 1.6) * dt; s.x += (s.vx + Math.sin(s.t * 5 + s.f) * s.ayun) * dt; s.y += s.vy * dt; s.rz += s.vrz * dt; } if (this.serpih.length) this.serpih = this.serpih.filter(s => s.t < s.umur);
     for (const j of this.jatuhan) { j.t += dt; if (j.t < j.dur) continue; j.masuk = true; this.keranjang.q.v -= 3; this.bunyi.tuk(); this.isi.push(j.jenis); if (this.isi.length === MUAT) { this.ucap(acak(['cegu', 'ngunguk']), 'penuh', 1); this.debu(this.keranjang.x, 20, 6); } } if (this.jatuhan.length) this.jatuhan = this.jatuhan.filter(j => !j.masuk);
     if (this.stage && this.fase !== 'mulai') { const c = this.c, k = this.kura; if (Math.abs(c.vx) > 70 && this.t > (this.riakC || 0)) { this.riakC = this.t + 0.3; this.stage.cipratan(c.x - Math.sign(c.vx) * 16, 0.2); } if (k && this.t > (this.riakK || 0)) { this.riakK = this.t + 0.65; this.stage.cipratan(k.x, 0.12); } }
@@ -304,13 +316,25 @@ class Permainan {
       if (!b.ada || this.t < b.lahir + 0.35) continue; const dx = b.x + b.o - n.x, dy = b.y - cy, r = FISIKA.jangkau + (b.jenis === 'durian' ? 6 : 0); if (dx * dx + dy * dy > r * r) continue; const nada = this.nadaDari(b.y);
       if (n.bawa) { if (!(b.colek > this.t - 0.8)) { b.colek = this.t; b.vo += (Math.sign(n.vx) || 1) * 120; this.bunyi.petik(nada, 0.4); this.lagu.push({ t: this.t, n: nada }); this.gelombang.push({ x: b.x + b.o, y: b.y, t: 0.2 }); } continue; }     // tangannya penuh: buah lain hanya berayun dan berdenting
       b.ada = false; b.habis = this.t; b.p.v = 150; b.vo += clamp(n.vx, -200, 200) * 0.5; this.lagu.push({ t: this.t, n: nada }); this.bunyi.petik(nada); this.beo.angguk = 1; this.gelombang.push({ x: b.x + b.o, y: b.y, t: 0 }); this.dedaun(b.x + b.o, b.y + 18, 4); this.not(b.x + b.o + 16, b.y + 16, nada); this.tumbuhLagi(b);
-      n.bawa = { jenis: b.jenis, x: b.x + b.o, y: b.y, t: 0 }; if (b.jenis === 'durian') { n.vy = Math.min(n.vy, 60); this.qN.v -= 3; }                                                   // durian berat: lompatannya langsung habis
-      const j = b.jenis.startsWith('pisang') ? 'pisang' : b.jenis, k = KATA[j]; if (k) this.ucap(k.c && (!k.n || Math.random() < 0.6) ? 'cegu' : 'ngunguk', j, j === 'pisang' ? 0.5 : 1); if (this.BUAH[b.jenis]) this.sebut(this.BUAH[b.jenis].nama);
+      n.bawa = { jenis: b.jenis, x: b.x + b.o, y: b.y, t: 0, i: b.i }; if (b.jenis === 'durian') { n.vy = Math.min(n.vy, 60); this.qN.v -= 3; }                                                   // durian berat: lompatannya langsung habis
+      const j = b.jenis.startsWith('pisang') ? 'pisang' : b.jenis, k = KATA[j]; if (b.jenis === this.baru.id) { this.sebut(this.BUAH[b.jenis].nama); this.ucap(Math.random() < 0.6 ? 'ngunguk' : 'cegu', 'baruPetik', 1); this.gelombang.push({ x: b.x + b.o, y: b.y, t: -0.12 }); continue; }
+      if (k) this.ucap(k.c && (!k.n || Math.random() < 0.6) ? 'cegu' : 'ngunguk', j, j === 'pisang' ? 0.5 : 1); if (this.BUAH[b.jenis]) this.sebut(this.BUAH[b.jenis].nama);
     }
   }
   serahkan() {                                                                                        // dari pelukan Ngunguk ke keranjang
     const n = this.n, b = n.bawa; if (!b) return; n.bawa = null; if (b.jenis === 'catatan') { this.catatan = this.api.catatan?.() ?? null; if (this.catatan) this.simpan({ catatan: this.catatan.id }); this.serpih.push({ s: this.sp.buah.catatan, x: n.x, y: this.duduk + 60, vx: 0, vy: 40, g: -8, t: 0, umur: 1.5, rz: 0, vrz: 0.3, ayun: 20, f: 0, k: 1, seret: 0.4 }); return; }
+    if (b.jenis === this.baru.id) this.masukKoleksi(b.jenis);
     this.jatuhan.push({ jenis: b.jenis, x: n.x, y: n.y + this.tN * 0.4, t: 0, dur: 0.5 + Math.abs(n.x - this.keranjang.x) / 900, putar: n.x < this.keranjang.x ? 5 : -2 });
+  }
+  /** Yang baru tertangkap: sejak ini ia berbuah sesering yang lain, dan ia yang bercahaya. */
+  masukKoleksi(id) {
+    const x = this.baru.dapat(); this.jenis.push(id); this.sebut(`${x.nama} masuk Koleksi`, 3400); this.bunyi.riang(); this.C.setState('happy'); this.qC.v += 4; this.pesta = { x: this.n.x, y: this.n.y + this.tN * 0.4, t: 0 };
+    this.ucap(Math.random() < 0.5 ? 'ngunguk' : 'cegu', 'baruDapat', 1); this.$('.tk-siar').textContent = `${x.nama} masuk Koleksi`;
+  }
+  /** Tercebur bersama yang baru: ia naik dari air dan terbang pulang ke sulurnya, tidak dimakan kura-kura. */
+  pulangkan(b) {
+    const kosong = this.buah.filter(q => q.ada && q.lahir > this.t), ke = kosong.find(q => q.i === b.i) || kosong[0] || (() => { const q = this.buah.find(q => q.ada && q.i === b.i); q.ada = false; q.habis = this.t; const s = this.letakkan({ i: q.i, k: q.k, ada: true }); this.buah.push(s); return s; })();
+    ke.jenis = b.jenis; ke.sapa = true; ke.lahir = this.t + PULANG - 0.42; this.pulang = { jenis: b.jenis, x: this.n.x, y: 0, t: 0, ke };
   }
   lepasPayung() { this.payungLepas = { x: this.n.x, y: this.n.y + this.tN, t: 0 }; }
   sambut() { this.lepasPayung(); this.qC.v -= 1.6; this.qN.v -= 1.4; this.bunyi.empuk(0.5); this.debu(this.c.x, this.duduk, 4); this.C.fidget('earflap'); this.petunjuk(null); this.ucap(acak(['ngunguk', 'cegu']), 'datang', 1); this.siap(); }
@@ -322,8 +346,8 @@ class Permainan {
   }
   mendarat(v, lembut) {
     const n = this.n, b = n.bawa; n.bawa = null; this.stage?.cipratan(n.x, lembut ? 0.6 : 1); this.bunyi.cebur(lembut ? 0.5 : 1); this.pindah('jatuh'); n.vy = lembut ? 60 : Math.min(260, v * 0.3); n.vx *= 0.4; this.guling = this.reduksi || lembut ? 0 : (n.vx >= 0 ? -1 : 1) * 1.2; this.qN.v -= 4; this.petunjuk(null);
-    if (b && b.jenis !== 'catatan') this.gelinding.push({ jenis: b.jenis, x: n.x, y: 0, vx: (n.x > this.W * 0.6 ? -1 : n.x < this.W * 0.3 ? 1 : Math.sign(n.vx) || -1) * 110, rz: 0, t: 0, k: 1 });
-    this.N.setState('idle'); this.N.fidget('raspberry'); this.C.look(clamp((n.x - this.c.x) / 120, -1, 1), -0.4); this.ucap(Math.random() < 0.65 ? 'ngunguk' : 'cegu', b && b.jenis !== 'catatan' && Math.random() < 0.75 ? 'jatuhBuah' : 'jatuh', 1);
+    const baru = b && b.jenis === this.baru.id; if (baru) this.pulangkan(b); else if (b && b.jenis !== 'catatan') this.gelinding.push({ jenis: b.jenis, x: n.x, y: 0, vx: (n.x > this.W * 0.6 ? -1 : n.x < this.W * 0.3 ? 1 : Math.sign(n.vx) || -1) * 110, rz: 0, t: 0, k: 1 });
+    this.N.setState('idle'); this.N.fidget('raspberry'); this.C.look(clamp((n.x - this.c.x) / 120, -1, 1), -0.4); this.ucap(Math.random() < 0.65 ? 'ngunguk' : 'cegu', baru ? 'baruLolos' : b && b.jenis !== 'catatan' && Math.random() < 0.75 ? 'jatuhBuah' : 'jatuh', 1);
   }
   tiruan() {                                                                                          // selagi bermain, beo sesekali menirukan tiga nada terakhir
     const l = this.lagu, a = l[l.length - 1]; if (l.length < 3 || l.length - (this.beo.sudah || 0) < 5 || this.t - a.t < 0.8) return; this.beo.sudah = l.length; if (this.bunyi.hidup) this.nyanyi(l.slice(-3)); else this.beo.angguk = 1;
@@ -372,11 +396,13 @@ class Permainan {
     if (this.stage) this.gambarBoneka(dt);
 
     g = this.g.depan; this.siapkan(g); if (f === 'tarik' && this.tarikan?.p > 0) this.gambarBidik(g);
-    if (n.bawa) { const b = n.bawa; b.t += dt; const u = halus(0, 0.16, b.t), h = this.tN * 0.4, x = n.x + Math.sin(n.rz) * h * -0.2, y = n.y + this.tN * 0.4; taruh(g, this.sp.buah[b.jenis], lerp(b.x, x, u), this.Y(lerp(b.y, y, u)), n.rz, lerp(1, b.jenis === 'durian' ? 0.86 : 0.8, u)); }
+    if (n.bawa) { const b = n.bawa; b.t += dt; const u = halus(0, 0.16, b.t), h = this.tN * 0.4, x = n.x + Math.sin(n.rz) * h * -0.2, y = n.y + this.tN * 0.4; const sinar = b.jenis === this.baru.id; if (sinar) this.bersinar(g, lerp(b.x, x, u), this.Y(lerp(b.y, y, u)), 1, true, lerp(1, 0.42, u)); taruh(g, this.sp.buah[b.jenis], lerp(b.x, x, u), this.Y(lerp(b.y, y, u)), n.rz, lerp(1, b.jenis === 'durian' ? 0.86 : 0.8, u)); if (sinar) kilaui(g, this.sp.cahaya, x, this.Y(y), SINAR, t, { baru: true, diam: this.reduksi }); }
     if (f === 'jatuh' && n.y < 14 && this.tFase > 0.05) this.busa(g, n.x, U * 0.62, clamp(1.5 - this.tFase * 0.6));
     this.gambarKeranjang(g);
     for (const j of this.jatuhan) { const u = clamp(j.t / j.dur), k = this.keranjang; taruh(g, this.sp.buah[j.jenis], lerp(j.x, k.x, halus(0, 1, u)), this.Y(lerp(j.y, k.y + 34, u * u) + Math.sin(Math.PI * u) * 54), j.putar * u * 0.5, lerp(0.8, 0.58, u)); }
     for (const b of this.gelinding) { const s = 0.78 * (b.k ?? 1), a = b.t > 0.5; taruh(g, this.sp.buah[b.jenis], b.x, this.Y(b.y - (a ? 9 + Math.sin(this.t * 2.6 + b.x) * 2 : 4)), a ? Math.sin(this.t * 1.9 + b.x) * 0.22 + b.rz * 0.15 : b.rz, s); if (a) this.busa(g, b.x, 21 * s, 0.75 * (b.k ?? 1)); } this.gambarKura(g);
+    if (this.pulang) { const p = this.pulang, u = clamp(p.t / PULANG), e = halus(0.08, 0.96, u), x = lerp(p.x, p.ke.x, e) + Math.sin(u * 7) * 16 * (1 - u), y = this.Y(lerp(p.y, p.ke.y, e) + Math.sin(Math.PI * u) * 30), k = Math.min(1, u * 6, (1 - u) * 9); this.bersinar(g, x, y, k); taruh(g, this.sp.buah[p.jenis], x, y, Math.sin(u * 9) * 0.3 * (1 - u), 0.8 * k + 0.2); }
+    if (this.pesta) { const p = this.pesta, u = (p.t += dt) / 1.1; if (u >= 1) this.pesta = null; else { sinari(g, this.sp.cahaya, p.x, this.Y(p.y), SINAR * (1 + u * 1.1), t, { baru: true, kuat: (1 - u) ** 1.5, inti: 0.6, diam: this.reduksi }); kilaui(g, this.sp.cahaya, p.x, this.Y(p.y), SINAR * (1.1 + u * 1.5), t * 2, { baru: true, kuat: 1 - u, diam: this.reduksi }); } }
     for (const s of this.serpih) { const k = s.k * Math.min(1, s.t * 9); taruh(g, s.s, s.x, this.Y(s.y), s.rz, k, k, clamp((s.umur - s.t) / 0.4)); }
     if (terbang) this.gambarBeoTerbang(g); if (this.beo.biji && !this.beo.biji.sampai) taruh(g, this.sp.biji, this.beo.biji.x, this.Y(this.beo.biji.y));
     if (this.elUcap) { if (t > this.umurUcap || f === 'usai' && this.kartuTampil) { this.elUcap.hidden = true; this.elUcap = null; } else { const ng = this.elUcap.dataset.who === 'ngunguk', m = this.lebarUcap / 2 + 8, x = clamp(ng ? n.x : c.x, m, W - m), tumpuk = f === 'siap' || f === 'tarik', y = f === 'usai' ? this.duduk + 40 : ng ? n.y + this.tN + 14 : tumpuk ? this.duduk + this.tN + 14 : this.duduk + 34; this.elUcap.style.transform = `translate3d(${(x * this.S).toFixed(1)}px,${(Math.max(96, this.Y(y)) * this.S).toFixed(1)}px,0) translate(-50%,-100%)`; } }
@@ -385,8 +411,12 @@ class Permainan {
     const u = clamp((this.t - b.lahir) / 0.55); if (u <= 0) return; const turun = 1 - (1 - u) ** 3, m = clamp((this.t - b.lahir - 0.3) / 0.4), k = m < 1 ? 1 - (1 - m) ** 2 * (1 - 1.5 * m) : 1, hilang = b.ada ? 1 : clamp(1.1 - (this.t - b.habis));                // sulur turun dulu, lalu buahnya muncul
     const x = b.x + b.o, y = lerp(b.y0, this.Y(b.y), turun) - b.p.x * 0.35 - (1 - hilang) * 40, y0 = b.y0 + (b.dahan ? par : 0), arah = b.acak > 0.5; g.globalAlpha = hilang;
     sulur(g, b.x0, y0, x, y - 21, b.o * 0.35 + (b.acak - 0.5) * 14, 2.3); taruh(g, this.sp.helai[b.i % 6], lerp(b.x0, x, 0.62) + (b.acak - 0.5) * 6, lerp(y0, y - 21, 0.62), arah ? 0.5 : 2.5, 0.72, 0.72, hilang); taruh(g, this.sp.helai[(b.i + 2) % 6], x, y - 20, arah ? 2.75 : 0.35, 0.66, 0.66, hilang); g.globalAlpha = 1;
-    if (!b.ada || m <= 0) return; g.fillStyle = 'rgba(250,248,238,.36)'; g.beginPath(); g.arc(x, y + 1, 28 * k, 0, 7); g.fill(); taruh(g, this.sp.buah[b.jenis], x, y, clamp(b.vo * 0.0022, -0.4, 0.4), k);
+    if (!b.ada || m <= 0) return; const baru = b.jenis === this.baru.id, emas = !baru && b.jenis === this.baru.emas;
+    if (baru) this.bersinar(g, x, y, Math.min(1, m)); else if (emas) this.bersinar(g, x, y, Math.min(1, m), false); else { g.fillStyle = 'rgba(250,248,238,.36)'; g.beginPath(); g.arc(x, y + 1, 28 * k, 0, 7); g.fill(); }
+    taruh(g, this.sp.buah[b.jenis], x, y, clamp(b.vo * 0.0022, -0.4, 0.4), baru ? k * 1.12 : k); if (baru || emas) kilaui(g, this.sp.cahaya, x, y, SINAR, this.t, { baru, kuat: Math.min(1, m), diam: this.reduksi });
   }
+  /** Cahaya di belakang buah: terang bersinar untuk yang baru, lingkaran lembut untuk yang terakhir tertangkap. */
+  bersinar(g, x, y, kuat, baru = true, inti = 1) { sinari(g, this.sp.cahaya, x, y, baru ? SINAR : SINAR * 0.86, this.t, { baru, kuat, inti, diam: this.reduksi }); }
   teratai(g, x, y, i = 0, r = 23) { const Y = this.Y(y) + Math.sin(this.t * 1.3 + i * 2) * 1.2; g.fillStyle = 'rgba(8,52,56,.26)'; g.beginPath(); g.ellipse(x + 2, Y + 4, r, r * 0.3, 0, 0, 7); g.fill(); g.fillStyle = '#4f8f49'; g.beginPath(); g.moveTo(x, Y); g.ellipse(x, Y, r, r * 0.31, 0, 0.35, 6.05); g.closePath(); g.fill(); g.strokeStyle = 'rgba(212,232,150,.75)'; g.lineWidth = 1.1; g.stroke(); }
   busa(g, x, r, a) { const Y = this.Y(-3); g.fillStyle = `rgba(70,178,176,${0.72 * a})`; g.beginPath(); g.ellipse(x, Y + 5, r, r * 0.27, 0, 0, 7); g.fill(); g.strokeStyle = `rgba(246,253,250,${0.92 * a})`; g.lineWidth = 3.4; g.beginPath(); g.ellipse(x, Y + 2, r * 0.98, r * 0.24, 0, 0.1, 3.04); g.stroke(); g.lineWidth = 1.5; g.beginPath(); g.ellipse(x, Y + 6, r * 1.22, r * 0.33, 0, 0.3, 2.84); g.stroke(); }
   gambarKeranjang(g) {
@@ -436,9 +466,9 @@ class Permainan {
   }
 
   /** Keadaan untuk tuan rumah dan uji; hanya dibaca. */
-  get keadaan() { return { fase: this.fase, t: this.t, W: this.W, S: this.S, n: { ...this.n }, c: { x: this.c.x }, duduk: this.duduk, isi: this.isi.length, jatuhan: this.jatuhan.length, buah: this.buah.filter(b => b.ada && b.lahir < this.t).map(b => ({ x: b.x, y: b.y, jenis: b.jenis })), gelinding: this.gelinding.length, kura: this.kura?.fase ?? null, lagu: this.lagu.length, mutu: this.mutu, kartu: !!this.kartuTampil }; }
+  get keadaan() { return { fase: this.fase, t: this.t, W: this.W, S: this.S, n: { ...this.n }, c: { x: this.c.x }, duduk: this.duduk, isi: this.isi.length, jatuhan: this.jatuhan.length, buah: this.buah.filter(b => b.ada && b.lahir < this.t).map(b => ({ x: b.x, y: b.y, jenis: b.jenis })), gelinding: this.gelinding.length, baru: this.baru.id, emas: this.baru.emas, kura: this.kura?.fase ?? null, lagu: this.lagu.length, mutu: this.mutu, kartu: !!this.kartuTampil }; }
   destroy() {
-    clearTimeout(this.namaT);
+    clearTimeout(this.namaT); this.baru.tutup = true;
     this.hidup = false; cancelAnimationFrame(this.raf); this.ro?.disconnect(); for (const [o, e, f, opt] of this.dengarkan) o.removeEventListener(e, f, opt); this.siul?.henti(); this.bunyi.tutup();
     this.stage?.dispose(); for (const r of [this.N, this.C]) { r.autoFidget = true; r.setState('idle'); } this.akar.remove();
   }

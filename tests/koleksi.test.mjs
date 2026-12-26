@@ -2,7 +2,8 @@
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { IKAN, BUAH } from '../js/koleksi-data.js';
-import { MODAL, DAFTAR, STATUS, ukuran, berapa, terbuka, kartuDua } from '../js/koleksi.js';
+import { MODAL, DAFTAR, STATUS, PELUANG, SABAR, ukuran, terbuka, menunggu, terbaru, sisa, ajakBuka, jalanBuka, langkahBerikut, tetapkan, dapat, gabung, peluangBaru, kartuDua } from '../js/koleksi.js';
+import { Baru } from '../js/mata-jitu/baru.js';
 import { MUAT, lengkung, irama, berikutnya, urutanCari } from '../js/mata-jitu/tangkap-ikan.js';
 import { CERITA } from '../js/koleksi-cerita.js';
 import { KARTU, TEMPAT, MAKALAH, KUTIPAN } from '../js/koleksi-kartu.js';
@@ -30,11 +31,35 @@ for (const [jenis, L] of Object.entries(DAFTAR)) {
 // ikannya endemik semua; buah yang tidak endemik hanya mengisi tempat-tempat awal
 assert.ok(IKAN.every(x => x.endemik)); assert.equal(BUAH.filter(x => x.endemik).length, 27); assert.ok(BUAH.slice(28).every(x => x.endemik));
 
-// yang terbuka mengikuti jumlah pelajaran yang selesai
-const s = n => ({ lessons: Object.fromEntries(Array.from({ length: n }, (_, i) => ['p' + i, { done: true }]).concat([['belum', { done: false }], ['kosong', null]])) });
+// dua langkah: pelajaran melepas yang baru, permainannya yang memberikannya. Selama belum ada catatannya (sebelum 1.44): yang terbuka dulu tetap terbuka
+const s = (n, koleksi) => ({ lessons: Object.fromEntries(Array.from({ length: n }, (_, i) => ['p' + i, { done: true }]).concat([['belum', { done: false }], ['kosong', null]])), ...(koleksi && { koleksi }) }), id = L => L.map(x => x.id);
 assert.equal(ukuran({}), 0); assert.equal(ukuran(null), 0); assert.equal(ukuran(s(7)), 7);
-for (const j of ['ikan', 'buah']) { assert.equal(berapa(j, s(0)), MODAL); assert.equal(berapa(j, s(3)), 3); assert.equal(berapa(j, s(10)), 10); assert.equal(berapa(j, s(99)), 50); assert.deepEqual(terbuka(j, s(10)), DAFTAR[j].slice(0, 10)); }
-const beku = Object.freeze({ lessons: Object.freeze({}) }); terbuka('ikan', beku);      // hanya membaca
+for (const j of ['ikan', 'buah']) {
+  for (const [n, banyak] of [[0, MODAL], [3, 3], [10, 10], [99, 50]]) { assert.deepEqual(terbuka(j, s(n)), DAFTAR[j].slice(0, banyak)); assert.deepEqual(menunggu(j, s(n)), []); }
+  assert.equal(terbaru(j, s(2)), null); assert.equal(terbaru(j, s(10)), DAFTAR[j][9]);
+  // sebuah pelajaran selesai: yang sudah miliknya tetap, yang baru menunggu, dan baru jadi miliknya sesudah tertangkap
+  const q = s(10); tetapkan(q); const beku = JSON.stringify(q.koleksi); tetapkan(q); assert.equal(JSON.stringify(q.koleksi), beku); q.lessons.a = { done: true }; tetapkan(q); q.lessons.b = { done: true };
+  assert.deepEqual(terbuka(j, q), DAFTAR[j].slice(0, 10)); assert.deepEqual(menunggu(j, q), DAFTAR[j].slice(10, 12)); assert.deepEqual(sisa(j, q).slice(0, 4).map(k => k.perlu), ['tangkap', 'tangkap', 1, 2]); assert.equal(sisa(j, q).at(-1).perlu, 38); assert.deepEqual(sisa(j, q).map(k => k.x), DAFTAR[j].slice(10));
+  assert.equal(dapat(j, DAFTAR[j][12].id, q, 5e3), false); assert.equal(dapat(j, 'tidak-ada', q, 5e3), false); assert.equal(dapat(j, DAFTAR[j][10].id, q, 5e3), true); assert.equal(dapat(j, DAFTAR[j][10].id, q, 9e3), false); assert.equal(terbaru(j, q), DAFTAR[j][10]); assert.equal(terbuka(j, q).length, 11); assert.equal(q.koleksi[j][DAFTAR[j][10].id], 5e3);
+  assert.equal(dapat(j, DAFTAR[j][11].id, q, 6e3), true); assert.equal(terbaru(j, q), DAFTAR[j][11]); assert.deepEqual(menunggu(j, q), []); assert.equal(terbuka(j === 'ikan' ? 'buah' : 'ikan', q).length, 10);
+  // dari nol: tiga hadiahnya ada sejak awal, dan yang pertama menunggu datang dari pelajaran keempat. Tidak pernah lebih banyak daripada daftarnya
+  const baru = s(0); assert.equal(sisa(j, baru)[0].perlu, 4); for (let n = 1; n <= 53; n++) { tetapkan(baru); baru.lessons['l' + n] = { done: true }; assert.equal(menunggu(j, baru).length, Math.max(0, Math.min(50, n) - MODAL)); assert.equal(terbuka(j, baru).length, MODAL); }
+}
+{ // melihat saja tidak pernah mengubah apa pun, juga catatan yang rusak atau berisi id yang tidak dikenal
+  const beku = o => { Object.values(o).forEach(v => v && typeof v === 'object' && beku(v)); return Object.freeze(o); }; for (const o of [{ lessons: {} }, s(12), s(5, { ikan: { 'ikan-masa-depan': 7 } }), s(5, []), s(5, { ikan: 3, buah: null })].map(beku)) for (const j of ['ikan', 'buah']) { for (const f of [terbuka, menunggu, terbaru, sisa]) f(j, o); assert.ok(terbuka(j, o).length >= MODAL && terbuka(j, o).length + sisa(j, o).length === 50); } langkahBerikut(beku(s(4))); }
+{ // dua perangkat: tertangkap di salah satunya = miliknya, apa pun urutannya, dan digabung berkali-kali hasilnya sama
+  const ke = (n, tangkap) => { const q = s(n); tetapkan(q); for (let k = 0; k < tangkap; k++) q.lessons['t' + k] = { done: true }; return q; }, hp = ke(10, 2), laptop = ke(10, 2); dapat('ikan', IKAN[10].id, hp, 100); dapat('ikan', IKAN[10].id, laptop, 200); dapat('ikan', IKAN[11].id, laptop, 300); dapat('buah', BUAH[10].id, hp, 150);
+  const g = gabung(hp, laptop); assert.deepEqual(gabung(laptop, hp), g); assert.deepEqual(gabung({ ...hp, koleksi: g }, laptop), g); assert.equal(g.ikan[IKAN[10].id], 100); assert.equal(g.ikan[IKAN[11].id], 300); assert.equal(g.buah[BUAH[10].id], 150); assert.equal(Object.keys(g.ikan).length, 12); assert.equal(Object.keys(g.buah).length, 11);
+  assert.equal(gabung(s(4), s(9)), undefined);      // keduanya belum punya catatan: tetap aturan lama
+  const lama = s(14), h = gabung(hp, lama); assert.equal(terbuka('ikan', { ...hp, koleksi: h }).length, 14); assert.equal(gabung(s(1, { ikan: { 'ikan-masa-depan': 7 } }), s(1)).ikan['ikan-masa-depan'], 7); }
+// kata-katanya: apa yang harus dilakukan, dan ke mana
+assert.deepEqual([ajakBuka('buah', 'tangkap'), ajakBuka('ikan', 'tangkap'), ajakBuka('ikan', 2)], ['Petik buahnya', 'Tangkap ikannya', 'Selesaikan 2 pelajaran lagi']); assert.deepEqual([jalanBuka('buah', 'tangkap'), jalanBuka('ikan', 'tangkap'), jalanBuka('buah', 3)], ['#/depan/buah', '#/depan/ikan', '#/learn']);
+{ const q = s(10); tetapkan(q); assert.match(langkahBerikut(q), /^Selesaikan satu pelajaran lagi, lalu tangkap/); q.lessons.a = { done: true }; assert.equal(langkahBerikut(q), '1 buah dan 1 ikan baru menunggu ditangkap di Main.'); dapat('ikan', IKAN[10].id, q); assert.equal(langkahBerikut(q), '1 buah baru menunggu dipetik di Main.'); assert.match(langkahBerikut(s(1)), /^Tiga yang pertama hadiah/); assert.match(langkahBerikut(s(60)), /Lengkap!$/); }
+// munculnya: sekali dalam dua puluh, naik pelan-pelan kalau lama tidak datang, tidak pernah berdua, dan yang lolos pasti datang lagi
+assert.equal(PELUANG, .05); for (let n = 0; n <= SABAR; n++) assert.equal(peluangBaru(n), PELUANG); assert.ok(peluangBaru(SABAR + 1) > PELUANG && peluangBaru(1e3) === 1);
+{ let kacau = 7; const rnd = () => (kacau = kacau * 16807 % 2147483647) / 2147483647, K = { emas: null, awal: { id: 'x' }, peluang: peluangBaru, berikut: () => new Promise(() => {}), dapat() {} }, B = new Baru('ikan', K), jarak = []; let sejak = 0; for (let k = 0; k < 6e4; k++) { sejak++; if (B.giliran(false, rnd)) { jarak.push(sejak); sejak = 0; } }
+  const rata = jarak.reduce((a, b) => a + b, 0) / jarak.length; assert.ok(rata > 12 && rata < 18, `rata-rata tiap ${rata.toFixed(1)}`); assert.ok(Math.max(...jarak) <= SABAR + 20); assert.equal(B.giliran(true, () => 0), false); assert.equal(B.giliran(false, () => .9), false); B.pulang(); assert.equal(B.giliran(false, () => .9), true);
+  assert.equal(B.dapat().id, 'x'); assert.equal(B.emas, 'x'); assert.equal(B.id, null); assert.equal(B.giliran(false, () => 0), false); assert.deepEqual(id(B.dapatan), ['x']); B.ulang(); assert.equal(B.dapatan.length, 0); assert.equal(new Baru('buah', null).giliran(false, () => 0), false); }
 
 // lompatannya mulai dan berakhir di air, puncaknya di tengah
 const i = { x0: 100, y0: 500, dx: 80, tinggi: 200 }; assert.equal(lengkung(i, 0).y, 500); assert.equal(lengkung(i, 1).y, 500); assert.equal(lengkung(i, .5).y, 300); assert.ok(lengkung(i, .1).sudut < 0 && lengkung(i, .9).sudut > 0); assert.equal(lengkung({ ...i, dx: -80 }, .5).cermin, -1);
@@ -64,11 +89,11 @@ for (const x of [...IKAN, ...BUAH]) {
 for (const [doi, [judul, oleh, tahun, di, n]] of Object.entries(MAKALAH)) { assert.match(doi, /^10\.\d{4,}\/\S+$/); assert.ok(judul && oleh && di && tahun > 1900 && tahun < 2030 && n >= 0 && !/<|&\w+;/.test(judul), doi); assert.ok(dirujuk.has(doi), `${doi} tidak dipakai kartu mana pun`); }
 assert.deepEqual(berkasDi('assets/koleksi/pohon/'), BUAH.map(x => x.id).sort()); assert.deepEqual(berkasDi('assets/koleksi/habitat/'), Object.keys(TEMPAT).sort());
 
-// raknya: berselang-seling buah dan ikan, tiap sepuluh pelajaran satu tanda, dan yang belum terbuka hanya sampai akhir puluhannya
-{ const R = n => susunRak(IKAN.slice(0, n), BUAH.slice(0, n)); assert.deepEqual([359, 390, 820, 1180].map(kolom), [3, 3, 5, 7]);
-  for (const n of [3, 10, 14, 49, 50]) { const L = R(n), isi = L.filter(q => q.x), akhir = Math.min(50, (Math.floor(n / 10) + 1) * 10); assert.equal(isi.length, n * 2); assert.equal(L.filter(q => q.kunci).length, (akhir - n) * 2, n); assert.equal(L.filter(q => q.tanda).length, akhir / 10); assert.deepEqual(isi.slice(0, 4).map(q => q.jenis + q.i), ['buah0', 'ikan0', 'buah1', 'ikan1']); }
-  assert.ok(susunRak(IKAN, BUAH, 'ikan').every(q => q.tanda || q.jenis === 'ikan')); assert.equal(susunRak(IKAN, BUAH, 'buah').filter(q => q.x).length, 50);
-  assert.deepEqual(berkasDi('assets/koleksi/rak/'), [...IKAN, ...BUAH].map(x => x.id).concat('bingkai-kosong', 'tunas-a', 'tunas-b', 'tunas-c').sort()); }
+// raknya: berselang-seling buah dan ikan, tiap sepuluh pelajaran satu tanda, dan yang belum terbuka hanya sampai akhir puluhannya. Yang menunggu ditangkap selalu ada
+{ const R = (n, tunggu = 0, saring) => { const q = s(n); tetapkan(q); for (let k = 0; k < tunggu; k++) q.lessons['t' + k] = { done: true }; return susunRak(terbuka('ikan', q), terbuka('buah', q), { ikan: sisa('ikan', q), buah: sisa('buah', q) }, saring); }; assert.deepEqual([359, 390, 820, 1180].map(kolom), [3, 3, 5, 7]);
+  for (const [n, w] of [[3, 0], [10, 0], [14, 0], [14, 1], [18, 5], [9, 41], [49, 0], [50, 0]]) { const L = R(n, w), isi = L.filter(q => q.x), akhir = Math.min(50, (Math.floor((n + w) / 10) + 1) * 10), di = `${n} dan ${w} menunggu`; assert.equal(isi.length, n * 2, di); assert.equal(L.filter(q => q.perlu).length, (akhir - n) * 2, di); assert.equal(L.filter(q => q.perlu === 'tangkap').length, w * 2, di); assert.equal(L.filter(q => q.tanda).length, akhir / 10, di); assert.deepEqual(L.filter(q => !q.tanda).slice(0, 8).map(q => q.jenis + q.i), ['buah0', 'ikan0', 'buah1', 'ikan1', 'buah2', 'ikan2', 'buah3', 'ikan3']); }
+  assert.ok(R(50, 0, 'ikan').every(q => q.tanda || q.jenis === 'ikan')); assert.equal(R(50, 0, 'buah').filter(q => q.x).length, 50);
+  assert.deepEqual(berkasDi('assets/koleksi/rak/'), [...IKAN, ...BUAH].map(x => x.id).concat('bingkai-kosong', 'tunas-a', 'tunas-b', 'tunas-c').sort()); for (const [n, w] of [['sinar', 216], ['pendar', 112]]) assert.deepEqual(ukuranWebp(`assets/koleksi/${n}.webp`).slice(0, 2), [w, w]); }
 
 // gambar rumah kaca dan akuarium: berkasnya seukuran petanya, dan tiap potongan ada di dalamnya
 const webp = n => { const b = readFileSync(new URL(`assets/dunia/kaca/${n}.webp`, akar)); assert.equal(b.toString('latin1', 12, 16), 'VP8X', n); return [b.readUIntLE(24, 3) + 1, b.readUIntLE(27, 3) + 1]; };
@@ -100,7 +125,13 @@ for (const [w, h] of [[360, 640], [390, 780], [820, 1180], [1280, 760], [1366, 6
   for (let x = 0; x <= K.panjang - w; x += w / 4) { const tampak = K.ikan.filter(f => f.x > x && f.x < x + w).length; assert.ok(tampak <= Math.ceil(w / T.ikan) + 2, `${tampak} ikan sekaligus, ${di}`); }
   for (const f of K.ikan) for (let t = 0; t < 60; t += .37) { const p = renang(f, t); assert.ok(p.y - f.h / 2 > T.yAir - 2 && p.y + f.h / 2 < T.yAir + T.hAir, `${f.id} keluar dari air, ${di}`); assert.ok(Math.abs(p.x - f.x) <= f.R * 1.01 && Math.abs(p.hadap) <= 1 && p.laju >= 0 && p.laju < 400, f.id); }
 }
+// tamunya: bayangan ikan yang belum terbuka berenang di wilayahnya sendiri, tidak menggeser yang sudah ada keluar wilayahnya, dan tulisan di atasnya muat di dalam air
+for (const [w, h] of [[360, 640], [390, 780], [1280, 760]]) for (const [n, tunggu] of [[3, 0], [14, 1], [14, 5], [10, 40]]) {
+  const T = tata(w, h), tamu = IKAN.slice(n, n + tunggu + 1).map((x, k) => ({ id: x.id, perlu: k < tunggu ? 'tangkap' : 1 })), K = susunAir([...IKAN.slice(0, n), ...tamu], T), di = `${n} ikan, ${tunggu} menunggu, ${w} x ${h}`;
+  assert.deepEqual(K.ikan.map(f => f.id), IKAN.slice(0, n + tamu.length).map(x => x.id), di); assert.equal(K.ikan.filter(f => f.perlu).length, tamu.length); for (const f of K.ikan) assert.ok(K.wilayah[wilayahDi(K, f.x)].ikan.includes(f.id), `${f.id} salah wilayah, ${di}`);
+  for (const f of K.ikan.filter(f => f.perlu)) for (let t = 0; t < 40; t += .61) { const p = renang(f, t); assert.ok(p.y - f.h / 2 - 7 - 35 > T.yAir, `tulisan ${f.id} keluar dari air, ${di}`); assert.ok(p.y + f.h / 2 < T.yAir + T.hAir, f.id); }
+}
 // mejanya: tunas mengisi sisa layar, dan pot yang diketuk adalah pot yang tampak
-assert.equal(banyakTunas(50, 50, 11), 0); assert.ok(banyakTunas(3, 50, 11) >= 6 && 3 + banyakTunas(3, 50, 11) >= 9); assert.equal(banyakTunas(48, 50, 11), 2);
+assert.equal(banyakTunas(50, 50, 11), 0); assert.ok(banyakTunas(3, 50, 11) >= 6 && 3 + banyakTunas(3, 50, 11) >= 9); assert.equal(banyakTunas(48, 50, 11), 2); assert.equal(banyakTunas(14, 50, 3, 9), 11); assert.equal(banyakTunas(10, 50, 3, 40), 40);      // semua yang menunggu dipetik dipajang
 { const T = tata(1280, 760); for (const i of [0, 7, 49]) { const cam = letakPot(i) - 5; assert.equal(potDi(T, cam, 50, 5 * T.s, T.yMeja - 40), i); assert.equal(potDi(T, cam, 50, 5 * T.s, T.yMeja + BIBIR[1] * T.s * .6), i); assert.equal(potDi(T, cam, 50, 5 * T.s, T.yMeja + 80), -1); assert.equal(potDi(T, cam, i, 5 * T.s, T.yMeja - 40), -1); } assert.ok(panjangMeja(50) > letakPot(49)); }
 console.log('koleksi: ok');

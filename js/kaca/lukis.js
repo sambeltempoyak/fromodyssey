@@ -20,6 +20,13 @@
 
 export const DIAM = 0, TUMBUH = 1, IKAN = 2;
 
+/** Cahaya yang baru, gerak dan ukurannya sama dengan di kedua permainannya (js/mata-jitu/baru.js: sinari()). C = { aura, sinar } tekstur dari cahaya(); r = jari-jarinya;
+ *  baru = bersinar terang (menunggu ditangkap), selain itu lingkaran lembut (yang paling akhir tertangkap). */
+export function sinari(L, C, x, y, r, t, baru, alfa = 1) {
+  if (!C || alfa <= .01) return; const n = 1 + (baru ? .07 : .04) * Math.sin(t * (baru ? 3.1 : 1.9)), satu = (tx, l, putar, a) => L.benda(tx, [0, 0, tx.w, tx.h, 0, 0, 1], x, y, { ukuran: [l * n, l * n], pangkal: [.5, .5], putar, alfa: alfa * a });
+  if (baru) { satu(C.sinar, r * 3.24, t * .42, 1); satu(C.sinar, r * 2.62, .22 - t * .27, .75); } satu(C.aura, r * (baru ? 2 : 2.7), 0, baru ? 1 : .92);
+}
+
 const PRESISI = '#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp float;\n#else\nprecision mediump float;\n#endif\n';
 const VS_BENDA = `precision highp float;attribute vec2 a;uniform vec2 L;uniform vec4 K,P,U,G;uniform float F,t;varying vec2 v;varying float b;
 void main(){

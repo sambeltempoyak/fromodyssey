@@ -5,6 +5,8 @@
 // Dulu yang terakhir menulis yang menang, jadi perangkat yang belum dipakai belajar (mis. laptop)
 // bisa menimpa pelajaran yang diselesaikan di HP, dan Buku Perjalanan ditulis dari data yang basi.
 // Sekarang bagian Belajar selalu DIGABUNG: pelajaran selesai di salah satu perangkat = selesai.
+// Sejak 1.44 Koleksi juga: yang tertangkap di salah satu perangkat = miliknya.
+import { gabung } from './koleksi.js';
 
 const obj = v => (v && typeof v === 'object' && !Array.isArray(v) ? v : {});
 const arr = v => (Array.isArray(v) ? v : []);
@@ -63,11 +65,14 @@ export function mergeLearning(mine, other) {
   }
   out.review = [...rev.values()];
 
+  // koleksi: gabungan. a dan b masih keadaan sebelum digabung: perangkat yang belum punya catatannya dihitung dari pelajarannya sendiri
+  const koleksi = gabung(a, b); if (koleksi) out.koleksi = koleksi;
+
   const changed = JSON.stringify(pick(out)) !== JSON.stringify(pick(a));
   return { state: out, changed };
 }
 
-const KEYS = ['lessons', 'notes', 'readDone', 'activity', 'xp', 'streak', 'review'];
+const KEYS = ['lessons', 'notes', 'readDone', 'activity', 'xp', 'streak', 'review', 'koleksi'];
 function pick(s) { const o = {}; for (const k of KEYS) o[k] = s[k]; return o; }
 
 /** Ringkas untuk pesan: berapa pelajaran selesai di `merged` tapi belum di `mine`. */

@@ -16,7 +16,8 @@ const CORE = ['./', 'index.html', 'css/theme.css', 'css/style.css', 'css/scene.c
   'css/bingkai.css', 'css/pulau.css', 'css/kerja.css', 'css/learn.css', 'js/bingkai.js', 'js/langit.js', 'js/learn.js', 'js/pulau.js', 'js/kerja.js', 'js/hinggap.js', 'js/hidup.js', 'js/kunang.js', 'js/dunia-data.js',
   'assets/dunia/papan.webp', 'assets/dunia/rumput.webp',
   'css/sapaan.css', 'js/sapaan.js', 'js/sapaan-data.js',
-  'css/koleksi.css', 'js/koleksi.js', 'js/koleksi-data.js', 'js/koleksi-cerita.js', 'js/koleksi-kartu.js', 'js/ruang-koleksi.js', 'js/rak-koleksi.js', 'js/kartu-koleksi.js', 'js/kaca/lukis.js', 'js/kaca/rumah.js', 'js/kaca/air.js', 'js/kaca/peta.js', 'js/kaca/foto.js', 'assets/dunia/kaca/rumah.webp', 'assets/dunia/kaca/air.webp', 'assets/dunia/koleksi/rak-siang.webp', 'assets/dunia/koleksi/rak-malam.webp', 'js/mata-jitu/tangkap-ikan.js', 'assets/dunia/ikon/koleksi.webp', 'assets/dunia/ikon/buah.webp', 'assets/dunia/ikon/ikan.webp'];
+  'css/koleksi.css', 'js/koleksi.js', 'js/koleksi-data.js', 'js/koleksi-cerita.js', 'js/koleksi-kartu.js', 'js/ruang-koleksi.js', 'js/rak-koleksi.js', 'js/kartu-koleksi.js', 'js/kaca/lukis.js', 'js/kaca/rumah.js', 'js/kaca/air.js', 'js/kaca/peta.js', 'js/kaca/foto.js', 'assets/dunia/kaca/rumah.webp', 'assets/dunia/kaca/air.webp', 'assets/dunia/koleksi/rak-siang.webp', 'assets/dunia/koleksi/rak-malam.webp', 'assets/koleksi/sinar.webp', 'assets/koleksi/pendar.webp', 'assets/dunia/ikon/koleksi.webp', 'assets/dunia/ikon/buah.webp', 'assets/dunia/ikon/ikan.webp',
+  'js/mata-jitu/tangkap.js', 'js/mata-jitu/tangkap-ikan.js', 'js/mata-jitu/baru.js', 'js/mata-jitu/kata.js', 'js/mata-jitu/bunyi.js', 'js/mata-jitu/gambar.js', 'js/mata-jitu/kuas.js'];
 const LIB_HOSTS = ['cdn.jsdelivr.net', 'fonts.googleapis.com', 'fonts.gstatic.com'];
 const MAX_BYTES = 12 * 1024 * 1024;   // don't keep anything bigger (e.g. a big library bundle)
 const NET_WAIT = 4000;

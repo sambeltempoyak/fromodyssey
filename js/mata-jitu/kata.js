@@ -13,6 +13,10 @@ export const KATA = {
   durian: { n: ['Durian runtuh!'], c: ['Itu jangan ditangkap pakai kepala.'] },
   bakso: { c: ['Bakso? Di pohon?'], n: ['Pohonnya ngerti Cegu.'] },
   catatan: { n: ['Eh, ada tulisannya!'], c: ['Daun yang bisa dibaca.'] },
+  baruMuncul: { n: ['Kak, lihat! Ada yang bersinar!', 'Itu yang bersinar, Kak! Lempar aku ke sana!'], c: ['Itu buah baru. Dari pelajaranmu.', 'Yang bersinar itu baru.'] },
+  baruPetik: { n: ['Kak, dia bersinar!', 'Hangat, Kak!', 'Aku peluk yang ini erat-erat!'], c: ['Hati-hati. Itu yang baru.', 'Pelan. Cegu siap.'] },      // buah baru di pelukan Ngunguk: belum aman sebelum Cegu menangkapnya
+  baruDapat: { n: ['Kenalan baru buat Koleksi, Kak!', 'Aku yang meluk dia duluan!'], c: ['Selamat datang di Koleksi.', 'Hap. Yang ini kita simpan.'] },
+  baruLolos: { n: ['Dia terbang pulang, Kak! Kok bisa?', 'Eh, dia nggak mau hanyut!'], c: ['Tenang. Ia balik ke pohonnya.', 'Yang bersinar nggak pernah hanyut.'] },
   usai: { n: ['Tadi aku hampir nyentuh awan, Kak. Hampir.', 'Rambutku penuh daun. Aku suka.', 'Aku lompat, Cegu yang deg-\u2060degan.'],
           c: ['Berta boleh lompat setinggi apa pun. Cegu di bawah.', 'Cukup itu enak, ya.', 'Yang meleset pun cuma basah sedikit.'] },
   mampir: { n: ['Tadi kita metik angin, Kak.'], c: ['Cuma mampir juga boleh.'] },

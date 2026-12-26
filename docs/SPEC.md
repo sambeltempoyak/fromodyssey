@@ -187,16 +187,26 @@ The front page is the centre of the app. Ejak's rule for it: streamlined, but st
 - The sky painting (`js/mata-jitu/seni.js`) answers touch: `sentuh(x, y, kuat)` releases a ripple ring; the gold streak replaces the colour under it (never adds), so it cannot burn white.
 - Game rules stay as before: no lives, clock, score, record or streak; leaving costs nothing; sound only after she chooses it.
 
-### Collection and the fish game (js/koleksi.js, js/ruang-koleksi.js, js/rak-koleksi.js, js/kartu-koleksi.js, js/mata-jitu/tangkap-ikan.js — since 1.34)
-- One finished lesson (built-in or theme) = one fish and one fruit; the first three are a gift, so both games work before lesson one. `js/koleksi.js` only reads `lessons`; it never writes progress.
+### Collection and the fish game (js/koleksi.js, js/ruang-koleksi.js, js/rak-koleksi.js, js/kartu-koleksi.js, js/mata-jitu/tangkap-ikan.js, js/mata-jitu/baru.js — since 1.34)
+- **Two steps since 1.44** (Ejak, 26 Dec). A finished lesson (built-in or theme) *releases* one new fish and one new fruit into the two games; they join the collection only when Berta *catches* them there.
+  The first three of each are a gift, so both games work before lesson one, and the first new ones come from lesson four. Nothing expires, and several finished lessons mean several waiting.
+- What she owns is `koleksi` in her progress: `{ ikan: { id: ms }, buah: { id: ms } }`, 0 = already hers before 1.44. It is written just before something changes: `tetapkan()` before a lesson is marked done
+  (js/learn.js), `dapat()` at a catch (js/depan.js). While it does not exist the old rule counts (as many as finished lessons), so nobody loses anything. Two devices: union (`gabung()`, from js/sync-merge.js).
+  An id that is hers never leaves the list. `js/koleksi.js` never touches `lessons`.
+- The new one in the games (`js/mata-jitu/baru.js`): one at a time, in list order, 5% of all appearances (`PELUANG`), rising slowly after 20 others went by (`SABAR`), with bright turning rays behind it. In the fish game the
+  water glows first, and what glows may always be caught, whatever the reference picture says. A miss costs nothing: the fruit flies back to its vine, the fish comes again. The newest catch keeps a soft halo in the
+  games, in Ruang and in Rak until the next one. This light means "new" or "newest" and is never decoration. Pages without a canvas use it as a picture (`assets/koleksi/sinar.webp`, `pendar.webp`, `scripts/lukis/sinar.mjs`).
+- Every locked spot says what opens it, in the same words in both views (`ajakBuka()`): "Petik buahnya", "Tangkap ikannya" (toska, opens the game) or "Selesaikan n pelajaran lagi" (plain text, opens Belajar). Its name stays a
+  surprise until it is caught. The same news is on the "Pelajaran selesai" card and, as a glow, on the Main capsule; no dots, counters or reminders anywhere else.
+- `#/depan/buah` and `#/depan/ikan` open a game directly. `#/depan/coba-buah` and `#/depan/coba-ikan` are for trying: new ones come often and nothing is saved.
 - `js/koleksi-data.js` is generated (`scripts/koleksi/`): 50 fish and 50 fruits, plain and common first, rare and beautiful last. `endemik: true` only if the species lives in the
   wild in Indonesia alone; other natives are badged "Asli Nusantara" and sit in the early slots. IUCN status only when checked. Photos: reusable licence without ND, credit on every card. Ids never change.
-- Main asks a second question (`MAINAN` in js/depan.js): fruit, fish, or back. Both games use only what is unlocked.
+- Main asks a second question (`MAINAN` in js/depan.js): fruit, fish, or back. Both games use what she owns, plus the one new arrival.
 - Tangkap Ikan: one reference picture, many fish leaping from the pools; ten caught fill the bucket. No fish is in the air for less than 1.5 s; reduced motion makes the leaps low and slow.
 - `#/koleksi` is reached by a jump like an island (`LOMPAT` in js/ruang.js) but is not one of the three islands; the plushies stand on the plank between the two rooms (`BERDIRI`, `T.yDek`).
 - Two views since 1.43, switched next to the title and remembered on the device (`fromodyssey.koleksi`: `ruang` or `rak`, not synced). **Ruang** is the room below. **Rak** is a wooden shelf that scrolls
   down: fruit n in its pot, then fish n in a picture frame, in the order of the lessons. Always an odd number per board (3, 5, 7: `kolom()`), so pots and frames alternate both ways. Every ten lessons
-  start with a sign, and the plushies stand there. What is still locked shows only to the end of the current ten: a sprouting pot, an empty frame, "Pelajaran 17". No canvas and no clock: plain lazy
+  start with a sign, and the plushies stand there. What is still locked shows only to the end of the current ten: a sprouting pot, an empty frame, and what opens it. No canvas and no clock: plain lazy
   `<img>`, one small picture per species (`assets/koleksi/rak/`) drawn by `scripts/lukis/rak.mjs` from the same pots, leaves, fruit and fish as the room, so both views stay one place. The board is one
   picture repeated per row, so the row height must be whole pixels. The look rules below hold for the shelf too.
 - Since 1.37 the room is one scene on one WebGL canvas (`js/kaca/`): greenhouse on top (`rumah.js`), plank, aquarium below (`air.js`), drawn by `lukis.js`, which knows nothing about the

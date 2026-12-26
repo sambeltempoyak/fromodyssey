@@ -10,7 +10,7 @@ import { profileLines, briefSection, BOOK_NAME, NOTES_DIR } from './perjalanan.j
 import { NOTE_SPEC, NOTE_MARK } from './perjalanan-format.js';
 import { oppById } from './radar.js';
 import { VERDICT, APPLICANT, TYPE_LABEL } from './analyze.js';
-import { DAFTAR, STATUS, muatIsi, kartuDua } from './koleksi.js';
+import { terbuka, STATUS, muatIsi, kartuDua } from './koleksi.js';
 import { UNITS } from './lessons.js';
 import { allLessons, units, findTheme, claudeThemes } from './tema.js';
 import { TEMA_SPEC, TEMA_DELIVERY, temaToJson } from './tema-format.js';
@@ -241,7 +241,7 @@ function bridge() {
       { match: '.reader-ov', get: (el, t) => readerContext(t) },
       { match: '.filecard[data-id], .tr-row[data-kind="file"][data-id]', get: el => fileContext(el) },
       { match: '.paper[data-key]', get: el => paperContext(el) },
-      { match: '.koleksi [data-jenis][data-i]', get: async el => { const x = DAFTAR[el.dataset.jenis][+el.dataset.i]; return x ? speciesContext(el.dataset.jenis, x, await muatIsi().catch(() => null)) : null; } },
+      { match: '.koleksi [data-jenis][data-i]', get: async el => { const x = terbuka(el.dataset.jenis, S())[+el.dataset.i]; return x ? speciesContext(el.dataset.jenis, x, await muatIsi().catch(() => null)) : null; } },
     ],
   });
   return B;

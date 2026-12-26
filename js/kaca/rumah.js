@@ -1,9 +1,9 @@
 // Rumah kaca di #/koleksi (sejak 1.37, rupa lukis sejak 1.41): bibit yang sudah berbuah berjajar di satu meja panjang, urut dari yang pertama terbuka, lalu tunas
-// yang belum. Berkas ini hanya tahu letak dan rupa; yang memuat gambar dan memutar jamnya js/ruang-koleksi.js. 1 satuan = T.s px di layar.
+// yang belum, masing-masing dengan apa yang membukanya di bibir meja (sejak 1.44). Berkas ini hanya tahu letak dan rupa; yang memuat gambar dan memutar jamnya js/ruang-koleksi.js. 1 satuan = T.s px di layar.
 // Dari belakang ke depan: dinding, pohon dan belukar kabur, cahaya dan kusen, papan di bawah meja, meja, lalu pot, daun, buah, dan namanya di bibir meja.
 import { RUMAH, TANAMAN } from './peta.js';
 import { FOTO } from './foto.js';
-import { TUMBUH } from './lukis.js';
+import { TUMBUH, sinari } from './lukis.js';
 
 export const JARAK = 1.13, TEPI = .74, TANAH = 124 / 300;      // jarak antarpot; sela di kedua ujung meja; tinggi tanah di atas alas potnya
 export const BIBIR = [.075, .365], PUNCAK = 1.43;              // bibir meja tempat namanya: dari dan sampai berapa satuan di bawah alas pot; tinggi tanaman tertinggi di atasnya
@@ -27,8 +27,8 @@ export const letakBuah = id => { const [miring, turun] = TEGAK[id] || [0, 0]; re
 /** Letak pot ke-i, dan panjang mejanya untuk n pot. */
 export const letakPot = i => TEPI + (i + .5) * JARAK;
 export const panjangMeja = n => TEPI * 2 + n * JARAK;
-/** Tunas yang ikut dipajang: paling sedikit enam, dan cukup untuk memenuhi layar selebar `layar` satuan. */
-export const banyakTunas = (buka, semua, layar) => Math.min(semua - buka, Math.max(6, Math.ceil((layar - TEPI * 2) / JARAK) + 1 - buka));
+/** Tunas yang ikut dipajang: paling sedikit enam, semua yang menunggu dipetik (tunggu) dan dua sesudahnya, dan cukup untuk memenuhi layar selebar `layar` satuan. */
+export const banyakTunas = (buka, semua, layar, tunggu = 0) => Math.min(semua - buka, Math.max(6, tunggu + 2, Math.ceil((layar - TEPI * 2) / JARAK) + 1 - buka));
 
 const acak = (i, s = 0) => { const x = Math.sin(i * 127.1 + s * 311.7) * 43758.5453; return x - Math.floor(x); }, w = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255);
 // dinding: atas, tengah, bawah · cahaya, kusen, papan di bawah meja (tepi, tengah) · pohon, belukar · rona = pengali warna kayu, pot, dan daun
@@ -37,7 +37,8 @@ const MALAM = { atas: w('#1d3f4a'), tengah: w('#17353d'), bawah: w('#10262b'), c
 
 /**
  * T   tata letak (js/ruang-koleksi.js: tata())      cam  geseran meja dalam satuan      t  detik
- * A   { rumah, bentuk: {nama: tekstur}, buah: {id: tekstur}, label: {id: tekstur}, percik }      K  { buah, tunas, tunjuk, angin, gelap }
+ * A   { rumah, bentuk: {nama: tekstur}, buah: {id: tekstur}, label: {id: tekstur}, percik, cahaya: { aura, sinar } }
+ * K   { buah, sisa: [{ x, perlu }] yang belum terbuka, tunas: berapa darinya yang dipajang, emas: id yang paling akhir dipetik, tunjuk, angin, gelap }
  */
 export function lukisRumah(L, T, cam, t, A, K) {
   const s = T.s, yM = T.yMeja, W = T.w, R = RUMAH.isi, Z = K.gelap ? MALAM : SIANG, G = A.rumah, geser = cam * s, rona = Z.rona, P = A.percik;
@@ -54,21 +55,25 @@ export function lukisRumah(L, T, cam, t, A, K) {
 
   const n = K.buah.length, akhir = n + K.tunas, i0 = Math.max(0, Math.floor((cam - TEPI) / JARAK - 1)), i1 = Math.min(akhir - 1, Math.ceil((cam + W / s - TEPI) / JARAK + .6)), yT = yM - TANAH * s;
   for (let i = i0; i <= i1; i++) bayang(letakPot(i) * s - geser + .06 * s, yM + .012 * s, .98 * s, .19 * s, .62);
+  const label = id => { const l = A.label[id]; if (l) L.tulis(l, letakLabel * s - geser, yM + (BIBIR[0] + BIBIR[1]) / 2 * s, K.gelap ? .92 : 1); }; let letakLabel = 0;
   for (let i = i0; i <= i1; i++) {
-    const x = letakPot(i) * s - geser, pot = R['pot_' + potDari(i)], tunjuk = K.tunjuk === i ? 1 : 0, g = { jenis: TUMBUH, fase: i * 1.7, laju: .75 + .25 * acak(i, 4), rambat: .5 };
-    if (i >= n) {      // belum berbuah: tunas kecil di pot yang lebih redup, supaya mata tetap ke yang sudah berbuah
-      const r = rona.map(v => v * .70); L.benda(G, pot, x, yM, { s: s * .90, rona: r }); L.benda(G, R.tunas, x, yM - TANAH * .9 * s, { ...g, s: s * (.80 + .22 * acak(i, 2)), kuat: 1.3 * s / 100, rona: rona.map(v => v * .86), cermin: acak(i, 6) > .5 ? 1 : -1 }); continue;
+    letakLabel = letakPot(i); const x = letakLabel * s - geser, pot = R['pot_' + potDari(i)], tunjuk = K.tunjuk === i ? 1 : 0, g = { jenis: TUMBUH, fase: i * 1.7, laju: .75 + .25 * acak(i, 4), rambat: .5 };
+    if (i >= n) {      // belum terbuka: tunas kecil. Yang tinggal dipetik di permainannya bercahaya; yang menunggu pelajaran lebih redup, supaya mata tetap ke yang sudah berbuah
+      const q = K.sisa[i - n], siap = q.perlu === 'tangkap', k = siap ? 1 + .08 * tunjuk : .70 + .16 * tunjuk, besar = 1 + .03 * tunjuk; if (siap) sinari(L, A.cahaya, x, yT - .10 * s, .40 * s, t, true, K.gelap ? .86 : 1);
+      L.benda(G, pot, x, yM, { s: s * .90 * besar, rona: rona.map(v => v * k) }); L.benda(G, R.tunas, x, yM - TANAH * .9 * s * besar, { ...g, s: s * (.80 + .22 * acak(i, 2)) * besar, kuat: 1.3 * s / 100, rona: rona.map(v => v * (siap ? 1.06 : .86)), cermin: acak(i, 6) > .5 ? 1 : -1 }); label(q.x.id); continue;
     }
     const id = K.buah[i].id, b = bentukDari(id), M = A.bentuk[b], Q = TANAMAN[b], besar = 1 + .03 * tunjuk, terang = tunjuk ? rona.map(v => v * 1.09) : rona, daun = { ...g, s: s * besar, kuat: (1.7 + 6 * K.angin + 1.6 * tunjuk) * s / 100, rona: terang };
+    const baru = id === K.emas ? (K.gelap ? .84 : 1) : 0, yB = yT - letakBuah(id).tengah * s; if (baru) sinari(L, A.cahaya, x, yB, .60 * s, t, false, baru);      // yang paling akhir dipetik: cahayanya di belakang tanamannya, dan sedikit di belakang buahnya
     L.benda(G, pot, x, yM, { s: s * besar, rona: terang }); if (M) L.benda(M, Q.b, x, yT, daun);
     const f = A.buah[id], F = FOTO.buah[id], q = Math.sin(t * g.laju + g.fase - .25) * daun.kuat * .30, u = f ? Math.min(1, (t - f.sejak) * 2.6) : 0;
     if (f && M) {
       const { tengah, besar: sisi, miring } = letakBuah(id), k = sisi * s * besar * (1 + .04 * tunjuk) * (1 - .10 * Math.pow(1 - u, 3)) / Math.max(F[0], F[1]), y = yT - tengah * s * besar, a = Math.min(1, u * 1.6);
+      if (baru) sinari(L, A.cahaya, x + q, y, .34 * s, t, false, a * baru * .55);
       bayang(x + q + .015 * s, y + .06 * s, F[0] * k * 1.34, F[1] * k * 1.30, .52 * a, [.043, .122, .098]);      // bayangannya di daun belakangnya
       L.benda(f, [0, 0, f.w, f.h, f.w / 2, f.h / 2, 1], x + q, y, { ukuran: [F[0] * k, F[1] * k], putar: q * .010 + miring, rona: Z.buah.map(v => v * (1 + .05 * tunjuk)), alfa: a });
     }
     if (M) L.benda(M, Q.d, x, yT, { ...daun, kuat: daun.kuat * .7 });
-    const l = A.label[id]; if (l) L.tulis(l, x, yM + (BIBIR[0] + BIBIR[1]) / 2 * s, K.gelap ? .92 : 1);
+    label(id);
   }
 
   // debu yang melayang di cahayanya; malam hari: beberapa kunang-kunang

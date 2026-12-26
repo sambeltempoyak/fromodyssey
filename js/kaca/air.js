@@ -1,14 +1,15 @@
 // Akuarium panjang di #/koleksi (sejak 1.37, rupa lukis sejak 1.41): satu tangki yang bisa digeser dari barat ke timur Nusantara. Tiap wilayah punya warna air,
 // batu, dan tumbuhannya sendiri, dan baru ada kalau salah satu ikannya sudah terbuka. Panjangnya mengikuti jumlah ikan, jadi tidak pernah penuh sesak.
+// Tamunya (sejak 1.44) ikan yang belum terbuka: bayangannya saja, di wilayahnya sendiri, dengan apa yang membukanya di atasnya. Yang tinggal ditangkap bercahaya.
 //
-//   susunAir(ikan, T)      letak semuanya untuk ukuran layar T: { panjang, wilayah, ikan, hiasan }. Ajek: ikan yang sama selalu di tempat yang sama
+//   susunAir(ikan, T)      letak semuanya untuk ukuran layar T: { panjang, wilayah, ikan, hiasan }. Ajek: ikan yang sama selalu di tempat yang sama. ikan = [{ id }], tamu = [{ id, perlu }]
 //   renang(f, t)           ikan f ada di mana pada detik t: { x, y, hadap (-1 kiri .. 1 kanan), laju, naik }
 //   lukisAir(L, T, cam, t, dt, A, K)   ikanDi(T, cam, K, x, y)   wilayahDi(K, x)   acuan(s, m, W)   geserUntuk(x, m, W)
 //
 // Letak dalam px dari ujung kiri tangki. d = jauhnya dari kaca depan, 0..1: yang jauh lebih kecil, lebih pudar oleh airnya, dan bergeser lebih pelan.
 import { AIR } from './peta.js';
 import { FOTO } from './foto.js';
-import { TUMBUH, IKAN } from './lukis.js';
+import { TUMBUH, IKAN, sinari } from './lukis.js';
 
 const hex = s => s.split(' ').map(x => [1, 3, 5].map(i => parseInt(x.slice(i, i + 2), 16) / 255));
 /** Dari barat ke timur. Keenam airnya satu keluarga hijau, toska, dan biru yang teduh; hanya air rawa yang sewarna teh.
@@ -47,13 +48,14 @@ const jepit = (x, a, b) => Math.max(a, Math.min(b, x)), halus = u => u * u * (3 
 export function susunAir(buka, T) {
   const l = T.ikan, W = T.w, ikan = [], hiasan = [], wilayah = []; let x = 0;
   const ada = WILAYAH.map(w => ({ w, isi: buka.map((f, i) => ({ f, i })).filter(o => w.ikan.includes(o.f.id)) })).filter(o => o.isi.length);
-  const sela = l * .55, jarak = l * 1.0, lebar = ada.map(o => Math.max(o.isi.length * jarak + sela * 2, Math.min(W * .74, l * 3.2))), kurang = W * 1.12 - lebar.reduce((a, b) => a + b, 0);
+  const lapang = o => o.f.perlu ? 1.4 : 1, jumlah = isi => isi.reduce((a, o) => a + lapang(o), 0);      // tamunya bertulisan: perlu tempat lebih lebar
+  const sela = l * .55, jarak = l * 1.0, lebar = ada.map(o => Math.max(jumlah(o.isi) * jarak + sela * 2, Math.min(W * .74, l * 3.2))), kurang = W * 1.12 - lebar.reduce((a, b) => a + b, 0);
   ada.forEach(({ w, isi }, n) => {
-    const p = lebar[n] + Math.max(0, kurang) / ada.length, langkah = (p - sela * 2) / isi.length; wilayah.push({ ...w, x0: x, x1: x + p, buka: isi.length });
+    const p = lebar[n] + Math.max(0, kurang) / ada.length, langkah = (p - sela * 2) / jumlah(isi); let maju = 0; wilayah.push({ ...w, x0: x, x1: x + p, buka: isi.length });
     isi.forEach(({ f, i }, k) => {
-      const laku = lakuDari(f.id), [a, b] = RUANG[laku], s = i * 7 + 1, d = laku === 'dasar' ? .06 + .16 * acak(s, 1) : [.04, .50, .26, .66][(k + n) % 4] + .10 * acak(s, 1), [lw, lh] = FOTO.ikan[f.id], pj = l * besar(f.id), skala = Math.min(1, l * .86 / (pj * lh / lw));
-      const R = { atas: .40, tengah: .62, tenang: .22, dasar: .30 }[laku] * jarak * (.8 + .5 * acak(s, 2)), w1 = { atas: .30, tengah: .40, tenang: .26, dasar: .1 }[laku] * (.8 + .45 * acak(s, 3));
-      ikan.push({ id: f.id, i, laku, d, x: x + sela + (k + .5) * langkah + (acak(s, 4) - .5) * langkah * .28, y: T.yAir + T.hAir * (a + (b - a) * ((k * .618 + acak(s, 5) * .25) % 1)), l: pj * skala, h: pj * skala * lh / lw, R, r: { atas: 4, tengah: 9, tenang: 6, dasar: 0 }[laku], w1, w2: w1 * 2.63, w3: .5 + .4 * acak(s, 6), p: acak(s, 7) * 6.283, T0: 5 + 4 * acak(s, 8), s, fase: acak(s, 9) * 6, kejut: 0 });
+      const laku = lakuDari(f.id), tamu = !!f.perlu, [a, b] = tamu && laku !== 'dasar' ? [.40, .62] : RUANG[laku], x1 = maju + lapang({ f }) / 2, s = i * 7 + 1, d = laku === 'dasar' ? .06 + .16 * acak(s, 1) : [.04, .50, .26, .66][(k + n) % 4] + .10 * acak(s, 1), [lw, lh] = FOTO.ikan[f.id], pj = l * besar(f.id), skala = Math.min(1, l * .86 / (pj * lh / lw));
+      const R = { atas: .40, tengah: .62, tenang: .22, dasar: .30 }[laku] * jarak * (.8 + .5 * acak(s, 2)) * (tamu ? .45 : 1), w1 = { atas: .30, tengah: .40, tenang: .26, dasar: .1 }[laku] * (.8 + .45 * acak(s, 3));
+      maju += lapang({ f }); ikan.push({ id: f.id, i, perlu: f.perlu, laku, d: tamu ? .10 : d, x: x + sela + x1 * langkah + (acak(s, 4) - .5) * langkah * .28, y: T.yAir + T.hAir * (a + (b - a) * ((k * .618 + acak(s, 5) * .25) % 1)), l: pj * skala, h: pj * skala * lh / lw, R, r: { atas: 4, tengah: 9, tenang: 6, dasar: 0 }[laku], w1, w2: w1 * 2.63, w3: .5 + .4 * acak(s, 6), p: acak(s, 7) * 6.283, T0: 5 + 4 * acak(s, 8), s, fase: acak(s, 9) * 6, kejut: 0 });
     });
     // Batu, kayu, dan tumbuhannya: siluet kabur di kejauhan, sedikit di tengah, dan yang jelas di dekat kaca. Jarang, dan yang tinggi berdiri di belakang separuh ikannya:
     // yang dilihat ikannya. Hanya yang rendah (kerikil, serasah, siput, udang) yang boleh di depan mereka. k = seberapa pudar oleh airnya
@@ -92,7 +94,7 @@ export const acuan = (s, m, W) => { const h = Math.min(W, m) / 2; return m < 2 ?
 export const geserUntuk = (x, m, W) => { const h = Math.min(W, m) / 2, k = 1 + W / 2 / h; return m < 2 ? 0 : x < h * k ? x / k : x > m + W - h * k ? m - (m + W - x) / k : x - W / 2; };
 
 const letak = {};      // letak tiap ikan di bingkai terakhir, untuk ketukan: id → { x, y, l, h }
-/** A: { air, percik, foto: {id: tekstur}, label }   K: hasil susunAir + { tunjuk, gelap }. dt = 0: gambar diam. */
+/** A: { air, percik, foto: {id: tekstur}, label, cahaya: { aura, sinar } }   K: hasil susunAir + { tunjuk, emas: id yang paling akhir tertangkap, gelap }. dt = 0: gambar diam. */
 export function lukisAir(L, T, cam, t, dt, A, K) {
   const W = T.w, y0 = T.yAir, h = T.hAir, u = T.sAir, G = A.air, R = AIR.isi, P = A.percik, gelap = K.gelap, [a, b, c] = [0, W / 2, W].map(x => warnaDi(K, cam + x, gelap)), sinar = gelap ? SINAR_MALAM : SINAR;
   L.petak(y0, y0 + h); L.bidang('air', { z0: [...a[0], gelap ? .07 : .15], z1: a[1], z2: a[2], z3: b[0], z4: b[1], z5: b[2], z6: c[0], z7: c[1], z8: c[2], z9: [...sinar, cam] });
@@ -116,13 +118,14 @@ export function lukisAir(L, T, cam, t, dt, A, K) {
   for (const f of K.urut) {
     if (!tengah && f.d < .56) { sampai(.55); tengah = true; }
     if (!muka && f.d < .32) { sampai(.31); muka = true; }
-    const p = renang(f, t); f.kejut *= Math.exp(-dt * 1.6); const x = kolom(T, cam, p.x + f.kejut * 60, f.d), y = p.y, s = 1 - .24 * f.d, l = f.l * s, tb = f.h * s, o = letak[f.id] ||= {}; o.x = x; o.y = y; o.l = l; o.h = tb; o.d = f.d;
+    const p = renang(f, t); f.kejut *= Math.exp(-dt * 1.6); const x = kolom(T, cam, p.x + f.kejut * 60, f.d), y = p.y, s = 1 - .24 * f.d, l = f.l * s, tb = f.h * s, o = letak[f.id] ||= {}; o.x = x; o.y = y; o.l = l; o.h = tb; o.d = f.d; o.tulisan = null;
     if (x < -l || x > W + l) continue;
     f.fase = (f.fase + dt * (3.2 + p.laju * .16 + Math.abs(f.kejut) * 14)) % 628.3; const tx = A.foto[f.id]; if (!tx) continue;
     const muncul = jepit((t - tx.sejak) * 2.2, 0, 1), ini = K.tunjuk === f.id, yp = y0 + h * (.905 - .10 * f.d), j = jepit((yp - y) / h, 0, 1), k = ini ? 1.06 : 1, r = gelap ? [.86, .92, .97] : [1, 1, 1];
+    const siap = f.perlu === 'tangkap', bayangan = f.perlu && [...(siap ? KELAM : campur(air(x, y), KELAM, ini ? .80 : .62)), 1]; if (siap || f.id === K.emas) sinari(L, A.cahaya, x, y, l * (siap ? .40 : .42), t, siap, muncul * (gelap ? .84 : 1));
     sorot(x + (yp - y) * .14, yp, l * Math.max(.35, Math.abs(p.hadap)) * (.9 + .5 * j), l * .16, .42 * (1 - j * .92));
-    L.benda(tx, [0, 0, tx.w, tx.h, tx.w * .55, tx.h / 2, 1], x, y, { ukuran: [l * k, tb * k], pangkal: [.55, .5], jenis: IKAN, cermin: Math.sign(p.hadap || 1) * Math.max(.15, Math.abs(p.hadap)), kuat: .38 + .60 * jepit(p.laju / 46 + Math.abs(f.kejut), 0, 1), fase: Math.sin(t * .5 + f.p) > 0 ? 1 : -1, laju: f.fase, putar: jepit(p.naik / (p.laju + 26), -.4, .4) * Math.sign(p.hadap || 1) * .5, rona: ini ? r.map(v => v * 1.08) : r, kabut: [...air(x, y), ini ? 0 : .20 * f.d], alfa: muncul });
-    if (ini) tegur.push([f, x, y - tb / 2]);
+    L.benda(tx, [0, 0, tx.w, tx.h, tx.w * .55, tx.h / 2, 1], x, y, { ukuran: [l * k, tb * k], pangkal: [.55, .5], jenis: IKAN, cermin: Math.sign(p.hadap || 1) * Math.max(.15, Math.abs(p.hadap)), kuat: .38 + .60 * jepit(p.laju / 46 + Math.abs(f.kejut), 0, 1), fase: Math.sin(t * .5 + f.p) > 0 ? 1 : -1, laju: f.fase, putar: jepit(p.naik / (p.laju + 26), -.4, .4) * Math.sign(p.hadap || 1) * .5, rona: ini ? r.map(v => v * 1.08) : r, kabut: bayangan || [...air(x, y), ini ? 0 : .20 * f.d], alfa: muncul * (f.perlu ? .88 : 1) });
+    if (ini || f.perlu) tegur.push([f, x, y - tb / 2]);
   }
   sampai(-1);
   // gelembung dari sela batu, dan beberapa butir plankton (malam hari berpendar sebentar-sebentar)
@@ -130,10 +133,11 @@ export function lukisAir(L, T, cam, t, dt, A, K) {
   for (let k = 0; k < 8; k++) { const r = acak(k, 21), x = ((r * 1.3 + t * .004 * (r - .5) - cam / W * (.75 + .2 * r)) % 1.2 + 1.2) % 1.2 * W - W * .1, z = (gelap ? 5 : 2.5) + 2.5 * acak(k, 22); sorot(x, y0 + h * ((acak(k, 23) + t * .005) % .9), z, z, gelap ? .5 * Math.pow(Math.max(0, Math.sin(t * (.4 + r) + k * 2)), 4) : .22, gelap ? [.6, 1, .92] : sinar); }
   for (const r of K.riak || []) { const q = (t - r.t) / .9; for (const [m, z] of [[0, 104], [.16, 62]]) { const v = jepit((q - m) / (1 - m), 0, 1), b = 14 + z * (1 - Math.pow(1 - v, 2.4)); if (v > 0 && v < 1) L.benda(P, P.gelembung, r.x - cam, r.y, { ukuran: [b, b], pangkal: [.5, .5], alfa: (1 - v) * .6 }); } }      // ketukan di air
   L.bidang('permukaan', { z0: [...sinar, gelap ? .22 : .42], z1: [...KELAM, cam] });
-  for (const [f, x, y] of tegur) { const l = A.label && A.label[f.id]; if (l) L.tulis(l, jepit(x, l.lebar / 2 + 6, W - l.lebar / 2 - 6), Math.max(y - 7, y0 + l.tinggi + 4) - l.tinggi / 2); }
+  for (const [f, x, y] of tegur) { const l = A.label && A.label[f.id], o = letak[f.id]; if (!l) continue; const tx = f.perlu ? x : jepit(x, l.lebar / 2 + 6, W - l.lebar / 2 - 6), ty = Math.max(y - 7, y0 + l.tinggi + 4) - l.tinggi / 2; L.tulis(l, tx, ty); if (f.perlu) o.tulisan = [tx, ty, l.lebar / 2 + 4, l.tinggi / 2 + 5]; }
 }
-/** Ikan paling dekat ke kaca di titik layar (x, y); bidang sentuhnya paling kecil 48 x 44 px. */
+/** Ikan paling dekat ke kaca di titik layar (x, y); bidang sentuhnya paling kecil 48 x 44 px. Tulisan di atas tamunya ikut dihitung: itu tombolnya. */
 export function ikanDi(T, cam, K, x, y) {
+  for (const f of K.ikan) { const o = f.perlu && letak[f.id], q = o && o.tulisan; if (q && Math.abs(x - q[0]) < q[2] && Math.abs(y - q[1]) < q[3]) return f.id; }
   let id = null, j = 1; for (const f of K.ikan) { const o = letak[f.id]; if (!o) continue; const a = Math.abs(x - o.x) / Math.max(24, o.l * .5 + 4), b = Math.abs(y - o.y) / Math.max(22, o.h * .5 + 5), r = Math.max(a, b) + o.d * .05; if (Math.max(a, b) < 1 && r < j + .05) { j = r; id = f.id; } } return id;
 }
 /** Ketukan di air: ikan di dekatnya menyingkir sebentar. */

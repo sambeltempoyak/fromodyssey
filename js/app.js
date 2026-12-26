@@ -60,7 +60,7 @@ function route() {
   let hash = location.hash.replace(/^#\/?/, '') || 'depan';   // air terjun = pintu depan (1.24)
   let [page, ...rest] = hash.split('/'), bukaDiDepan = '';
   if (!HALAMAN.includes(page) || DISIMPAN.includes(page)) { page = 'depan'; rest = []; }
-  // #/depan/ngobrol = air terjun dengan kotak obrolannya terbuka; alamatnya langsung dirapikan supaya memuat ulang tidak membukanya lagi
+  // #/depan/ngobrol = air terjun dengan kotak obrolannya terbuka, #/depan/buah dan #/depan/ikan = langsung bermain (js/depan.js); alamatnya langsung dirapikan supaya memuat ulang tidak membukanya lagi
   if (page === 'depan' && hash !== 'depan') { bukaDiDepan = rest[0] || ''; hash = 'depan'; rest = []; try { history.replaceState(null, '', '#/depan'); } catch (_) {} }
   const t = tempat(hash);
   let pindah = null;

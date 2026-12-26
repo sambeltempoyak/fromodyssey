@@ -57,14 +57,14 @@
 @media (prefers-reduced-motion:reduce){.tk-ucap.muncul,.tk-kartu{animation:none}}
 
 /* nama buah yang baru dipetik (1.34) */
-.tk-nama{position:absolute;z-index:3;left:50%;top:max(66px,calc(env(safe-area-inset-top) + 58px));translate:-50% 0;margin:0;padding:5px 16px 7px;border-radius:999px;background:var(--g-dalam);color:var(--dalam-teks);box-shadow:0 0 0 1.5px var(--dalam-garis),0 5px 12px rgba(3,40,38,.26);font:600 18px/1.2 var(--serif);white-space:nowrap;pointer-events:none}
+.tk-nama{position:absolute;z-index:3;left:50%;top:max(66px,calc(env(safe-area-inset-top) + 58px));translate:-50% 0;margin:0;padding:5px 16px 7px;border-radius:999px;background:var(--g-dalam);color:var(--dalam-teks);box-shadow:0 0 0 1.5px var(--dalam-garis),0 5px 12px rgba(3,40,38,.26);font:600 18px/1.2 var(--serif);width:max-content;max-width:calc(100% - 24px);box-sizing:border-box;text-align:center;text-wrap:balance;pointer-events:none}
 .tk-nama.muncul{animation:tk-muncul .2s ease-out}
 
 /* ---------- Tangkap Ikan (js/mata-jitu/tangkap-ikan.js, 1.34) ---------- */
 .ti .tk-panggung{cursor:pointer}
 .ti-cari{position:absolute;z-index:4;left:50%;top:max(10px,env(safe-area-inset-top));transform:translateX(-50%);width:min(47vw,236px);box-sizing:border-box;padding:7px 12px 9px;display:grid;justify-items:center;border-radius:22px;background:var(--g-kertas);box-shadow:0 5px 0 var(--kertas-bibir),0 14px 22px rgba(3,40,38,.34);pointer-events:none;text-align:center}
 .ti-cari small{font:600 12.5px/1.2 var(--sans);color:var(--kertas-redup)}
-.ti-contoh{display:grid;place-items:center;width:100%;height:clamp(62px,10.5vh,92px);margin:3px 0 2px}
+.ti-contoh{display:grid;grid-template:100%/100%;place-items:center;width:100%;height:clamp(62px,10.5vh,92px);margin:3px 0 2px}
 .ti-contoh img{max-width:100%;max-height:100%;object-fit:contain;filter:drop-shadow(0 2px 2px rgba(30,42,34,.3))}
 .ti-cari b{font:600 18px/1.15 var(--serif);text-wrap:balance}
 .ti .tk-atas{pointer-events:none}.ti .tk-atas button{pointer-events:auto}
@@ -81,3 +81,13 @@
 .ti-hasil small{font:500 12.5px/1.25 var(--sans);color:var(--kertas-redup);text-wrap:balance}
 @media (max-width:360px){.ti .tk-cukup{padding:0 13px}}
 @media (max-width:700px){.ti .tk-atas [data-a=suara]{order:-1}.ti .tk-atas [data-a=tutup]{order:-2}.ti-cari{width:min(44vw,190px)}.ti-cari b{font-size:16.5px}}
+
+/* ---------- yang baru masuk Koleksi, di kartu akhir kedua permainan (js/mata-jitu/baru.js, 1.44). Cahaya di belakang gambarnya bagian dari gambarnya ---------- */
+.tk-baru2{display:grid;gap:8px;margin:12px 0 10px}
+.tk-baru{display:flex;align-items:center;gap:12px;min-height:64px;padding:7px 14px 7px 8px;border-radius:18px;background:var(--g-kertas);box-shadow:inset 0 0 0 2px var(--kertas-garis),0 4px 0 var(--kertas-bibir);color:var(--kertas-teks);text-decoration:none}
+.tk-baru span{flex:none;display:grid;place-items:center;width:64px;height:52px;border-radius:13px;background:var(--g-dalam)}
+.tk-baru img{max-width:52px;max-height:42px;object-fit:contain;filter:drop-shadow(0 0 5px #FFE9A8) drop-shadow(0 0 9px rgba(255,214,110,.9))}
+.tk-baru b{min-width:0;font:600 18px/1.15 var(--serif)}
+.tk-baru small{display:block;margin-top:3px;font:600 13.5px/1.25 var(--sans);color:var(--kertas-tautan);text-decoration:underline;text-underline-offset:2px}
+.tk-baru:focus-visible{outline:3px solid var(--kertas-tautan);outline-offset:2px}
+.ti .tk-nama{top:auto;bottom:max(88px,calc(env(safe-area-inset-bottom) + 84px))}

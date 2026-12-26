@@ -5,6 +5,24 @@ Aplikasi untuk Berta: radar PhD berdana & hibah riset, jalur belajar antropologi
 Saudara dari Cornelieur (arsitektur sama: situs statis + robot harian + Apps Script + scout mingguan). Panduan rawat: README.md. Kontrak desain: docs/SPEC.md.
 
 
+## 1.44 · 26 Des 2026 — Claude Ejak: yang baru harus ditangkap dulu di permainannya, baru masuk Koleksi
+- **Kenapa** (permintaan Ejak): Koleksi diisi dari kedua permainannya. Pelajaran yang selesai melepas satu buah dan satu ikan baru ke permainannya; Berta menangkapnya di sana. Yang baru jarang muncul, bercahaya
+  terang, sesudah itu sesering yang lain, dan yang paling akhir didapat tetap bercahaya sampai ada yang lebih baru. Koleksi memberi tahu apa yang membuka tiap tempat: pelajaran, petik buah, atau tangkap ikan.
+- **Yang sudah terbuka tetap miliknya**, di semua perangkat, termasuk tiga hadiahnya. Bagian baru di progresnya `koleksi: { ikan: { id: waktu }, buah: { … } }` (0 = sudah miliknya sebelum 1.44); selama belum ada, aturan
+  lama yang dipakai. Dua perangkat digabung: tertangkap di salah satunya = miliknya (`gabung()` di `js/koleksi.js`, dipanggil `js/sync-merge.js`). Pelajarannya sendiri tidak pernah disentuh.
+- **Di permainannya** (`js/mata-jitu/baru.js`, dipakai keduanya): satu yang baru setiap kali, menurut urutan daftarnya, peluangnya 5% tiap kali ada yang tumbuh atau melompat (`PELUANG`); sesudah 20 yang lain lewat ia naik
+  pelan-pelan (`SABAR`), jadi tidak ada yang menunggu berlama-lama. Lolos pun tidak hilang: buahnya terbang pulang ke sulurnya, ikannya datang lagi. Di Tangkap Ikan airnya menyala dulu sebelum ia melompat, dan yang
+  bercahaya boleh ditangkap walaupun bukan yang di gambar contohnya. Kartu akhirnya menyebut siapa yang masuk Koleksi, dengan pintu ke kartunya.
+- **Yang memberi tahu**: kartu "Pelajaran selesai" (tombol ke kedua permainan), kapsul Main di air terjun (bercahaya selama ada yang menunggu), kalimat di bawah judul Koleksi, dan tiap tempat yang belum terbuka di Ruang
+  dan di Rak: "Petik buahnya" dan "Tangkap ikannya" (tombol toska, langsung ke permainannya) atau "Selesaikan 2 pelajaran lagi" (ke Belajar). Namanya tetap kejutan sampai tertangkap.
+- Alamat baru: `#/depan/buah` dan `#/depan/ikan` langsung membuka permainannya. `#/depan/coba-buah` dan `#/depan/coba-ikan` untuk mencoba saja: yang baru sering datang dan **tidak ada yang disimpan**.
+- Cahayanya satu untuk semua halaman, dilukis dari kode (`cahaya()` dan `sinari()`), dan disimpan sebagai gambar untuk halaman yang bukan kanvas (`scripts/lukis/sinar.mjs`). Artinya selalu sama: baru, atau paling akhir.
+- Ikut dibetulkan: di laptop, ikan yang tinggi (misalnya Opudi) menutupi namanya sendiri di gambar contoh Tangkap Ikan. Permainan yang belum pernah dibuka sekarang ikut disimpan untuk tanpa internet; kalau gambarnya
+  belum ada, itu dikatakan. Klik kanan di Koleksi membawa jenis yang benar ke Claude juga kalau urutan tertangkapnya tidak sama dengan urutan daftarnya.
+- **Diuji** di Chromium, HP (390 dan 360 px) dan laptop: kedua permainan sampai kartu akhirnya, pelajaran sungguhan sampai selesai, Ruang dan Rak dengan nol, satu, dan beberapa yang menunggu, siang dan malam, papan ketik, seret,
+  kurangi gerak, tanpa WebGL, dan tanpa internet. Memori Koleksi naik 3 sampai 4 MB. Uji baru: aturan, gabungan dua perangkat, dan peluangnya. **Belum dicoba di HP sungguhan.**
+- Titik kembali: komit `4611f4e` (1.43.2). Kalau dikembalikan, bagian `koleksi` di progresnya diabaikan aturan lama, dan yang terbuka kembali dihitung dari pelajarannya: tidak ada yang hilang.
+
 ## 1.43.2 · 25 Des 2026 — Claude Ejak: logo baru, daun teratai bertulis "from Odyssey" dengan bunga teratai
 - **Kenapa** (permintaan Ejak): logo dengan daun teratai, tulisan "from Odyssey" di dalam daunnya, bunga teratai di kanan atas, dan bayangan bergradasi hijau tema.
 - Dilukis dari kode: `node scripts/lukis/logo.mjs` menulis `assets/ikon/icon-192.png`, `icon-512.png`, `icon-maskable-512.png`, `apple-touch-icon.png`, dan `favicon.svg`. Hurufnya huruf aplikasinya

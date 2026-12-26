@@ -57,6 +57,8 @@ body.di-depan{overflow:hidden}
 .dp-kapsul img{flex:none;width:54px;height:54px;margin:-10px -2px 0 -4px;object-fit:contain;filter:drop-shadow(0 2px 2px rgba(0,0,0,.28));transition:transform .18s cubic-bezier(.3,1.5,.5,1);pointer-events:none}
 .dp-kapsul b{position:relative;z-index:1;font:700 18px/1 var(--sans);letter-spacing:.01em}
 .dp-kapsul[data-ke=balik]{background:var(--g-dalam);box-shadow:0 0 0 2px var(--dalam-garis),0 10px 18px rgba(4,34,34,.45)}      /* kembali: ada, tetapi tidak ikut menawarkan diri */
+.dp-kapsul.ada-baru::after{content:'';position:absolute;z-index:0;left:-17px;top:50%;width:84px;height:84px;translate:0 -50%;background:url(../assets/koleksi/sinar.webp) 50%/contain no-repeat;pointer-events:none}      /* ada buah atau ikan yang menunggu ditangkap: cahaya yang sama dengan di permainannya */
+.dp-kapsul.ada-baru img{position:relative;z-index:1}
 .dp-kapsul:active img{transform:scale(.88)}
 @media (hover:hover){.dp-kapsul:hover{filter:brightness(1.14)}.dp-kapsul:hover img{transform:scale(1.14) rotate(-7deg)}}
 .berangkat .dp-menu{opacity:0;transition:opacity .28s}
