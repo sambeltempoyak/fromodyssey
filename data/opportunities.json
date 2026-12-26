@@ -1,7 +1,7 @@
 {
- "updated": "2026-12-25T02:33:58+00:00",
+ "updated": "2026-12-26T02:20:48+00:00",
  "count": 15,
- "sources": 3,
+ "sources": 2,
  "report": [
   {
    "name": "FundsforNGOs — tag Indonesia",
@@ -59,12 +59,9 @@
   },
   {
    "name": "EASA — jobs & calls",
-   "count": 3,
-   "ok": true,
-   "error": "",
-   "read": 10,
-   "dropped_admin": 1,
-   "dropped_irrelevant": 6
+   "count": 0,
+   "ok": false,
+   "error": "HTTP Error 415: Unsupported Media Type"
   },
   {
    "name": "H-Net Job Guide",
@@ -88,7 +85,7 @@
    "name": "AcademicTransfer (Belanda)",
    "count": 0,
    "ok": false,
-   "error": "404: alamat feed tidak ada (ganti atau matikan feed ini)"
+   "error": "<urlopen error [Errno 101] Network is unreachable>"
   }
  ],
  "items": [
