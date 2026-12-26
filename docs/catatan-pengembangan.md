@@ -5,6 +5,10 @@ Aplikasi untuk Berta: radar PhD berdana & hibah riset, jalur belajar antropologi
 Saudara dari Cornelieur (arsitektur sama: situs statis + robot harian + Apps Script + scout mingguan). Panduan rawat: README.md. Kontrak desain: docs/SPEC.md.
 
 
+## 1.44.1 · 26 Des 2026 — Claude Ejak: di HP, kartu "Ada yang baru di Main!" langsung tampak
+- Sesudah pelajaran selesai, kedua tombolnya (Petik buah, Tangkap ikan) di HP tertutup gelembung ucapan selamat selama enam detik. Kartunya sekarang lebih ringkas dan ada tepat di bawah XP-nya; di HP pendek pulau
+  kura-kuranya ikut mengecil. Dilihat di 390 x 844, 360 x 740, 375 x 667 (di sini gelembungnya masih menutupi tombolnya sebentar), dan laptop, siang dan malam.
+
 ## 1.44 · 26 Des 2026 — Claude Ejak: yang baru harus ditangkap dulu di permainannya, baru masuk Koleksi
 - **Kenapa** (permintaan Ejak): Koleksi diisi dari kedua permainannya. Pelajaran yang selesai melepas satu buah dan satu ikan baru ke permainannya; Berta menangkapnya di sana. Yang baru jarang muncul, bercahaya
   terang, sesudah itu sesering yang lain, dan yang paling akhir didapat tetap bercahaya sampai ada yang lebih baru. Koleksi memberi tahu apa yang membuka tiap tempat: pelajaran, petik buah, atau tangkap ikan.

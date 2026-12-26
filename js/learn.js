@@ -28,7 +28,7 @@ function syncHint() {
 /* Tiap pelajaran baru melepas satu buah dan satu ikan ke permainannya (js/koleksi.js). Mengulang pelajaran, tiga yang pertama, dan sesudah semuanya lepas: tidak ada kabar. */
 const tungguan = () => menunggu('buah', S()).length + menunggu('ikan', S()).length;
 const BARU_DI_MAIN = `<div class="lepas-baru"><i class="lb-buah"></i><i class="lb-ikan"></i>
-  <p><b>Ada yang baru di Main!</b> Satu buah dan satu ikan baru mulai muncul di sana. Tandanya bercahaya. Tangkap, lalu mereka tinggal di Koleksimu.</p>
+  <p><b>Ada yang baru di Main!</b> Satu buah dan satu ikan yang bercahaya. Tangkap, lalu mereka masuk Koleksimu.</p>
   <span><a class="btn" href="#/depan/buah">Petik buah</a><a class="btn" href="#/depan/ikan">Tangkap ikan</a></span></div>`;
 const isDone = id => !!S().lessons[id]?.done;
 function isOpen(lesson) {
@@ -308,8 +308,8 @@ export async function renderLesson(el, id) {
       <div class="big tamat-batu" aria-hidden="true"><img src="${benda('pijak_selesai')}" alt="" width="190" height="190"><span>${pct >= 80 ? '🌺' : pct >= 50 ? '🌱' : '🐢'}</span></div>
       <h2>${isReview ? 'Ulangan selesai' : 'Pelajaran selesai'}</h2>
       <div class="xp">+${xp} XP</div>
-      <p class="muted">${questions ? `${correct} dari ${questions} benar di percobaan pertama (${pct}%).` : ''} ${pct < 60 ? 'Yang meleset akan kembali di "Ulang sebentar", begitulah cara ingatan menempel.' : 'Bagus sekali, pelan-pelan tapi sampai.'}</p>
       ${tungguan() > lepas ? BARU_DI_MAIN : ''}
+      <p class="muted">${questions ? `${correct} dari ${questions} benar di percobaan pertama (${pct}%).` : ''} ${pct < 60 ? 'Yang meleset akan kembali di "Ulang sebentar", begitulah cara ingatan menempel.' : 'Bagus sekali, pelan-pelan tapi sampai.'}</p>
       ${syncHint()}
       <div class="joke-done"><span class="hand">sambil istirahat…</span><p>${esc(randomJoke())}</p></div>
     </div>
