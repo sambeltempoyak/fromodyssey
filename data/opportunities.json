@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-27T01:29:27+00:00",
+ "updated": "2026-12-28T02:08:27+00:00",
  "count": 15,
  "sources": 3,
  "report": [
@@ -59,12 +59,12 @@
   },
   {
    "name": "EASA — jobs & calls",
-   "count": 3,
+   "count": 2,
    "ok": true,
    "error": "",
    "read": 10,
    "dropped_admin": 1,
-   "dropped_irrelevant": 6
+   "dropped_irrelevant": 7
   },
   {
    "name": "H-Net Job Guide",
