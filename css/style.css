@@ -325,6 +325,10 @@ main{min-width:0;box-sizing:border-box;overflow-x:clip}
 .pk-akhir li{display:grid;grid-template-columns:1fr auto;gap:0 10px;padding:6px 0;font-size:13px}
 .pk-akhir li span{color:var(--kertas-redup);font-variant-numeric:tabular-nums;font-size:12.5px}
 .pk-akhir li span:last-child{grid-column:1/-1}
+.pk-uji{width:100%;border-collapse:collapse;margin:0 0 8px;font-size:13px;font-variant-numeric:tabular-nums}
+.pk-uji th,.pk-uji td{padding:6px 0 6px 8px;border:0;background:none;text-align:right;color:var(--kertas-teks)}
+.pk-uji tbody th{padding-left:0;text-align:left;font-weight:400;color:var(--kertas-redup)}
+.pk-uji tbody tr{border-top:1px solid var(--kertas-garis)}
 .pk-ket{margin:8px 0 0;font-size:12.5px}
 .pk-ket a{color:var(--kertas-tautan)}
 .rahasia{margin-top:1rem}

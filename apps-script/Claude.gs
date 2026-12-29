@@ -25,14 +25,16 @@ var CL_HARGA = {
   'claude-sonnet-5-6': { nama: 'Claude Sonnet 5.6', masuk: 2, tulis: 2.5, baca: 0.1, keluar: 10 },
 };
 var CL_BATAS_BAWAAN = 50, CL_MAKS_TOKEN = 4096;
-/** Model gratis Google yang lebih baru dari daftar di Ngobrol.gs. Batasnya disamakan dengan Hydrogen sampai angka aslinya dilihat di AI Studio. */
+/** Model gratis Google yang lebih baru dari daftar di Ngobrol.gs. Batasnya dibaca di AI Studio (tingkat gratis) 29 Des 2026; batas model lain di Ngobrol.gs juga cocok semua. */
 var CL_GEMINI_BARU = [{ nama: 'Gemini Helium', id: 'gemini-helium', jalur: 'rest', rpm: 5, tpm: 250000, rpd: 20 }];
 
 /** Tab catatan pemakaian di sheet Ingatan: angka saja, tidak pernah isi pesannya (percakapannya ada di tab Obrolan, dengan nama modelnya). */
-var CL_TAB = 'Pemakaian AI', CL_KOLOM = ['Waktu', 'Tempat', 'Penjawab', 'Token masuk', 'Dari cache', 'Token keluar', 'Biaya (USD)', 'Terpakai bulan ini (USD)', 'Keterangan'];
+var CL_TAB = 'Pemakaian AI', CL_KOLOM = ['Waktu', 'Tempat', 'Penjawab', 'Token masuk', 'Dari cache', 'Token keluar', 'Biaya (USD)', 'Terpakai bulan ini (USD)', 'Lama (detik)', 'Keterangan'];
+/** Masa uji: kunci API-nya kunci percobaan yang berakhir di tanggal ini. Hanya untuk ringkasan di aplikasi; yang mematikan Claude adalah kuncinya sendiri (galat 401, lalu Gemini). */
+var CL_UJI = { dari: '2026-12-29', sampai: '2027-01-28' };
 
 var CL_ASLI_ = null, CL_KINI_ = clKosong_();
-function clKosong_(mesin) { return { mesin: mesin || '', alasan: '', nama: '', masuk: 0, cache: 0, keluar: 0, total: 0, usd: 0 }; }
+function clKosong_(mesin) { return { mesin: mesin || '', alasan: '', nama: '', masuk: 0, cache: 0, keluar: 0, total: 0, usd: 0, lama: 0 }; }
 
 /* ---------- hitungan bulan ini ---------- */
 function clProps_() { return PropertiesService.getScriptProperties(); }
@@ -92,7 +94,7 @@ function clMinta_(system, contents, schema) {
   }
   if (kode !== 200) {                                                                                            // galat tidak ditagih
     ngLocked_(function () { clTambah_(bulan, -pesan, 0); });
-    clIstirahat_(kode >= 500 || kode === 429 ? 2 : 30, kode, badan);                                             // 4xx: kunci, kredit, atau batas Console; jangan diketuk di setiap pesan
+    clIstirahat_(kode >= 500 || kode === 429 ? 2 : kode === 401 ? 360 : 30, kode, badan);                                             // 4xx: kunci, kredit, atau batas Console; jangan diketuk di setiap pesan
     return { ok: false, status: kode, body: badan, halang: 'gagal' };
   }
   var j = ngJSON_(badan, null);
@@ -121,13 +123,13 @@ function clPasang_(req) {
   };
   ngTrickle_ = function (kind, estTok, call) {
     if (kind === 'balas' && CL_KINI_.mesin !== 'gemini') {
-      var res; try { res = call({ nama: CL_HARGA[clModel_()].nama, claude: true }, clModel_()); } catch (e) { console.warn('Claude: ' + e); res = { ok: false, halang: 'gagal' }; }
-      if (res.ok) CL_KINI_.nama = CL_HARGA[clModel_()].nama;
+      var res, mulai = Date.now(); try { res = call({ nama: CL_HARGA[clModel_()].nama, claude: true }, clModel_()); } catch (e) { console.warn('Claude: ' + e); res = { ok: false, halang: 'gagal' }; }
+      if (res.ok) { CL_KINI_.nama = CL_HARGA[clModel_()].nama; CL_KINI_.lama = Date.now() - mulai; }
       if (res.ok) return { ok: true, res: res, model: { nama: CL_HARGA[clModel_()].nama } };
       CL_KINI_.alasan = res.halang || 'gagal';
     }
-    var g = CL_ASLI_.trickle(kind, estTok, call);
-    if (kind === 'balas' && g.ok) { CL_KINI_.nama = g.model.nama; CL_KINI_.masuk = CL_KINI_.cache = CL_KINI_.keluar = 0; CL_KINI_.total = g.res.tokens || 0; }      // Gemini hanya memberi jumlahnya
+    var m0 = Date.now(), g = CL_ASLI_.trickle(kind, estTok, call);
+    if (kind === 'balas' && g.ok) { CL_KINI_.lama = Date.now() - m0; CL_KINI_.nama = g.model.nama; CL_KINI_.masuk = CL_KINI_.cache = CL_KINI_.keluar = 0; CL_KINI_.total = g.res.tokens || 0; }      // Gemini hanya memberi jumlahnya
     return g;
   };
 }
@@ -142,8 +144,19 @@ function clMeter_() {
       var s = u.m[o.nama] || {}; return { nama: o.nama, n: s.d || 0, batas: o.rpd, cadangan: !!o.gemma, habis: (s.d || 0) >= o.rpd };
     }), geminiSampai: Math.round(pasifik / 60000) * 60000,
     pesan: { n: g && g.day === hari ? g.n || 0 : 0, batas: NG_DAY_CAP, sampai: Math.round((kini + (86400 - hms[0] * 3600 - hms[1] * 60 - hms[2]) * 1000) / 60000) * 60000 } };
-  if (CL_KINI_.rinci && typeof igTab_ === 'function') m.akhir = igAman_(clAkhir_, []);
+  if (CL_KINI_.rinci && typeof igTab_ === 'function') { m.akhir = igAman_(clAkhir_, []); m.uji = igAman_(clUji_, null); }
   return m;
+}
+/** Ringkasan masa uji dari tab Pemakaian AI: biaya, lama menjawab (nilai tengah), dan kegagalan, Claude di samping Gemini. */
+function clUji_() {
+  var c = { n: 0, usd: 0, gagal: 0, lama: [], keluar: 0 }, g = { n: 0, lama: [] }, hari = {};
+  igBaca_(igTab_(CL_TAB)).forEach(function (o) {
+    var h = String(o['Waktu']).slice(0, 10); if (h < CL_UJI.dari || h > CL_UJI.sampai) return; hari[h] = 1;
+    var ini = /^Claude/.test(o['Penjawab']) ? c : g, d = Number(o['Lama (detik)']) || 0; ini.n++; if (d) ini.lama.push(d);
+    c.usd += Number(o['Biaya (USD)']) || 0; c.keluar += Number(o['Token keluar']) || 0; if (/Claude gagal/.test(o['Keterangan'])) c.gagal++;      // yang gagal bisa tetap ditagih
+  });
+  var tengah = function (a) { a.sort(function (x, y) { return x - y; }); var i = a.length >> 1; return !a.length ? 0 : Math.round((a.length % 2 ? a[i] : (a[i - 1] + a[i]) / 2) * 10) / 10; };
+  return { dari: CL_UJI.dari, sampai: CL_UJI.sampai, hari: Object.keys(hari).length, claude: { n: c.n, usd: Math.round(c.usd * 1e4) / 1e4, gagal: c.gagal, detik: tengah(c.lama), keluar: c.n ? Math.round(c.keluar / c.n) : 0 }, gemini: { n: g.n, detik: tengah(g.lama) } };
 }
 /** Delapan jawaban terakhir dari tab Pemakaian AI, terbaru lebih dulu. */
 function clAkhir_() {
@@ -157,8 +170,9 @@ function clAkhir_() {
 function clCatat_(tempat) {
   if (typeof igTambah_ !== 'function') return; var k = CL_KINI_, claude = !!k.masuk;
   igAman_(function () {
+    var sh = igTab_(CL_TAB), kol = igKolom_(sh); CL_KOLOM.forEach(function (n) { if (kol.indexOf(n) < 0) { sh.getRange(1, kol.length + 1).setValue(n); kol.push(n); } });      // tab dari versi sebelumnya: tambahkan kolom barunya
     igTambah_(CL_TAB, [{ 'Waktu': igWaktu_(), 'Tempat': tempat, 'Penjawab': k.nama, 'Token masuk': claude ? k.masuk : '', 'Dari cache': claude ? k.cache : '', 'Token keluar': claude ? k.keluar : '',
-      'Biaya (USD)': k.usd.toFixed(4), 'Terpakai bulan ini (USD)': clPakai_().usd.toFixed(2),
+      'Biaya (USD)': k.usd.toFixed(4), 'Terpakai bulan ini (USD)': clPakai_().usd.toFixed(2), 'Lama (detik)': (k.lama / 1000).toFixed(1),
       'Keterangan': (claude ? '' : k.total + ' token seluruhnya. ') + ({ habis: 'Jatah Claude habis.', gagal: 'Claude gagal.', jeda: 'Claude sedang istirahat sesudah galat.' }[k.alasan] || '') }]);
   });
 }

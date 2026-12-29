@@ -68,4 +68,18 @@ ok('kunci tidak bocor ke jawaban; cekClaude jalan', () => {
   const s = buatServer({ claude: 'RAHASIAKUNCI' }); assert.doesNotMatch(JSON.stringify([s.minta('ngobrol', chat), s.minta('ngobrol.versi')]) + s.prompts.join(), /RAHASIAKUNCI/);
   const log = []; s.ctx.Logger.log = x => log.push(x); s.ctx.cekClaude(); assert.match(log[0], /Claude menjawab/); assert.match(log[1], /dari \$50, 2 jawaban/);
 });
+ok('masa uji: harga, lama, dan kegagalan Claude di samping Gemini; di luar tanggalnya tidak ikut', () => {
+  const s = buatServer({ claude: 'k' }), t0 = Date.UTC(2026, 11, 29, 3); s.st.jam = t0; let lama = 4000; s.st.claude = () => { s.st.jam += lama; return {}; };
+  s.minta('ngobrol', chat); lama = 8000; s.minta('ngobrol', chat); s.minta('ngobrol', { ...chat, mesin: 'gemini' }); s.st.claude = () => ({ henti: 'refusal', isi: '' }); s.st.jam = t0 + 86400000; s.minta('ngobrol', chat);
+  s.st.claude = null; s.st.jam = Date.UTC(2027, 0, 30); s.minta('ngobrol', chat);
+  const u = s.minta('ngobrol.versi', { rinci: true }).meter.uji; assert.deepEqual(u.claude, { n: 2, usd: .042, gagal: 1, detik: 6, keluar: 500 }); assert.equal(u.gemini.n, 2); assert.equal(u.hari, 2); assert.equal(u.sampai, '2027-01-28');
+});
+ok('kunci berakhir (401): Gemini menjawab, dan Claude tidak diketuk lagi selama enam jam', () => {
+  const s = buatServer({ claude: 'k' }); s.st.jam = Date.UTC(2027, 0, 29, 3); s.st.claude = () => ({ kode: 401, badan: '{"error":{"type":"authentication_error","message":"invalid x-api-key"}}' });
+  assert.match(s.minta('ngobrol', chat).model, /Gemini/); s.st.jam += 5 * 3600000; s.minta('ngobrol', chat); assert.equal(keClaude(s), 1); dekat(pakai(s).usd, 0);
+});
+ok('tab dari versi sebelumnya mendapat kolom Lama', () => {
+  const s = buatServer({ claude: 'k' }); s.minta('ngobrol', chat); const l = s.lembar('Pemakaian AI'), i = l.baris[0].indexOf('Lama (detik)'); l.baris.forEach(r => r && r.splice(i, 1));
+  s.minta('ngobrol', chat); const t = s.tab('Pemakaian AI'); assert.equal(t[1]['Lama (detik)'], '0.0'); assert.equal(Object.keys(t[1]).length, l.baris[0].length);
+});
 console.log(`claude-server: ${n} uji lulus`);
