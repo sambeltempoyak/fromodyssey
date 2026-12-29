@@ -16,6 +16,14 @@ Saudara dari Cornelieur (arsitektur sama: situs statis + robot harian + Apps Scr
 - **Tulisan** kotak obrolan dan panelnya turun sekitar 1,5 px dan mengikuti ukuran huruf HP lewat `env(preferred-text-scale)` (Chrome Android baru; peramban lain memakai ukuran biasa). Kolom tulis di iPhone tetap 16 px supaya layarnya tidak membesar.
 - **Diuji** di Chromium dengan server tiruan, 390 dan 1280 px. Belum dicoba di HP sungguhan dan dengan Claude sungguhan. Uji: `tests/pilih-model.test.mjs` (7).
 
+## 1.45.1 · 29 Des 2026 — Claude Ejak: kulit batang pohon di Mata Jitu tidak terbelah lagi waktu berayun
+- **Kenapa** (laporan Ejak, dengan gambar): batang pohon tinggi di kanan kolam terbelah, dengan celah gelap di antaranya. Kulitnya terbagi di dua bagian bentuk: yang di `daun` berayun, yang di `tanah` diam. Pohon lain
+  punya cacat yang sama, hanya tertutup daun.
+- **Sekarang** batang, dahan, dan gumpalan daun di kedua bagian memakai satu bobot ayun yang bersambung: 0 di tanah, naik halus sampai sama dengan tajuknya. Bentuk dan teksturnya tidak berubah.
+  Serpihan tepi tanah di sisi kanan miniatur yang ikut berayun sekarang diam bersama tanahnya.
+- Berkasnya jadi `mata-jitu-3.bin` (bagian `tanah` sekarang punya saluran bobot), dibuat dari `mata-jitu-2.bin` dengan `scripts/dunia/bobot-pohon.py`. **Kalau bentuknya diekspor ulang dari Blender, jalankan skrip itu lagi.**
+- **Diuji** di Chromium, laptop dan HP (390 px), beberapa saat dalam ayunannya, dibandingkan dengan bentuk diamnya. Uji baru: `tests/pohon.test.mjs`. **Belum dicoba di HP sungguhan.**
+
 ## 1.45 · 29 Des 2026 — Claude Ejak: Claude menjawab dulu di obrolan Ngunguk & Cegu, dengan batas belanja bulanan, lalu Gemini
 - **Kenapa** (permintaan Ejak): sekarang ada kunci API Claude. Obrolannya memakai Claude sampai batas bulanannya, lalu turun sendiri ke Gemini gratis.
 - **Server** (`apps-script/Claude.gs`, baru; `Code.gs` v7 memanggilnya): Claude Opus 5.6, effort `low`, jawaban berskema. Untuk Ngobrol (kotak melayang dan halamannya) dan tanggapan esai di Belajar; merapikan ingatan tetap Gemini.
