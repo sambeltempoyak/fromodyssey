@@ -23,7 +23,7 @@ Reaksi ketukan di halaman Ngobrol (makan, goda, mandi) masih ada di pustaka Pawo
 
 ## Rahasia: aturan untuk semua Claude dan Gemini
 - Jangan membuka folder `rahasia` atas inisiatif sendiri. Hanya kalau **Berta** memintanya dengan kata-katanya sendiri di percakapan itu.
-- Chatbot tidak membacanya. Pesan rahasia tetap dikirim ke Gemini sekali untuk dijawab, tapi tidak masuk arsip, antrean ingatan, atau konteks obrolan biasa.
+- Chatbot tidak membacanya. Pesan rahasia tetap dikirim ke Claude atau Gemini sekali untuk dijawab, tapi tidak masuk arsip, antrean ingatan, atau konteks obrolan biasa.
 - Berta memberi izin per obrolan di laci 🔒 Rahasia (halaman Ngobrol) atau dengan "ya" di kolom "Boleh diingat"; barulah pesannya jadi bahan kenangan.
 - Terpisah bukan berarti terkunci: siapa pun yang bisa membuka folder Drive aplikasi bisa membukanya. Layarnya bilang begitu ke Berta.
 

@@ -5,6 +5,18 @@ Aplikasi untuk Berta: radar PhD berdana & hibah riset, jalur belajar antropologi
 Saudara dari Cornelieur (arsitektur sama: situs statis + robot harian + Apps Script + scout mingguan). Panduan rawat: README.md. Kontrak desain: docs/SPEC.md.
 
 
+## 1.45 · 29 Des 2026 — Claude Ejak: Claude menjawab dulu di obrolan Ngunguk & Cegu, dengan batas belanja bulanan, lalu Gemini
+- **Kenapa** (permintaan Ejak): sekarang ada kunci API Claude. Obrolannya memakai Claude sampai batas bulanannya, lalu turun sendiri ke Gemini gratis.
+- **Server** (`apps-script/Claude.gs`, baru; `Code.gs` v7 memanggilnya): Claude Opus 5.6, effort `low`, jawaban berskema. Untuk Ngobrol (kotak melayang dan halamannya) dan tanggapan esai di Belajar; merapikan ingatan tetap Gemini.
+  `Ngobrol.gs` tidak diedit: `clPasang_()` membungkus `ngTrickle_`, `ngGenerate_`, dan `ngModels_` saat berjalan. Galat apa pun di Claude jatuh ke Gemini pada pesan yang sama.
+- **Batasnya**: bawaan $50 sebulan (Script Property `CLAUDE_BATAS`), bulan kalender UTC. Biaya termahal dipesan sebelum memanggil, lalu diganti biaya sebenarnya dari `usage`; yang putus di tengah tetap dihitung.
+  Pagar kedua: batas belanja workspace di Claude Console. Kunci hanya di Script Properties (`CLAUDE_API_KEY`).
+- **Gemini**: daftarnya ditambah **Gemini Helium** (`gemini-helium`, 18 Des 2026, tingkat gratis) di atas Hydrogen, dari `CL_GEMINI_BARU` di `Claude.gs`. Batas hariannya di proyek ini belum dilihat di AI Studio (disamakan dengan
+  Hydrogen). Sebaiknya kelak pindah ke sumbernya di Pawon; kalau id-nya sudah ada di sana, tambahan ini tidak dipakai dua kali.
+- **Aplikasi**: tombol Claude di kotak obrolan hidup sendiri begitu servernya punya kunci (`ngobrol.versi`), dan yang tadinya memakai Gemini pindah ke Claude sekali; Bot tetap Bot, Gemini tetap bisa dipilih. Kalau jatahnya habis,
+  satu kalimat memberi tahu. Server lama: tetap "nanti".
+- **Harus dipasang Ejak**: `docs/claude-server.md`. **Belum dicoba** dengan Claude, Gemini Helium, dan Apps Script sungguhan; uji di sini memakai tiruan (`tests/claude-server.test.mjs`, 13 uji) dan peramban.
+
 ## 1.44.1 · 26 Des 2026 — Claude Ejak: di HP, kartu "Ada yang baru di Main!" langsung tampak
 - Sesudah pelajaran selesai, kedua tombolnya (Petik buah, Tangkap ikan) di HP tertutup gelembung ucapan selamat selama enam detik. Kartunya sekarang lebih ringkas dan ada tepat di bawah XP-nya; di HP pendek pulau
   kura-kuranya ikut mengecil. Dilihat di 390 x 844, 360 x 740, 375 x 667 (di sini gelembungnya masih menutupi tombolnya sebentar), dan laptop, siang dan malam.

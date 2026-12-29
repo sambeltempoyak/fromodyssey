@@ -1,0 +1,60 @@
+// Uji Claude.gs: Claude dulu, batas belanja, lalu Gemini. Skrip server asli di atas tiruan (tests/gas-mock.mjs); Claude dan Gemini di sini palsu.
+import assert from 'node:assert/strict';
+import { buatServer } from './gas-mock.mjs';
+let n = 0; const ok = (name, fn) => { fn(); n++; console.log(' ok ', name); };
+const chat = { mode: 'bersama', text: 'Halo', turns: [{ role: 'berta', text: 'tadi' }, { role: 'cegu', text: 'iya' }], hour: 10, ingat: true, rumah: {} };
+const pakai = s => JSON.parse(s.props.CL_PAKAI || '{"usd":0,"n":0}'), keClaude = s => s.urls.filter(u => /anthropic/.test(u)).length, dekat = (a, b) => assert.ok(Math.abs(a - b) < 1e-6, `${a} ≈ ${b}`);
+
+ok('tanpa kunci: Gemini seperti biasa, Claude tidak pernah dipanggil', () => {
+  const s = buatServer(), r = s.minta('ngobrol', chat); assert.equal(r.model, 'Gemini Helium'); assert.equal(r.bukanClaude, undefined); assert.equal(keClaude(s), 0);
+  assert.deepEqual(s.minta('ngobrol.versi').claude, { ada: false, habis: false });
+});
+ok('tanpa Claude.gs: Code.gs v7 tetap jalan', () => { const s = buatServer({ tanpaClaude: true, claude: 'k' }), r = s.minta('ngobrol', chat); assert.equal(r.model, 'Gemini 4 Hydrogen'); assert.equal(s.minta('ngobrol.versi').claude, undefined); });
+ok('dengan kunci: Claude menjawab, tercatat, dan biayanya dihitung dari usage', () => {
+  const s = buatServer({ claude: ' kunci\n' }); let o; s.st.claude = (b, x) => { o = x; return {}; };
+  const r = s.minta('ngobrol', chat); assert.equal(r.model, 'Claude Opus 5.6'); assert.equal(r.balasan[0].teks, 'Ini dari Claude.'); assert.equal(s.urls.length, 1);
+  assert.equal(o.headers['x-api-key'], 'kunci'); assert.equal(s.tab('Obrolan')[1].Model, 'Claude Opus 5.6');
+  dekat(pakai(s).usd, (1000 * 4 + 500 * 20) / 1e6); assert.equal(pakai(s).n, 1); assert.deepEqual(s.minta('ngobrol.versi').claude, { ada: true, habis: false });
+});
+ok('bentuk permintaannya: giliran bergantian, jiwa di cache, skema ketat, tanpa temperature', () => {
+  const s = buatServer({ claude: 'k' }); let b; s.st.claude = x => { b = x; return {}; }; s.minta('ngobrol', chat);
+  assert.deepEqual(b.messages.map(m => m.role), ['user', 'assistant', 'user']); assert.equal(b.system.length, 2); assert.deepEqual(b.system[0].cache_control, { type: 'ephemeral' });
+  assert.match(b.system[1].text, /^## Sekarang/); assert.match(b.system[1].text, /## Format/); assert.doesNotMatch(b.system[0].text, /## Sekarang/);
+  assert.equal(b.temperature, undefined); assert.equal(b.output_config.effort, 'low');
+  const k = b.output_config.format.schema, i = k.properties.balasan.items; assert.equal(k.type, 'object'); assert.equal(k.additionalProperties, false); assert.equal(i.additionalProperties, false); assert.deepEqual(i.required, ['siapa', 'teks', 'gerak', 'rasa']);
+});
+ok('batas: Claude berhenti sebelum melewatinya, Gemini meneruskan, dan aplikasinya diberi tahu', () => {
+  const s = buatServer({ claude: 'k' }); s.props.CLAUDE_BATAS = '1'; s.props.NG_GUARD = ''; s.st.claude = () => ({ usage: { input_tokens: 0, output_tokens: 4096 } });
+  let r, i = 0; for (; i < 40; i++) { s.st.jam = Date.UTC(2026, 11, 29, 3, i); r = s.minta('ngobrol', chat); assert.ok(pakai(s).usd <= 1, 'lewat batas'); if (r.bukanClaude) break; }
+  assert.equal(r.bukanClaude, 'habis'); assert.equal(r.model, 'Gemini Helium'); assert.ok(i > 5); const k = keClaude(s); s.minta('ngobrol', chat); assert.equal(keClaude(s), k);
+  assert.equal(s.minta('belajar.tanggap', { q: 'Q', jawab: 'J', judul: 'L', turns: [] }).bukanClaude, 'habis');
+  s.st.jam = Date.UTC(2027, 0, 1, 0, 1); assert.equal(s.minta('ngobrol', chat).model, 'Claude Opus 5.6', 'bulan baru');
+});
+ok('batas 50 bawaan; 0 atau tidak terbaca = tidak belanja sama sekali', () => {
+  const s = buatServer({ claude: 'k' }); assert.equal(s.ctx.clBatas_(), 50); s.props.CLAUDE_BATAS = '$12,5'; assert.equal(s.ctx.clBatas_(), 12.5);
+  for (const x of ['0', 'lima puluh']) { s.props.CLAUDE_BATAS = x; assert.match(s.minta('ngobrol', chat).model, /Gemini/); } assert.equal(keClaude(s), 0);
+});
+ok('kredit habis / kunci salah (4xx): pesan yang sama dijawab Gemini, tidak ditagih, tidak diketuk lagi selama jeda', () => {
+  const s = buatServer({ claude: 'k' }); s.st.jam = Date.UTC(2026, 11, 29, 3); s.st.claude = () => ({ kode: 400, badan: '{"error":{"type":"invalid_request_error","message":"credit balance is too low"}}' });
+  const r = s.minta('ngobrol', chat); assert.match(r.model, /Gemini/); assert.equal(r.bukanClaude, 'gagal'); dekat(pakai(s).usd, 0);
+  s.minta('ngobrol', chat); assert.equal(keClaude(s), 1); s.st.claude = null; s.st.jam += 31 * 60000; assert.match(s.minta('ngobrol', chat).model, /Claude/);
+});
+ok('putus di tengah jalan: pesanan biayanya dibiarkan (mungkin ditagih), Gemini menjawab', () => {
+  const s = buatServer({ claude: 'k' }); s.st.claude = () => ({ putus: true }); assert.match(s.minta('ngobrol', chat).model, /Gemini/); assert.ok(pakai(s).usd > .05);
+});
+ok('ditolak, terpotong, atau kosong: biayanya tetap dihitung, Gemini menjawab', () => {
+  for (const c of [{ henti: 'refusal', isi: '' }, { henti: 'max_tokens', isi: '{"balasan":[' }, { henti: 'schema_enforcement_failed' }, { isi: { balasan: [], ingat: [] } }]) {
+    const s = buatServer({ claude: 'k' }); s.st.claude = () => c; const r = s.minta('ngobrol', chat); assert.match(r.model, /Gemini/, JSON.stringify(c)); dekat(pakai(s).usd, .014);
+  }
+});
+ok('memilih Gemini di aplikasi: Claude tidak dipanggil, dan tidak ada keterangan', () => { const s = buatServer({ claude: 'k' }), r = s.minta('ngobrol', { ...chat, mesin: 'gemini' }); assert.match(r.model, /Gemini/); assert.equal(r.bukanClaude, undefined); assert.equal(keClaude(s), 0); });
+ok('tanggapan esai lewat Claude; merapikan ingatan tetap Gemini', () => {
+  const s = buatServer({ claude: 'k' }); assert.match(s.minta('belajar.tanggap', { q: 'Q', jawab: 'J', judul: 'L', turns: [] }).model, /Claude/); const k = keClaude(s);
+  s.ctx.ngWrite_('', 'antrian.json', JSON.stringify([{ at: 'x', jenis: 'kita', who: 'cegu', isi: 'hujan' }])); s.minta('ngobrol.rapikan', { paksa: true }); assert.equal(keClaude(s), k); assert.ok(s.urls.length > k);
+});
+ok('AI_MODELS yang diisi sendiri dihormati', () => { const s = buatServer(); s.props.AI_MODELS = JSON.stringify([{ nama: 'X', id: 'x', jalur: 'rest', rpm: 5, rpd: 5 }]); assert.equal(s.minta('ngobrol', chat).model, 'X'); });
+ok('kunci tidak bocor ke jawaban; cekClaude jalan', () => {
+  const s = buatServer({ claude: 'RAHASIAKUNCI' }); assert.doesNotMatch(JSON.stringify([s.minta('ngobrol', chat), s.minta('ngobrol.versi')]) + s.prompts.join(), /RAHASIAKUNCI/);
+  const log = []; s.ctx.Logger.log = x => log.push(x); s.ctx.cekClaude(); assert.match(log[0], /Claude menjawab/); assert.match(log[1], /dari \$50, 2 jawaban/);
+});
+console.log(`claude-server: ${n} uji lulus`);

@@ -13,7 +13,7 @@ function pasangRahasia(app, el) {
   const d = document.createElement('details');
   d.className = 'card rahasia';
   d.innerHTML = `<summary>🔒 Rahasia</summary>
-    <p class="muted">Pesan yang kamu centang "rahasia" disimpan di berkas terpisah. Ngunguk dan Cegu tetap menjawab saat itu juga (lewat Gemini, seperti biasa), tapi tidak mengingatnya dan tidak membawanya ke obrolan biasa, kecuali kamu izinkan satu per satu di sini. Terpisah, tapi tidak terkunci: Ejak dan siapa pun yang punya akses ke folder Drive aplikasi ini bisa membukanya.</p>
+    <p class="muted">Pesan yang kamu centang "rahasia" disimpan di berkas terpisah. Ngunguk dan Cegu tetap menjawab saat itu juga (lewat Claude atau Gemini, seperti biasa), tapi tidak mengingatnya dan tidak membawanya ke obrolan biasa, kecuali kamu izinkan satu per satu di sini. Terpisah, tapi tidak terkunci: Ejak dan siapa pun yang punya akses ke folder Drive aplikasi ini bisa membukanya.</p>
     <div class="rahasia-isi" aria-live="polite"></div>`;
   const isi = d.querySelector('.rahasia-isi');
   const muat = async () => {

@@ -26,6 +26,8 @@
  * dibuat oleh Pawon). Script Properties: GEMINI_API_KEY, NGOBROL_AKTIF = ya. Tanpa file itu, aplikasi tetap jalan.
  * INGATAN (v6): tambahkan file skrip ketiga bernama "Ingatan" berisi apps-script/Ingatan.gs, lalu jalankan pasangIngatan() sekali.
  * CADANGAN (v6): progress.json tidak lagi dibuang dan dibuat ulang; salinan harian ada di 99 Sistem/cadangan/. Mengembalikan: pulihkanProgres().
+ * CLAUDE (v7): tambahkan file skrip keempat bernama "Claude" berisi apps-script/Claude.gs. Script Property: CLAUDE_API_KEY (boleh juga CLAUDE_BATAS).
+ *   Claude menjawab dulu sampai batas belanja bulanannya, lalu Gemini. Tanpa file atau kuncinya, semuanya Gemini seperti biasa.
  * BELAJAR (v5): aksi belajar.tanggap memakai Gemini lewat Ngobrol.gs yang sama (tidak ada pengaturan baru).
  */
 var P_ = PropertiesService.getScriptProperties();
@@ -35,7 +37,7 @@ var ALLOWED_EMAILS = (P_.getProperty('ALLOWED_EMAILS') || '')
   .toLowerCase().split(',').map(function (s) { return s.trim(); }).filter(String);
 var PASSCODE = '';
 
-var VERSION = 6;   // 6 (23 Des 2026): cadangan harian progres, ingatan di Google Sheets (Ingatan.gs). 5 (12 Des 2026): belajar.tanggap (Ngunguk & Cegu menanggapi jawaban esai). 4: dua kait untuk Ngobrol
+var VERSION = 7;   // 7 (29 Des 2026): Claude menjawab dulu, dengan batas bulanan (Claude.gs). 6 (23 Des 2026): cadangan harian progres, ingatan di Google Sheets (Ingatan.gs). 5 (12 Des 2026): belajar.tanggap (Ngunguk & Cegu menanggapi jawaban esai). 4: dua kait untuk Ngobrol
 var SYS_NAME = '99 Sistem';
 var MAX_FETCH_CHARS = 700000;
 var MAX_B64_BYTES = 25 * 1024 * 1024;
@@ -65,6 +67,8 @@ function handle_(req) {
     if (action.indexOf('jembatan.') === 0 && typeof ngobrolJembatan_ === 'function') return out_(ngobrolJembatan_(req));
     var who = auth_(req);
     if (!who) return out_(fail_('Sesi tidak valid atau sudah habis. Silakan masuk lagi.', { auth: true }));
+    if (typeof clPasang_ === 'function') clPasang_(req);                       // Claude dulu, lalu Gemini (Claude.gs)
+    var cl = function (r) { return typeof clTempel_ === 'function' ? clTempel_(action, r) : r; };
     switch (action) {
       case 'ping': return out_({ ok: true, version: VERSION, root: DriveApp.getFolderById(ROOT_ID).getName(), email: who });
       case 'tree': return out_(tree_());
@@ -78,12 +82,12 @@ function handle_(req) {
       case 'upStart': return out_(upStart_(req));
       case 'upChunk': return out_(upChunk_(req));
       case 'asset': return out_(asset_(req));
-      case 'belajar.tanggap': return out_(belajarTanggap_(req));
+      case 'belajar.tanggap': return out_(cl(belajarTanggap_(req)));
       default:
         // Ingatan di Google Sheets (file Ingatan.gs): ingatan.*, rahasia.*, dan mencatat obrolan di sekitar Ngobrol.gs
-        if (typeof igRoute_ === 'function') { var g = igRoute_(action, req, who); if (g) return out_(g); }
+        if (typeof igRoute_ === 'function') { var g = igRoute_(action, req, who); if (g) return out_(cl(g)); }
         // Ngobrol bareng Dedek Ngunguk & Kakak Cegu (file Ngobrol.gs): ngobrol*, memori.*, rumah.*
-        if (typeof ngobrolRoute_ === 'function') { var r = ngobrolRoute_(action, req, who); if (r) return out_(r); }
+        if (typeof ngobrolRoute_ === 'function') { var r = ngobrolRoute_(action, req, who); if (r) return out_(cl(r)); }
         return out_(fail_('Aksi tidak dikenal: ' + action));
     }
   } catch (err) {
