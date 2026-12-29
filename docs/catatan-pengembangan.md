@@ -17,7 +17,12 @@ Saudara dari Cornelieur (arsitektur sama: situs statis + robot harian + Apps Scr
   satu kalimat memberi tahu. Server lama: tetap "nanti".
 - **Siapa yang menjawab** (permintaan Ejak): satu baris di bawah kotak tulis, di kotak melayang dan di halaman Ngobrol: nama model yang sungguh menjawab, token masuk dan keluar, dan persen jatah Claude bulan ini. Catatan tiap
   jawaban (token, biaya, alasan kalau bukan Claude) masuk tab baru `Pemakaian AI` di sheet Ingatan, tanpa isi pesannya; percakapannya tetap di tab `Obrolan`, dengan kolom Model. Pesan rahasia hanya tercatat angkanya.
-- **Harus dipasang Ejak**: `docs/claude-server.md`. **Belum dicoba** dengan Claude, Gemini Helium, dan Apps Script sungguhan; uji di sini memakai tiruan (`tests/claude-server.test.mjs`, 15 uji) dan peramban.
+- **Pemakaian AI di aplikasi** (permintaan Ejak): ketuk baris di bawah kotak tulis, atau buka kartu "Pemakaian AI" di halaman Ngobrol. Claude per bulan, Gemini per hari (semua dan tiap model), pesan per hari, masing-masing dengan
+  batas dan waktu pulihnya, lalu delapan jawaban terakhir. `js/pakai.js`; angkanya dari `clMeter_` di `Claude.gs` (ikut `ngobrol.versi`). Batas Gemini adalah angka di daftar model kita, bukan bacaan langsung dari Google.
+- **Bot belajar dari obrolan AI** (permintaan Ejak): `ingatan.hafalan` di `Ingatan.gs` mengirim pasangan tanya dan jawab dari tab `Obrolan` (400 terbaru) dan ringkasan `Kenangan`; `js/hafalan.js` mencari yang mirip di perangkat
+  Berta, lalu Bot mengulang jawaban lamanya. Ia tidak mengarang yang baru. Tidak ikut: yang rahasia, yang sudah dilupakan, jawaban yang hanya benar hari itu (besok, tenggat), dan topik lelah, malam, tenggat, peluang.
+  Mencabut satu obrolan: tambah kolom `Bot` di tab `Obrolan`, isi `tidak` di baris Berta. Disimpan di `fromodyssey.hafalan`; yang ditulis ke Bot tetap tidak dikirim ke mana pun. Uji: `tests/hafalan.test.mjs` (10).
+- **Harus dipasang Ejak** (`Code.gs`, `Claude.gs`, `Ingatan.gs`): `docs/claude-server.md`. **Belum dicoba** dengan Claude, Gemini Helium, dan Apps Script sungguhan; uji di sini memakai tiruan (`tests/claude-server.test.mjs`, 15 uji) dan peramban.
 
 ## 1.44.1 · 26 Des 2026 — Claude Ejak: di HP, kartu "Ada yang baru di Main!" langsung tampak
 - Sesudah pelajaran selesai, kedua tombolnya (Petik buah, Tangkap ikan) di HP tertutup gelembung ucapan selamat selama enam detik. Kartunya sekarang lebih ringkas dan ada tepat di bawah XP-nya; di HP pendek pulau

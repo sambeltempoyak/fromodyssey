@@ -8,11 +8,13 @@ import { S } from './util.js';
 import { call, connected } from './drive.js';
 import { allLessons } from './tema.js';
 import { noteContext } from './tanggap.js';
+import { susunHafalan } from './hafalan.js';
 
 const KEY = 'fromodyssey.ingatan';            // {at, dialog, kirim}
 const KEY_RAHASIA = 'fromodyssey.rahasia';    // sidik pesan rahasia di perangkat ini (bukan isinya)
 const KEY_LOKAL = 'fromodyssey.lokal';        // sidik pesan yang dijawab Bot (hafalan, js/obrol.js): tinggal di perangkat ini
-const SEGAR = 10 * 60000;
+const KEY_HAFAL = 'fromodyssey.hafalan';      // {at, pasangan, kenangan}: obrolan AI yang boleh dipakai Bot (js/hafalan.js)
+const SEGAR = 10 * 60000, HAFAL_SEGAR = 60 * 60000;
 const baca = (k, d) => { try { return JSON.parse(localStorage.getItem(k) || 'null') || d; } catch (_) { return d; } };
 const tulis = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} };
 export const sidik = s => { let h = 5381; for (const c of String(s || '')) h = ((h * 33) ^ c.codePointAt(0)) >>> 0; return h.toString(36) + '.' + String(s || '').length; };
@@ -98,10 +100,27 @@ export const apiNgobrol = async (action, payload) => {
   else if (chat) saringTurns(payload.turns);
   try {
     const r = await call(action, payload);
+    if (action === 'memori.lupakan' && r && r.ok) { hapusHafalan(); muatHafalan(true); }
     if (rahasia && r && r.balasan) tandaiRahasia(r.balasan.map(b => b.teks));
     return r;
   } catch (e) { return { ok: false, error: e.message }; }
 };
+/* ---------- hafalan Bot ---------- */
+let hafal = null;
+/** Bahan yang siap dicari Bot; dari perangkat ini, jadi tetap ada tanpa internet. */
+export const hafalan = () => hafal || (hafal = susunHafalan(baca(KEY_HAFAL, {})));
+export function hapusHafalan() { hafal = null; try { localStorage.removeItem(KEY_HAFAL); } catch (_) {} }
+export async function muatHafalan(paksa) {
+  if (!connected() || (!paksa && Date.now() - (baca(KEY_HAFAL, {}).at || 0) < HAFAL_SEGAR)) return false;
+  try { const j = await call('ingatan.hafalan'); if (!Array.isArray(j.pasangan)) return false; tulis(KEY_HAFAL, { at: Date.now(), pasangan: j.pasangan, kenangan: j.kenangan || [] }); hafal = null; return true; }
+  catch (_) { return false; }      // server lama atau luring: pakai yang ada
+}
+/** Yang baru saja dijawab AI langsung bisa diingat Bot. Jangan dipanggil untuk pesan rahasia. */
+export function tambahHafalan(q, balasan) {
+  const d = baca(KEY_HAFAL, {}); if (!q || q.length > 240) return;
+  d.pasangan = [{ at: Date.now(), q, b: balasan.slice(0, 3).map(x => ({ s: x.siapa, x: String(x.teks).slice(0, 320) })) }, ...(d.pasangan || [])].slice(0, 400); tulis(KEY_HAFAL, d); hafal = null;
+}
+
 /** Satu baris di bawah kotak obrolan: siapa yang menjawab, tokennya (↑ dikirim, ↓ dijawab), dan jatah Claude bulan ini. p = r.pakai dari server (apps-script/Claude.gs). */
 export function kalimatPakai(p) {
   if (!p || !p.nama) return ''; const n = x => Number(x || 0).toLocaleString('id-ID');

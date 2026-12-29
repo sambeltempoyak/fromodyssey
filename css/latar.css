@@ -114,9 +114,17 @@ body.di-depan{overflow:hidden}
 .ob-kunci{width:46px;height:46px}
 .ob-kunci[aria-pressed=true]{background:var(--g-toska);box-shadow:0 0 0 2.5px var(--dalam-teks)}
 .mengobrol :is(.dp-nama,.dp-setelan,.dp-suara){opacity:0;pointer-events:none}
-/* 1.45: siapa yang menjawab, tokennya, dan jatah bulan ini, di bawah kotak tulis */
-.dp-obrol .ob-form{padding-bottom:6px}
-.dp-obrol>.ob-pakai{width:auto;max-width:calc(100% - 24px);margin:0 12px calc(8px + env(safe-area-inset-bottom));padding:4px 12px;border-radius:12px;background:var(--g-dalam);color:var(--dalam-teks);font:600 12px/1.35 var(--sans);text-align:center;font-variant-numeric:tabular-nums}
+/* 1.45: siapa yang menjawab, tokennya, dan jatah bulan ini, di bawah kotak tulis. Ketuk: panel pemakaian (js/pakai.js) di atas obrolannya */
+.dp-obrol .ob-form{padding-bottom:4px}
+.dp-obrol>.ob-pakai{position:relative;width:auto;max-width:calc(100% - 24px);margin:4px 12px calc(10px + env(safe-area-inset-bottom));padding:5px 10px 5px 13px;display:flex;align-items:center;gap:5px;border:0;border-radius:14px;background:var(--g-dalam);color:var(--dalam-teks);font:600 12px/1.35 var(--sans);text-align:center;font-variant-numeric:tabular-nums;cursor:pointer}
+.ob-pakai::before{content:'';position:absolute;inset:-4px 0 -12px}      /* sasaran sentuh, tanpa menutupi kotak tulis */
+.ob-pakai svg{flex:none;width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.ob-pakai[aria-expanded=true] svg{transform:rotate(180deg)}
+.dp-obrol>.ob-panel{position:absolute;z-index:3;left:50%;bottom:calc(108px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(520px,calc(100% - 24px));max-height:calc(100% - 190px);display:flex;flex-direction:column;border-radius:20px;background:var(--g-kertas);color:var(--kertas-teks);box-shadow:0 0 0 1px var(--kertas-garis),0 14px 40px rgba(4,34,34,.5)}
+.dp-obrol>.ob-panel[hidden]{display:none}
+.ob-panel header{display:flex;align-items:center;justify-content:space-between;padding:8px 8px 2px 18px}
+.ob-panel h2{margin:0;color:var(--kertas-teks);font:700 17px/1.3 var(--sans)}
+.ob-panel .pk{overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;padding:2px 18px 16px}
 @media (min-width:821px){.ob-pesan{font-size:15.5px}.ob-atas{padding-top:14px}.dp-obrol>.ob-pakai{margin-bottom:14px}}
 
 /* ---------- 1.33: melompat dari pulau ke pulau (js/pintu.js). Langitnya diam di bawah; air terjunnya bergeser di atasnya dengan tepi yang memudar ---------- */

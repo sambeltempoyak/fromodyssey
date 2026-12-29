@@ -3,6 +3,7 @@
 // Di sini hanya aturannya: kata apa memanggil kalimat yang mana, siapa yang menjawab, dan tombol apa yang ikut ditawarkan.
 // Yang ditulis di berkas ini sendiri hanya kalimat di KATA (untuk hal yang belum ada di sheet). Modul ini murni: diuji tests/obrol.test.mjs.
 import { say, WHO } from '../lib/ngunguk-cegu/lines.js';
+import { cariKenangan, cariMirip } from './hafalan.js';
 
 /** [niat, pola]: yang pertama cocok yang dipakai. Polanya diuji pada pesan yang sudah dirapikan (huruf kecil, tanda baca menjadi spasi), jadi tulis "tebak tebakan", bukan "tebak-tebakan".
  *  Menambah niat: satu baris di sini dan satu `case` di jawabBot(). */
@@ -26,14 +27,15 @@ export const NIAT = [
 // kalimat yang belum ada di sheet Dialog. {call} = panggilan mereka untuk Berta.
 const KATA = {
   bingung: {
-    ngunguk: ['Hehe, yang itu aku belum hafal, {call}. Aku hafalnya soal peluang, pelajaran, bacaan, sama lelucon.', 'Waduh, itu di luar hafalanku. Kalau mau ngobrol yang nyambung, pilih Gemini di atas ya.'],
-    cegu: ['Cegu belum punya jawaban untuk itu. Tapi Cegu mendengar.', 'Itu di luar hafalan Cegu. Untuk obrolan yang panjang, pilih Gemini di atas.'],
+    ngunguk: ['Hehe, yang itu aku belum hafal, {call}. Aku hafalnya soal peluang, pelajaran, bacaan, sama lelucon.', 'Waduh, itu di luar hafalanku. Kalau mau ngobrol yang nyambung, pilih Claude atau Gemini di atas ya. Nanti aku ikut hafal.'],
+    cegu: ['Cegu belum punya jawaban untuk itu. Tapi Cegu mendengar.', 'Itu di luar hafalan Cegu. Tanyakan ke Claude atau Gemini di atas sekali, nanti Cegu ikut ingat.'],
   },
   makasih: { ngunguk: ['Sama-sama, {call}! Bayarnya pakai pisang ya. Hehe.', 'Sama-samaaa! Aku senang bisa bantu.'], cegu: ['Oyi. Sama-sama, {call}.', 'Sama-sama. Cegu di sini terus.'] },
   siapa: {
     ngunguk: ['Aku Ngunguk! Sekarang lagi mode hafalan, jadi jawabanku itu-itu aja. Tapi lucunya asli.'],
-    cegu: ['Cegu. Di mode Bot kami menjawab dari hafalan, tanpa internet. Kalau mau kami benar-benar menyimak, pilih Gemini di atas.'],
+    cegu: ['Cegu. Di mode Bot kami menjawab dari hafalan dan dari obrolan kita yang dulu, tanpa internet. Kalau mau kami benar-benar menyimak, pilih Claude atau Gemini di atas.'],
   },
+  ingat: { ngunguk: ['Eh, soal itu aku ingat, {call}! Catatanku:', 'Itu ada di ingatanku, {call}:'], cegu: ['Soal itu Cegu ingat sesuatu:', 'Cegu masih menyimpan yang ini:'] },
   main: { ngunguk: ['Main? MAU! Lempar buahnya, {call}, aku yang tangkap!'], cegu: ['Boleh. Cegu pegang keranjangnya.'] },
   tenggat: { ngunguk: ['Di pelacakmu belum ada tenggat yang dekat, {call}. Aman!'], cegu: ['Belum ada tenggat yang dekat di pelacakmu. Kita bisa bernapas.'] },
   peluang: { ngunguk: ['Aku belum pegang peluang baru, {call}. Mau lihat daftarnya bareng?'], cegu: ['Belum ada yang baru di tangan Cegu. Daftarnya tetap bisa kamu buka.'] },
@@ -52,16 +54,27 @@ export function dipanggil(teks) { const t = rapi(teks), n = /\b(ngunguk|dedek)\b
 const dari = (w, l) => ({ siapa: w, teks: l.aside ? `${l.text}\n${l.aside}` : l.text, gerak: l.fidget || null, rasa: RASA[l.mood] || 'biasa' });
 const kata = (w, apa, rasa = 'biasa', gerak = null) => ({ siapa: w, teks: acak(KATA[apa][w]).split('{call}').join(WHO[w].call), gerak, rasa });
 
+/** Niat yang jawabannya harus dari keadaan sekarang atau perlu kelembutan: tidak pernah diganti jawaban lama. */
+const TETAP = new Set(['siapa', 'makasih', 'sayang', 'lelucon', 'malam', 'lelah', 'tenggat', 'peluang', 'main', 'kabar']), MIRIP = .5, SANGAT_MIRIP = .72;
+/** Dari obrolan AI yang dulu, atau null. n = niat pesannya: kalau ada hafalan bawaan yang cocok, obrolan lamanya harus sangat mirip. */
+function dariIngatan(teks, h, n, w, sebut) {
+  if (!h || NIAT.some(([a, pola]) => TETAP.has(a) && pola.test(rapi(teks).trim()))) return null; const m = cariMirip(h, teks), pilih = m && m.nilai >= (n === 'lain' ? MIRIP : SANGAT_MIRIP) ? m.p.b.filter(b => !sebut || b.s === sebut) : [];
+  if (pilih.length) return { balasan: pilih.slice(0, 3).map(b => ({ siapa: b.s, teks: b.x, gerak: b.s === 'cegu' ? 'nod' : 'bounce', rasa: 'biasa' })), aksi: [], ingatan: { jenis: 'obrolan', at: m.p.at } };
+  const k = n === 'lain' && cariKenangan(h, teks); if (!k) return null; const s = sebut || (k.m === 'ngunguk' || k.m === 'cegu' ? k.m : w), b = kata(s, 'ingat', 'biasa', s === 'cegu' ? 'nod' : 'peek');
+  return { balasan: [{ ...b, teks: `${b.teks} ${k.r}` }], aksi: [], ingatan: { jenis: 'kenangan' } };
+}
+
 /**
  * Jawaban hafalan untuk satu pesan.
  * ctx: lihat konteksUcapan() di js/asisten.js (hour, opp, newCount, deadline, lesson, paper, jokes, energy).
- * o.utama: siapa yang lebih dulu menjawab (bawaan: acak; kalah oleh nama yang disebut di pesannya) · o.paksa: niat yang dipaksakan (tombol "Lagi dong") · o.bingung: sudah berapa kali mereka tidak paham.
- * → { niat, balasan: [{ siapa, teks, gerak, rasa }], aksi: [{ label, href } | { label, act }] }
+ * o.utama: siapa yang lebih dulu menjawab (bawaan: acak; kalah oleh nama yang disebut di pesannya) · o.paksa: niat yang dipaksakan (tombol "Lagi dong") · o.bingung: sudah berapa kali mereka tidak paham · o.hafalan: bahan dari obrolan AI yang dulu (js/hafalan.js).
+ * → { niat, balasan: [{ siapa, teks, gerak, rasa }], aksi: [{ label, href } | { label, act }], ingatan? } (ingatan: jawabannya dari obrolan atau kenangan lama)
  */
 export function jawabBot(teks, ctx = {}, o = {}) {
   const n = o.paksa || niat(teks), sebut = dipanggil(teks), w = sebut || o.utama || (Math.random() < .5 ? 'ngunguk' : 'cegu'), l = LAIN[w], c = { ...ctx, call: undefined };
   const baris = (siapa, kind) => say(siapa, kind, c), satu = (kind, lawan) => { const a = baris(w, kind), b = [dari(w, a)]; if (lawan && !sebut) b.push(lawan); return { balasan: b, aksi: a.actions || [] }; };
   const kosong = (apa, aksi) => ({ balasan: [kata(w, apa)], aksi });
+  const lama = o.paksa ? null : dariIngatan(teks, o.hafalan, n, w, sebut); if (lama) return { niat: 'ingatan', ...lama };
   let hasil;
   switch (n) {
     case 'sapa': case 'kabar': { const a = baris(w, 'greet'), b = [dari(w, a)]; if (!sebut) b.push({ siapa: l, teks: baris(l, 'greet').text.split('\n')[0], gerak: l === 'cegu' ? 'paw' : 'wave', rasa: 'senang' }); hasil = { balasan: b, aksi: a.actions || [] }; break; }

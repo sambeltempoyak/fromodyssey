@@ -5,7 +5,7 @@ Claude menjawab dulu sampai batas belanja bulanannya, lalu Gemini gratis. Kuncin
 1. Claude Console: buat workspace `fromodyssey`, pasang spend limit $50 untuk workspace itu, buat kunci API di dalamnya.
 2. https://script.google.com → proyek fromodyssey → **Project Settings → Script Properties**: tambah `CLAUDE_API_KEY`.
 3. `Code.gs`: ganti seluruh isinya dengan `apps-script/Code.gs`.
-4. **+ → Script**, beri nama `Claude`, tempel seluruh isi `apps-script/Claude.gs`. `Ngobrol` dan `Ingatan` tidak berubah.
+4. **+ → Script**, beri nama `Claude`, tempel seluruh isi `apps-script/Claude.gs`. Lalu buka `Ingatan` dan ganti seluruh isinya dengan `apps-script/Ingatan.gs`. `Ngobrol` tidak berubah.
 5. Simpan. Pilih fungsi `cekClaude` → **Run**. Log-nya harus berbunyi "Claude menjawab: …" dan pemakaian bulan ini. Kalau tidak, log-nya menyebut alasannya.
 6. **Deploy → Manage deployments → pensil → Version: New version → Deploy.** (Bukan "New deployment".)
 7. Buka Ngobrol di aplikasi: tombol Claude sudah hidup.
@@ -13,6 +13,6 @@ Claude menjawab dulu sampai batas belanja bulanannya, lalu Gemini gratis. Kuncin
 ## Mengubahnya nanti
 - Batas: Script Property `CLAUDE_BATAS` (dolar per bulan; `0` mematikan Claude). Tidak perlu deploy ulang. Samakan dengan batas di Console.
 - Model yang lebih hemat: `CLAUDE_MODEL` = `claude-sonnet-5-6` (sekitar separuh harga). Model lain: tambah harganya dulu di `CL_HARGA`.
-- Melihat siapa yang menjawab: baris di bawah kotak tulis di aplikasi, atau tab `Pemakaian AI` dan kolom Model di tab `Obrolan` (sheet Ingatan).
+- Melihat siapa yang menjawab dan semua batasnya: ketuk baris di bawah kotak tulis di aplikasi. Rinciannya di tab `Pemakaian AI` dan kolom Model di tab `Obrolan` (sheet Ingatan).
 - Pemakaian bulan ini: jalankan `cekClaude` (satu pesan uji), atau lihat Script Property `CL_PAKAI`. Yang resmi tetap halaman Usage di Console.
 - Mencabut: hapus `CLAUDE_API_KEY`. Semuanya kembali ke Gemini.

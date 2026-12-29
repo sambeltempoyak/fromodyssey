@@ -108,7 +108,7 @@ function clMinta_(system, contents, schema) {
 
 /* ---------- pemasangan (dari Code.gs, tiap permintaan) ---------- */
 function clPasang_(req) {
-  CL_KINI_ = clKosong_(String(req && req.mesin || ''));
+  CL_KINI_ = clKosong_(String(req && req.mesin || '')); CL_KINI_.rinci = !!(req && req.rinci);
   if (typeof IG_TAB === 'object') IG_TAB[CL_TAB] = CL_KOLOM;
   if (CL_ASLI_ || typeof ngTrickle_ !== 'function' || typeof ngGenerate_ !== 'function' || typeof ngModels_ !== 'function') return;
   CL_ASLI_ = { trickle: ngTrickle_, generate: ngGenerate_, models: ngModels_ };
@@ -133,6 +133,27 @@ function clPasang_(req) {
 }
 /** Persen jatah bulan ini yang sudah terpakai (satu desimal), atau null kalau Claude tidak dipakai. */
 function clBagian_() { var b = clBatas_(); return clHalangan_(0) === 'mati' ? null : Math.min(100, Math.round(clPakai_().usd / b * 1000) / 10); }
+/** Semua batas untuk layar Pemakaian di aplikasi (js/pakai.js). Waktu pulih dalam milidetik; Gemini dihitung per hari Pasifik, seperti Google. */
+function clMeter_() {
+  var kini = Date.now(), d = new Date(kini), u = ngUsage_(kini), ids = ngIds_(ngModels_()), p = clPakai_(), x = clHalangan_(0), g = ngJSON_(clProps_().getProperty('NG_GUARD'), {}), hari = ngToday_();
+  var hms = Utilities.formatDate(d, NG_TZ, 'HH:mm:ss').split(':').map(Number), pasifik = ngNextPacificMidnight_(kini) - 5000;
+  var m = { claude: x === 'mati' ? null : { usd: p.usd, batas: clBatas_(), n: p.n, habis: x === 'habis', sampai: Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 1) },
+    gemini: ngModels_().filter(function (o) { return o.jalur === 'rest' && o.rpd && ids[o.nama]; }).map(function (o) {
+      var s = u.m[o.nama] || {}; return { nama: o.nama, n: s.d || 0, batas: o.rpd, cadangan: !!o.gemma, habis: (s.d || 0) >= o.rpd };
+    }), geminiSampai: Math.round(pasifik / 60000) * 60000,
+    pesan: { n: g && g.day === hari ? g.n || 0 : 0, batas: NG_DAY_CAP, sampai: Math.round((kini + (86400 - hms[0] * 3600 - hms[1] * 60 - hms[2]) * 1000) / 60000) * 60000 } };
+  if (CL_KINI_.rinci && typeof igTab_ === 'function') m.akhir = igAman_(clAkhir_, []);
+  return m;
+}
+/** Delapan jawaban terakhir dari tab Pemakaian AI, terbaru lebih dulu. */
+function clAkhir_() {
+  var sh = igTab_(CL_TAB), n = sh.getLastRow(); if (n < 2) return [];
+  var kol = igKolom_(sh), dari = Math.max(2, n - 7), angka = function (s) { return Number(s) || 0; };
+  return sh.getRange(dari, 1, n - dari + 1, kol.length).getDisplayValues().map(function (r) {
+    var o = {}; kol.forEach(function (k, i) { o[k] = igLepas_(r[i]); });
+    return { at: new Date(o['Waktu'].replace(' ', 'T') + ':00+07:00').getTime(), tempat: o['Tempat'], nama: o['Penjawab'], masuk: angka(o['Token masuk']), keluar: angka(o['Token keluar']), total: angka(String(o['Keterangan']).split(' ')[0]), usd: angka(o['Biaya (USD)']) };
+  }).reverse();
+}
 function clCatat_(tempat) {
   if (typeof igTambah_ !== 'function') return; var k = CL_KINI_, claude = !!k.masuk;
   igAman_(function () {
@@ -144,7 +165,7 @@ function clCatat_(tempat) {
 /** Tambahan untuk jawaban ke aplikasi: siapa yang menjawab dan berapa tokennya, kenapa bukan Claude, dan (untuk ngobrol.versi) apakah Claude tersedia. */
 function clTempel_(action, r) {
   if (r && typeof r === 'object') {
-    if (action === 'ngobrol.versi') { var x = clHalangan_(0); r.claude = { ada: x !== 'mati', habis: x === 'habis', bagian: clBagian_() }; }
+    if (action === 'ngobrol.versi') { var x = clHalangan_(0); r.claude = { ada: x !== 'mati', habis: x === 'habis', bagian: clBagian_() }; if (typeof ngModels_ === 'function') r.meter = clMeter_(); }
     else if (CL_KINI_.alasan && CL_KINI_.alasan !== 'mati') r.bukanClaude = CL_KINI_.alasan;
     if (r.ok && r.balasan && CL_KINI_.nama && (action === 'ngobrol' || action === 'belajar.tanggap')) {
       r.pakai = { nama: CL_KINI_.nama, masuk: CL_KINI_.masuk, keluar: CL_KINI_.keluar, total: CL_KINI_.total, bagian: clBagian_() };

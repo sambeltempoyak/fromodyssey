@@ -96,7 +96,7 @@ ok('tombol "Lagi dong": niatnya dipaksa, apa pun tulisannya', () => {
 ok('modulnya murni: tidak menyimpan dan tidak mengirim apa pun', () => {
   const src = readFileSync(new URL('../js/obrol-bot.js', import.meta.url), 'utf8');
   assert.doesNotMatch(src, /\bfetch\s*\(|XMLHttpRequest|WebSocket|localStorage|sessionStorage|indexedDB|navigator\.|document\.|import\s*\(/);
-  assert.deepEqual([...src.matchAll(/^import .* from '([^']+)';$/gm)].map(m => m[1]), ['../lib/ngunguk-cegu/lines.js']);
+  assert.deepEqual([...src.matchAll(/^import .* from '([^']+)';$/gm)].map(m => m[1]), ['../lib/ngunguk-cegu/lines.js', './hafalan.js']);
 });
 
 console.log(`obrol: ${n} uji lulus`);
