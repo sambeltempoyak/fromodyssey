@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-28T02:08:27+00:00",
+ "updated": "2026-12-29T04:13:18+00:00",
  "count": 15,
  "sources": 3,
  "report": [
@@ -35,12 +35,12 @@
   },
   {
    "name": "Scholars4Dev — beasiswa untuk negara berkembang",
-   "count": 4,
+   "count": 3,
    "ok": true,
    "error": "",
    "read": 10,
    "dropped_admin": 0,
-   "dropped_irrelevant": 6
+   "dropped_irrelevant": 7
   },
   {
    "name": "HASTAC — jobs & opportunities",
@@ -92,6 +92,22 @@
   }
  ],
  "items": [
+  {
+   "id": "re8c86027338e",
+   "title": "Top 10 Scholarships in Belgium for International Students",
+   "link": "https://www.scholars4dev.com/top-10-scholarships-in-belgium-for-international-students/",
+   "org": "Ghent University",
+   "source": "Scholars4Dev — beasiswa untuk negara berkembang",
+   "type": "grant",
+   "summary": "©iStock.com/cofkocof Belgium is home to highly ranked universities such as KU Leuven and Ghent University, and many of their Master’s programmes are taught in English. Through its development cooperation, the Belgian Government funds full scholarships in Belgium for students and professionals from developing countries, while the Flemish Government and Belgian universities offer merit scholarships to students from around the world. scholars4dev.com lists the top Belgium scholarships for international students below. Belgian Government Scholarships » VLIR-UOS ICP Connect Scholarships (Belgium) VLIR-UOS, the main Flemish funder of university cooperation for development, awards full ICP Connect scholarships to nationals and residents of 25 countries in Africa, Asia and Latin America. They cover tuition, travel, insurance and living costs for the whole programme at Flemish universities and un",
+   "published": "2026-12-28",
+   "deadline": "2027-02-28",
+   "intl": true,
+   "location": "",
+   "first_seen": "2026-12-29",
+   "amount": "€10,020",
+   "applicant": "individu"
+  },
   {
    "id": "rb787737e6274",
    "title": "EASA webinars",
@@ -218,22 +234,6 @@
    "location": "",
    "first_seen": "2026-12-10",
    "amount": "",
-   "applicant": "individu"
-  },
-  {
-   "id": "r0f4527f958f2",
-   "title": "Top 10+ Scholarships in Australia for International Students",
-   "link": "https://www.scholars4dev.com/australia-scholarships/",
-   "org": "",
-   "source": "Scholars4Dev — beasiswa untuk negara berkembang",
-   "type": "grant",
-   "summary": "©iStock.com/scibak The Australian Government and Australian universities offer many scholarships for international students who want to study in Australia, from government awards for developing countries to research scholarships with a living stipend and university scholarships that cut tuition fees by half or more. scholars4dev.com lists the top Australia scholarships for international students below. Australian Government Scholarships » Australia Awards Scholarships (Australia) Australia Awards Scholarships, funded by the Department of Foreign Affairs and Trade, give people from developing countries, mainly in the Indo-Pacific and Africa, the chance to study full-time at a participating Australian university or TAFE institute, at undergraduate or postgraduate level depending on the country. They cover full tuition fees, return air travel, an establishment allowance, a fortnightly contr",
-   "published": "2026-12-07",
-   "deadline": "2027-04-30",
-   "intl": true,
-   "location": "Australia",
-   "first_seen": "2026-12-08",
-   "amount": "AUD 35,550",
    "applicant": "individu"
   },
   {
