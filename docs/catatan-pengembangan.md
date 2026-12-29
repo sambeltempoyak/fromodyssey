@@ -5,6 +5,14 @@ Aplikasi untuk Berta: radar PhD berdana & hibah riset, jalur belajar antropologi
 Saudara dari Cornelieur (arsitektur sama: situs statis + robot harian + Apps Script + scout mingguan). Panduan rawat: README.md. Kontrak desain: docs/SPEC.md.
 
 
+## 1.45.1 · 29 Des 2026 — Claude Ejak: kulit batang pohon di Mata Jitu tidak terbelah lagi waktu berayun
+- **Kenapa** (laporan Ejak, dengan gambar): batang pohon tinggi di kanan kolam terbelah, dengan celah gelap di antaranya. Kulitnya terbagi di dua bagian bentuk: yang di `daun` berayun, yang di `tanah` diam. Pohon lain
+  punya cacat yang sama, hanya tertutup daun.
+- **Sekarang** batang, dahan, dan gumpalan daun di kedua bagian memakai satu bobot ayun yang bersambung: 0 di tanah, naik halus sampai sama dengan tajuknya. Bentuk dan teksturnya tidak berubah.
+  Serpihan tepi tanah di sisi kanan miniatur yang ikut berayun sekarang diam bersama tanahnya.
+- Berkasnya jadi `mata-jitu-3.bin` (bagian `tanah` sekarang punya saluran bobot), dibuat dari `mata-jitu-2.bin` dengan `scripts/dunia/bobot-pohon.py`. **Kalau bentuknya diekspor ulang dari Blender, jalankan skrip itu lagi.**
+- **Diuji** di Chromium, laptop dan HP (390 px), beberapa saat dalam ayunannya, dibandingkan dengan bentuk diamnya. Uji baru: `tests/pohon.test.mjs`. **Belum dicoba di HP sungguhan.**
+
 ## 1.45 · 29 Des 2026 — Claude Ejak: Claude menjawab dulu di obrolan Ngunguk & Cegu, dengan batas belanja bulanan, lalu Gemini
 - **Kenapa** (permintaan Ejak): sekarang ada kunci API Claude. Obrolannya memakai Claude sampai batas bulanannya, lalu turun sendiri ke Gemini gratis.
 - **Server** (`apps-script/Claude.gs`, baru; `Code.gs` v7 memanggilnya): Claude Opus 5.6, effort `low`, jawaban berskema. Untuk Ngobrol (kotak melayang dan halamannya) dan tanggapan esai di Belajar; merapikan ingatan tetap Gemini.
