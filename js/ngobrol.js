@@ -4,7 +4,10 @@
 // Ingatan mereka tinggal di Drive aplikasi ini.
 import { mountNgobrol } from '../lib/ngunguk-cegu/ngobrol/ui.js';
 import { S, esc, toast } from './util.js';
-import { adaIngatan, apiNgobrol as api, daftarRahasia, izinkanRahasia } from './ingatan.js';
+import { adaIngatan, apiNgobrol, daftarRahasia, izinkanRahasia, kalimatPakai } from './ingatan.js';
+
+/** Layar pustakanya menulis r.model di bawah kotak tulis: di sini sekalian token dan jatahnya. */
+const api = async (action, payload) => { const r = await apiNgobrol(action, payload); return r && r.pakai ? { ...r, model: kalimatPakai(r.pakai) } : r; };
 
 /** Laci di bawah obrolan: isi rahasia hanya diambil saat dibuka. */
 function pasangRahasia(app, el) {

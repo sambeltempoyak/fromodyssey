@@ -7,14 +7,14 @@ const pakai = s => JSON.parse(s.props.CL_PAKAI || '{"usd":0,"n":0}'), keClaude =
 
 ok('tanpa kunci: Gemini seperti biasa, Claude tidak pernah dipanggil', () => {
   const s = buatServer(), r = s.minta('ngobrol', chat); assert.equal(r.model, 'Gemini Helium'); assert.equal(r.bukanClaude, undefined); assert.equal(keClaude(s), 0);
-  assert.deepEqual(s.minta('ngobrol.versi').claude, { ada: false, habis: false });
+  assert.deepEqual(s.minta('ngobrol.versi').claude, { ada: false, habis: false, bagian: null });
 });
 ok('tanpa Claude.gs: Code.gs v7 tetap jalan', () => { const s = buatServer({ tanpaClaude: true, claude: 'k' }), r = s.minta('ngobrol', chat); assert.equal(r.model, 'Gemini 4 Hydrogen'); assert.equal(s.minta('ngobrol.versi').claude, undefined); });
 ok('dengan kunci: Claude menjawab, tercatat, dan biayanya dihitung dari usage', () => {
   const s = buatServer({ claude: ' kunci\n' }); let o; s.st.claude = (b, x) => { o = x; return {}; };
   const r = s.minta('ngobrol', chat); assert.equal(r.model, 'Claude Opus 5.6'); assert.equal(r.balasan[0].teks, 'Ini dari Claude.'); assert.equal(s.urls.length, 1);
   assert.equal(o.headers['x-api-key'], 'kunci'); assert.equal(s.tab('Obrolan')[1].Model, 'Claude Opus 5.6');
-  dekat(pakai(s).usd, (1000 * 4 + 500 * 20) / 1e6); assert.equal(pakai(s).n, 1); assert.deepEqual(s.minta('ngobrol.versi').claude, { ada: true, habis: false });
+  dekat(pakai(s).usd, (1000 * 4 + 500 * 20) / 1e6); assert.equal(pakai(s).n, 1); assert.deepEqual(s.minta('ngobrol.versi').claude, { ada: true, habis: false, bagian: 0 });
 });
 ok('bentuk permintaannya: giliran bergantian, jiwa di cache, skema ketat, tanpa temperature', () => {
   const s = buatServer({ claude: 'k' }); let b; s.st.claude = x => { b = x; return {}; }; s.minta('ngobrol', chat);
@@ -53,6 +53,17 @@ ok('tanggapan esai lewat Claude; merapikan ingatan tetap Gemini', () => {
   s.ctx.ngWrite_('', 'antrian.json', JSON.stringify([{ at: 'x', jenis: 'kita', who: 'cegu', isi: 'hujan' }])); s.minta('ngobrol.rapikan', { paksa: true }); assert.equal(keClaude(s), k); assert.ok(s.urls.length > k);
 });
 ok('AI_MODELS yang diisi sendiri dihormati', () => { const s = buatServer(); s.props.AI_MODELS = JSON.stringify([{ nama: 'X', id: 'x', jalur: 'rest', rpm: 5, rpd: 5 }]); assert.equal(s.minta('ngobrol', chat).model, 'X'); });
+ok('pemakaian: nama, token, dan jatah sampai ke aplikasi dan tab Pemakaian AI, tanpa isi pesan (juga yang rahasia)', () => {
+  const s = buatServer({ claude: 'k' }); s.props.CLAUDE_BATAS = '1'; s.st.claude = () => ({ usage: { input_tokens: 1000, cache_read_input_tokens: 2000, output_tokens: 300 } });
+  assert.deepEqual(s.minta('ngobrol', chat).pakai, { nama: 'Claude Opus 5.6', masuk: 3000, keluar: 300, total: 3300, bagian: 1 });
+  s.minta('ngobrol', { ...chat, text: 'RHS', ingat: false }); s.minta('belajar.tanggap', { q: 'Q', jawab: 'J', judul: 'L', turns: [] });
+  const t = s.tab('Pemakaian AI'); assert.deepEqual(t.map(x => x.Tempat), ['Ngobrol', 'Ngobrol', 'Belajar']); assert.equal(t[0]['Biaya (USD)'], '0.0104'); assert.equal(t[2]['Terpakai bulan ini (USD)'], '0.03'); assert.doesNotMatch(JSON.stringify(t), /RHS|Halo/);
+});
+ok('pemakaian: Gemini memberi jumlah token dan alasannya; Claude yang gagal tapi ditagih tetap tercatat biayanya', () => {
+  const s = buatServer({ claude: 'k' }); s.st.claude = () => ({ henti: 'refusal', isi: '' }); const p = s.minta('ngobrol', chat).pakai; assert.equal(p.nama, 'Gemini Helium'); assert.equal(p.masuk, 0); assert.equal(p.total, 900);
+  const t = s.tab('Pemakaian AI')[0]; assert.equal(t.Penjawab, 'Gemini Helium'); assert.equal(t['Biaya (USD)'], '0.0140'); assert.match(t.Keterangan, /900 token.*Claude gagal/);
+  assert.equal(buatServer().minta('ngobrol', chat).pakai.bagian, null);
+});
 ok('kunci tidak bocor ke jawaban; cekClaude jalan', () => {
   const s = buatServer({ claude: 'RAHASIAKUNCI' }); assert.doesNotMatch(JSON.stringify([s.minta('ngobrol', chat), s.minta('ngobrol.versi')]) + s.prompts.join(), /RAHASIAKUNCI/);
   const log = []; s.ctx.Logger.log = x => log.push(x); s.ctx.cekClaude(); assert.match(log[0], /Claude menjawab/); assert.match(log[1], /dari \$50, 2 jawaban/);

@@ -7,7 +7,7 @@
 import { WHO } from '../lib/ngunguk-cegu/lines.js';
 import { esc } from './util.js';
 import { connected } from './drive.js';
-import { apiNgobrol, tandaiLokal } from './ingatan.js';
+import { apiNgobrol, kalimatJatah, kalimatPakai, tandaiLokal } from './ingatan.js';
 import { konteksUcapan } from './asisten.js';
 import { jawabBot } from './obrol-bot.js';
 
@@ -54,10 +54,11 @@ export function bukaObrolan(induk, o) {
       <button type="button" class="ob-bulat ob-kunci" aria-pressed="false" aria-label="Pesan rahasia: dijawab, tapi tidak diingat" title="Pesan rahasia: dijawab, tapi tidak diingat">${IKON.gembok}</button>
       <textarea class="ob-in" rows="1" maxlength="1000" placeholder="Tulis sesuatu…" aria-label="Pesan untuk Ngunguk dan Cegu" enterkeyhint="send"></textarea>
       <button type="submit" class="ob-bulat ob-kirim" aria-label="Kirim" title="Kirim">${IKON.kirim}</button>
-    </form>`;
+    </form>
+    <p class="ob-pakai" title="Siapa yang menjawab terakhir, tokennya, dan jatah Claude yang terpakai bulan ini"></p>`;
   induk.append(el);
   const $ = s => el.querySelector(s), log = $('.ob-log'), isi = $('.ob-isi'), sela = $('.ob-sela'), form = $('.ob-form'), masuk = $('.ob-in'), kunci = $('.ob-kunci'), atas = $('.ob-atas'), tombolMesin = [...el.querySelectorAll('[data-mesin]')];
-  let hidup = true, sibuk = false, mesin = 'bot', adaClaude = false, alasanLama = '', giliran = Math.random() < .5 ? 'ngunguk' : 'cegu', bingung = 0, tinggiSela = -1, konteks = null, konteksPada = 0, suasana = 0;
+  let hidup = true, sibuk = false, mesin = 'bot', adaClaude = false, bagian = null, alasanLama = '', giliran = Math.random() < .5 ? 'ngunguk' : 'cegu', bingung = 0, tinggiSela = -1, konteks = null, konteksPada = 0, suasana = 0;
   const rig = w => { const u = o.ulah(); return u ? u.R[w] : null; }, keBawah = () => { log.scrollTop = log.scrollHeight; };
 
   /* ---------- menulis ke layar ---------- */
@@ -78,15 +79,19 @@ export function bukaObrolan(induk, o) {
     if (lewatServer(m) && !connected()) { const n = NAMA[m]; m = 'bot'; if (!diam) catatan(n + ' perlu Drive yang tersambung. <a href="#/settings">Masuk dulu</a>, ya. Sementara ini Bot yang menjawab.'); }
     else if (!diam && m !== mesin) catatan(esc(KET[m]));
     mesin = m; for (const b of tombolMesin) if (!b.disabled) { b.setAttribute('aria-checked', String(b.dataset.mesin === m)); b.tabIndex = b.dataset.mesin === m ? 0 : -1; }      // satu perhentian Tab, panah untuk berpindah
+    tulisPakai();
     kunci.hidden = !lewatServer(m); if (kunci.hidden) kunci.setAttribute('aria-pressed', 'false');
     if (!diam) simpan({ mesin: m, claude: adaClaude });
   }
+  /** Baris kecil di bawah kotak tulis. Tanpa p: hanya pilihannya; sesudah dijawab: model yang sungguh menjawab. */
+  function tulisPakai(p) { $('.ob-pakai').textContent = kalimatPakai(p) || [mesin === 'bot' ? 'Bot · hafalan, tanpa token' : NAMA[mesin], mesin === 'claude' ? kalimatJatah(bagian) : ''].filter(Boolean).join(' · '); }
   function bukaClaude(ada) {      // tombolnya hidup hanya kalau servernya punya Claude
     adaClaude = ada; const b = tombolMesin.find(x => x.dataset.mesin === 'claude'); b.disabled = !ada; b.innerHTML = ada ? 'Claude' : 'Claude <small>nanti</small>'; b.title = ada ? '' : 'Claude menyusul nanti'; b.tabIndex = -1;
   }
   /** Tanya server sekali tiap kotaknya dibuka. Pertama kali Claude ada, yang tadinya Gemini pindah ke Claude; Bot tetap Bot. */
   async function tanyaClaude() {
     if (!connected()) return; const v = await apiNgobrol('ngobrol.versi', {}); if (!hidup || !v || !v.ok) return;
+    if (v.claude && typeof v.claude.bagian === 'number' && bagian === null) { bagian = v.claude.bagian; if (mesin === 'claude') tulisPakai(); }
     const ada = !!(v.claude && v.claude.ada), baru = ada && !simpanan().claude; if (ada === adaClaude && !baru) return;
     bukaClaude(ada); simpan({ claude: ada });
     if (!ada && mesin === 'claude') { pilihMesin('gemini', true); catatan(esc(KET.gemini)); } else if (baru && mesin === 'gemini') { pilihMesin('claude', true); simpan({ mesin: 'claude' }); catatan(esc(KET.claude)); }
@@ -128,11 +133,13 @@ export function bukaObrolan(induk, o) {
       let res = null; try { res = await lewatDrive(teks, turns, rahasia); } catch (e) { res = { ok: false, error: String((e && e.message) || e) }; }
       if (!hidup) return;
       if (res && res.ok && Array.isArray(res.balasan) && res.balasan.some(b => WHO[b.siapa] && b.teks)) { balasan = res.balasan.filter(b => WHO[b.siapa] && b.teks); ubah(s => { s.events = []; });
+        if (res.pakai && typeof res.pakai.bagian === 'number') bagian = res.pakai.bagian; tulisPakai(res.pakai || (res.jalur === 'live' ? { nama: 'Gemini Live' } : { nama: res.model }));
         const a = lewat === 'claude' ? res.bukanClaude || '' : ''; if (a && a !== alasanLama) catatan(a === 'habis' ? 'Jatah Claude bulan ini sudah habis, jadi Gemini yang menjawab sampai awal bulan depan.' : 'Claude sedang tidak bisa dihubungi, jadi Gemini yang menjawab dulu.'); alasanLama = a; }
       else catatan(alasan(res) + ' Bot yang menjawab dulu.');
     } else { lokal.push(teks); await jeda(420 + Math.random() * 380); if (!hidup) return; }
     if (!balasan) {
       const j = jawabBot(teks, await ctxBot(), { utama: giliran, paksa, bingung }); if (!hidup) return;
+      $('.ob-pakai').textContent = 'Bot · hafalan, tanpa token';
       balasan = j.balasan; aksi = j.aksi; if (j.niat === 'lain') bingung++; giliran = giliran === 'ngunguk' ? 'cegu' : 'ngunguk'; lokal.push(...balasan.map(b => b.teks));
     }
     if (lokal.length) tandaiLokal(lokal);

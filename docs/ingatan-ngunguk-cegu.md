@@ -6,7 +6,7 @@ Repo ini publik: isi sheet, esai, obrolan, id berkas, dan rahasia **tidak pernah
 | Berkas di Drive aplikasi | Isi | Arah |
 |---|---|---|
 | `99 Sistem/ngunguk-cegu/Ingatan Ngunguk & Cegu` | tab `Dialog Ngunguk`, `Dialog Cegu`, `Fakta`, `Aturan balasan` | sheet → aplikasi (±10–20 menit) |
-| (berkas yang sama) | tab `Esai Berta`, `Obrolan`, `Kenangan`, `Pelajaran`, `Cadangan harian` | aplikasi → sheet, untuk dibaca |
+| (berkas yang sama) | tab `Esai Berta`, `Obrolan`, `Kenangan`, `Pelajaran`, `Cadangan harian`, `Pemakaian AI` (token dan biaya tiap jawaban, tanpa isi pesan) | aplikasi → sheet, untuk dibaca |
 | `99 Sistem/ngunguk-cegu/rahasia/Rahasia Berta` | obrolan yang dicentang 🔒 rahasia | aplikasi → sheet; kolom "Boleh diingat" dibaca kembali |
 | `99 Sistem/cadangan/` | `progress YYYY-MM-DD.json`, salinan sebelum simpanan pertama hari itu | cadangan |
 

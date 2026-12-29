@@ -15,7 +15,9 @@ Saudara dari Cornelieur (arsitektur sama: situs statis + robot harian + Apps Scr
   Hydrogen). Sebaiknya kelak pindah ke sumbernya di Pawon; kalau id-nya sudah ada di sana, tambahan ini tidak dipakai dua kali.
 - **Aplikasi**: tombol Claude di kotak obrolan hidup sendiri begitu servernya punya kunci (`ngobrol.versi`), dan yang tadinya memakai Gemini pindah ke Claude sekali; Bot tetap Bot, Gemini tetap bisa dipilih. Kalau jatahnya habis,
   satu kalimat memberi tahu. Server lama: tetap "nanti".
-- **Harus dipasang Ejak**: `docs/claude-server.md`. **Belum dicoba** dengan Claude, Gemini Helium, dan Apps Script sungguhan; uji di sini memakai tiruan (`tests/claude-server.test.mjs`, 13 uji) dan peramban.
+- **Siapa yang menjawab** (permintaan Ejak): satu baris di bawah kotak tulis, di kotak melayang dan di halaman Ngobrol: nama model yang sungguh menjawab, token masuk dan keluar, dan persen jatah Claude bulan ini. Catatan tiap
+  jawaban (token, biaya, alasan kalau bukan Claude) masuk tab baru `Pemakaian AI` di sheet Ingatan, tanpa isi pesannya; percakapannya tetap di tab `Obrolan`, dengan kolom Model. Pesan rahasia hanya tercatat angkanya.
+- **Harus dipasang Ejak**: `docs/claude-server.md`. **Belum dicoba** dengan Claude, Gemini Helium, dan Apps Script sungguhan; uji di sini memakai tiruan (`tests/claude-server.test.mjs`, 15 uji) dan peramban.
 
 ## 1.44.1 · 26 Des 2026 — Claude Ejak: di HP, kartu "Ada yang baru di Main!" langsung tampak
 - Sesudah pelajaran selesai, kedua tombolnya (Petik buah, Tangkap ikan) di HP tertutup gelembung ucapan selamat selama enam detik. Kartunya sekarang lebih ringkas dan ada tepat di bawah XP-nya; di HP pendek pulau

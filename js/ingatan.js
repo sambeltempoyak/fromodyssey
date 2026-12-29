@@ -102,6 +102,13 @@ export const apiNgobrol = async (action, payload) => {
     return r;
   } catch (e) { return { ok: false, error: e.message }; }
 };
+/** Satu baris di bawah kotak obrolan: siapa yang menjawab, tokennya (↑ dikirim, ↓ dijawab), dan jatah Claude bulan ini. p = r.pakai dari server (apps-script/Claude.gs). */
+export function kalimatPakai(p) {
+  if (!p || !p.nama) return ''; const n = x => Number(x || 0).toLocaleString('id-ID');
+  const token = p.masuk ? `↑${n(p.masuk)} ↓${n(p.keluar)} token` : p.total ? `${n(p.total)} token` : '';
+  return [p.nama, token, kalimatJatah(p.bagian)].filter(Boolean).join(' · ');
+}
+export const kalimatJatah = b => typeof b !== 'number' ? '' : `${b > 0 && b < 1 ? '<1' : Math.round(b)}% jatah terpakai`;
 export const daftarRahasia = () => call('rahasia.daftar').then(j => j.daftar || []);
 export const izinkanRahasia = id => call('rahasia.izin', { id, on: true });
 

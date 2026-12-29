@@ -114,7 +114,10 @@ body.di-depan{overflow:hidden}
 .ob-kunci{width:46px;height:46px}
 .ob-kunci[aria-pressed=true]{background:var(--g-toska);box-shadow:0 0 0 2.5px var(--dalam-teks)}
 .mengobrol :is(.dp-nama,.dp-setelan,.dp-suara){opacity:0;pointer-events:none}
-@media (min-width:821px){.ob-pesan{font-size:15.5px}.ob-atas{padding-top:14px}.ob-form{padding-bottom:18px}}
+/* 1.45: siapa yang menjawab, tokennya, dan jatah bulan ini, di bawah kotak tulis */
+.dp-obrol .ob-form{padding-bottom:6px}
+.dp-obrol>.ob-pakai{width:auto;max-width:calc(100% - 24px);margin:0 12px calc(8px + env(safe-area-inset-bottom));padding:4px 12px;border-radius:12px;background:var(--g-dalam);color:var(--dalam-teks);font:600 12px/1.35 var(--sans);text-align:center;font-variant-numeric:tabular-nums}
+@media (min-width:821px){.ob-pesan{font-size:15.5px}.ob-atas{padding-top:14px}.dp-obrol>.ob-pakai{margin-bottom:14px}}
 
 /* ---------- 1.33: melompat dari pulau ke pulau (js/pintu.js). Langitnya diam di bawah; air terjunnya bergeser di atasnya dengan tepi yang memudar ---------- */
 /* selama bergeser tidak ada yang dipotong di tepi halaman: pulau tetangga ikut lewat utuh, dan layarnya sendiri tidak bisa tergulir ke samping */
