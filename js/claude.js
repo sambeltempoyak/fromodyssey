@@ -267,11 +267,11 @@ export function discussReflection(key) {
     link: appLink(c.lesson ? '#/lesson/' + encodeURIComponent(c.lesson.id) : '#/learn'),
     fields: [['Pelajaran', `${c.judul}${c.unit ? ' (' + c.unit + ')' : ''}`], c.isi ? ['Isi pelajaran (ringkas)', clip(c.isi, 2000)] : null,
       ['Pertanyaan esai', c.q], c.hint ? ['Petunjuk di pelajaran', c.hint] : null, ['Jawabanku', n.text],
-      d ? ['Diskusiku dengan Ngunguk & Cegu (Gemini di aplikasi)', d] : null].filter(Boolean),
+      d ? ['Diskusiku dengan Ngunguk & Cegu (AI di aplikasi)', d] : null].filter(Boolean),
     baseIntents: false, defaultIntent: 'bahas',
     intents: [
       { id: 'bahas', icon: '💬', label: 'Bahas jawabanku', menuLabel: 'Bahas di Claude',
-        ask: `Aku baru menjawab pertanyaan esai ini di pelajaran fromodyssey${d ? ', lalu sempat berdiskusi dengan Ngunguk & Cegu (tokoh boneka di aplikasiku; tanggapan mereka dari Gemini, jadi periksa lagi kalau ada yang meragukan)' : ''}. Ajak aku membahasnya lebih jauh: apa yang sudah kuat, apa yang masih kabur atau perlu bukti, sudut atau perdebatan antropologi yang relevan, dan bagaimana ini nyambung dengan arah riset dan lamaran PhD-ku (lihat Buku Perjalanan). Mulai dengan satu-dua pertanyaan balik sebelum menjelaskan panjang. Kalau menyebut bacaan, hanya yang kamu yakin ada.` },
+        ask: `Aku baru menjawab pertanyaan esai ini di pelajaran fromodyssey${d ? ', lalu sempat berdiskusi dengan Ngunguk & Cegu (tokoh boneka di aplikasiku; tanggapan mereka dari Claude atau Gemini, jadi periksa lagi kalau ada yang meragukan)' : ''}. Ajak aku membahasnya lebih jauh: apa yang sudah kuat, apa yang masih kabur atau perlu bukti, sudut atau perdebatan antropologi yang relevan, dan bagaimana ini nyambung dengan arah riset dan lamaran PhD-ku (lihat Buku Perjalanan). Mulai dengan satu-dua pertanyaan balik sebelum menjelaskan panjang. Kalau menyebut bacaan, hanya yang kamu yakin ada.` },
       { id: 'tulis-ulang', icon: '✍️', label: 'Bantu merapikan jadi paragraf esai',
         ask: 'Bantu aku mengembangkan jawabanku menjadi satu-dua paragraf esai yang rapi dengan suaraku sendiri (jangan ganti argumenku). Tunjukkan dulu kerangkanya, tanyakan apa yang mau kutambah, baru tulis.' },
     ],

@@ -181,9 +181,9 @@ The front page is the centre of the app. Ejak's rule for it: streamlined, but st
   **Main** (fruit catching, starts at once), **Belajar**, **Kerja**, **Ngobrol**. Source: `KAPSUL` in js/depan.js; colours from the gradient template (toska); symbols rendered by `scripts/dunia/ikon.py`.
   Without WebGL: three capsules (no Main) circle the middle of the still picture. Nothing else on the page is a button except the gear.
 - **Ngobrol** is a chat floating over the waterfall (`js/obrol.js`): hers on the right, theirs on the left above their heads, scrollable, with a close button; the camera lowers so the
-  raft sits just above the text box. Who answers is a choice: **Bot** (`js/obrol-bot.js`: memorised lines from `lines.js` chosen by keyword, no AI, no network; what she writes to it is
-  never sent anywhere and is kept out of Gemini's context by `tandaiLokal()`), **Gemini** (the same server path as `#/ngobrol`, with the lock for secret messages), **Claude** (shown as
-  "nanti"; not connected and not approved yet). History is shared with `#/ngobrol` (key `fromodyssey.ngobrol`, shape untouched). New keys: `fromodyssey.obrol` (engine), `fromodyssey.lokal`.
+  raft sits just above the text box. Who answers is a choice: **Bot** (`js/obrol-bot.js`: memorised lines from `lines.js` chosen by keyword, plus past AI answers and memories matched by `js/hafalan.js`, no AI, nothing sent; what she writes to it is
+  never sent anywhere and is kept out of Gemini's context by `tandaiLokal()`), **Gemini** (the same server path as `#/ngobrol`, with the lock for secret messages), **Claude** (since 1.45,
+  `apps-script/Claude.gs`: first choice when the server has a key; monthly spend cap, then the server itself falls back to Gemini and says so in `bukanClaude`; shown as "nanti" when `ngobrol.versi` reports no Claude). History is shared with `#/ngobrol` (key `fromodyssey.ngobrol`, shape untouched). New keys: `fromodyssey.obrol` (engine), `fromodyssey.lokal`.
 - The sky painting (`js/mata-jitu/seni.js`) answers touch: `sentuh(x, y, kuat)` releases a ripple ring; the gold streak replaces the colour under it (never adds), so it cannot burn white.
 - Game rules stay as before: no lives, clock, score, record or streak; leaving costs nothing; sound only after she chooses it.
 

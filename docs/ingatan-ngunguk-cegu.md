@@ -6,7 +6,7 @@ Repo ini publik: isi sheet, esai, obrolan, id berkas, dan rahasia **tidak pernah
 | Berkas di Drive aplikasi | Isi | Arah |
 |---|---|---|
 | `99 Sistem/ngunguk-cegu/Ingatan Ngunguk & Cegu` | tab `Dialog Ngunguk`, `Dialog Cegu`, `Fakta`, `Aturan balasan` | sheet → aplikasi (±10–20 menit) |
-| (berkas yang sama) | tab `Esai Berta`, `Obrolan`, `Kenangan`, `Pelajaran`, `Cadangan harian` | aplikasi → sheet, untuk dibaca |
+| (berkas yang sama) | tab `Esai Berta`, `Obrolan`, `Kenangan`, `Pelajaran`, `Cadangan harian`, `Pemakaian AI` (token dan biaya tiap jawaban, tanpa isi pesan) | aplikasi → sheet, untuk dibaca. `Obrolan` dan `Kenangan` juga dibaca Bot (1.45, `js/hafalan.js`); kolom `Bot` = `tidak` di baris Berta mencabut satu obrolan |
 | `99 Sistem/ngunguk-cegu/rahasia/Rahasia Berta` | obrolan yang dicentang 🔒 rahasia | aplikasi → sheet; kolom "Boleh diingat" dibaca kembali |
 | `99 Sistem/cadangan/` | `progress YYYY-MM-DD.json`, salinan sebelum simpanan pertama hari itu | cadangan |
 
@@ -23,7 +23,7 @@ Reaksi ketukan di halaman Ngobrol (makan, goda, mandi) masih ada di pustaka Pawo
 
 ## Rahasia: aturan untuk semua Claude dan Gemini
 - Jangan membuka folder `rahasia` atas inisiatif sendiri. Hanya kalau **Berta** memintanya dengan kata-katanya sendiri di percakapan itu.
-- Chatbot tidak membacanya. Pesan rahasia tetap dikirim ke Gemini sekali untuk dijawab, tapi tidak masuk arsip, antrean ingatan, atau konteks obrolan biasa.
+- Chatbot tidak membacanya. Pesan rahasia tetap dikirim ke Claude atau Gemini sekali untuk dijawab, tapi tidak masuk arsip, antrean ingatan, atau konteks obrolan biasa.
 - Berta memberi izin per obrolan di laci 🔒 Rahasia (halaman Ngobrol) atau dengan "ya" di kolom "Boleh diingat"; barulah pesannya jadi bahan kenangan.
 - Terpisah bukan berarti terkunci: siapa pun yang bisa membuka folder Drive aplikasi bisa membukanya. Layarnya bilang begitu ke Berta.
 

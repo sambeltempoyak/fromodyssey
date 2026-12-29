@@ -100,7 +100,7 @@ export function journeyMarkdown(d) {
     for (const r of d.reflections.slice(0, 10)) {
       L.push(`### ${r.at || ''} · ${cut(r.lesson, 80)}`, `> ${cut(r.q, 240)}`, '', cut(r.text, 1500), '');
       const dk = (r.diskusi || []).slice(-10);
-      if (dk.length) L.push('**Diskusi di aplikasi dengan Ngunguk & Cegu** (tanggapan dari Gemini; teman belajar, bukan sumber):', ...dk.map(x => `- ${WHO[x.who] || x.who}: ${cut(x.text, 400)}`), '');
+      if (dk.length) L.push('**Diskusi di aplikasi dengan Ngunguk & Cegu** (tanggapan dari Claude atau Gemini; teman belajar, bukan sumber):', ...dk.map(x => `- ${WHO[x.who] || x.who}: ${cut(x.text, 400)}`), '');
       if (r.claudeAt) L.push(`_Dibawa ke Claude: ${r.claudeAt}_`, '');
     }
   }

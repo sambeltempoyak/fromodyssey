@@ -4,7 +4,18 @@
 // Ingatan mereka tinggal di Drive aplikasi ini.
 import { mountNgobrol } from '../lib/ngunguk-cegu/ngobrol/ui.js';
 import { S, esc, toast } from './util.js';
-import { adaIngatan, apiNgobrol as api, daftarRahasia, izinkanRahasia } from './ingatan.js';
+import { connected } from './drive.js';
+import { muatPakai } from './pakai.js';
+import { adaIngatan, apiNgobrol, daftarRahasia, izinkanRahasia, kalimatPakai } from './ingatan.js';
+
+/** Layar pustakanya menulis r.model di bawah kotak tulis: di sini sekalian token dan jatahnya. */
+const api = async (action, payload) => { const r = await apiNgobrol(action, payload); return r && r.pakai ? { ...r, model: kalimatPakai(r.pakai) } : r; };
+
+/** Laci Pemakaian AI: sama dengan panel di kotak obrolan halaman depan. */
+function pasangPakai(app) {
+  const d = document.createElement('details'); d.className = 'card rahasia'; d.innerHTML = '<summary>Pemakaian AI</summary><div class="pk" aria-live="polite"></div>';
+  d.addEventListener('toggle', e => { if (e.target === d && d.open) muatPakai(d.querySelector('.pk')); }); app.append(d);
+}
 
 /** Laci di bawah obrolan: isi rahasia hanya diambil saat dibuka. */
 function pasangRahasia(app, el) {
@@ -13,7 +24,7 @@ function pasangRahasia(app, el) {
   const d = document.createElement('details');
   d.className = 'card rahasia';
   d.innerHTML = `<summary>🔒 Rahasia</summary>
-    <p class="muted">Pesan yang kamu centang "rahasia" disimpan di berkas terpisah. Ngunguk dan Cegu tetap menjawab saat itu juga (lewat Gemini, seperti biasa), tapi tidak mengingatnya dan tidak membawanya ke obrolan biasa, kecuali kamu izinkan satu per satu di sini. Terpisah, tapi tidak terkunci: Ejak dan siapa pun yang punya akses ke folder Drive aplikasi ini bisa membukanya.</p>
+    <p class="muted">Pesan yang kamu centang "rahasia" disimpan di berkas terpisah. Ngunguk dan Cegu tetap menjawab saat itu juga (lewat Claude atau Gemini, seperti biasa), tapi tidak mengingatnya dan tidak membawanya ke obrolan biasa, kecuali kamu izinkan satu per satu di sini. Terpisah, tapi tidak terkunci: Ejak dan siapa pun yang punya akses ke folder Drive aplikasi ini bisa membukanya.</p>
     <div class="rahasia-isi" aria-live="polite"></div>`;
   const isi = d.querySelector('.rahasia-isi');
   const muat = async () => {
@@ -42,7 +53,7 @@ export function renderNgobrol(app) {
   app.append(el);
   let ui = null, gone = false;
   mountNgobrol(el, { api, call: (S().profile && S().profile.name) || 'Berta', storeKey: 'fromodyssey.ngobrol', signInHref: '#/settings', signInLabel: 'di halaman Aku, Masuk dengan Google' })
-    .then(u => { if (gone) u.destroy(); else { ui = u; if (adaIngatan()) pasangRahasia(app, el); } })
+    .then(u => { if (gone) u.destroy(); else { ui = u; if (connected()) pasangPakai(app); if (adaIngatan()) pasangRahasia(app, el); } })
     .catch(e => { console.error(e); el.innerHTML = `<div class="card"><h2>Ngobrol belum bisa dibuka</h2><p class="muted">${String(e.message || e)}</p></div>`; });
   return { destroy() { gone = true; if (ui) ui.destroy(); } };
 }

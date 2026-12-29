@@ -413,12 +413,36 @@ function igSimpan_(req) {
   return { ok: true, esaiBaru: baru };
 }
 
+/* ---------- hafalan untuk Bot (js/hafalan.js) ----------
+ * Pasangan "Berta bertanya, mereka menjawab" dari tab Obrolan, terbaru lebih dulu, dan ringkasan tab Kenangan. Rahasia ada di berkas lain, jadi tidak ikut.
+ * Topik yang sudah Berta lupakan disaring. Satu obrolan bisa dicabut dari hafalan: tambah kolom "Bot" di tab Obrolan dan isi "tidak" di baris Berta. */
+var IG_HAFAL_BARIS = 3000, IG_HAFAL_MAX = 400;
+function igHafalan_() {
+  var sh = igTab_('Obrolan'), n = sh.getLastRow(), out = [], idx = typeof ngIndex_ === 'function' ? ngIndex_() : { notes: [] };
+  var lupa = idx.notes.filter(function (x) { return x.forgotten; }).map(function (x) { return ngWords(x.title + ' ' + (x.gist || '')); });
+  var terlupa = function (teks) { var w = ngWords(teks); return lupa.some(function (f) { var k = f.filter(function (x) { return w.indexOf(x) >= 0; }).length; return k >= 3 || (f.length && k / f.length > 0.6); }); };
+  if (n > 1) {
+    var kol = igKolom_(sh), dari = Math.max(2, n - IG_HAFAL_BARIS + 1), kini = null, semua = [];
+    sh.getRange(dari, 1, n - dari + 1, kol.length).getDisplayValues().forEach(function (r) {
+      var o = {}; kol.forEach(function (k, i) { if (k) o[k] = igLepas_(r[i]); });
+      if (o.Siapa === 'Berta') { kini = { id: o.ID, at: Number(String(o.ID).slice(1)) || 0, q: String(o.Teks || '').trim(), b: [], ikut: igAktif_(o.Bot) }; semua.push(kini); }
+      else if (kini && o.ID === kini.id && (o.Siapa === 'Ngunguk' || o.Siapa === 'Cegu')) kini.b.push({ s: o.Siapa.toLowerCase(), x: String(o.Teks || '').slice(0, 320) });
+    });
+    for (var i = semua.length - 1; i >= 0 && out.length < IG_HAFAL_MAX; i--) {
+      var p = semua[i]; if (!p.ikut || !p.q || p.q.length > 240 || !p.b.length || terlupa(p.q + ' ' + p.b.map(function (x) { return x.x; }).join(' '))) continue;
+      out.push({ at: p.at, q: p.q, b: p.b.slice(0, 3) });
+    }
+  }
+  return { ok: true, pasangan: out, kenangan: idx.notes.filter(function (x) { return !x.forgotten && !x.archived; }).map(function (x) { return { j: x.title, r: x.gist, m: x.who }; }) };
+}
+
 /* ---------- pintu masuk dari Code.gs ---------- */
 function igRoute_(action, req, who) {
   var adaNgobrol = typeof ngobrolRoute_ === 'function';
   if (action === 'ingatan.dialog') return { ok: true, dialog: igDialog_() };
   if (action === 'ingatan.simpan') return igSimpan_(req);
   if (action === 'rahasia.daftar') return igDaftarRahasia_();
+  if (action === 'ingatan.hafalan') return igHafalan_();
   if (!adaNgobrol) return null;
   if (action === 'rahasia.izin') return igIzinRahasia_(req);
   if (action === 'ngobrol' || action === 'ngobrol.catat') return igNgobrol_(action, req, who);

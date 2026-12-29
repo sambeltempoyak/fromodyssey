@@ -39,7 +39,7 @@ ok('pulihkanProgres mengembalikan hari itu dan mencadangkan yang sekarang', () =
 const chat = { mode: 'bersama', text: '=Aku kangen Bukit Duabelas', turns: [], hour: 10, ingat: true, rumah: {} };
 ok('obrolan biasa: satu baris per gelembung, dan tidak pernah jadi rumus', () => {
   const s = buatServer(); const r = s.minta('ngobrol', chat); assert.equal(r.ok, true, J(r));
-  const t = s.tab('Obrolan'); assert.deepEqual(t.map(x => x.Siapa), ['Berta', 'Ngunguk', 'Cegu']); assert.equal(t[0].Teks, chat.text); assert.equal(t[1].Model, 'Gemini 4 Hydrogen');
+  const t = s.tab('Obrolan'); assert.deepEqual(t.map(x => x.Siapa), ['Berta', 'Ngunguk', 'Cegu']); assert.equal(t[0].Teks, chat.text); assert.equal(t[1].Model, 'Gemini Helium');
   assert.ok(s.anak(SYS + '/ngunguk-cegu/obrolan').length, 'arsip lama tetap ditulis');
 });
 ok('rahasia: hanya ada di berkas terpisah, tidak di arsip, antrean, tab Obrolan, atau prompt berikutnya', () => {
