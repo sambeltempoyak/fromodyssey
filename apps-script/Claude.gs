@@ -23,6 +23,7 @@ var CL_URL = 'https://api.anthropic.com/v1/messages', CL_VERSI = '2026-10-21';
 var CL_HARGA = {
   'claude-opus-5-6': { nama: 'Claude Opus 5.6', masuk: 4, tulis: 5, baca: 0.2, keluar: 20 },
   'claude-sonnet-5-6': { nama: 'Claude Sonnet 5.6', masuk: 2, tulis: 2.5, baca: 0.1, keluar: 10 },
+  'claude-haiku-5-5': { nama: 'Claude Haiku 5.5', masuk: 0.1, tulis: 0.125, baca: 0.01, keluar: 0.5 },                // harga untuk pesan sampai 100 ribu token; pesan kita jauh di bawahnya
 };
 var CL_BATAS_BAWAAN = 50, CL_MAKS_TOKEN = 4096;
 /** Model gratis Google yang lebih baru dari daftar di Ngobrol.gs. Batasnya dibaca di AI Studio (tingkat gratis) 29 Des 2026; batas model lain di Ngobrol.gs juga cocok semua. */
@@ -38,7 +39,8 @@ function clKosong_(mesin) { return { mesin: mesin || '', alasan: '', nama: '', m
 
 /* ---------- hitungan bulan ini ---------- */
 function clProps_() { return PropertiesService.getScriptProperties(); }
-function clModel_() { var m = String(clProps_().getProperty('CLAUDE_MODEL') || '').trim(); return CL_HARGA[m] ? m : 'claude-opus-5-6'; }
+/** Model yang dipilih di aplikasi; kalau tidak ada (Otomatis), CLAUDE_MODEL, lalu Opus. */
+function clModel_() { if (CL_KINI_.mesin === 'claude' && CL_HARGA[CL_KINI_.model]) return CL_KINI_.model; var m = String(clProps_().getProperty('CLAUDE_MODEL') || '').trim(); return CL_HARGA[m] ? m : 'claude-opus-5-6'; }
 function clBatas_() {
   var s = clProps_().getProperty('CLAUDE_BATAS'); if (s == null || String(s).trim() === '') return CL_BATAS_BAWAAN;
   var n = Number(String(s).replace(/[$\s]/g, '').replace(',', '.')); return n >= 0 ? n : 0;                       // tidak terbaca: jangan belanja
@@ -110,11 +112,14 @@ function clMinta_(system, contents, schema) {
 
 /* ---------- pemasangan (dari Code.gs, tiap permintaan) ---------- */
 function clPasang_(req) {
-  CL_KINI_ = clKosong_(String(req && req.mesin || '')); CL_KINI_.rinci = !!(req && req.rinci);
+  CL_KINI_ = clKosong_(String(req && req.mesin || '')); CL_KINI_.rinci = !!(req && req.rinci); CL_KINI_.model = String(req && req.model || '');
   if (typeof IG_TAB === 'object') IG_TAB[CL_TAB] = CL_KOLOM;
   if (CL_ASLI_ || typeof ngTrickle_ !== 'function' || typeof ngGenerate_ !== 'function' || typeof ngModels_ !== 'function') return;
   CL_ASLI_ = { trickle: ngTrickle_, generate: ngGenerate_, models: ngModels_ };
   ngModels_ = function () {
+    var m = daftar(), x = CL_KINI_.dulu && m.filter(function (o) { return o.nama === CL_KINI_.model; })[0]; return x ? [x].concat(m.filter(function (o) { return o !== x; })) : m;      // model Gemini yang dipilih di aplikasi dicoba dulu
+  };
+  var daftar = function () {
     var m = CL_ASLI_.models(); if (m !== NG_MODELS_DEFAULT) return m;                                             // AI_MODELS diisi sendiri: hormati
     return CL_GEMINI_BARU.filter(function (b) { return !m.some(function (x) { return x.id === b.id; }); }).concat(m);
   };
@@ -128,7 +133,8 @@ function clPasang_(req) {
       if (res.ok) return { ok: true, res: res, model: { nama: CL_HARGA[clModel_()].nama } };
       CL_KINI_.alasan = res.halang || 'gagal';
     }
-    var m0 = Date.now(), g = CL_ASLI_.trickle(kind, estTok, call);
+    CL_KINI_.dulu = kind === 'balas' && CL_KINI_.mesin === 'gemini';
+    var m0 = Date.now(), g; try { g = CL_ASLI_.trickle(kind, estTok, call); } finally { CL_KINI_.dulu = false; }
     if (kind === 'balas' && g.ok) { CL_KINI_.lama = Date.now() - m0; CL_KINI_.nama = g.model.nama; CL_KINI_.masuk = CL_KINI_.cache = CL_KINI_.keluar = 0; CL_KINI_.total = g.res.tokens || 0; }      // Gemini hanya memberi jumlahnya
     return g;
   };
@@ -149,14 +155,18 @@ function clMeter_() {
 }
 /** Ringkasan masa uji dari tab Pemakaian AI: biaya, lama menjawab (nilai tengah), dan kegagalan, Claude di samping Gemini. */
 function clUji_() {
-  var c = { n: 0, usd: 0, gagal: 0, lama: [], keluar: 0 }, g = { n: 0, lama: [] }, hari = {};
+  var c = { n: 0, usd: 0, gagal: 0, lama: [], keluar: 0 }, g = { n: 0, lama: [] }, hari = {}, per = {};
+  var milik = function (nama) { return per[nama] || (per[nama] = { nama: nama, n: 0, usd: 0, gagal: 0, lama: [] }); };
   igBaca_(igTab_(CL_TAB)).forEach(function (o) {
     var h = String(o['Waktu']).slice(0, 10); if (h < CL_UJI.dari || h > CL_UJI.sampai) return; hari[h] = 1;
     var ini = /^Claude/.test(o['Penjawab']) ? c : g, d = Number(o['Lama (detik)']) || 0; ini.n++; if (d) ini.lama.push(d);
     c.usd += Number(o['Biaya (USD)']) || 0; c.keluar += Number(o['Token keluar']) || 0; if (/Claude gagal/.test(o['Keterangan'])) c.gagal++;      // yang gagal bisa tetap ditagih
+    var f = /Claude gagal(?: \(([^)]+)\))?/.exec(o['Keterangan']); if (ini !== c && !f) return; var p = milik(ini === c ? o['Penjawab'] : f[1] || 'Claude Opus 5.6');
+    p.usd += Number(o['Biaya (USD)']) || 0; if (f) p.gagal++; else { p.n++; if (d) p.lama.push(d); }
   });
   var tengah = function (a) { a.sort(function (x, y) { return x - y; }); var i = a.length >> 1; return !a.length ? 0 : Math.round((a.length % 2 ? a[i] : (a[i - 1] + a[i]) / 2) * 10) / 10; };
-  return { dari: CL_UJI.dari, sampai: CL_UJI.sampai, hari: Object.keys(hari).length, claude: { n: c.n, usd: Math.round(c.usd * 1e4) / 1e4, gagal: c.gagal, detik: tengah(c.lama), keluar: c.n ? Math.round(c.keluar / c.n) : 0 }, gemini: { n: g.n, detik: tengah(g.lama) } };
+  return { dari: CL_UJI.dari, sampai: CL_UJI.sampai, hari: Object.keys(hari).length, claude: { n: c.n, usd: Math.round(c.usd * 1e4) / 1e4, gagal: c.gagal, detik: tengah(c.lama), keluar: c.n ? Math.round(c.keluar / c.n) : 0 }, gemini: { n: g.n, detik: tengah(g.lama) },
+    model: Object.keys(per).sort().map(function (k) { var p = per[k]; return { nama: k, n: p.n, usd: Math.round(p.usd * 1e4) / 1e4, gagal: p.gagal, detik: tengah(p.lama) }; }) };
 }
 /** Delapan jawaban terakhir dari tab Pemakaian AI, terbaru lebih dulu. */
 function clAkhir_() {
@@ -173,13 +183,13 @@ function clCatat_(tempat) {
     var sh = igTab_(CL_TAB), kol = igKolom_(sh); CL_KOLOM.forEach(function (n) { if (kol.indexOf(n) < 0) { sh.getRange(1, kol.length + 1).setValue(n); kol.push(n); } });      // tab dari versi sebelumnya: tambahkan kolom barunya
     igTambah_(CL_TAB, [{ 'Waktu': igWaktu_(), 'Tempat': tempat, 'Penjawab': k.nama, 'Token masuk': claude ? k.masuk : '', 'Dari cache': claude ? k.cache : '', 'Token keluar': claude ? k.keluar : '',
       'Biaya (USD)': k.usd.toFixed(4), 'Terpakai bulan ini (USD)': clPakai_().usd.toFixed(2), 'Lama (detik)': (k.lama / 1000).toFixed(1),
-      'Keterangan': (claude ? '' : k.total + ' token seluruhnya. ') + ({ habis: 'Jatah Claude habis.', gagal: 'Claude gagal.', jeda: 'Claude sedang istirahat sesudah galat.' }[k.alasan] || '') }]);
+      'Keterangan': (claude ? '' : k.total + ' token seluruhnya. ') + ({ habis: 'Jatah Claude habis.', gagal: 'Claude gagal (' + CL_HARGA[clModel_()].nama + ').', jeda: 'Claude sedang istirahat sesudah galat.' }[k.alasan] || '') }]);
   });
 }
 /** Tambahan untuk jawaban ke aplikasi: siapa yang menjawab dan berapa tokennya, kenapa bukan Claude, dan (untuk ngobrol.versi) apakah Claude tersedia. */
 function clTempel_(action, r) {
   if (r && typeof r === 'object') {
-    if (action === 'ngobrol.versi') { var x = clHalangan_(0); r.claude = { ada: x !== 'mati', habis: x === 'habis', bagian: clBagian_() }; if (typeof ngModels_ === 'function') r.meter = clMeter_(); }
+    if (action === 'ngobrol.versi') { var x = clHalangan_(0); r.claude = { ada: x !== 'mati', habis: x === 'habis', bagian: clBagian_(), model: Object.keys(CL_HARGA).map(function (id) { return { id: id, nama: CL_HARGA[id].nama }; }) }; if (typeof ngModels_ === 'function') r.meter = clMeter_(); }
     else if (CL_KINI_.alasan && CL_KINI_.alasan !== 'mati') r.bukanClaude = CL_KINI_.alasan;
     if (r.ok && r.balasan && CL_KINI_.nama && (action === 'ngobrol' || action === 'belajar.tanggap')) {
       r.pakai = { nama: CL_KINI_.nama, masuk: CL_KINI_.masuk, keluar: CL_KINI_.keluar, total: CL_KINI_.total, bagian: clBagian_() };

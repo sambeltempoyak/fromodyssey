@@ -12,7 +12,7 @@ Claude menjawab dulu sampai batas belanja bulanannya, lalu Gemini gratis. Kuncin
 
 ## Mengubahnya nanti
 - Batas: Script Property `CLAUDE_BATAS` (dolar per bulan; `0` mematikan Claude). Tidak perlu deploy ulang. Samakan dengan batas di Console.
-- Model yang lebih hemat: `CLAUDE_MODEL` = `claude-sonnet-5-6` (sekitar separuh harga). Model lain: tambah harganya dulu di `CL_HARGA`.
+- Model tiap obrolan dipilih di aplikasi (menu kiri atas kotak obrolan). Yang dipakai Otomatis: `CLAUDE_MODEL`, bawaan Opus; `claude-sonnet-5-6` separuh harganya, `claude-haiku-5-5` jauh lebih murah lagi. Model lain: tambah harganya dulu di `CL_HARGA`.
 - Melihat siapa yang menjawab dan semua batasnya: ketuk baris di bawah kotak tulis di aplikasi. Rinciannya di tab `Pemakaian AI` dan kolom Model di tab `Obrolan` (sheet Ingatan).
 - Pemakaian bulan ini: jalankan `cekClaude` (satu pesan uji), atau lihat Script Property `CL_PAKAI`. Yang resmi tetap halaman Usage di Console.
 - Masa uji: kunci sekarang berakhir 28 Januari 2027. Mau lanjut: buat kunci baru, ganti `CLAUDE_API_KEY`, jalankan `cekClaude`. Kredit promosi di Console punya tanggal habisnya sendiri, lihat halaman Billing. Ringkasannya di panel Pemakaian AI.

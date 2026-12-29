@@ -20,9 +20,9 @@ function baris(nama, ket, p, sampai, kecil) {
 const tanggal = s => new Date(s + 'T12:00:00').toLocaleDateString('id-ID', { day: 'numeric', month: 'long' }), koma = (x, n) => Number(x || 0).toLocaleString('id-ID', { minimumFractionDigits: n, maximumFractionDigits: n });
 /** Masa uji Claude: harga dan kecepatannya di samping Gemini, sampai kuncinya berakhir. */
 export function isiUji(u) {
-  if (!u) return ''; const c = u.claude, g = u.gemini, b = (k, x, y) => `<tr><th scope="row">${k}</th><td>${x}</td><td>${y}</td></tr>`, detik = x => x ? koma(x, 1) + ' detik' : '–';
-  return `<details open><summary>Masa uji Claude, sampai ${esc(tanggal(u.sampai))}</summary>${c.n + g.n + c.gagal ? `<table class="pk-uji"><thead><tr><td></td><th scope="col">Claude</th><th scope="col">Gemini</th></tr></thead><tbody>
-    ${b('Jawaban', angka(c.n), angka(g.n))}${b('Lama menjawab', detik(c.detik), detik(g.detik))}${b('Gagal', angka(c.gagal), '–')}${b('Biaya tiap jawaban', c.n ? '$' + koma(c.usd / c.n, 3) : '–', 'gratis')}${b('Biaya seluruhnya', dolar(c.usd), 'gratis')}</tbody></table>
+  if (!u) return ''; const c = u.claude, g = u.gemini, k = u.model && u.model.length ? u.model : [{ nama: 'Claude', ...c }], b = (nama, f, x) => `<tr><th scope="row">${nama}</th>${k.map(m => `<td>${f(m)}</td>`).join('')}<td>${x}</td></tr>`, detik = x => x ? koma(x, 1) + ' dtk' : '–';
+  return `<details open><summary>Masa uji Claude, sampai ${esc(tanggal(u.sampai))}</summary>${c.n + g.n + c.gagal ? `<table class="pk-uji"><thead><tr><td></td>${k.map(m => `<th scope="col">${esc(m.nama.replace(/^Claude (?=\S)/, '').replace(/ [\d.]+$/, ''))}</th>`).join('')}<th scope="col">Gemini</th></tr></thead><tbody>
+    ${b('Jawaban', m => angka(m.n), angka(g.n))}${b('Lama', m => detik(m.detik), detik(g.detik))}${b('Gagal', m => angka(m.gagal), '–')}${b('Tiap jawaban', m => m.n ? '$' + koma(m.usd / m.n, m.usd / m.n < .001 ? 4 : 3) : '–', 'gratis')}${b('Seluruhnya', m => dolar(m.usd), 'gratis')}</tbody></table>
     ${c.n && u.hari ? `<p class="pk-ket">Dipakai di ${angka(u.hari)} hari. Kalau setiap hari seperti itu: kira-kira ${dolar(c.usd / u.hari * 30)} sebulan.</p>` : ''}` : '<p class="pk-ket">Belum ada jawaban yang tercatat.</p>'}</details>`;
 }
 export function isiPakai(m) {
