@@ -1,7 +1,83 @@
 {
-  "updated": "2026-12-24",
+  "updated": "2026-12-31",
   "count": 15,
+  "sources": 0,
+  "report": [],
   "items": [
+    {
+      "source": "scout mingguan",
+      "type": "phd",
+      "published": null,
+      "intl": true,
+      "first_seen": "2026-12-31",
+      "applicant": "individu",
+      "checked": "2026-12-31",
+      "id": "scout-oslo-clif-asian-studies-2027",
+      "title": "PhD bergaji Asian Studies, Oslo: kehidupan pesisir Asia yang berubah (proyek CLiF)",
+      "org": "University of Oslo",
+      "link": "https://www.jobbnorge.no/en/available-jobs/joblisting/pdf/312525",
+      "summary": "Posisi PhD tiga tahun dalam proyek 'Coastal Lives in Flux': etnografi tentang cara komunitas pesisir di Asia menghadapi perubahan iklim, sampah plastik, abrasi, dan proyek konservasi atau infrastruktur. Indonesia termasuk pilihan lokasi lapangan, dan pelamar harus menguasai bahasa di lokasinya. Syaratnya S2 ilmu sosial atau humaniora dan bahasa Inggris lancar; posisinya bergaji, ditambah dana lapangan dan konferensi.",
+      "deadline": "2027-02-14",
+      "location": "Oslo, Norwegia (lapangan bisa di Indonesia)",
+      "amount": "gaji NOK 550.800-596.000 per tahun + dana lapangan dan konferensi, 3 tahun",
+      "why": "Etnografi komunitas di Indonesia dengan gaji penuh; bahasa Indonesia dan pengalaman lapangan Berta langsung jadi nilai lebih.",
+      "steps": [
+        "Baca iklan lengkapnya dan pilih komunitas pesisir di Indonesia yang bisa kamu teliti",
+        "Tulis proposal 3-5 halaman (maksimal 14.000 karakter) lengkap dengan rencana kerja",
+        "Siapkan surat lamaran, CV dengan daftar publikasi, ijazah dan transkrip S1 dan S2, serta satu contoh tulisan dari lima tahun terakhir",
+        "Pastikan nilai akhir S2 dari ANU sudah keluar sebelum tenggat, dan cek bukti bahasa Inggris yang diminta",
+        "Kirim lewat Jobbnorge sebelum 14 Februari 2027"
+      ]
+    },
+    {
+      "id": "scout-lpdp-putaran-berikut",
+      "title": "LPDP 2027 Tahap 1: dibuka 6 Januari (S3 luar negeri / doctor by research)",
+      "link": "https://www.detik.com/edu/beasiswa/d-8817921/beasiswa-lpdp-2027-tahap-1-dibuka-6-januari-ini-jadwal-lengkapnya",
+      "org": "LPDP (Kemenkeu RI)",
+      "source": "ditemukan scout mingguan",
+      "type": "phd",
+      "summary": "Menurut berita 29 Desember 2026 yang mengutip LPDP, pendaftaran Tahap 1 berlangsung 6 Januari sampai 1 Februari 2027. Kuota sosial-humaniora (SHARE) maksimal 20 persen dari sekitar 6.000 penerima. Pelamar doktor dengan LoA unconditional tidak lagi terikat IPK minimal dan langsung ke seleksi substansi; hasilnya 25 Mei, tanpa LoA 23 Juni.",
+      "published": null,
+      "deadline": null,
+      "intl": true,
+      "location": "Indonesia / luar negeri",
+      "first_seen": "2026-11-15",
+      "amount": "Cek laman resmi",
+      "applicant": "individu",
+      "why": "Jalur S3 luar negeri untuk WNI yang dibuka minggu depan; tenggat 1 Februari berasal dari berita, jadi cek di laman resmi LPDP.",
+      "steps": [
+        "Buka beasiswalpdp.kemenkeu.go.id mulai 6 Januari dan cocokkan tanggal tutupnya (berita: 1 Februari 2027)",
+        "Unduh panduan SHARE 2027 di laman resmi; daftar kampus dan aturannya berubah dari 2026",
+        "Kalau sudah punya LoA unconditional, siapkan sekarang karena jalurnya lebih pendek",
+        "Tulis proposal penelitian; wajib untuk doktor pada panduan 2026",
+        "Bahasa Inggris (panduan 2026, cek yang 2027): IELTS 7.0 untuk doktor luar negeri umum, sertifikat maksimal 2 tahun"
+      ],
+      "checked": "2026-12-31"
+    },
+    {
+      "id": "scout-senss-goldsmiths-uea-sea-2027",
+      "title": "SENSS Collaborative PhD: aktivisme pemuda dan belajar antargenerasi di Asia Tenggara (Goldsmiths/UEA)",
+      "org": "Goldsmiths, University of London / UEA UNESCO Chair, jalur ESRC SENSS",
+      "link": "https://www.gold.ac.uk/fees-funding/scholarships/senss-collaborative-studentship/",
+      "source": "scout mingguan",
+      "type": "phd",
+      "summary": "Studentship PhD berdana penuh untuk satu proyek kolaboratif tentang bagaimana pemuda, pelajar, dan orang dewasa saling belajar dan membangun solidaritas aktivis demi perubahan pendidikan di Asia Tenggara, dengan etnografi multi-situs. Terbuka untuk pelamar Home dan internasional. Menanggung biaya kuliah, stipend GBP 21.805 plus London Weighting GBP 2.000 per tahun, selama 3,5-4,5 tahun.",
+      "published": null,
+      "deadline": "2027-02-08",
+      "intl": true,
+      "location": "London / Norwich, Inggris (proyek tentang Asia Tenggara)",
+      "first_seen": "2026-12-24",
+      "amount": "biaya kuliah + GBP 23.805 per tahun (stipend + London Weighting), 3,5-4,5 tahun",
+      "applicant": "individu",
+      "why": "Etnografi multi-situs tentang belajar dan pendidikan di Asia Tenggara dengan dana penuh untuk pelamar internasional, dekat dengan kerja Berta di pendidikan adat.",
+      "steps": [
+        "Baca ketentuan lengkap proyek di laman SENSS (senss.ac.uk, collaborative project 4) dan pastikan kelayakan",
+        "Hubungi calon pembimbing utama di Goldsmiths (Dr Chris Millora) sebelum melamar",
+        "Siapkan proposal riset, CV, transkrip, dan bukti bahasa Inggris",
+        "Kirim lewat HEIApply sebelum 8 Februari 2027 pukul 12.00 (tanpa perpanjangan)"
+      ],
+      "checked": "2026-12-31"
+    },
     {
       "org": "University of Exeter (ESRC South West Doctoral Training Partnership)",
       "source": "scout mingguan",
@@ -11,7 +87,7 @@
       "location": "Exeter, Inggris",
       "first_seen": "2026-11-26",
       "applicant": "individu",
-      "checked": "2026-12-24",
+      "checked": "2026-12-31",
       "id": "scout-exeter-hass-intl-2027",
       "title": "Exeter HASS International Student PhD Studentship (masuk September 2027)",
       "link": "https://www.exeter.ac.uk/study/funding/award/?id=6031",
@@ -25,6 +101,56 @@
         "Minta referee mengirim surat sebelum tenggat (referensi juga harus masuk tanggal itu)",
         "Daftar lewat laman award sebelum 25 Januari 2027 pukul 12.00 GMT"
       ]
+    },
+    {
+      "source": "scout mingguan",
+      "type": "phd",
+      "published": null,
+      "intl": true,
+      "first_seen": "2026-12-31",
+      "applicant": "individu",
+      "checked": "2026-12-31",
+      "id": "scout-monash-mgs-r1-2027",
+      "title": "Monash Graduate Scholarship, ronde 1 internasional 2027 (PhD Faculty of Arts)",
+      "org": "Monash University",
+      "link": "https://www.monash.edu/arts/graduate_research/how-to-apply",
+      "summary": "Beasiswa PhD Monash untuk pelamar internasional, mulai Juli-Desember 2027. Tunjangan hidupnya sekitar AUD 41.100 per tahun (tarif 2027), dan beasiswa biaya kuliah internasional bisa digabungkan. Laman Faculty of Arts menulis ronde 1 tutup 31 Januari, sedangkan laman pusat Monash menulis 28 Februari; pakai tanggal yang lebih awal.",
+      "deadline": "2027-01-31",
+      "location": "Melbourne, Australia",
+      "amount": "sekitar AUD 41.100 per tahun (tarif 2027); biaya kuliah lewat beasiswa terpisah",
+      "why": "Jalur PhD berdana di Australia yang bisa dilamar sekarang, dengan topik bebas di Faculty of Arts.",
+      "steps": [
+        "Cek tanggal tutup ronde 1 ke arts-agr-apply@monash.edu, karena laman menyebut tanggal 2027 dimajukan",
+        "Pilih program yang paling dekat (Social Sciences) dan catat tiga calon pembimbing",
+        "Tulis proposal dengan templat Faculty of Arts",
+        "Siapkan transkrip, CV maksimal dua halaman, bukti bahasa Inggris, dan dua referee",
+        "Kirim lewat portal My.App sebelum 31 Januari 2027"
+      ]
+    },
+    {
+      "id": "scout-wadsworth-2027",
+      "title": "Wenner-Gren Wadsworth International Fellowship (tenggat 1 Maret 2027)",
+      "link": "https://wennergren.org/program/wadsworth-international-fellowships/",
+      "org": "Wenner-Gren Foundation",
+      "source": "ditemukan scout mingguan",
+      "type": "phd",
+      "summary": "Fellowship untuk antropolog dari negara dengan kesempatan pelatihan doktor terbatas, hingga USD 20.000 per tahun dan bisa diperpanjang. Saat melamar, admisi doktor di kampus tuan rumah cukup sedang diproses, belum harus diterima. Tenggatnya 1 Maret dan portal dibuka sekitar dua bulan sebelumnya.",
+      "published": null,
+      "deadline": "2027-03-01",
+      "intl": true,
+      "location": "Global (kampus tuan rumah di mana saja)",
+      "first_seen": "2026-11-15",
+      "amount": "USD 20.000 per tahun, perpanjangan hingga 2 tahun lagi",
+      "applicant": "individu",
+      "why": "Memang untuk calon doktor antropologi seperti Berta, dan aplikasi PhD yang masih diproses sudah cukup untuk melamar.",
+      "steps": [
+        "Kirim dulu minimal satu aplikasi PhD antropologi, karena admisi harus sudah dalam proses",
+        "Minta satu sponsor di kampus tuan rumah dan satu sponsor di Indonesia",
+        "Cek di laman resmi apakah Indonesia termasuk negara yang memenuhi syarat",
+        "Buka portal mulai awal Januari 2027",
+        "Pastikan aplikasi dan surat kedua sponsor masuk sebelum 1 Maret 2027"
+      ],
+      "checked": "2026-12-31"
     },
     {
       "id": "scout-kawakami-acc21-2027",
@@ -48,13 +174,36 @@
         "Siapkan bukti status hukum Sokola dan laporan keuangan",
         "Kirim proposal lewat email sebelum 5 Januari 2027 pukul 23.59 waktu Jepang (21.59 WIB)"
       ],
-      "checked": "2026-12-17"
+      "checked": "2026-12-31"
+    },
+    {
+      "source": "scout mingguan",
+      "published": null,
+      "first_seen": "2026-12-17",
+      "checked": "2026-12-31",
+      "intl": true,
+      "applicant": "individu",
+      "id": "scout-ucl-res-2027",
+      "title": "UCL Research Excellence Scholarship (mulai Oktober 2027)",
+      "org": "University College London",
+      "link": "https://www.ucl.ac.uk/prospective-students/scholarships/research-excellence-scholarship",
+      "type": "phd",
+      "location": "London, Inggris",
+      "deadline": "2027-01-08",
+      "amount": "biaya kuliah penuh + stipend (GBP 23.805 pada 2026/27) + biaya riset hingga GBP 1.200/tahun",
+      "summary": "Beasiswa MPhil/PhD UCL untuk pelamar dari negara mana pun yang mulai pada atau setelah 1 Oktober 2027. Menanggung biaya kuliah penuh dan biaya hidup, biasanya 3 tahun. Aplikasi admisi dan lembar sampul beasiswa harus sampai di departemen pada 8 Januari 2027; departemen hanya bisa menominasikan sedikit orang.",
+      "why": "Dana penuh yang terbuka untuk pelamar dari negara mana pun, termasuk untuk PhD di bidang antropologi.",
+      "steps": [
+        "Hubungi calon pembimbing di UCL Anthropology segera",
+        "Tanyakan departemen apakah punya tenggat internal lebih awal",
+        "Kirim aplikasi admisi beserta lembar sampul beasiswa sebelum 8 Januari 2027"
+      ]
     },
     {
       "source": "scout mingguan",
       "published": null,
       "first_seen": "2026-12-03",
-      "checked": "2026-12-24",
+      "checked": "2026-12-31",
       "intl": true,
       "applicant": "individu",
       "id": "scout-manchester-amp-2027",
@@ -84,7 +233,7 @@
       "location": "Exeter, Inggris",
       "first_seen": "2026-11-26",
       "applicant": "individu",
-      "checked": "2026-12-24",
+      "checked": "2026-12-31",
       "id": "scout-exeter-swdtp-socanth-2027",
       "title": "ESRC SWDTP Studentship, jalur Social Anthropology (Exeter), masuk September 2027",
       "link": "https://www.exeter.ac.uk/study/funding/award/?id=6001",
@@ -100,57 +249,10 @@
       ]
     },
     {
-      "id": "scout-senss-goldsmiths-uea-sea-2027",
-      "title": "SENSS Collaborative PhD: aktivisme pemuda dan belajar antargenerasi di Asia Tenggara (Goldsmiths/UEA)",
-      "org": "Goldsmiths, University of London / UEA UNESCO Chair, jalur ESRC SENSS",
-      "link": "https://www.gold.ac.uk/fees-funding/scholarships/senss-collaborative-studentship/",
-      "source": "scout mingguan",
-      "type": "phd",
-      "summary": "Studentship PhD berdana penuh untuk satu proyek kolaboratif tentang bagaimana pemuda, pelajar, dan orang dewasa saling belajar dan membangun solidaritas aktivis demi perubahan pendidikan di Asia Tenggara, dengan etnografi multi-situs. Terbuka untuk pelamar Home dan internasional. Menanggung biaya kuliah, stipend GBP 21.805 plus London Weighting GBP 2.000 per tahun, selama 3,5-4,5 tahun.",
-      "published": null,
-      "deadline": "2027-02-08",
-      "intl": true,
-      "location": "London / Norwich, Inggris (proyek tentang Asia Tenggara)",
-      "first_seen": "2026-12-24",
-      "amount": "biaya kuliah + GBP 23.805 per tahun (stipend + London Weighting), 3,5-4,5 tahun",
-      "applicant": "individu",
-      "why": "Etnografi multi-situs tentang belajar dan pendidikan di Asia Tenggara dengan dana penuh untuk pelamar internasional, dekat dengan kerja Berta di pendidikan adat.",
-      "steps": [
-        "Baca ketentuan lengkap proyek di laman SENSS (senss.ac.uk, collaborative project 4) dan pastikan kelayakan",
-        "Hubungi calon pembimbing utama di Goldsmiths (Dr Chris Millora) sebelum melamar",
-        "Siapkan proposal riset, CV, transkrip, dan bukti bahasa Inggris",
-        "Kirim lewat HEIApply sebelum 8 Februari 2027 pukul 12.00 (tanpa perpanjangan)"
-      ],
-      "checked": "2026-12-24"
-    },
-    {
       "source": "scout mingguan",
       "published": null,
       "first_seen": "2026-12-17",
-      "checked": "2026-12-24",
-      "intl": true,
-      "applicant": "individu",
-      "id": "scout-ucl-res-2027",
-      "title": "UCL Research Excellence Scholarship (mulai Oktober 2027)",
-      "org": "University College London",
-      "link": "https://www.ucl.ac.uk/prospective-students/scholarships/research-excellence-scholarship",
-      "type": "phd",
-      "location": "London, Inggris",
-      "deadline": "2027-01-08",
-      "amount": "biaya kuliah penuh + stipend (GBP 23.805 pada 2026/27) + biaya riset hingga GBP 1.200/tahun",
-      "summary": "Beasiswa MPhil/PhD UCL untuk pelamar dari negara mana pun yang mulai pada atau setelah 1 Oktober 2027. Menanggung biaya kuliah penuh dan biaya hidup, biasanya 3 tahun. Aplikasi admisi dan lembar sampul beasiswa harus sampai di departemen pada 8 Januari 2027; departemen hanya bisa menominasikan sedikit orang.",
-      "why": "Dana penuh yang terbuka untuk pelamar dari negara mana pun, termasuk untuk PhD di bidang antropologi.",
-      "steps": [
-        "Hubungi calon pembimbing di UCL Anthropology segera",
-        "Tanyakan departemen apakah punya tenggat internal lebih awal",
-        "Kirim aplikasi admisi beserta lembar sampul beasiswa sebelum 8 Januari 2027"
-      ]
-    },
-    {
-      "source": "scout mingguan",
-      "published": null,
-      "first_seen": "2026-12-17",
-      "checked": "2026-12-24",
+      "checked": "2026-12-31",
       "intl": true,
       "applicant": "individu",
       "id": "scout-edinburgh-edc-sps-2027",
@@ -173,7 +275,7 @@
       "source": "scout mingguan",
       "published": null,
       "first_seen": "2026-12-03",
-      "checked": "2026-12-17",
+      "checked": "2026-12-31",
       "intl": true,
       "applicant": "individu",
       "id": "scout-firebird-supplemental-jan2027",
@@ -194,29 +296,28 @@
       ]
     },
     {
-      "id": "scout-oxford-clarendon-2027",
-      "title": "DPhil Anthropology Oxford (tenggat beasiswa 7 Januari 2027)",
-      "link": "https://www.ox.ac.uk/admissions/graduate/courses/dphil-anthropology",
-      "org": "Universitas Oxford",
+      "id": "scout-anu-hdr-ronde-2",
+      "title": "ANU: beasiswa HDR (RTP / University Research Scholarship) ronde 2, mulai 2027",
+      "link": "https://study.anu.edu.au/scholarships/find-scholarship/anu-university-research-scholarships",
+      "org": "Australian National University",
       "source": "ditemukan scout mingguan",
       "type": "phd",
-      "summary": "Pendaftaran DPhil antropologi 2027-28 ditutup 7 Januari 2027 pukul 12.00 waktu Inggris. Pelamar yang mendaftar sebelum tenggat Januari dipertimbangkan untuk beasiswa Oxford; dana tidak dijamin. Syarat bahasa tinggi (IELTS 7.5, tiap bagian 7.0).",
+      "summary": "Beasiswa PhD ANU ronde 2, terbuka untuk pelamar internasional dan domestik sekaligus, untuk mulai paling lambat 31 Agustus 2027. Laman resminya menulis tutup 15 April setiap tahun. Ronde ini biasanya lebih kecil daripada ronde 1; tunjangannya AUD 40.475 per tahun (tarif 2027).",
       "published": null,
-      "deadline": "2027-01-07",
+      "deadline": "2027-04-15",
       "intl": true,
-      "location": "Oxford, Inggris",
+      "location": "Canberra, Australia",
       "first_seen": "2026-11-15",
-      "amount": "Biaya kuliah + dana hidup (rincian: cek laman resmi)",
+      "amount": "AUD 40.475 per tahun (tarif dasar 2027)",
       "applicant": "individu",
-      "why": "Antropologi sosial Oxford kuat, dan satu aplikasi sekaligus melamar beasiswa.",
+      "why": "Dia sudah punya jejak di ANU lewat Planetary Futures dan bisa menyambung ke antropologi di sana.",
       "steps": [
-        "Hubungi calon pembimbing",
-        "Cek bagian pendanaan di laman resmi",
-        "Siapkan proposal, referee, dan dokumen bahasa",
-        "Kirim sebelum 7 Januari 2027",
-        "Bahasa Inggris: level higher, IELTS 7.5 (tiap bagian 7.0); waiver bisa diminta untuk gelar di Australia yang selesai maksimal dua tahun akademik sebelum mulai."
+        "Cari calon pembimbing di ANU dan kirim ringkasan riset",
+        "Daftar admisi HDR dan pilih 'Australia: ANU - Other Scholarship'",
+        "Pastikan semua dokumen dan laporan referee masuk sebelum 15 April 2027 (cek tenggat di sekolah tujuan)",
+        "Bahasa Inggris: HDR umumnya IELTS 6.5 (tiap bagian 6.0); gelar ANU kemungkinan bisa dipakai, konfirmasi ke Graduate Research Office."
       ],
-      "checked": "2026-12-24"
+      "checked": "2026-12-31"
     },
     {
       "id": "scout-minaret-uzh-dc7",
@@ -241,7 +342,7 @@
         "Buat pernyataan mobilitas: tidak tinggal/bekerja/studi di Swiss lebih dari 12 bulan dalam 3 tahun terakhir",
         "Kirim sebelum 31 Januari 2027"
       ],
-      "checked": "2026-12-24"
+      "checked": "2026-12-31"
     },
     {
       "id": "scout-fulbright-phd-2027",
@@ -266,105 +367,7 @@
         "Ambil tes bahasa Inggris yang masih berlaku (kurang dari 2 tahun)",
         "Bahasa Inggris: wajib skor berumur kurang dari 2 tahun saat mendaftar (IELTS 7.0 / iBT 90 / Duolingo 135, tergantung bidang); tidak ada pembebasan yang tertulis, jadi cek tanggal tes lama dan ulang bila perlu."
       ],
-      "checked": "2026-12-24"
-    },
-    {
-      "id": "scout-anu-hdr-ronde-2",
-      "title": "ANU: beasiswa HDR (RTP / University Research Scholarship) ronde 2, mulai 2027",
-      "link": "https://study.anu.edu.au/scholarships/find-scholarship/anu-university-research-scholarships",
-      "org": "Australian National University",
-      "source": "ditemukan scout mingguan",
-      "type": "phd",
-      "summary": "Stipend AUD 40.475 per tahun (tarif 2027), terbuka untuk internasional. Ronde 2 untuk mulai paling lambat akhir Agustus 2027 tanpa formulir terpisah; tanggal tutupnya tidak tertulis di laman beasiswa pusat (cek di sekolah tujuan).",
-      "published": null,
-      "deadline": null,
-      "intl": true,
-      "location": "Canberra, Australia",
-      "first_seen": "2026-11-15",
-      "amount": "AUD 40.475 per tahun (tarif dasar 2027)",
-      "applicant": "individu",
-      "why": "Dia sudah punya jejak di ANU lewat Planetary Futures dan bisa menyambung ke antropologi di sana.",
-      "steps": [
-        "Cari calon pembimbing di ANU dan kirim ringkasan riset",
-        "Daftar admisi HDR dan pilih 'Australia: ANU - Other Scholarship'",
-        "Pastikan semua dokumen dan laporan referee masuk sebelum 15 April 2027 (cek tenggat di sekolah tujuan)",
-        "Bahasa Inggris: HDR umumnya IELTS 6.5 (tiap bagian 6.0); gelar ANU kemungkinan bisa dipakai, konfirmasi ke Graduate Research Office.",
-        "Cek laman resmi: per 24 Des 2026 ronde internasional 1 sudah tutup (31 Agustus 2026), ronde 2 tanpa formulir terpisah dan tanpa tanggal tutup tertulis; tanyakan ke sekolah tujuan."
-      ],
-      "checked": "2026-12-24"
-    },
-    {
-      "id": "scout-wadsworth-2027",
-      "title": "Wenner-Gren Wadsworth International Fellowship, putaran Maret 2027",
-      "link": "https://wennergren.org/application-guide/wadsworth-international-fellowship/",
-      "org": "Wenner-Gren Foundation",
-      "source": "ditemukan scout mingguan",
-      "type": "phd",
-      "summary": "Fellowship Wenner-Gren untuk studi doktor antropologi, maksimal USD 20.000 untuk satu tahun per pengajuan. Panduan menyebut pelamar harus sedang menempuh doktor antropologi dan diharapkan kembali ke negara asal; laman hanya menyebut surat dukungan sponsor sekitar 1 Maret (tenggat aplikasi: cek).",
-      "published": null,
-      "deadline": null,
-      "intl": true,
-      "location": "Global (kampus tuan rumah di mana saja)",
-      "first_seen": "2026-11-15",
-      "amount": "USD 20.000 per tahun, perpanjangan hingga 2 tahun lagi",
-      "applicant": "individu",
-      "why": "Bisa menopang PhD antropologi, tetapi kelayakannya perlu dipastikan karena Berta belum terdaftar S3 (cek).",
-      "steps": [
-        "Tanyakan Wenner-Gren: apakah pelamar yang admisinya masih diproses boleh melamar (cek)",
-        "Ajukan admisi doktor di kampus tujuan",
-        "Minta sponsor kampus tuan rumah dan sponsor di Indonesia",
-        "Pastikan surat sponsor terkirim sekitar 1 Maret 2027; tenggat aplikasi tidak tertulis jelas di laman, cek laman resmi"
-      ],
-      "checked": "2026-12-24"
-    },
-    {
-      "id": "scout-lpdp-putaran-berikut",
-      "title": "LPDP: putaran pendaftaran berikutnya (S3 luar negeri / doctor by research)",
-      "link": "https://lpdp-belakang.kemenkeu.go.id/storage/programs/files/ytmhHBysrFB3ZatIElBjrUH6UrY4H7611K9dJCvV.pdf",
-      "org": "LPDP (Kemenkeu RI)",
-      "source": "ditemukan scout mingguan",
-      "type": "phd",
-      "summary": "Putaran 2026, termasuk co-funding (tutup 1 Desember 2026), sudah lewat. Jadwal 2027 belum diumumkan per berita 7 November 2026; laman resmi belum bisa dibuka scout.",
-      "published": null,
-      "deadline": null,
-      "intl": true,
-      "location": "Indonesia / luar negeri",
-      "first_seen": "2026-11-15",
-      "amount": "Cek laman resmi",
-      "applicant": "individu",
-      "why": "Jalur pendanaan yang sudah dikenal untuk PhD di luar negeri, termasuk bench fee tetap dengan Leiden.",
-      "steps": [
-        "Pantau lpdp.kemenkeu.go.id untuk jadwal 2027",
-        "Cari LoA dari kampus tujuan",
-        "Cek syarat skema SHARE dan doctor by research di buku panduan resmi",
-        "Bahasa Inggris (panduan 2026): IELTS 7.0 untuk doktor luar negeri umum, sertifikat maksimal 2 tahun; gelar luar negeri tidak membebaskan, tetapi LoA unconditional membebaskan."
-      ],
-      "checked": "2026-12-03"
-    },
-    {
-      "id": "scout-dana-nusantara-langsung",
-      "title": "Dana Nusantara: Pendanaan Langsung untuk inisiatif komunitas",
-      "link": "https://nusantarafund.org/beranda/pendanaan-langsung/",
-      "org": "Dana Nusantara (AMAN, KPA, WALHI)",
-      "source": "ditemukan scout mingguan",
-      "type": "grant",
-      "summary": "Dukungan untuk inisiatif kolektif masyarakat adat, petani, nelayan, perempuan, dan anak muda. Pengusul adalah anggota atau binaan AMAN/KPA/WALHI, atau kelompok lain dengan surat rekomendasi salah satunya. Proposal berbahasa Indonesia, Form A1–A4. Laman tidak menyebut tenggat atau cara mengirim.",
-      "published": null,
-      "deadline": null,
-      "intl": false,
-      "location": "Indonesia",
-      "first_seen": "2026-11-15",
-      "amount": "Hingga Rp100.000.000",
-      "applicant": "lembaga",
-      "why": "Jalur dana untuk Sokola bersama komunitas Orang Rimba atau Sumba, bukan untuk studi pribadinya.",
-      "steps": [
-        "Tanya Dana Nusantara tentang jadwal dan cara kirim",
-        "Minta surat rekomendasi AMAN bila komunitas bukan anggota",
-        "Siapkan Form A1–A4 bersama komunitas"
-      ],
-      "checked": "2026-12-17"
+      "checked": "2026-12-31"
     }
-  ],
-  "sources": 0,
-  "report": []
+  ]
 }

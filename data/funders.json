@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-17",
+ "updated": "2026-12-31",
  "funders": [
   {
    "id": "lpdp-doktor-luar-negeri",
@@ -9,15 +9,16 @@
    "applicant": "individu",
    "region": "Indonesia",
    "url": "https://lpdp.kemenkeu.go.id/",
-   "opens": "2026: Tahap 1 awal tahun, Tahap 2 30 Jun-31 Jul 2026; Co-Funding (UQ, UC Davis, WashU, dll.) 28 Okt-1 Des 2026. Jadwal 2027 belum diumumkan (per 7 Nov 2026); pola lama Tahap 1 sekitar Januari. Cek laman resmi.",
+   "opens": "2027 Tahap 1: 6 Januari-1 Februari 2027 (menurut berita yang mengutip LPDP, 29 Des 2026; laman resmi belum bisa dibuka scout). 2026: Tahap 2 30 Jun-31 Jul, Co-Funding 28 Okt-1 Des. Cek laman resmi.",
    "closeMonths": [
+    2,
     7,
     12
    ],
    "amount": "Cek laman resmi untuk nilai tunjangan per skema.",
    "eligibility": "WNI, S2 lulus; wajib kembali ke Indonesia setelah studi. Dengan LoA unconditional, sertifikat bahasa Inggris dibebaskan; tanpa LoA, untuk luar negeri non-afirmasi boleh Duolingo. Seleksi: berkas, tes potensi akademik, wawancara.",
    "why": "Jalur ke S3 luar negeri tanpa kampus mitra; Leiden CADS bahkan punya bench fee tetap untuk penerima LPDP.",
-   "notes": "Sumber tanggal: berita Katadata (laman LPDP memblokir akses otomatis), jadi cek langsung. 2026: kuota STEM minimal 80 persen, SHARE (sosial-humaniora-seni) maksimal 20 persen, jadi antropologi bersaing di kuota kecil. Skema afirmasi (mis. Papua) punya syarat khusus; reguler/non-afirmasi paling mungkin untuk Berta. Jalur 'doctor by research' (Talenta Riset dan Inovasi Nasional) ada, syarat detail belum dibaca. Tambahan 19 Nov 2026 (dari berita, laman resmi belum bisa dibuka): Co-Funding doktoral UQ (48 bulan) tenggat 1 Des 2026, syarat umum IPK 3,25, usia maks 47; bidang UQ tidak dirinci, cek laman resmi. [2026-12-03] Co-funding 2026 sudah tutup (1 Des); jadwal 2027 belum terlihat, cek laman resmi. Panduan 2026 (dibuka 3 Des): IELTS 7.0 umum, sertifikat maks 2 tahun; LoA unconditional membebaskan.",
+   "notes": "Sumber tanggal: berita Katadata (laman LPDP memblokir akses otomatis), jadi cek langsung. 2026: kuota STEM minimal 80 persen, SHARE (sosial-humaniora-seni) maksimal 20 persen, jadi antropologi bersaing di kuota kecil. Skema afirmasi (mis. Papua) punya syarat khusus; reguler/non-afirmasi paling mungkin untuk Berta. Jalur 'doctor by research' (Talenta Riset dan Inovasi Nasional) ada, syarat detail belum dibaca. Tambahan 19 Nov 2026 (dari berita, laman resmi belum bisa dibuka): Co-Funding doktoral UQ (48 bulan) tenggat 1 Des 2026, syarat umum IPK 3,25, usia maks 47; bidang UQ tidak dirinci, cek laman resmi. [2026-12-03] Co-funding 2026 sudah tutup (1 Des); jadwal 2027 belum terlihat, cek laman resmi. Panduan 2026 (dibuka 3 Des): IELTS 7.0 umum, sertifikat maks 2 tahun; LoA unconditional membebaskan. [2026-12-31] Berita detik, Kontan, CNBC: Tahap 1 2027 6 Jan-1 Feb; SHARE maksimal 20 persen dari sekitar 6.000 penerima; doktor dengan LoA unconditional tanpa IPK minimal; cek laman resmi.",
    "verified": "2026-11-19"
   },
   {
@@ -47,7 +48,7 @@
    "applicant": "individu",
    "region": "Australia",
    "url": "https://study.anu.edu.au/scholarships/find-scholarship/anu-university-research-scholarships",
-   "opens": "Ronde 1 internasional ditutup 31 Agustus (untuk mulai sebelum akhir Maret tahun berikutnya). Ronde 2: tanpa formulir terpisah, pilih 'Australia: ANU - Other Scholarship' saat mendaftar HDR.",
+   "opens": "Ronde 1 internasional ditutup 31 Agustus (mulai sebelum 31 Maret). Ronde 2 (internasional dan domestik) ditutup 15 April (mulai sebelum 31 Agustus).",
    "closeMonths": [
     8,
     4
@@ -55,8 +56,8 @@
    "amount": "Stipend AUD 40.475 per tahun (tarif dasar 2027), 3,5 tahun untuk PhD; plus tunjangan perjalanan/pindah, thesis allowance, cuti sakit/bersalin berbayar, tunjangan anak (internasional).",
    "eligibility": "Terdaftar atau melamar program HDR ANU; minimal Honours H1 atau setara; seleksi berdasarkan prestasi akademik, potensi riset, laporan referee, bahasa Inggris. Laporan referee harus masuk sebelum tenggat.",
    "why": "Dia sudah kenal ANU dan Planetary Futures; jalur beasiswa ANU sendiri sudah jelas.",
-   "notes": "Laman College of Systems & Society (bukan College of Asia & the Pacific) menyebut Ronde 2 ditutup 15 April untuk mulai sebelum 31 Agustus; laman beasiswa pusat tidak memuat tanggal Ronde 2, jadi cek tanggal di college/sekolah yang dituju. Laman School of Culture, History & Language dan School of Archaeology and Anthropology belum dibuka. Tidak ditemukan dukungan khusus Indonesia Project di sesi ini.",
-   "verified": "2026-12-17"
+   "notes": "Laman College of Systems & Society (bukan College of Asia & the Pacific) menyebut Ronde 2 ditutup 15 April untuk mulai sebelum 31 Agustus. Laman School of Culture, History & Language dan School of Archaeology and Anthropology belum dibuka. Tidak ditemukan dukungan khusus Indonesia Project di sesi ini. [2026-12-31] Laman beasiswa pusat juga menulis Ronde 2 tutup 15 April setiap tahun.",
+   "verified": "2026-12-31"
   },
   {
    "id": "anu-agrtp",
@@ -149,7 +150,7 @@
    "eligibility": "WNI, S2 dengan IPK minimal 3,0; kepemimpinan dan pengabdian masyarakat; rencana kembali mengajar/meneliti di Indonesia; bahasa Inggris (IELTS 7.0 / TOEFL iBT 90 / Duolingo 135 tergantung bidang). Tidak memenuhi syarat: yang sedang tinggal/studi/bekerja di luar Indonesia, atau sedang menempuh gelar lain.",
    "why": "Jalur ke PhD antropologi di AS yang biasanya didanai penuh juga.",
    "notes": "Kendala: tinggal di luar Indonesia saat melamar bisa mendiskualifikasi; tanyakan ke AMINEF (infofulbright_ind@aminef.or.id).",
-   "verified": "2026-12-17"
+   "verified": "2026-12-31"
   },
   {
    "id": "daad-research-grants",
@@ -262,15 +263,15 @@
    "applicant": "individu",
    "region": "Global",
    "url": "https://wennergren.org/program/wadsworth-international-fellowships/",
-   "opens": "Portal dibuka sekitar dua bulan sebelum tenggat (sekitar awal Januari).",
+   "opens": "Tenggat 1 Maret; portal dibuka dua bulan sebelumnya (sekitar 1 Januari). Keputusan paling lambat 1 Mei.",
    "closeMonths": [
     3
    ],
    "amount": "USD 20.000 per tahun, bisa diperpanjang hingga dua tahun lagi; ada kemungkinan tambahan satu tahun untuk penulisan.",
    "eligibility": "Dari negara dengan kesempatan pelatihan antropologi lanjutan yang terbatas; negara berpenghasilan tinggi tidak diterima; tidak boleh untuk kuliah antropologi di universitas di negara sendiri (kampus tuan rumah bisa di mana saja). Perlu sponsor tuan rumah dan sponsor dari negara asal.",
    "why": "Dirancang untuk calon antropolog dari negara seperti Indonesia yang mau PhD di luar negeri.",
-   "notes": "Laman panduan 19 Nov 2026: tidak menyebut tanggal tutup; sponsor diminta memastikan surat masuk sekitar 1 Maret. Pelamar harus sedang menempuh doktor antropologi dan punya sponsor kampus tuan rumah dan negara asal; tanpa batas kebangsaan tertulis, tapi diharapkan kembali ke negara asal. Cek apakah Indonesia termasuk dan tanggal pastinya di laman resmi. [2026-12-03] Admisi doktor cukup sedang diproses saat melamar; tenggat 1 Maret. [2026-12-17] Panduan aplikasi dibuka: maksimal USD 20.000 per satu tahun; surat sponsor sekitar 1 Maret.",
-   "verified": "2026-12-17"
+   "notes": "Laman panduan 19 Nov 2026: tidak menyebut tanggal tutup; sponsor diminta memastikan surat masuk sekitar 1 Maret. Pelamar harus sedang menempuh doktor antropologi dan punya sponsor kampus tuan rumah dan negara asal; tanpa batas kebangsaan tertulis, tapi diharapkan kembali ke negara asal. Cek apakah Indonesia termasuk dan tanggal pastinya di laman resmi. [2026-12-03] Admisi doktor cukup sedang diproses saat melamar; tenggat 1 Maret. [2026-12-17] Panduan aplikasi dibuka: maksimal USD 20.000 per satu tahun; surat sponsor sekitar 1 Maret. [2026-12-31] Laman program menulis tenggat 1 Maret; admisi doktor cukup sedang diproses saat melamar.",
+   "verified": "2026-12-31"
   },
   {
    "id": "wenner-gren-dfg",
@@ -378,7 +379,7 @@
    "eligibility": "Inisiatif kolektif masyarakat adat, petani, nelayan, perempuan, anak muda di Indonesia. Pengusul: anggota/binaan AMAN, KPA, WALHI, atau kelompok lain dengan surat rekomendasi salah satunya. Proposal berbahasa Indonesia dengan Form A1–A4 (proposal, berita acara pertemuan, pernyataan rekening, RAB).",
    "why": "Sokola bisa melamar bersama komunitas dengan surat rekomendasi AMAN.",
    "notes": "Laman tidak menjelaskan cara menyerahkan formulir. Pendonor Dana Nusantara termasuk Ford Foundation (2024–2026), Packard, Waverley Street.",
-   "verified": "2026-12-17"
+   "verified": "2026-12-31"
   },
   {
    "id": "samdhana",
@@ -449,7 +450,7 @@
    "eligibility": "Tidak ada syarat kelayakan khusus di laman; afiliasi lembaga opsional; aplikasi berbahasa Inggris.",
    "why": "Dikenal mendanai antropologi kecil termasuk dokumenter dan arsip.",
    "notes": "Laman memblokir akses otomatis; tidak ada detail terverifikasi. [2026-12-03] Jendela 1-15 Jan dan 1-15 Jun. [2026-12-17] Laman supplemental terbaca: 1-15 Jan 2027, hingga USD 10.000, afiliasi tidak wajib.",
-   "verified": "2026-12-17"
+   "verified": "2026-12-31"
   },
   {
    "id": "cultural-survival-koe",
@@ -662,7 +663,7 @@
    "eligibility": "LSM lokal berbadan hukum/terdaftar, lembaga pendidikan, akademik atau riset budaya di Filipina, Indonesia, Kamboja.",
    "why": "Mendanai pendidikan dan pelestarian budaya adat, cocok untuk program Sokola.",
    "notes": "Kuota sangat kecil (1-2 proyek). Penerima lama yang ditolak untuk proyek serupa tidak boleh mengajukan lagi.",
-   "verified": "2026-12-17"
+   "verified": "2026-12-31"
   },
   {
    "id": "swiss-embassy-small-projects",
@@ -716,7 +717,65 @@
    "eligibility": "Semua kewarganegaraan; calon PhD penuh atau paruh waktu di School of Social and Political Science.",
    "why": "Jalur dana penuh untuk antropologi sosial Edinburgh.",
    "notes": "Hanya satu beasiswa untuk 2027/28. SPS PhD Scholarship biasa tidak diberikan untuk 2027/28.",
-   "verified": "2026-12-17"
+   "verified": "2026-12-31"
+  },
+  {
+   "id": "monash-graduate-scholarship",
+   "name": "Monash Graduate Scholarship (PhD, internasional)",
+   "org": "Monash University",
+   "type": "phd",
+   "applicant": "individu",
+   "region": "Australia",
+   "url": "https://monash.edu/study/fees-scholarships/scholarships/find-a-scholarship/monash-graduate-scholarship-mgs",
+   "opens": "Ronde 1 internasional dibuka 1 September, tutup 28 Februari 2027 (dimajukan); ronde 3 dibuka 4 Mei, tutup 31 Agustus. Faculty of Arts menulis 31 Januari dan 31 Juli.",
+   "closeMonths": [
+    1,
+    2,
+    7,
+    8
+   ],
+   "amount": "Sekitar AUD 41.100 per tahun (tarif 2027); beasiswa biaya kuliah internasional bisa digabungkan.",
+   "eligibility": "Pelamar internasional untuk doktor riset di kampus Monash di Australia; memenuhi syarat seleksi dan bahasa Inggris.",
+   "why": "Dua kesempatan setahun untuk PhD berdana di Australia dengan topik bebas.",
+   "notes": "Tanggal di laman Faculty of Arts lebih awal daripada laman pusat; pakai yang lebih awal dan cek laman resmi.",
+   "verified": "2026-12-31"
+  },
+  {
+   "id": "evans-fund-cambridge",
+   "name": "Evans Fund (riset antropologi Asia Tenggara)",
+   "org": "University of Cambridge, Social Anthropology",
+   "type": "grant",
+   "applicant": "individu",
+   "region": "Asia Tenggara",
+   "url": "https://www.socanth.cam.ac.uk/about-us/funding/research-funding/evans-fund",
+   "opens": "Putaran 2027 ditutup 23 April 2027 pukul 17.00 waktu Inggris.",
+   "closeMonths": [
+    4
+   ],
+   "amount": "Hibah kecil hingga GBP 7.000; hibah besar GBP 10.000-20.000 (tidak tiap tahun).",
+   "eligibility": "Semua kewarganegaraan, mulai tahap riset PhD ke atas; harus berbasis di Cambridge atau merencanakan kunjungan ke Cambridge.",
+   "why": "Khusus antropologi Asia Tenggara; berguna begitu Berta mulai PhD.",
+   "notes": "Belum bisa dipakai sebelum terdaftar PhD; hibah besar perlu mentor atau tuan rumah di Cambridge.",
+   "verified": "2026-12-31"
+  },
+  {
+   "id": "iki-small-grants",
+   "name": "IKI Small Grants (iklim dan keanekaragaman hayati)",
+   "org": "IKI Small Grants (Jerman)",
+   "type": "grant",
+   "applicant": "lembaga",
+   "region": "Global",
+   "url": "https://iki-small-grants.de/funding/",
+   "opens": "Panggilan ke-8: dibuka 15 Nov 2026, registrasi tutup 8 Januari 2027, proposal lengkap 16 Maret 2027.",
+   "closeMonths": [
+    1,
+    3
+   ],
+   "amount": "EUR 60.000-200.000, tidak boleh melebihi rata-rata pendapatan tahunan lembaga.",
+   "eligibility": "Lembaga lokal nirlaba di negara penerima ODA, berjalan minimal 3 tahun, pendapatan rata-rata EUR 60.000-500.000 per tahun, punya staf akuntansi.",
+   "why": "Bisa mendanai kerja Sokola bersama komunitas adat yang menjaga hutan, kalau dibingkai sebagai solusi berbasis alam.",
+   "notes": "Fokus Nature-based Solutions. Laman tidak menyebut Indonesia secara khusus; cek daftar negara ODA dan apakah pendapatan Sokola masuk rentang.",
+   "verified": "2026-12-31"
   }
  ]
 }
