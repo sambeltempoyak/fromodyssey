@@ -7,14 +7,14 @@ const pakai = s => JSON.parse(s.props.CL_PAKAI || '{"usd":0,"n":0}'), keClaude =
 
 ok('tanpa kunci: Gemini seperti biasa, Claude tidak pernah dipanggil', () => {
   const s = buatServer(), r = s.minta('ngobrol', chat); assert.equal(r.model, 'Gemini Helium'); assert.equal(r.bukanClaude, undefined); assert.equal(keClaude(s), 0);
-  assert.deepEqual(s.minta('ngobrol.versi').claude, { ada: false, habis: false, bagian: null });
+  { const { model, ...c } = s.minta('ngobrol.versi').claude; assert.equal(model.length, 3); assert.deepEqual(c, { ada: false, habis: false, bagian: null }); };
 });
 ok('tanpa Claude.gs: Code.gs v7 tetap jalan', () => { const s = buatServer({ tanpaClaude: true, claude: 'k' }), r = s.minta('ngobrol', chat); assert.equal(r.model, 'Gemini 4 Hydrogen'); assert.equal(s.minta('ngobrol.versi').claude, undefined); });
 ok('dengan kunci: Claude menjawab, tercatat, dan biayanya dihitung dari usage', () => {
   const s = buatServer({ claude: ' kunci\n' }); let o; s.st.claude = (b, x) => { o = x; return {}; };
   const r = s.minta('ngobrol', chat); assert.equal(r.model, 'Claude Opus 5.6'); assert.equal(r.balasan[0].teks, 'Ini dari Claude.'); assert.equal(s.urls.length, 1);
   assert.equal(o.headers['x-api-key'], 'kunci'); assert.equal(s.tab('Obrolan')[1].Model, 'Claude Opus 5.6');
-  dekat(pakai(s).usd, (1000 * 4 + 500 * 20) / 1e6); assert.equal(pakai(s).n, 1); assert.deepEqual(s.minta('ngobrol.versi').claude, { ada: true, habis: false, bagian: 0 });
+  dekat(pakai(s).usd, (1000 * 4 + 500 * 20) / 1e6); assert.equal(pakai(s).n, 1); { const { model, ...c } = s.minta('ngobrol.versi').claude; assert.equal(model.length, 3); assert.deepEqual(c, { ada: true, habis: false, bagian: 0 }); };
 });
 ok('bentuk permintaannya: giliran bergantian, jiwa di cache, skema ketat, tanpa temperature', () => {
   const s = buatServer({ claude: 'k' }); let b; s.st.claude = x => { b = x; return {}; }; s.minta('ngobrol', chat);

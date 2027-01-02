@@ -6,10 +6,13 @@ import { mountNgobrol } from '../lib/ngunguk-cegu/ngobrol/ui.js';
 import { S, esc, toast } from './util.js';
 import { connected } from './drive.js';
 import { muatPakai } from './pakai.js';
+import { dariSimpanan, untukServer } from './pilih-model.js';
 import { adaIngatan, apiNgobrol, daftarRahasia, izinkanRahasia, kalimatPakai } from './ingatan.js';
 
 /** Layar pustakanya menulis r.model di bawah kotak tulis: di sini sekalian token dan jatahnya. */
-const api = async (action, payload) => { const r = await apiNgobrol(action, payload); return r && r.pakai ? { ...r, model: kalimatPakai(r.pakai) } : r; };
+/** Model yang dipilih di kotak obrolan halaman depan berlaku juga di sini (Bot di sana = Otomatis di sini). */
+const pilihan = () => { try { return untukServer(dariSimpanan(JSON.parse(localStorage.getItem('fromodyssey.obrol') || 'null'))); } catch (_) { return {}; } };
+const api = async (action, payload) => { if (action === 'ngobrol') payload = { ...pilihan(), ...payload }; const r = await apiNgobrol(action, payload); return r && r.pakai ? { ...r, model: kalimatPakai(r.pakai) } : r; };
 
 /** Laci Pemakaian AI: sama dengan panel di kotak obrolan halaman depan. */
 function pasangPakai(app) {

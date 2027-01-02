@@ -5,6 +5,17 @@ Aplikasi untuk Berta: radar PhD berdana & hibah riset, jalur belajar antropologi
 Saudara dari Cornelieur (arsitektur sama: situs statis + robot harian + Apps Script + scout mingguan). Panduan rawat: README.md. Kontrak desain: docs/SPEC.md.
 
 
+## 1.46 · 29 Des 2026 — Claude Ejak: yang menjawab dipilih sendiri (Otomatis), atau pilih modelnya
+- **Kenapa** (permintaan Ejak): bawaannya otomatis memilih Claude, Gemini, atau Bot; tetap bisa diganti, sampai ke modelnya. Tulisannya lebih kecil atau mengikuti HP.
+- **Menunya** satu tombol di kiri atas kotak obrolan: Otomatis, Bot, tiga model Claude (Opus 5.6, Sonnet 5.6, Haiku 5.5), dan semua model Gemini gratis dengan sisa jatahnya hari ini. Daftarnya dari server (`js/pilih-model.js`). Pilihannya
+  berlaku juga di halaman Ngobrol. Yang dulu tersimpan "Claude" atau "Gemini" menjadi Otomatis (dulu terpasang sendiri); "Bot" tetap Bot.
+- **Otomatis** (`pilihOtomatis`): Bot untuk pesan pendek yang niatnya jelas (sapaan, terima kasih, lelucon, main, tenggat, peluang) dan pertanyaan yang nyaris sama dengan yang dulu dijawab AI; selebihnya Claude (Opus), lalu Gemini. Pesan
+  rahasia selalu ke AI. Yang dijawab Bot saat Otomatis ikut jadi konteks AI; di pilihan Bot tetap tidak dikirim ke mana pun.
+- **Server** (`apps-script/Claude.gs` saja, **Ejak perlu menempel dan deploy ulang**): menerima `model`; model Gemini yang dipilih dicoba dulu, kalau penuh yang lain meneruskan dan aplikasinya bilang. Masa uji sekarang satu kolom tiap model.
+  Dengan server lama, menunya hanya Claude dan Gemini tanpa model.
+- **Tulisan** kotak obrolan dan panelnya turun sekitar 1,5 px dan mengikuti ukuran huruf HP lewat `env(preferred-text-scale)` (Chrome Android baru; peramban lain memakai ukuran biasa). Kolom tulis di iPhone tetap 16 px supaya layarnya tidak membesar.
+- **Diuji** di Chromium dengan server tiruan, 390 dan 1280 px. Belum dicoba di HP sungguhan dan dengan Claude sungguhan. Uji: `tests/pilih-model.test.mjs` (7).
+
 ## 1.45.1 · 29 Des 2026 — Claude Ejak: kulit batang pohon di Mata Jitu tidak terbelah lagi waktu berayun
 - **Kenapa** (laporan Ejak, dengan gambar): batang pohon tinggi di kanan kolam terbelah, dengan celah gelap di antaranya. Kulitnya terbagi di dua bagian bentuk: yang di `daun` berayun, yang di `tanah` diam. Pohon lain
   punya cacat yang sama, hanya tertutup daun.

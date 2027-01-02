@@ -305,31 +305,31 @@ main{min-width:0;box-sizing:border-box;overflow-x:clip}
 
 /* laci Rahasia di Ngobrol (1.17) */
 /* 1.45: pemakaian AI (js/pakai.js), di kotak obrolan dan halaman Ngobrol. Batang: toska biasa, oker mulai 75%, merah kalau habis; katanya selalu ikut */
-.pk{color:var(--kertas-teks);font-size:14px}
+.pk{color:var(--kertas-teks);font-size:calc(13px*var(--h,1))}
 .pk-baris{margin:12px 0}
 .pk-baris p{display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 10px;margin:0 0 6px}
 .pk-baris b{margin-right:auto;font-weight:700}
 .pk-baris span,.pk small,.pk-ket{color:var(--kertas-redup)}
-.pk-baris span{font-size:12.5px}
+.pk-baris span{font-size:calc(12px*var(--h,1))}
 .pk-baris strong{min-width:2.6em;text-align:right;font-variant-numeric:tabular-nums}
 .pk-batang{height:8px;border-radius:99px;background:var(--kertas-garis);overflow:hidden}
 .pk-batang i{display:block;height:100%;border-radius:99px;background:var(--toska)}
 .pk-baris.hampir i{background:var(--oker)}.pk-baris.habis i{background:var(--rafflesia)}
 .pk-baris.habis strong{color:var(--bad)}
-.pk small{display:block;margin-top:4px;font-size:12.5px}
+.pk small{display:block;margin-top:4px;font-size:calc(12px*var(--h,1))}
 .pk-baris.kecil{margin:9px 0}.pk-baris.kecil .pk-batang{height:5px}.pk-baris.kecil span{display:none}
 .pk details{border-top:1px solid var(--kertas-garis)}
 .pk summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:700;color:var(--kertas-tautan)}
 .pk summary::after{content:'+';margin-left:auto;font-size:18px}.pk details[open]>summary::after{content:'\2013'}
 .pk-akhir{list-style:none;margin:0 0 8px;padding:0}
-.pk-akhir li{display:grid;grid-template-columns:1fr auto;gap:0 10px;padding:6px 0;font-size:13px}
-.pk-akhir li span{color:var(--kertas-redup);font-variant-numeric:tabular-nums;font-size:12.5px}
+.pk-akhir li{display:grid;grid-template-columns:1fr auto;gap:0 10px;padding:6px 0;font-size:calc(12.5px*var(--h,1))}
+.pk-akhir li span{color:var(--kertas-redup);font-variant-numeric:tabular-nums;font-size:calc(12px*var(--h,1))}
 .pk-akhir li span:last-child{grid-column:1/-1}
-.pk-uji{width:100%;border-collapse:collapse;margin:0 0 8px;font-size:13px;font-variant-numeric:tabular-nums}
+.pk-uji{width:100%;border-collapse:collapse;margin:0 0 8px;font-size:calc(12.5px*var(--h,1));font-variant-numeric:tabular-nums}
 .pk-uji th,.pk-uji td{padding:6px 0 6px 8px;border:0;background:none;text-align:right;color:var(--kertas-teks)}
 .pk-uji tbody th{padding-left:0;text-align:left;font-weight:400;color:var(--kertas-redup)}
 .pk-uji tbody tr{border-top:1px solid var(--kertas-garis)}
-.pk-ket{margin:8px 0 0;font-size:12.5px}
+.pk-ket{margin:8px 0 0;font-size:calc(12px*var(--h,1))}
 .pk-ket a{color:var(--kertas-tautan)}
 .rahasia{margin-top:1rem}
 .rahasia summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
